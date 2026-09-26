@@ -167,6 +167,19 @@
   .cat-card .emoji{ font-size:25px; margin-bottom:8px; }
   .cat-card .cat-thumb{ width:44px; height:44px; border-radius:12px; object-fit:cover; margin:0 auto 8px; display:block; }
   .cat-card .label{ font-size:12px; font-weight:700; color:var(--text-soft); }
+  /* Ajuste mínimo (não enviado pela Conta 3): cartões de categoria com imagem de fundo */
+  .cat-grid .cat-card[style*="background-image"]{
+    position:relative; display:block; min-height:110px; padding:0;
+    background-size:cover; background-position:center; overflow:hidden;
+  }
+  .cat-grid .cat-card[style*="background-image"]::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(10,6,4,0.85), transparent 60%);
+  }
+  .cat-grid .cat-card-name{
+    position:absolute; left:0; right:0; bottom:10px; z-index:1;
+    font-size:12.5px; font-weight:700; color:#fff;
+  }
 
   /* ---------- Carrossel de produtos ---------- */
   .carousel-wrap{ position:relative; margin-bottom:40px; }
@@ -199,6 +212,64 @@
   .prod-add:hover{ background:var(--gold-light); transform:scale(1.08); }
   .empty-state{ padding:30px 10px; text-align:center; color:var(--text-soft); font-size:13px; }
 
+  /* ---------- Destaques: carrossel côncavo ("parede curva") ---------- */
+  /* Mobile: 3 cartões visíveis (1 centro + 1 de cada lado, cortados ~20%). */
+  .destaques-viewport{
+    overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; scroll-snap-type:x mandatory;
+    -ms-overflow-style:none; scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+            mask-image:linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  }
+  .destaques-viewport::-webkit-scrollbar{ display:none; }
+  /* A faixa em si deixa de fazer scroll (isso passa a ser só do viewport,
+     que tem a máscara) — evita dois scrolls aninhados um dentro do outro. */
+  .destaques-track{ display:flex; gap:12px; padding:14px 20% 20px; perspective:1300px; overflow:visible; scroll-snap-type:none; }
+  .destaques-track .prod-card{ flex:0 0 60%; width:auto; height:230px; scroll-snap-align:center; }
+  @media (min-width:900px){
+    /* Desktop: 5 cartões visíveis, mantendo o efeito de profundidade nas pontas. */
+    .destaques-track{ padding:14px 40% 20px; }
+    .destaques-track .prod-card{ flex:0 0 20%; height:280px; }
+    .destaques-viewport{
+      -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+              mask-image:linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+  }
+
+  /* ---------- Novidades: grade expansível ---------- */
+  /* .novidades-wrap é grid (não flex) de propósito: o botão "Ver mais" precisa
+     de um contentor tão alto quanto a secção inteira para o "position:sticky"
+     ter margem para colar durante o scroll — dentro de um .section-head normal
+     (só a altura da linha do título) o sticky não teria espaço para atuar. */
+  .novidades-wrap{
+    position:relative;
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:start;
+    column-gap:12px;
+    margin-bottom:40px;
+  }
+  .novidades-wrap .novidades-title{ grid-column:1; font-size:21px; margin-bottom:16px; }
+
+  .novidades-grid{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .novidades-grid .prod-card{ width:100%; height:250px; }
+  .novidades-grid .prod-card.novidade-hidden{ display:none; }
+  .novidades-grid .prod-card.novidade-enter{ opacity:0; transform:translateY(18px); transition:opacity .45s ease, transform .45s ease; }
+  .novidades-grid .prod-card.novidade-enter.novidade-enter-active{ opacity:1; transform:translateY(0); }
+
+  .btn-ver-mais{
+    grid-column:2; grid-row:1;
+    padding:9px 20px; font-size:13px; white-space:nowrap;
+    position:sticky; top:88px; z-index:4;
+    transition:opacity .25s ease;
+  }
+  .btn-ver-mais.is-hidden{ opacity:0; pointer-events:none; }
+
+  @media (max-width:640px){
+    .novidades-grid{ gap:8px; }
+    .novidades-grid .prod-card{ height:190px; }
+    .btn-ver-mais{ padding:8px 14px; font-size:12px; }
+  }
+
   /* ---------- Promoção ---------- */
   .promo-banner{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:linear-gradient(120deg, rgba(192,138,62,0.12), rgba(28,20,13,0.6)), var(--surface); border:1.5px solid var(--gold); border-radius:18px; padding:28px 32px; margin-bottom:40px; }
   .promo-icon{ width:50px; height:50px; border-radius:50%; background:rgba(224,143,46,0.14); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
@@ -225,7 +296,7 @@
   .testimonials{ margin-bottom:40px; }
   .testimonial-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
   .testimonial-card{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px; }
-  .t-stars{ font-size:13px; margin-bottom:10px; letter-spacing:1px; }
+  .t-stars{ font-size:13px; margin-bottom:10px; letter-spacing:1px; display:flex; gap:2px; color:var(--gold-light); }
   .testimonial-card p{ font-size:13px; color:var(--text-soft); line-height:1.6; margin-bottom:14px; font-style:italic; }
   .t-author{ font-size:12px; font-weight:700; color:var(--gold-light); }
   @media (max-width:820px){
@@ -234,6 +305,21 @@
 
   .reveal{ opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease; }
   .reveal.in-view{ opacity:1; transform:translateY(0); }
+
+  /* Botão de som — estados SVG */
+  .highlight-sound-btn{ transition:background .2s; }
+  .highlight-sound-btn:hover{ background:rgba(10,6,4,0.75); }
+  .highlight-sound-btn .sound-icon{ display:none; }
+  .highlight-sound-btn.is-muted .icon-muted{ display:block; }
+  .highlight-sound-btn:not(.is-muted) .icon-unmuted{ display:block; }
+
+  /* Bloco de texto do Combo */
+  .combo-why{ max-width:520px; margin:0 auto 40px; text-align:center; }
+  .combo-why h3{ font-size:22px; margin-bottom:10px; }
+  .combo-why p{ color:var(--text-soft); font-size:14.5px; line-height:1.65; }
+
+  /* Rodapé — alinhar ícone SVG com o texto */
+  .trust-row span{ display:inline-flex; align-items:center; gap:6px; }
 
   /* ---------- Rodapé ---------- */
   footer.store-footer{ background:var(--brown-deep); color:var(--text-soft); padding:40px 22px 30px; border-top:1.5px solid var(--gold); text-align:center; }
@@ -306,7 +392,7 @@
     <div class="hero-copy">
       <h1 class="js-hero-titulo">Tecnologia, estilo e <span class="accent">qualidade.</span></h1>
       <p class="js-hero-descricao">Os melhores produtos de tecnologia, acessórios, perfumes e muito mais, tudo em um só lugar. Na Roque Digital, você encontra o que precisa, com entrega rápida e total segurança.</p>
-      <a href="#produtos" class="btn btn-gold">🛒 Ver Produtos →</a>
+      <a href="#produtos" class="btn btn-gold"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg> Ver Produtos →</a>
       <div class="hero-dots" id="heroDots"><span></span></div>
     </div>
     <div class="hero-float-card" id="heroFloatCard">
@@ -316,153 +402,137 @@
     </div>
   </section>
 
-  <section class="collage-duo reveal" id="collageDuo"></section>
-
   <div class="feature-pill reveal">
     <div class="feature-track">
-      <div class="feature-item"><span class="fi-ic">🚚</span><div><h5>Entrega Rápida</h5><p>Para todo o país</p></div></div>
-      <div class="feature-item"><span class="fi-ic">✅</span><div><h5>Compra Segura</h5><p>Seus dados protegidos</p></div></div>
-      <div class="feature-item"><span class="fi-ic">💳</span><div><h5>Vários Métodos</h5><p>de Pagamento</p></div></div>
-      <div class="feature-item"><span class="fi-ic">🎧</span><div><h5>Suporte 24/7</h5><p>Sempre com você</p></div></div>
+      <div class="feature-item"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span><div><h5>Entrega Rápida</h5><p>Para todo o país</p></div></div>
+      <div class="feature-item"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12.5 11 15.5 16 9"></polyline></svg></span><div><h5>Compra Segura</h5><p>Seus dados protegidos</p></div></div>
+      <div class="feature-item"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"></rect><line x1="1" y1="9" x2="23" y2="9"></line></svg></span><div><h5>Vários Métodos</h5><p>de Pagamento</p></div></div>
+      <div class="feature-item"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0 1 18 0v3"></path><path d="M21 14a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"></path><path d="M3 14a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z"></path></svg></span><div><h5>Suporte 24/7</h5><p>Sempre com você</p></div></div>
       <!-- Conjunto repetido para o loop ficar contínuo, sem salto -->
-      <div class="feature-item" aria-hidden="true"><span class="fi-ic">🚚</span><div><h5>Entrega Rápida</h5><p>Para todo o país</p></div></div>
-      <div class="feature-item" aria-hidden="true"><span class="fi-ic">✅</span><div><h5>Compra Segura</h5><p>Seus dados protegidos</p></div></div>
-      <div class="feature-item" aria-hidden="true"><span class="fi-ic">💳</span><div><h5>Vários Métodos</h5><p>de Pagamento</p></div></div>
-      <div class="feature-item" aria-hidden="true"><span class="fi-ic">🎧</span><div><h5>Suporte 24/7</h5><p>Sempre com você</p></div></div>
+      <div class="feature-item" aria-hidden="true"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span><div><h5>Entrega Rápida</h5><p>Para todo o país</p></div></div>
+      <div class="feature-item" aria-hidden="true"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12.5 11 15.5 16 9"></polyline></svg></span><div><h5>Compra Segura</h5><p>Seus dados protegidos</p></div></div>
+      <div class="feature-item" aria-hidden="true"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"></rect><line x1="1" y1="9" x2="23" y2="9"></line></svg></span><div><h5>Vários Métodos</h5><p>de Pagamento</p></div></div>
+      <div class="feature-item" aria-hidden="true"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0 1 18 0v3"></path><path d="M21 14a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"></path><path d="M3 14a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z"></path></svg></span><div><h5>Suporte 24/7</h5><p>Sempre com você</p></div></div>
     </div>
   </div>
 
   <section class="reveal">
     <div class="section-head"><h2>Categorias</h2></div>
     <div class="cat-grid" id="catGrid">
-      <div class="cat-card"><div class="emoji">📱</div><div class="label">Telefones</div></div>
-      <div class="cat-card"><div class="emoji">🎧</div><div class="label">Áudio</div></div>
-      <div class="cat-card"><div class="emoji">⌚</div><div class="label">Relógios</div></div>
-      <div class="cat-card"><div class="emoji">🌸</div><div class="label">Perfumes</div></div>
-      <div class="cat-card"><div class="emoji">👕</div><div class="label">Moda</div></div>
-      <div class="cat-card"><div class="emoji">🏠</div><div class="label">Casa</div></div>
+      <a href="categoria.html?id=dispositivos" class="cat-card" style="background-image:url('../assets/cat-dispositivos.jpg')">
+        <span class="cat-card-name">Dispositivos</span>
+      </a>
+      <a href="categoria.html?id=cosmeticos" class="cat-card" style="background-image:url('../assets/cat-cosmeticos.jpg')">
+        <span class="cat-card-name">Cosméticos</span>
+      </a>
+      <a href="categoria.html?id=moda" class="cat-card" style="background-image:url('../assets/cat-moda.jpg')">
+        <span class="cat-card-name">Moda</span>
+      </a>
     </div>
   </section>
 
   <section id="produtos" class="carousel-wrap reveal">
     <div class="section-head">
-      <div><p class="section-eyebrow" id="secEyebrow-destaques">Destaques</p><h2 id="secTitle-destaques">🔥 Produtos em destaque</h2></div>
+      <div><h2 id="secTitle-destaques">Destaques</h2></div>
       <a href="secao.html?slug=destaques">Ver tudo →</a>
     </div>
     <div class="carousel-inner">
-      <button class="carousel-arrow left" onclick="scrollCarousel('destaquesTrack',-220)">‹</button>
-      <button class="carousel-arrow right" onclick="scrollCarousel('destaquesTrack',220)">›</button>
-      <div class="carousel-track" id="destaquesTrack">
-      <div class="prod-card" data-id="iphone15pro">
-        <div class="prod-img">📱<span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">iPhone 15 Pro</div><div class="prod-brand">Apple · ⭐ 4.8</div>
-          <div class="prod-price-row"><span class="prod-price">850.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-      </div>
-      <div class="prod-card" data-id="perfume-elan">
-        <div class="prod-img">🌸<span class="prod-tag">PROMOÇÃO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">Perfume Élan</div><div class="prod-brand">Lattafa · ⭐ 4.6</div>
-          <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-      </div>
-      <div class="prod-card" data-id="relogio-aurora">
-        <div class="prod-img">⌚<div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">Relógio Aurora</div><div class="prod-brand">Casio · ⭐ 4.9</div>
-          <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-      </div>
-      <div class="prod-card" data-id="airpods-pro">
-        <div class="prod-img">🎧<span class="prod-tag">MAIS VENDIDO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">AirPods Pro</div><div class="prod-brand">Apple · ⭐ 4.7</div>
-          <div class="prod-price-row"><span class="prod-price">75.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-      </div>
-      <div class="prod-card" data-id="camisa-slim">
-        <div class="prod-img">👕<div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">Camisa Slim</div><div class="prod-brand">Zara · ⭐ 4.5</div>
-          <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-      </div>
+      <button class="carousel-arrow left" onclick="moverDestaques(-1)">‹</button>
+      <button class="carousel-arrow right" onclick="moverDestaques(1)">›</button>
+      <div class="destaques-viewport" id="destaquesViewport">
+        <div class="carousel-track destaques-track" id="destaquesTrack">
+        <div class="prod-card" data-id="iphone15pro">
+          <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">iPhone 15 Pro</div><div class="prod-brand">Apple</div>
+            <div class="prod-price-row"><span class="prod-price">850.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="perfume-elan">
+          <div class="prod-img"><span class="prod-tag">PROMOÇÃO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">Perfume Élan</div><div class="prod-brand">Lattafa</div>
+            <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="relogio-aurora">
+          <div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">Relógio Aurora</div><div class="prod-brand">Casio</div>
+            <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="airpods-pro">
+          <div class="prod-img"><span class="prod-tag">MAIS VENDIDO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">AirPods Pro</div><div class="prod-brand">Apple</div>
+            <div class="prod-price-row"><span class="prod-price">75.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="camisa-slim">
+          <div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">Camisa Slim</div><div class="prod-brand">Zara</div>
+            <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        </div>
       </div>
     </div>
     <div class="carousel-dots" id="destaquesDots"></div>
   </section>
 
-  <section class="carousel-wrap reveal">
-    <div class="section-head">
-      <div><p class="section-eyebrow" id="secEyebrow-vendidos">Populares</p><h2 id="secTitle-vendidos">🏆 Mais vendidos</h2></div>
-      <a href="secao.html?slug=vendidos">Ver tudo →</a>
-    </div>
-    <div class="carousel-inner">
-      <button class="carousel-arrow left" onclick="scrollCarousel('vendidosTrack',-220)">‹</button>
-      <button class="carousel-arrow right" onclick="scrollCarousel('vendidosTrack',220)">›</button>
-      <div class="carousel-track" id="vendidosTrack">
-        <div class="prod-card" data-id="airpods-pro">
-          <div class="prod-img">🎧<span class="prod-tag">MAIS VENDIDO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">AirPods Pro</div><div class="prod-brand">Apple · ⭐ 4.7</div>
-            <div class="prod-price-row"><span class="prod-price">75.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-        <div class="prod-card" data-id="iphone15pro">
-          <div class="prod-img">📱<div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">iPhone 15 Pro</div><div class="prod-brand">Apple · ⭐ 4.8</div>
-            <div class="prod-price-row"><span class="prod-price">850.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-        <div class="prod-card" data-id="relogio-aurora">
-          <div class="prod-img">⌚<div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">Relógio Aurora</div><div class="prod-brand">Casio · ⭐ 4.9</div>
-            <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-        <div class="prod-card" data-id="perfume-elan">
-          <div class="prod-img">🌸<div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">Perfume Élan</div><div class="prod-brand">Lattafa · ⭐ 4.6</div>
-            <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
+  <section class="novidades-wrap reveal" id="novidadesSection">
+    <h2 class="novidades-title" id="secTitle-novidades">Novidades</h2>
+    <button type="button" class="btn-outline btn-ver-mais" id="novidadesVerMais">Ver mais</button>
+    <div class="novidades-grid" id="novidadesTrack">
+      <div class="prod-card" data-id="camisa-slim">
+        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Camisa Slim</div><div class="prod-brand">Zara · ⭐ 4.5</div>
+          <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+      </div>
+      <div class="prod-card" data-id="perfume-elan">
+        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Perfume Élan</div><div class="prod-brand">Lattafa · ⭐ 4.6</div>
+          <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+      </div>
+      <div class="prod-card" data-id="iphone15pro">
+        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">iPhone 15 Pro</div><div class="prod-brand">Apple · ⭐ 4.8</div>
+          <div class="prod-price-row"><span class="prod-price">850.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+      </div>
+      <div class="prod-card" data-id="relogio-aurora">
+        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Relógio Aurora</div><div class="prod-brand">Casio · ⭐ 4.9</div>
+          <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+      </div>
+      <div class="prod-card" data-id="airpods-pro">
+        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">AirPods Pro</div><div class="prod-brand">Apple · ⭐ 4.7</div>
+          <div class="prod-price-row"><span class="prod-price">75.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+      </div>
+      <div class="prod-card" data-id="perfume-elan-2">
+        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Perfume Noir</div><div class="prod-brand">Lattafa · ⭐ 4.4</div>
+          <div class="prod-price-row"><span class="prod-price">32.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
       </div>
     </div>
-    <div class="carousel-dots" id="vendidosDots"></div>
-  </section>
-
-  <section class="carousel-wrap reveal">
-    <div class="section-head">
-      <div><p class="section-eyebrow" id="secEyebrow-novidades">Acabaram de chegar</p><h2 id="secTitle-novidades">✨ Novidades</h2></div>
-      <a href="secao.html?slug=novidades">Ver tudo →</a>
-    </div>
-    <div class="carousel-inner">
-      <button class="carousel-arrow left" onclick="scrollCarousel('novidadesTrack',-220)">‹</button>
-      <button class="carousel-arrow right" onclick="scrollCarousel('novidadesTrack',220)">›</button>
-      <div class="carousel-track" id="novidadesTrack">
-        <div class="prod-card" data-id="camisa-slim">
-          <div class="prod-img">👕<span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">Camisa Slim</div><div class="prod-brand">Zara · ⭐ 4.5</div>
-            <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-        <div class="prod-card" data-id="perfume-elan">
-          <div class="prod-img">🌸<span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">Perfume Élan</div><div class="prod-brand">Lattafa · ⭐ 4.6</div>
-            <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-        <div class="prod-card" data-id="iphone15pro">
-          <div class="prod-img">📱<span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">iPhone 15 Pro</div><div class="prod-brand">Apple · ⭐ 4.8</div>
-            <div class="prod-price-row"><span class="prod-price">850.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-      </div>
-    </div>
-    <div class="carousel-dots" id="novidadesDots"></div>
   </section>
 
   <section class="testimonials reveal">
-    <div class="section-head"><div><p class="section-eyebrow">Depoimentos</p><h2>⭐ O que dizem os nossos clientes</h2></div></div>
+    <div class="section-head"><h2>Depoimentos</h2></div>
     <div class="testimonial-grid" id="testimonialGrid">
       <div class="testimonial-card">
-        <div class="t-stars">⭐⭐⭐⭐⭐</div>
-        <p>"Comprei um perfume e chegou muito bem embalado, dentro do prazo. Vou voltar a comprar com certeza."</p>
+        <div class="t-stars" aria-label="5 estrelas">
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+        </div>
+        <p>"Comprei um perfume..."</p>
         <div class="t-author">— Beatriz S., Luanda</div>
       </div>
       <div class="testimonial-card">
-        <div class="t-stars">⭐⭐⭐⭐⭐</div>
-        <p>"Atendimento pelo WhatsApp foi rápido e simpático. O telefone que comprei é original, sem dúvida."</p>
-        <div class="t-author">— Nelson M., Talatona</div>
-      </div>
-      <div class="testimonial-card">
-        <div class="t-stars">⭐⭐⭐⭐⭐</div>
-        <p>"Preços justos e entrega mais rápida do que esperava. Recomendo a todos os meus amigos."</p>
-        <div class="t-author">— Cátia F., Viana</div>
+        <div class="t-stars" aria-label="5 estrelas">
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+        </div>
+        <p>"Entrega rápida e produto..."</p>
+        <div class="t-author">— João M., Luanda</div>
       </div>
     </div>
   </section>
@@ -470,7 +540,10 @@
   <section class="highlight-section reveal">
     <div class="highlight-video-box">
       <video id="highlightVideo" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" autoplay loop muted playsinline></video>
-      <button class="highlight-sound-btn" id="highlightSoundBtn" onclick="alternarSomDestaque()" aria-label="Ativar som">🔇</button>
+      <button class="highlight-sound-btn is-muted" id="highlightSoundBtn" onclick="alternarSomDestaque()" aria-label="Ativar som">
+        <svg class="sound-icon icon-muted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+        <svg class="sound-icon icon-unmuted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.2 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.2a9.5 9.5 0 0 1 0 13.6"></path></svg>
+      </button>
     </div>
     <div class="highlight-info">
       <p class="section-eyebrow" style="margin-bottom:2px;">Destaque</p>
@@ -479,14 +552,20 @@
       <div class="price js-destaque-preco">1 450 000 Kz</div>
     </div>
   </section>
+
+  <section class="collage-duo reveal" id="collageDuo"></section>
+  <div class="combo-why reveal">
+    <h3>Porquê este combo?</h3>
+    <p>Selecionámos estes dois produtos porque se complementam na perfeição, tanto no estilo como na utilidade do dia a dia. Juntos, entregam mais valor e uma experiência mais completa.</p>
+  </div>
 </main>
 
 <footer class="store-footer">
   <div class="trust-row">
-    <span>🔒 Compra segura</span>
-    <span>🚚 Entrega disponível</span>
-    <span>💬 Atendimento pelo WhatsApp</span>
-    <span>↩️ Política de troca</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Compra segura</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg> Entrega disponível</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Atendimento pelo WhatsApp</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M4 9h11a5 5 0 0 1 5 5v1"></path></svg> Política de troca</span>
   </div>
   <div class="footer-links">
     <a href="sobre.html">Sobre nós</a>
@@ -559,7 +638,7 @@
 
   let supabase = null;
   try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); carregarProdutos(); RD.applySiteSettings(supabase); RD.loadHomeCategories(supabase); RD.loadTestimonials(supabase); atualizarLinkConta(); }
-  catch(e){ console.log("Supabase não ligado — a usar produtos de exemplo."); }
+  catch(e){ console.log("Supabase não ligado — a usar produtos de exemplo."); configurarDestaquesInfinito(); }
 
   async function atualizarLinkConta(){
     const link = document.getElementById('headerAccountLink');
@@ -631,12 +710,14 @@
         renderDots('destaquesTrack','destaquesDots', data.length);
       }
     }
+    configurarDestaquesInfinito();
 
-    // "Mais vendidos" e "Novidades" reaproveitam a mesma tabela de produtos.
-    // Se ainda não tiveres a coluna "vendas", cai automaticamente para a
-    // data de criação, para nunca ficar vazio.
-    carregarCarrossel('vendidos', 'vendidosTrack', 'vendidosDots', 'vendas', false);
-    carregarCarrossel('novidades', 'novidadesTrack', 'novidadesDots', 'created_at', false, 10, 19);
+    // "Novidades" reaproveita a mesma tabela de produtos.
+    // range(10,33) = até 24 produtos, o suficiente para as 8 fileiras máximas da grade.
+    // NOTA: se a tabela tiver menos de 34 produtos no total, o Supabase devolve só os
+    // que existirem — a grade e o botão "Ver mais" adaptam-se ao total real (ver
+    // inicializarNovidadesGrid), não é preciso teres sempre 24 produtos disponíveis.
+    carregarCarrossel('novidades', 'novidadesTrack', 'novidadesDots', 'created_at', false, 10, 33, 24);
 
     carregarDuoDestaque();
   }
@@ -669,15 +750,17 @@
       </a>`;
   }
 
-  async function carregarCarrossel(slug, trackId, dotsId, ordenarPor, ascendente, deInicio, ateFim){
+  async function carregarCarrossel(slug, trackId, dotsId, ordenarPor, ascendente, deInicio, ateFim, curadoLimite){
     const track = document.getElementById(trackId);
     if(!track) return;
+    const ehNovidades = slug === 'novidades';
 
-    const curado = await RD.getCuratedSectionProducts(supabase, slug, 10);
+    const curado = await RD.getCuratedSectionProducts(supabase, slug, curadoLimite || 10);
     if(curado){
       registarProdutos(curado);
       track.innerHTML = curado.map(montarCardProduto).join('');
       renderDots(trackId, dotsId, curado.length);
+      if(ehNovidades) inicializarNovidadesGrid();
       return;
     }
 
@@ -685,13 +768,13 @@
     query = (deInicio !== undefined) ? query.range(deInicio, ateFim) : query.range(0,9);
     let { data, error } = await query;
     if(error){
-      // A coluna pedida (ex: "vendas") pode não existir ainda — usa a data como reserva.
       ({ data, error } = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false }).range(0,9));
     }
     if(error || !data || data.length === 0) return;
     registarProdutos(data);
     track.innerHTML = data.map(montarCardProduto).join('');
     renderDots(trackId, dotsId, data.length);
+    if(ehNovidades) inicializarNovidadesGrid();
   }
 
   function renderDots(trackId, dotsId, count){
@@ -736,9 +819,107 @@
     const btn = document.getElementById('highlightSoundBtn');
     if(!v) return;
     v.muted = !v.muted;
-    btn.textContent = v.muted ? '🔇' : '🔊';
+    btn.classList.toggle('is-muted', v.muted);
     btn.setAttribute('aria-label', v.muted ? 'Ativar som' : 'Silenciar vídeo');
   }
+
+  // ---------- Destaques: scroll infinito nos dois sentidos + swipe ----------
+  // Técnica: clona todos os produtos uma vez antes e uma vez depois da
+  // faixa real (fica [clones][reais][clones]). O scroll acontece sempre
+  // no #destaquesViewport; quando o cartão centrado é um clone de uma das
+  // pontas, saltamos sem animação para o cartão real equivalente do outro
+  // lado — o suficiente para dar sensação de ciclo sem fim.
+  // O swipe/touch no mobile já funciona nativamente, porque o próprio
+  // navegador trata o overflow-x:auto do viewport como uma área arrastável.
+  function configurarDestaquesInfinito(){
+    const viewport = document.getElementById('destaquesViewport');
+    const track = document.getElementById('destaquesTrack');
+    if(!viewport || !track) return;
+
+    // Limpa clones de uma configuração anterior (ex: produtos recarregados).
+    track.querySelectorAll('[data-rd-clone]').forEach(el => el.remove());
+
+    const originais = Array.from(track.children);
+    track.dataset.rdTotal = String(originais.length);
+    if(originais.length < 2) return; // poucos produtos — não vale a pena "ciclar"
+
+    originais.slice().reverse().forEach(card=>{
+      const antes = card.cloneNode(true);
+      antes.setAttribute('data-rd-clone', '1');
+      track.insertBefore(antes, track.firstChild);
+    });
+    originais.forEach(card=>{
+      const depois = card.cloneNode(true);
+      depois.setAttribute('data-rd-clone', '1');
+      track.appendChild(depois);
+    });
+
+    // O 1º produto real ficou na posição [originais.length] depois de
+    // inserirmos o bloco de clones "antes". Começa já centrado nele.
+    requestAnimationFrame(()=>{
+      centrarCartao(track.children[originais.length], viewport, false);
+    });
+  }
+
+  // Centra um cartão dentro do viewport visível, com ou sem animação.
+  function centrarCartao(card, viewport, suave){
+    if(!card || !viewport) return;
+    const alvo = card.offsetLeft - (viewport.clientWidth - card.offsetWidth) / 2;
+    viewport.scrollTo({ left: alvo, behavior: suave ? 'smooth' : 'auto' });
+  }
+
+  // Descobre o cartão mais próximo do centro do viewport neste momento.
+  function cartaoCentral(track, viewport){
+    const centro = viewport.scrollLeft + viewport.clientWidth / 2;
+    let escolhido = null, menorDist = Infinity, indice = -1;
+    Array.from(track.children).forEach((card, i)=>{
+      const centroCard = card.offsetLeft + card.offsetWidth / 2;
+      const dist = Math.abs(centroCard - centro);
+      if(dist < menorDist){ menorDist = dist; escolhido = card; indice = i; }
+    });
+    return { card: escolhido, indice };
+  }
+
+  // Usado pelas setas ‹ › — avança/recua exatamente um cartão a partir do
+  // que está atualmente centrado, com a mesma lógica de centragem suave
+  // que o swipe acaba por produzir sozinho.
+  function moverDestaques(direcao){
+    const viewport = document.getElementById('destaquesViewport');
+    const track = document.getElementById('destaquesTrack');
+    if(!viewport || !track) return;
+    const { indice } = cartaoCentral(track, viewport);
+    const alvo = track.children[indice + direcao];
+    if(alvo) centrarCartao(alvo, viewport, true);
+    tocarSomDeslize(direcao);
+  }
+
+  // Corre depois de cada scroll (setas ou swipe) assentar: se o cartão
+  // centrado for um clone de uma ponta, salta sem animação para o cartão
+  // real equivalente do lado oposto, fechando o ciclo sem salto visível.
+  function ajustarLoopDestaques(){
+    const viewport = document.getElementById('destaquesViewport');
+    const track = document.getElementById('destaquesTrack');
+    if(!viewport || !track) return;
+    const totalReal = parseInt(track.dataset.rdTotal || '0', 10);
+    if(!totalReal) return;
+    const { indice } = cartaoCentral(track, viewport);
+    if(indice < totalReal){
+      centrarCartao(track.children[indice + totalReal], viewport, false);
+    } else if(indice >= totalReal * 2){
+      centrarCartao(track.children[indice - totalReal], viewport, false);
+    }
+  }
+
+  (function(){
+    const viewport = document.getElementById('destaquesViewport');
+    if(!viewport) return;
+    let temporizador = null;
+    const aoParar = () => { clearTimeout(temporizador); temporizador = setTimeout(ajustarLoopDestaques, 90); };
+    // 'scrollend' (Chrome/Firefox recentes) dispara mesmo após swipe/inércia;
+    // no Safari ainda não existe, por isso há sempre o debounce por 'scroll'.
+    viewport.addEventListener('scrollend', ajustarLoopDestaques);
+    viewport.addEventListener('scroll', aoParar);
+  })();
 
   // Efeito de "superfície curva" no carrossel: os cartões mais perto do
   // centro ficam maiores e de frente; os que se afastam para os lados
@@ -770,6 +951,79 @@
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
+  })();
+
+  // ---------- Novidades: grade expansível (Fase 2 — comportamento) ----------
+  const NOVIDADES_COLS = 3;
+  const NOVIDADES_FILEIRAS_INICIAIS = 2;   // 2 fileiras × 3 = 6 produtos visíveis de início
+  const NOVIDADES_FILEIRAS_POR_CLIQUE = 2; // cada "Ver mais" acrescenta +2 fileiras (+6 produtos)
+  const NOVIDADES_FILEIRAS_MAX = 8;        // máximo de 8 fileiras (24 produtos)
+  let novidadesVisiveis = NOVIDADES_FILEIRAS_INICIAIS * NOVIDADES_COLS;
+  let novidadesEscondidaPorDepoimentos = false;
+
+  // Corre sempre que a grade é (re)carregada com dados novos — repõe o estado
+  // inicial (6 visíveis) e ajusta o botão "Ver mais" ao total de produtos reais.
+  function inicializarNovidadesGrid(){
+    const grid = document.getElementById('novidadesTrack');
+    if(!grid) return;
+    novidadesVisiveis = NOVIDADES_FILEIRAS_INICIAIS * NOVIDADES_COLS;
+    const cards = Array.from(grid.querySelectorAll('.prod-card'));
+    cards.forEach((card, i)=>{
+      card.classList.remove('novidade-enter', 'novidade-enter-active');
+      card.classList.toggle('novidade-hidden', i >= novidadesVisiveis);
+    });
+    atualizarBotaoNovidades(cards.length);
+  }
+
+  function atualizarBotaoNovidades(totalCards){
+    const btn = document.getElementById('novidadesVerMais');
+    if(!btn) return;
+    const maxVisiveis = NOVIDADES_FILEIRAS_MAX * NOVIDADES_COLS;
+    const haMaisParaMostrar = novidadesVisiveis < Math.min(totalCards, maxVisiveis);
+    // Some (não só desativa) quando atinge o máximo de fileiras ou já não há mais produtos.
+    btn.style.display = haMaisParaMostrar ? '' : 'none';
+    if(haMaisParaMostrar && !novidadesEscondidaPorDepoimentos) btn.classList.remove('is-hidden');
+  }
+
+  function expandirNovidades(){
+    const grid = document.getElementById('novidadesTrack');
+    if(!grid) return;
+    const cards = Array.from(grid.querySelectorAll('.prod-card'));
+    const maxVisiveis = NOVIDADES_FILEIRAS_MAX * NOVIDADES_COLS;
+    const novoTotalVisivel = Math.min(
+      novidadesVisiveis + NOVIDADES_FILEIRAS_POR_CLIQUE * NOVIDADES_COLS,
+      maxVisiveis,
+      cards.length
+    );
+    const paraRevelar = cards.slice(novidadesVisiveis, novoTotalVisivel);
+    paraRevelar.forEach((card, i)=>{
+      card.classList.remove('novidade-hidden');
+      card.classList.add('novidade-enter');
+      // Entrada suave e escalonada, produto a produto — não tudo de repente.
+      requestAnimationFrame(()=>{
+        setTimeout(()=> card.classList.add('novidade-enter-active'), i * 70);
+      });
+    });
+    novidadesVisiveis = novoTotalVisivel;
+    atualizarBotaoNovidades(cards.length);
+  }
+
+  document.getElementById('novidadesVerMais')?.addEventListener('click', expandirNovidades);
+
+  // O botão desaparece assim que a secção de Depoimentos entra na viewport —
+  // mesmo que ainda haja mais fileiras por carregar — e volta a aparecer se o
+  // utilizador subir de novo (desde que ainda haja mais produtos para mostrar).
+  (function(){
+    const testemunhos = document.querySelector('.testimonials');
+    const btnVerMais = document.getElementById('novidadesVerMais');
+    if(!testemunhos || !btnVerMais) return;
+    const depoimentosObserver = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        novidadesEscondidaPorDepoimentos = entry.isIntersecting;
+        btnVerMais.classList.toggle('is-hidden', entry.isIntersecting);
+      });
+    }, { threshold: 0 });
+    depoimentosObserver.observe(testemunhos);
   })();
 
   async function toggleFav(el){
@@ -828,6 +1082,9 @@
         if(fav) fav.textContent = '❤️';
       }
     });
+    // Estado inicial da grade de Novidades com os 6 cartões estáticos de reserva,
+    // antes dos dados reais chegarem (ou caso a query falhe).
+    inicializarNovidadesGrid();
   });
 
   // Pesquisa inteligente: mostra resultados em tempo real; se não houver

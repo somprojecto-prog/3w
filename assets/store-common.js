@@ -13,6 +13,9 @@ const DEMO_PRODUCTS = [
   { id:'camisa-slim',    name:'Camisa Slim',     brand:'Zara',     price:18000,  tag:null,           emoji:'👕', category:'Moda',      rating:4.5 },
 ];
 
+// Placeholder neutro para produtos sem imagem (usado em productCardHTML)
+const IMG_PLACEHOLDER_SVG = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:.45;"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>`;
+
 const RD = {
   CART_KEY:'rd_cart',
   FAV_KEY:'rd_favs',
@@ -232,7 +235,7 @@ const RD = {
     return `
       <div class="prod-card" data-id="${p.id}">
         <div class="prod-img">
-          ${this.prodImgMarkup(p.image_url, p.image_url_hover, '📦')}
+          ${this.prodImgMarkup(p.image_url, p.image_url_hover, IMG_PLACEHOLDER_SVG)}
           ${p.tag ? `<span class="prod-tag">${p.tag}</span>` : ''}
           <div class="prod-fav" onclick="toggleFav(this)">${this.isFavorite(p.id) ? '❤️' : '♡'}</div>
         </div>
