@@ -190,7 +190,7 @@
   .carousel-inner{ position:relative; }
   .carousel-track{ display:flex; gap:14px; overflow-x:auto; scroll-behavior:smooth; scroll-snap-type:x proximity; padding:14px 6px 20px; -ms-overflow-style:none; scrollbar-width:none; }
   .carousel-track::-webkit-scrollbar{ display:none; }
-  .carousel-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:34px; height:34px; border-radius:50%; background:rgba(20,12,7,0.55); backdrop-filter:blur(2px); border:none; color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; }
+  .carousel-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:34px; height:34px; border-radius:50%; background:rgba(20,12,7,0.55); backdrop-filter:blur(2px); border:none; outline:none; color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; }
   .carousel-arrow.left{ left:10px; } .carousel-arrow.right{ right:10px; }
   .carousel-dots{ display:flex; justify-content:center; gap:5px; margin-top:10px; }
   .carousel-dots .dot{ width:6px; height:6px; border-radius:50%; background:var(--line); }
@@ -216,21 +216,19 @@
   .prod-add:hover{ background:var(--gold-light); transform:scale(1.08); }
   .empty-state{ padding:30px 10px; text-align:center; color:var(--text-soft); font-size:13px; }
 
-  /* ---------- Destaques: carrossel côncavo ("parede curva") ---------- */
+  /* ---------- Destaques / Novidades: carrossel de cartões ---------- */
   .destaques-viewport{
-    overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; scroll-snap-type:x mandatory;
+    overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; scroll-snap-type:x proximity;
     -ms-overflow-style:none; scrollbar-width:none;
-    -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
-            mask-image:linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
   }
   .destaques-viewport::-webkit-scrollbar{ display:none; }
-  .destaques-track{ display:flex; gap:12px; padding:14px 20% 20px; perspective:1300px; overflow:visible; scroll-snap-type:none; }
-  .destaques-track .prod-card{ flex:0 0 60%; width:auto; height:230px; scroll-snap-align:center; }
+  .destaques-track{ display:flex; gap:12px; padding:14px 6px 20px; overflow:visible; }
+  .destaques-track .prod-card{ flex:0 0 auto; width:190px; height:250px; scroll-snap-align:center; }
   @media (min-width:900px){
-    .destaques-track .prod-card{ height:270px; }
+    .destaques-track .prod-card{ width:210px; height:270px; }
   }
 
-  /* ---------- Novidades: agora usa o mesmo carrossel côncavo dos Destaques ---------- */
+  /* ---------- Novidades: usa o mesmo carrossel dos Destaques ---------- */
 
   /* ---------- Promoção ---------- */
   .promo-banner{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:linear-gradient(120deg, rgba(192,138,62,0.12), rgba(28,20,13,0.6)), var(--surface); border:1.5px solid var(--gold); border-radius:18px; padding:28px 32px; margin-bottom:40px; }
@@ -900,38 +898,6 @@
   }
   ativarLoopInfinito('destaquesViewport','destaquesTrack');
   ativarLoopInfinito('novidadesViewport','novidadesTrack');
-
-  // Efeito de "superfície curva" no carrossel: os cartões mais perto do
-  // centro ficam maiores e de frente; os que se afastam para os lados
-  // encolhem e giram em perspetiva, como numa parede curva. Recalcula-se
-  // em contínuo para acompanhar suavemente o scroll ao clicar nas setas.
-  (function(){
-    const MAX_SCALE = 1.08, MIN_SCALE = 0.82, MAX_TILT_DEG = 14;
-    function aplicarCurva(track){
-      const rect = track.getBoundingClientRect();
-      if(!rect.width) return;
-      const centerX = rect.left + rect.width / 2;
-      const halfWidth = rect.width / 2;
-      track.querySelectorAll('.prod-card').forEach(card=>{
-        const cr = card.getBoundingClientRect();
-        const cardCenter = cr.left + cr.width / 2;
-        const dx = cardCenter - centerX;
-        const normalized = Math.min(Math.abs(dx) / halfWidth, 1);
-        const scale = MAX_SCALE - normalized * (MAX_SCALE - MIN_SCALE);
-        const tilt = (dx / halfWidth) * MAX_TILT_DEG * -1;
-        const opacity = 1 - normalized * 0.4;
-        const z = Math.round((1 - normalized) * 20);
-        card.style.transform = `rotateY(${tilt}deg) scale(${scale})`;
-        card.style.opacity = String(opacity);
-        card.style.zIndex = String(z);
-      });
-    }
-    function tick(){
-      document.querySelectorAll('.carousel-track').forEach(aplicarCurva);
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  })();
 
   async function toggleFav(el){
     const card = el.closest('.prod-card');
