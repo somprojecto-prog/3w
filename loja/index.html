@@ -57,7 +57,7 @@
   .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 26px; border-radius:10px; font-weight:700; font-size:14.5px; transition:.2s; }
   .btn-gold{ background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:#1a1204; border:1.5px solid var(--gold); box-shadow:0 10px 24px -8px rgba(245,166,35,0.5); }
   .btn-gold:hover{ filter:brightness(1.06); transform:translateY(-1px); }
-  .btn-outline{ background:transparent; border:1.5px solid var(--gold); color:var(--gold-light); }
+  .btn-outline{ background:#000000; border:none; color:var(--gold-light); }
   .btn-outline:hover{ background:var(--brown-light); color:var(--text); }
 
   /* ---------- Ecrã de carregamento ---------- */
@@ -140,7 +140,7 @@
   }
 
   /* ---------- Barra de vantagens (gira automaticamente) ---------- */
-  .feature-pill{ position:relative; overflow:hidden; background:var(--surface); border:1.5px solid var(--gold); border-radius:999px; margin-bottom:36px; padding:22px 0; }
+  .feature-pill{ position:relative; overflow:hidden; background:#000000; border:none; border-radius:999px; margin-bottom:36px; padding:22px 0; }
   .feature-pill:hover .feature-track{ animation-play-state:paused; }
   .feature-track{ display:flex; align-items:center; gap:52px; width:max-content; animation:featureMarquee 18s linear infinite; }
   @keyframes featureMarquee{
@@ -166,8 +166,8 @@
 
   /* ---------- Categorias em grelha ---------- */
   .cat-grid{ display:grid; grid-template-columns:repeat(6, 1fr); gap:13px; margin-bottom:40px; }
-  .cat-card{ background:var(--surface); border:1.5px solid var(--gold); border-radius:16px; padding:20px 8px; text-align:center; transition:.2s; }
-  .cat-card:hover{ border-color:var(--gold); transform:translateY(-3px); box-shadow:var(--shadow); }
+  .cat-card{ background:#000000; border:none; border-radius:16px; padding:20px 8px; text-align:center; transition:.2s; }
+  .cat-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
   .cat-card .emoji{ font-size:25px; margin-bottom:8px; }
   .cat-card .cat-thumb{ width:44px; height:44px; border-radius:12px; object-fit:cover; margin:0 auto 8px; display:block; }
   .cat-card .label{ font-size:12px; font-weight:700; color:var(--text-soft); }
