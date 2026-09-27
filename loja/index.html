@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <title>Roque Digital — Loja Online em Angola | Tecnologia, Moda e Ofertas</title>
 <meta name="description" content="Compra tecnologia, moda e ofertas com entrega rápida em Luanda e arredores. Pagamento por Multicaixa Express ou transferência bancária.">
 <link rel="icon" type="image/png" href="../assets/logo-small.png">
@@ -39,13 +40,14 @@
     --shadow:0 14px 34px -14px rgba(0,0,0,0.6);
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  html{ background:#000000; }
+  html{ background:#000000; color-scheme:dark; min-height:100%; }
   body{
     font-family:'Inter',sans-serif;
     background:var(--bg);
     color:var(--text);
     -webkit-font-smoothing:antialiased;
     padding-bottom:calc(70px + env(safe-area-inset-bottom));
+    min-height:100%;
   }
   h1,h2,h3,h4{ font-family:'Fraunces',serif; color:var(--text); letter-spacing:-0.01em; font-weight:600; }
   img{max-width:100%; display:block;}
