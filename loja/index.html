@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#2A1B10">
+<meta name="theme-color" content="#141414">
 <meta name="color-scheme" content="dark">
 <title>Roque Digital — Loja Online em Angola | Tecnologia, Moda e Ofertas</title>
 <meta name="description" content="Compra tecnologia, moda e ofertas com entrega rápida em Luanda e arredores. Pagamento por Multicaixa Express ou transferência bancária.">
@@ -25,17 +25,17 @@
      ROQUE DIGITAL — Tema Castanho + Preto (Loja do Cliente)
   ========================================================== */
   :root{
-    --bg:#000000;
-    --bg-2:#050505;
-    --surface:#1F150D;
-    --brown:#2A1B10;
-    --brown-light:#3A2717;
-    --brown-deep:#000000;
+    --bg:#141414;
+    --bg-2:#1B1B1B;
+    --surface:#222222;
+    --brown:#2A2A2A;
+    --brown-light:#3A3A3A;
+    --brown-deep:#0D0D0D;
     --gold:#FF7A29;
     --gold-light:#FFA45C;
-    --text:#F7EFE7;
-    --text-soft:#B8A692;
-    --line:#2E2015;
+    --text:#F2F0EE;
+    --text-soft:#A8A6A3;
+    --line:#333333;
     --radius:14px;
     --shadow:0 14px 34px -14px rgba(0,0,0,0.6);
   }
@@ -55,7 +55,7 @@
   button{font-family:inherit; cursor:pointer; border:none;}
 
   .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 26px; border-radius:10px; font-weight:700; font-size:14.5px; transition:.2s; }
-  .btn-gold{ background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:#1a1204; border:1.5px solid var(--gold); box-shadow:0 10px 24px -8px rgba(245,166,35,0.5); }
+  .btn-gold{ background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:#141414; border:1.5px solid var(--gold); box-shadow:0 10px 24px -8px rgba(245,166,35,0.5); }
   .btn-gold:hover{ filter:brightness(1.06); transform:translateY(-1px); }
   .btn-outline{ background:#000000; border:none; color:var(--gold-light); }
   .btn-outline:hover{ background:var(--brown-light); color:var(--text); }
@@ -87,7 +87,7 @@
   .brand-text{ min-width:0; }
   .brand-name{ font-family:'Fraunces',serif; font-weight:700; font-size:20px; color:var(--text); line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .brand-tag{ font-family:'Inter',sans-serif; font-weight:700; font-size:11px; letter-spacing:0.12em; color:var(--gold); margin-top:2px; text-transform:uppercase; }
-  .header-user{ min-width:42px; height:40px; padding:0 16px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:6px; color:#1a1204; background:var(--gold); font-size:13.5px; font-weight:700; flex-shrink:0; transition:.2s; border:none; box-shadow:0 4px 14px -4px rgba(255,122,41,0.55); }
+  .header-user{ min-width:42px; height:40px; padding:0 16px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:6px; color:#141414; background:var(--gold); font-size:13.5px; font-weight:700; flex-shrink:0; transition:.2s; border:none; box-shadow:0 4px 14px -4px rgba(255,122,41,0.55); }
   .header-user:hover{ filter:brightness(1.07); transform:translateY(-1px); }
   .header-user.is-logged-in{ width:40px; height:40px; padding:0; border-radius:50%; font-size:18px; }
 
@@ -98,7 +98,7 @@
   .hero-bg{ position:absolute; inset:0; z-index:0; }
   .hero-bg img{ width:100%; height:100%; object-fit:cover; position:absolute; inset:0; opacity:0; transition:opacity 1s ease; }
   .hero-bg img.active{ opacity:1; }
-  .hero::before{ content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(100deg, rgba(10,6,4,0.96) 0%, rgba(10,6,4,0.82) 32%, rgba(10,6,4,0.25) 62%, rgba(10,6,4,0.15) 100%); }
+  .hero::before{ content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(100deg, rgba(10,10,10,0.96) 0%, rgba(10,10,10,0.82) 32%, rgba(10,10,10,0.25) 62%, rgba(10,10,10,0.15) 100%); }
   .hero-copy{ position:relative; z-index:2; padding:44px 40px 34px; max-width:620px; }
   .hero-badge{ display:inline-flex; align-items:center; gap:8px; padding:7px 16px; border-radius:999px; border:1.5px solid var(--gold); color:var(--gold-light); font-weight:800; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:18px; background:rgba(245,166,35,0.08); }
   .hero-eyebrow{ color:var(--gold-light); font-weight:700; font-size:12.5px; letter-spacing:0.14em; margin-bottom:16px; text-transform:uppercase; display:flex; align-items:center; gap:10px; }
@@ -129,10 +129,10 @@
   .collage-duo .collage-card img{ width:100%; height:100%; object-fit:cover; display:block; }
   .collage-duo .collage-back{ top:0; right:0; width:78%; height:74%; }
   .collage-duo .collage-front{ bottom:0; left:0; width:58%; height:56%; z-index:2; border:3px solid var(--bg); }
-  .collage-tag{ position:absolute; top:10px; left:10px; background:rgba(10,6,4,0.75); color:var(--gold-light); border:1px solid var(--gold); font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:4px 10px; border-radius:999px; z-index:2; }
+  .collage-tag{ position:absolute; top:10px; left:10px; background:rgba(10,10,10,0.75); color:var(--gold-light); border:1px solid var(--gold); font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:4px 10px; border-radius:999px; z-index:2; }
   .collage-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; cursor:pointer; z-index:2; }
-  .collage-add{ position:absolute; bottom:9px; right:9px; width:30px; height:30px; border-radius:50%; background:var(--gold); color:#1a1204; font-size:16px; font-weight:800; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2; box-shadow:0 6px 14px -4px rgba(0,0,0,0.5); }
-  .collage-info{ position:absolute; inset:auto 0 0 0; padding:20px 12px 10px; background:linear-gradient(to top, rgba(10,6,4,0.85), transparent); color:#fff; }
+  .collage-add{ position:absolute; bottom:9px; right:9px; width:30px; height:30px; border-radius:50%; background:var(--gold); color:#141414; font-size:16px; font-weight:800; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2; box-shadow:0 6px 14px -4px rgba(0,0,0,0.5); }
+  .collage-info{ position:absolute; inset:auto 0 0 0; padding:20px 12px 10px; background:linear-gradient(to top, rgba(10,10,10,0.85), transparent); color:#fff; }
   .collage-info .name{ font-weight:700; font-size:13px; }
   .collage-info .price{ font-size:12.5px; color:var(--gold-light); font-weight:700; }
   @media (max-width:420px){
@@ -178,7 +178,7 @@
   }
   .cat-grid .cat-card[style*="background-image"]::after{
     content:''; position:absolute; inset:0;
-    background:linear-gradient(to top, rgba(10,6,4,0.85), transparent 60%);
+    background:linear-gradient(to top, rgba(10,10,10,0.85), transparent 60%);
   }
   .cat-grid .cat-card-name{
     position:absolute; left:0; right:0; bottom:10px; z-index:1;
@@ -188,7 +188,7 @@
   /* ---------- Carrossel de produtos ---------- */
   .carousel-wrap{ position:relative; margin-bottom:40px; }
   .carousel-inner{ position:relative; }
-  .carousel-track{ display:flex; gap:14px; overflow-x:auto; scroll-behavior:smooth; scroll-snap-type:x proximity; padding:14px 6px 20px; -ms-overflow-style:none; scrollbar-width:none; perspective:1300px; }
+  .carousel-track{ display:flex; gap:14px; overflow-x:auto; scroll-behavior:smooth; scroll-snap-type:x proximity; padding:14px 6px 20px; -ms-overflow-style:none; scrollbar-width:none; }
   .carousel-track::-webkit-scrollbar{ display:none; }
   .carousel-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:34px; height:34px; border-radius:50%; background:rgba(20,12,7,0.55); backdrop-filter:blur(2px); border:none; color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; }
   .carousel-arrow.left{ left:10px; } .carousel-arrow.right{ right:10px; }
@@ -205,9 +205,9 @@
   .prod-img:hover .prod-img-main{ opacity:0; }
   .prod-img.show-alt .prod-img-hover{ opacity:1; }
   .prod-img.show-alt .prod-img-main{ opacity:0; }
-  .prod-tag{ position:absolute; top:9px; left:9px; background:rgba(10,6,4,0.65); color:var(--gold-light); font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
-  .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(10,6,4,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; transition:.2s; z-index:2; }
-  .prod-body{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:34px 12px 12px; background:linear-gradient(to top, rgba(10,6,4,0.94) 15%, rgba(10,6,4,0.55) 60%, transparent 100%); }
+  .prod-tag{ position:absolute; top:9px; left:9px; background:rgba(10,10,10,0.65); color:var(--gold-light); font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(10,10,10,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; transition:.2s; z-index:2; }
+  .prod-body{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:34px 12px 12px; background:linear-gradient(to top, rgba(10,10,10,0.94) 15%, rgba(10,10,10,0.55) 60%, transparent 100%); }
   .prod-name{ font-size:13.5px; font-weight:700; margin-bottom:3px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .prod-brand{ font-size:11px; color:rgba(255,255,255,0.65); margin-bottom:8px; }
   .prod-price-row{ display:flex; align-items:center; justify-content:space-between; }
@@ -216,27 +216,16 @@
   .prod-add:hover{ background:var(--gold-light); transform:scale(1.08); }
   .empty-state{ padding:30px 10px; text-align:center; color:var(--text-soft); font-size:13px; }
 
-  /* ---------- Destaques: carrossel côncavo ("parede curva") ---------- */
-  /* Mobile: 3 cartões visíveis (1 centro + 1 de cada lado, cortados ~20%). */
+  /* ---------- Destaques ---------- */
   .destaques-viewport{
-    overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; scroll-snap-type:x mandatory;
+    overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; scroll-snap-type:x proximity;
     -ms-overflow-style:none; scrollbar-width:none;
-    -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
-            mask-image:linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
   }
   .destaques-viewport::-webkit-scrollbar{ display:none; }
-  /* A faixa em si deixa de fazer scroll (isso passa a ser só do viewport,
-     que tem a máscara) — evita dois scrolls aninhados um dentro do outro. */
-  .destaques-track{ display:flex; gap:12px; padding:14px 20% 20px; perspective:1300px; overflow:visible; scroll-snap-type:none; }
-  .destaques-track .prod-card{ flex:0 0 60%; width:auto; height:230px; scroll-snap-align:center; }
+  .destaques-track{ display:flex; gap:12px; padding:14px 6px 20px; overflow:visible; }
+  .destaques-track .prod-card{ flex:0 0 auto; width:190px; height:250px; scroll-snap-align:center; }
   @media (min-width:900px){
-    /* Desktop: 5 cartões visíveis, mantendo o efeito de profundidade nas pontas. */
-    .destaques-track{ padding:14px 40% 20px; }
-    .destaques-track .prod-card{ flex:0 0 20%; height:280px; }
-    .destaques-viewport{
-      -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-              mask-image:linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-    }
+    .destaques-track .prod-card{ width:210px; height:270px; }
   }
 
   /* ---------- Novidades: grade expansível ---------- */
@@ -287,8 +276,8 @@
   .highlight-section{ display:grid; grid-template-columns:1.3fr 1fr; gap:36px; align-items:center; margin-bottom:40px; }
   .highlight-video-box{ position:relative; aspect-ratio:16/9; width:100%; overflow:hidden; border-radius:26px; background:#000; box-shadow:0 30px 70px -25px rgba(0,0,0,0.7); border:1px solid var(--line); }
   .highlight-video-box video{ width:100%; height:100%; object-fit:cover; display:block; }
-  .highlight-video-box::after{ content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(10,6,4,0.45), transparent 45%); pointer-events:none; }
-  .highlight-sound-btn{ position:absolute; bottom:14px; right:14px; width:34px; height:34px; border-radius:50%; background:rgba(10,6,4,0.55); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,0.2); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2; font-size:15px; }
+  .highlight-video-box::after{ content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(10,10,10,0.45), transparent 45%); pointer-events:none; }
+  .highlight-sound-btn{ position:absolute; bottom:14px; right:14px; width:34px; height:34px; border-radius:50%; background:rgba(10,10,10,0.55); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,0.2); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2; font-size:15px; }
   .highlight-info h2{ font-size:32px; margin-bottom:14px; color:var(--text); }
   .highlight-info p{ font-size:14.5px; color:var(--text-soft); line-height:1.7; margin-bottom:18px; }
   .highlight-info .price{ font-size:19px; color:var(--gold); font-weight:800; }
@@ -312,7 +301,7 @@
 
   /* Botão de som — estados SVG */
   .highlight-sound-btn{ transition:background .2s; }
-  .highlight-sound-btn:hover{ background:rgba(10,6,4,0.75); }
+  .highlight-sound-btn:hover{ background:rgba(10,10,10,0.75); }
   .highlight-sound-btn .sound-icon{ display:none; }
   .highlight-sound-btn.is-muted .icon-muted{ display:block; }
   .highlight-sound-btn:not(.is-muted) .icon-unmuted{ display:block; }
@@ -335,7 +324,7 @@
   .social-icon{ width:38px; height:38px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--text-soft); transition:.2s; }
   .social-icon:hover{ color:var(--gold-light); border-color:var(--gold); }
   .footer-eyebrow{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-soft); opacity:.7; }
-  .footer-copy{ font-size:12px; color:#7A6A56; margin-top:4px; }
+  .footer-copy{ font-size:12px; color:#8A8886; margin-top:4px; }
 
   /* ---------- Botão flutuante do WhatsApp ---------- */
   .whatsapp-float{ position:fixed; right:16px; bottom:calc(78px + env(safe-area-inset-bottom)); z-index:150; width:52px; height:52px; border-radius:50%; background:#25D366; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(0,0,0,0.45); }
@@ -929,37 +918,7 @@
     viewport.addEventListener('scroll', aoParar);
   })();
 
-  // Efeito de "superfície curva" no carrossel: os cartões mais perto do
-  // centro ficam maiores e de frente; os que se afastam para os lados
-  // encolhem e giram em perspetiva, como numa parede curva. Recalcula-se
-  // em contínuo para acompanhar suavemente o scroll ao clicar nas setas.
-  (function(){
-    const MAX_SCALE = 1.08, MIN_SCALE = 0.82, MAX_TILT_DEG = 14;
-    function aplicarCurva(track){
-      const rect = track.getBoundingClientRect();
-      if(!rect.width) return;
-      const centerX = rect.left + rect.width / 2;
-      const halfWidth = rect.width / 2;
-      track.querySelectorAll('.prod-card').forEach(card=>{
-        const cr = card.getBoundingClientRect();
-        const cardCenter = cr.left + cr.width / 2;
-        const dx = cardCenter - centerX;
-        const normalized = Math.min(Math.abs(dx) / halfWidth, 1);
-        const scale = MAX_SCALE - normalized * (MAX_SCALE - MIN_SCALE);
-        const tilt = (dx / halfWidth) * MAX_TILT_DEG * -1;
-        const opacity = 1 - normalized * 0.4;
-        const z = Math.round((1 - normalized) * 20);
-        card.style.transform = `rotateY(${tilt}deg) scale(${scale})`;
-        card.style.opacity = String(opacity);
-        card.style.zIndex = String(z);
-      });
-    }
-    function tick(){
-      document.querySelectorAll('.carousel-track').forEach(aplicarCurva);
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  })();
+  // (efeito de curvatura 3D removido — estava a distorcer os cartões em alguns telemóveis)
 
   // ---------- Novidades: grade expansível (Fase 2 — comportamento) ----------
   const NOVIDADES_COLS = 3;
