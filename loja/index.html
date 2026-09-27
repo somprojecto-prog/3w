@@ -216,52 +216,21 @@
   .prod-add:hover{ background:var(--gold-light); transform:scale(1.08); }
   .empty-state{ padding:30px 10px; text-align:center; color:var(--text-soft); font-size:13px; }
 
-  /* ---------- Destaques ---------- */
+  /* ---------- Destaques: carrossel côncavo ("parede curva") ---------- */
   .destaques-viewport{
-    overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; scroll-snap-type:x proximity;
+    overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; scroll-snap-type:x mandatory;
     -ms-overflow-style:none; scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+            mask-image:linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
   }
   .destaques-viewport::-webkit-scrollbar{ display:none; }
-  .destaques-track{ display:flex; gap:12px; padding:14px 6px 20px; overflow:visible; }
-  .destaques-track .prod-card{ flex:0 0 auto; width:190px; height:250px; scroll-snap-align:center; }
+  .destaques-track{ display:flex; gap:12px; padding:14px 20% 20px; perspective:1300px; overflow:visible; scroll-snap-type:none; }
+  .destaques-track .prod-card{ flex:0 0 60%; width:auto; height:230px; scroll-snap-align:center; }
   @media (min-width:900px){
-    .destaques-track .prod-card{ width:210px; height:270px; }
+    .destaques-track .prod-card{ height:270px; }
   }
 
-  /* ---------- Novidades: grade expansível ---------- */
-  /* .novidades-wrap é grid (não flex) de propósito: o botão "Ver mais" precisa
-     de um contentor tão alto quanto a secção inteira para o "position:sticky"
-     ter margem para colar durante o scroll — dentro de um .section-head normal
-     (só a altura da linha do título) o sticky não teria espaço para atuar. */
-  .novidades-wrap{
-    position:relative;
-    display:grid;
-    grid-template-columns:1fr auto;
-    align-items:start;
-    column-gap:12px;
-    margin-bottom:40px;
-  }
-  .novidades-wrap .novidades-title{ grid-column:1; font-size:21px; margin-bottom:16px; }
-
-  .novidades-grid{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
-  .novidades-grid .prod-card{ width:100%; height:250px; }
-  .novidades-grid .prod-card.novidade-hidden{ display:none; }
-  .novidades-grid .prod-card.novidade-enter{ opacity:0; transform:translateY(18px); transition:opacity .45s ease, transform .45s ease; }
-  .novidades-grid .prod-card.novidade-enter.novidade-enter-active{ opacity:1; transform:translateY(0); }
-
-  .btn-ver-mais{
-    grid-column:2; grid-row:1;
-    padding:9px 20px; font-size:13px; white-space:nowrap;
-    position:sticky; top:88px; z-index:4;
-    transition:opacity .25s ease;
-  }
-  .btn-ver-mais.is-hidden{ opacity:0; pointer-events:none; }
-
-  @media (max-width:640px){
-    .novidades-grid{ gap:8px; }
-    .novidades-grid .prod-card{ height:190px; }
-    .btn-ver-mais{ padding:8px 14px; font-size:12px; }
-  }
+  /* ---------- Novidades: agora usa o mesmo carrossel côncavo dos Destaques ---------- */
 
   /* ---------- Promoção ---------- */
   .promo-banner{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:linear-gradient(120deg, rgba(192,138,62,0.12), rgba(28,20,13,0.6)), var(--surface); border:1.5px solid var(--gold); border-radius:18px; padding:28px 32px; margin-bottom:40px; }
@@ -465,42 +434,52 @@
     <div class="carousel-dots" id="destaquesDots"></div>
   </section>
 
-  <section class="novidades-wrap reveal" id="novidadesSection">
-    <h2 class="novidades-title" id="secTitle-novidades">Novidades</h2>
-    <button type="button" class="btn-outline btn-ver-mais" id="novidadesVerMais">Ver mais</button>
-    <div class="novidades-grid" id="novidadesTrack">
-      <div class="prod-card" data-id="camisa-slim">
-        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">Camisa Slim</div><div class="prod-brand">Zara · ⭐ 4.5</div>
-          <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-      </div>
-      <div class="prod-card" data-id="perfume-elan">
-        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">Perfume Élan</div><div class="prod-brand">Lattafa · ⭐ 4.6</div>
-          <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-      </div>
-      <div class="prod-card" data-id="iphone15pro">
-        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">iPhone 15 Pro</div><div class="prod-brand">Apple · ⭐ 4.8</div>
-          <div class="prod-price-row"><span class="prod-price">850.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-      </div>
-      <div class="prod-card" data-id="relogio-aurora">
-        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">Relógio Aurora</div><div class="prod-brand">Casio · ⭐ 4.9</div>
-          <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-      </div>
-      <div class="prod-card" data-id="airpods-pro">
-        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">AirPods Pro</div><div class="prod-brand">Apple · ⭐ 4.7</div>
-          <div class="prod-price-row"><span class="prod-price">75.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-      </div>
-      <div class="prod-card" data-id="perfume-elan-2">
-        <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="prod-body"><div class="prod-name">Perfume Noir</div><div class="prod-brand">Lattafa · ⭐ 4.4</div>
-          <div class="prod-price-row"><span class="prod-price">32.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+  <section id="novidadesSection" class="carousel-wrap reveal">
+    <div class="section-head">
+      <div><h2 id="secTitle-novidades">Novidades</h2></div>
+      <a href="secao.html?slug=novidades">Ver tudo →</a>
+    </div>
+    <div class="carousel-inner">
+      <button class="carousel-arrow left" onclick="moverNovidades(-1)">‹</button>
+      <button class="carousel-arrow right" onclick="moverNovidades(1)">›</button>
+      <div class="destaques-viewport" id="novidadesViewport">
+        <div class="carousel-track destaques-track" id="novidadesTrack">
+        <div class="prod-card" data-id="camisa-slim">
+          <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">Camisa Slim</div><div class="prod-brand">Zara · ⭐ 4.5</div>
+            <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="perfume-elan">
+          <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">Perfume Élan</div><div class="prod-brand">Lattafa · ⭐ 4.6</div>
+            <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="iphone15pro">
+          <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">iPhone 15 Pro</div><div class="prod-brand">Apple · ⭐ 4.8</div>
+            <div class="prod-price-row"><span class="prod-price">850.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="relogio-aurora">
+          <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">Relógio Aurora</div><div class="prod-brand">Casio · ⭐ 4.9</div>
+            <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="airpods-pro">
+          <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">AirPods Pro</div><div class="prod-brand">Apple · ⭐ 4.7</div>
+            <div class="prod-price-row"><span class="prod-price">75.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="perfume-elan-2">
+          <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">Perfume Noir</div><div class="prod-brand">Lattafa · ⭐ 4.4</div>
+            <div class="prod-price-row"><span class="prod-price">32.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        </div>
       </div>
     </div>
+    <div class="carousel-dots" id="novidadesDots"></div>
   </section>
+
 
   <section class="testimonials reveal">
     <div class="section-head"><h2>Depoimentos</h2></div>
@@ -709,12 +688,9 @@
     }
     configurarDestaquesInfinito();
 
-    // "Novidades" reaproveita a mesma tabela de produtos.
-    // range(10,33) = até 24 produtos, o suficiente para as 8 fileiras máximas da grade.
-    // NOTA: se a tabela tiver menos de 34 produtos no total, o Supabase devolve só os
-    // que existirem — a grade e o botão "Ver mais" adaptam-se ao total real (ver
-    // inicializarNovidadesGrid), não é preciso teres sempre 24 produtos disponíveis.
-    carregarCarrossel('novidades', 'novidadesTrack', 'novidadesDots', 'created_at', false, 10, 33, 24);
+    // "Novidades" reaproveita a mesma tabela de produtos, com um offset
+    // (10-19) para não mostrar os mesmos produtos que já aparecem em Destaques.
+    carregarCarrossel('novidades', 'novidadesTrack', 'novidadesDots', 'created_at', false, 10, 19, 10);
 
     carregarDuoDestaque();
   }
@@ -757,7 +733,7 @@
       registarProdutos(curado);
       track.innerHTML = curado.map(montarCardProduto).join('');
       renderDots(trackId, dotsId, curado.length);
-      if(ehNovidades) inicializarNovidadesGrid();
+      if(ehNovidades) configurarNovidadesInfinito();
       return;
     }
 
@@ -771,7 +747,7 @@
     registarProdutos(data);
     track.innerHTML = data.map(montarCardProduto).join('');
     renderDots(trackId, dotsId, data.length);
-    if(ehNovidades) inicializarNovidadesGrid();
+    if(ehNovidades) configurarNovidadesInfinito();
   }
 
   function renderDots(trackId, dotsId, count){
@@ -820,17 +796,17 @@
     btn.setAttribute('aria-label', v.muted ? 'Ativar som' : 'Silenciar vídeo');
   }
 
-  // ---------- Destaques: scroll infinito nos dois sentidos + swipe ----------
+  // ---------- Carrossel (Destaques/Novidades): scroll infinito nos dois sentidos + swipe ----------
   // Técnica: clona todos os produtos uma vez antes e uma vez depois da
   // faixa real (fica [clones][reais][clones]). O scroll acontece sempre
-  // no #destaquesViewport; quando o cartão centrado é um clone de uma das
+  // dentro do viewport; quando o cartão centrado é um clone de uma das
   // pontas, saltamos sem animação para o cartão real equivalente do outro
   // lado — o suficiente para dar sensação de ciclo sem fim.
   // O swipe/touch no mobile já funciona nativamente, porque o próprio
   // navegador trata o overflow-x:auto do viewport como uma área arrastável.
-  function configurarDestaquesInfinito(){
-    const viewport = document.getElementById('destaquesViewport');
-    const track = document.getElementById('destaquesTrack');
+  function configurarCarrosselInfinito(viewportId, trackId){
+    const viewport = document.getElementById(viewportId);
+    const track = document.getElementById(trackId);
     if(!viewport || !track) return;
 
     // Limpa clones de uma configuração anterior (ex: produtos recarregados).
@@ -857,6 +833,8 @@
       centrarCartao(track.children[originais.length], viewport, false);
     });
   }
+  function configurarDestaquesInfinito(){ configurarCarrosselInfinito('destaquesViewport','destaquesTrack'); }
+  function configurarNovidadesInfinito(){ configurarCarrosselInfinito('novidadesViewport','novidadesTrack'); }
 
   // Centra um cartão dentro do viewport visível, com ou sem animação.
   function centrarCartao(card, viewport, suave){
@@ -880,22 +858,24 @@
   // Usado pelas setas ‹ › — avança/recua exatamente um cartão a partir do
   // que está atualmente centrado, com a mesma lógica de centragem suave
   // que o swipe acaba por produzir sozinho.
-  function moverDestaques(direcao){
-    const viewport = document.getElementById('destaquesViewport');
-    const track = document.getElementById('destaquesTrack');
+  function moverCarrossel(viewportId, trackId, direcao){
+    const viewport = document.getElementById(viewportId);
+    const track = document.getElementById(trackId);
     if(!viewport || !track) return;
     const { indice } = cartaoCentral(track, viewport);
     const alvo = track.children[indice + direcao];
     if(alvo) centrarCartao(alvo, viewport, true);
     tocarSomDeslize(direcao);
   }
+  function moverDestaques(direcao){ moverCarrossel('destaquesViewport','destaquesTrack', direcao); }
+  function moverNovidades(direcao){ moverCarrossel('novidadesViewport','novidadesTrack', direcao); }
 
   // Corre depois de cada scroll (setas ou swipe) assentar: se o cartão
   // centrado for um clone de uma ponta, salta sem animação para o cartão
   // real equivalente do lado oposto, fechando o ciclo sem salto visível.
-  function ajustarLoopDestaques(){
-    const viewport = document.getElementById('destaquesViewport');
-    const track = document.getElementById('destaquesTrack');
+  function ajustarLoopCarrossel(viewportId, trackId){
+    const viewport = document.getElementById(viewportId);
+    const track = document.getElementById(trackId);
     if(!viewport || !track) return;
     const totalReal = parseInt(track.dataset.rdTotal || '0', 10);
     if(!totalReal) return;
@@ -907,90 +887,50 @@
     }
   }
 
-  (function(){
-    const viewport = document.getElementById('destaquesViewport');
+  function ativarLoopInfinito(viewportId, trackId){
+    const viewport = document.getElementById(viewportId);
     if(!viewport) return;
     let temporizador = null;
-    const aoParar = () => { clearTimeout(temporizador); temporizador = setTimeout(ajustarLoopDestaques, 90); };
+    const ajustar = () => ajustarLoopCarrossel(viewportId, trackId);
+    const aoParar = () => { clearTimeout(temporizador); temporizador = setTimeout(ajustar, 90); };
     // 'scrollend' (Chrome/Firefox recentes) dispara mesmo após swipe/inércia;
     // no Safari ainda não existe, por isso há sempre o debounce por 'scroll'.
-    viewport.addEventListener('scrollend', ajustarLoopDestaques);
+    viewport.addEventListener('scrollend', ajustar);
     viewport.addEventListener('scroll', aoParar);
-  })();
-
-  // (efeito de curvatura 3D removido — estava a distorcer os cartões em alguns telemóveis)
-
-  // ---------- Novidades: grade expansível (Fase 2 — comportamento) ----------
-  const NOVIDADES_COLS = 3;
-  const NOVIDADES_FILEIRAS_INICIAIS = 2;   // 2 fileiras × 3 = 6 produtos visíveis de início
-  const NOVIDADES_FILEIRAS_POR_CLIQUE = 2; // cada "Ver mais" acrescenta +2 fileiras (+6 produtos)
-  const NOVIDADES_FILEIRAS_MAX = 8;        // máximo de 8 fileiras (24 produtos)
-  let novidadesVisiveis = NOVIDADES_FILEIRAS_INICIAIS * NOVIDADES_COLS;
-  let novidadesEscondidaPorDepoimentos = false;
-
-  // Corre sempre que a grade é (re)carregada com dados novos — repõe o estado
-  // inicial (6 visíveis) e ajusta o botão "Ver mais" ao total de produtos reais.
-  function inicializarNovidadesGrid(){
-    const grid = document.getElementById('novidadesTrack');
-    if(!grid) return;
-    novidadesVisiveis = NOVIDADES_FILEIRAS_INICIAIS * NOVIDADES_COLS;
-    const cards = Array.from(grid.querySelectorAll('.prod-card'));
-    cards.forEach((card, i)=>{
-      card.classList.remove('novidade-enter', 'novidade-enter-active');
-      card.classList.toggle('novidade-hidden', i >= novidadesVisiveis);
-    });
-    atualizarBotaoNovidades(cards.length);
   }
+  ativarLoopInfinito('destaquesViewport','destaquesTrack');
+  ativarLoopInfinito('novidadesViewport','novidadesTrack');
 
-  function atualizarBotaoNovidades(totalCards){
-    const btn = document.getElementById('novidadesVerMais');
-    if(!btn) return;
-    const maxVisiveis = NOVIDADES_FILEIRAS_MAX * NOVIDADES_COLS;
-    const haMaisParaMostrar = novidadesVisiveis < Math.min(totalCards, maxVisiveis);
-    // Some (não só desativa) quando atinge o máximo de fileiras ou já não há mais produtos.
-    btn.style.display = haMaisParaMostrar ? '' : 'none';
-    if(haMaisParaMostrar && !novidadesEscondidaPorDepoimentos) btn.classList.remove('is-hidden');
-  }
-
-  function expandirNovidades(){
-    const grid = document.getElementById('novidadesTrack');
-    if(!grid) return;
-    const cards = Array.from(grid.querySelectorAll('.prod-card'));
-    const maxVisiveis = NOVIDADES_FILEIRAS_MAX * NOVIDADES_COLS;
-    const novoTotalVisivel = Math.min(
-      novidadesVisiveis + NOVIDADES_FILEIRAS_POR_CLIQUE * NOVIDADES_COLS,
-      maxVisiveis,
-      cards.length
-    );
-    const paraRevelar = cards.slice(novidadesVisiveis, novoTotalVisivel);
-    paraRevelar.forEach((card, i)=>{
-      card.classList.remove('novidade-hidden');
-      card.classList.add('novidade-enter');
-      // Entrada suave e escalonada, produto a produto — não tudo de repente.
-      requestAnimationFrame(()=>{
-        setTimeout(()=> card.classList.add('novidade-enter-active'), i * 70);
-      });
-    });
-    novidadesVisiveis = novoTotalVisivel;
-    atualizarBotaoNovidades(cards.length);
-  }
-
-  document.getElementById('novidadesVerMais')?.addEventListener('click', expandirNovidades);
-
-  // O botão desaparece assim que a secção de Depoimentos entra na viewport —
-  // mesmo que ainda haja mais fileiras por carregar — e volta a aparecer se o
-  // utilizador subir de novo (desde que ainda haja mais produtos para mostrar).
+  // Efeito de "superfície curva" no carrossel: os cartões mais perto do
+  // centro ficam maiores e de frente; os que se afastam para os lados
+  // encolhem e giram em perspetiva, como numa parede curva. Recalcula-se
+  // em contínuo para acompanhar suavemente o scroll ao clicar nas setas.
   (function(){
-    const testemunhos = document.querySelector('.testimonials');
-    const btnVerMais = document.getElementById('novidadesVerMais');
-    if(!testemunhos || !btnVerMais) return;
-    const depoimentosObserver = new IntersectionObserver((entries)=>{
-      entries.forEach(entry=>{
-        novidadesEscondidaPorDepoimentos = entry.isIntersecting;
-        btnVerMais.classList.toggle('is-hidden', entry.isIntersecting);
+    const MAX_SCALE = 1.08, MIN_SCALE = 0.82, MAX_TILT_DEG = 14;
+    function aplicarCurva(track){
+      const rect = track.getBoundingClientRect();
+      if(!rect.width) return;
+      const centerX = rect.left + rect.width / 2;
+      const halfWidth = rect.width / 2;
+      track.querySelectorAll('.prod-card').forEach(card=>{
+        const cr = card.getBoundingClientRect();
+        const cardCenter = cr.left + cr.width / 2;
+        const dx = cardCenter - centerX;
+        const normalized = Math.min(Math.abs(dx) / halfWidth, 1);
+        const scale = MAX_SCALE - normalized * (MAX_SCALE - MIN_SCALE);
+        const tilt = (dx / halfWidth) * MAX_TILT_DEG * -1;
+        const opacity = 1 - normalized * 0.4;
+        const z = Math.round((1 - normalized) * 20);
+        card.style.transform = `rotateY(${tilt}deg) scale(${scale})`;
+        card.style.opacity = String(opacity);
+        card.style.zIndex = String(z);
       });
-    }, { threshold: 0 });
-    depoimentosObserver.observe(testemunhos);
+    }
+    function tick(){
+      document.querySelectorAll('.carousel-track').forEach(aplicarCurva);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   })();
 
   async function toggleFav(el){
@@ -1049,9 +989,9 @@
         if(fav) fav.textContent = '❤️';
       }
     });
-    // Estado inicial da grade de Novidades com os 6 cartões estáticos de reserva,
-    // antes dos dados reais chegarem (ou caso a query falhe).
-    inicializarNovidadesGrid();
+    // Estado inicial do carrossel de Novidades com os 6 cartões estáticos de
+    // reserva, antes dos dados reais chegarem (ou caso a query falhe).
+    configurarNovidadesInfinito();
   });
 
   // Pesquisa inteligente: mostra resultados em tempo real; se não houver
