@@ -99,7 +99,8 @@
   const CONFIG = {
     destaques: { titulo:'🔥 Produtos em destaque', eyebrow:'Destaques', ordenarPor:'created_at', ascendente:false },
     vendidos:  { titulo:'🏆 Mais vendidos',        eyebrow:'Populares', ordenarPor:'vendas',      ascendente:false },
-    novidades: { titulo:'✨ Novidades',              eyebrow:'Acabaram de chegar', ordenarPor:'created_at', ascendente:false }
+    novidades: { titulo:'✨ Novidades',              eyebrow:'Acabaram de chegar', ordenarPor:'created_at', ascendente:false },
+    todos:     { titulo:'🛍️ Todos os produtos',     eyebrow:'Catálogo completo', ordenarPor:'created_at', ascendente:false, semCuradoria:true }
   };
 
   window.__rdProducts = [];
@@ -121,7 +122,7 @@
       if(secao.eyebrow) document.getElementById('secEyebrow').textContent = secao.eyebrow;
     }
 
-    let data = await RD.getCuratedSectionProducts(supabase, slug);
+    let data = conf.semCuradoria ? null : await RD.getCuratedSectionProducts(supabase, slug);
     if(!data){
       const r = await supabase.from('products').select('*').eq('active', true).order(conf.ordenarPor, { ascending: conf.ascendente });
       data = (!r.error && r.data) ? r.data : (await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false })).data;
