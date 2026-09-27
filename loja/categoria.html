@@ -5,161 +5,868 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Categoria — Roque Digital</title>
 <link rel="icon" type="image/png" href="../assets/logo-small.png">
-<link rel="apple-touch-icon" href="../assets/logo-small.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
 <style>
-  :root{
-    --bg:#0E0906; --bg-2:#170F0A; --surface:#1F150D;
-    --brown:#2A1B10; --brown-light:#3A2717; --brown-deep:#0A0604;
-    --gold:#FF7A29; --gold-light:#FFA45C;
-    --text:#F7EFE7; --text-soft:#B8A692; --line:#2E2015;
-    --shadow:0 14px 34px -14px rgba(0,0,0,0.6);
+  :root{ --bg:#0E0906; --bg-2:#170F0A; --surface:#1F150D; --brown-light:#3A2717; --brown-deep:#0A0604; --gold:#FF7A29; --gold-light:#FFA45C; --text:#F7EFE7; --text-soft:#B8A692; --line:#2E2015; --shadow:0 14px 34px -14px rgba(0,0,0,0.6); }
+  *{box-sizing:border-box;margin:0;padding:0;} body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(70px + env(safe-area-inset-bottom));}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;} a{color:inherit;text-decoration:none;} button{font-family:inherit;cursor:pointer;border:none;}
+
+  /* ===================== RD:BASE:HEADER-FOOTER-NAV (CSS) ===================== */
+  /* ---------- Ecrã de carregamento ---------- */
+  #loading-overlay{ position:fixed; inset:0; z-index:9999; background:var(--brown-deep); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; transition:opacity .45s ease, visibility .45s ease;
+    animation: forcarEsconderCarregamento 0.01s linear 6s forwards;
   }
-  *{ box-sizing:border-box; }
-  body{ margin:0; background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; padding-bottom:60px; }
-  h1{ font-family:'Playfair Display',serif; font-weight:700; margin:0; }
-  a{ text-decoration:none; }
+  @keyframes forcarEsconderCarregamento{ to{ opacity:0; visibility:hidden; pointer-events:none; } }
+  #loading-overlay.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loading-logo-wrap{ width:96px; height:96px; border-radius:50%; overflow:hidden; border:3px solid var(--gold); }
+  .loading-logo-wrap img{ width:100%; height:100%; object-fit:cover; animation:loading-bounce 1.15s ease-in-out infinite; }
+  #loading-overlay p{ color:var(--text-soft); font-size:12px; letter-spacing:.14em; text-transform:uppercase; animation:loading-fade 1.4s ease-in-out infinite; }
+  @keyframes loading-bounce{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-12px); } }
+  @keyframes loading-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
 
+  /* ---------- Toast ---------- */
+  .toast{ position:fixed; bottom:86px; left:50%; transform:translate(-50%,20px); background:var(--gold); color:var(--text); font-weight:700; font-size:13px; padding:11px 20px; border-radius:999px; box-shadow:0 10px 24px rgba(0,0,0,.4); opacity:0; transition:all .3s ease; pointer-events:none; z-index:400; }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+  /* ---------- Cabeçalho ---------- */
   .client-header{ background:var(--brown-deep); border-bottom:1.5px solid var(--gold); position:sticky; top:0; z-index:100; padding:16px 22px; }
-  .header-top{ max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:14px; }
-  .brand{ display:flex; align-items:center; gap:12px; color:inherit; }
-  .logo-box{ width:44px; height:44px; border-radius:50%; overflow:hidden; border:1.5px solid var(--gold); flex-shrink:0; }
-  .logo-box img{ width:100%; height:100%; object-fit:cover; }
-  .brand-name{ font-family:'Playfair Display',serif; font-weight:700; font-size:18px; color:var(--text); }
-  .brand-name span{ display:block; font-family:'Inter',sans-serif; font-weight:700; font-size:10px; letter-spacing:0.14em; color:var(--gold); margin-top:2px; text-transform:uppercase; }
-  .back-link{ margin-left:auto; color:var(--text); font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:6px; border:1px solid var(--gold); padding:9px 16px; border-radius:999px; }
-  .back-link:hover{ background:rgba(245,166,35,0.1); }
+  .header-row{ max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+  .brand{ display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
+  .brand .logo-circle{ width:48px; height:48px; border-radius:50%; overflow:hidden; border:2px solid var(--gold); flex-shrink:0; background:var(--surface); }
+  .brand .logo-circle img{ width:100%; height:100%; object-fit:cover; }
+  .brand-text{ min-width:0; }
+  .brand-name{ font-family:'Fraunces',serif; font-weight:700; font-size:20px; color:var(--text); line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand-tag{ font-family:'Inter',sans-serif; font-weight:700; font-size:11px; letter-spacing:0.12em; color:var(--gold); margin-top:2px; text-transform:uppercase; }
+  .header-user{ min-width:42px; height:38px; padding:0 14px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:6px; color:var(--text); font-size:13.5px; font-weight:700; flex-shrink:0; transition:.2s; border:1.5px solid var(--gold); }
+  .header-user:hover{ background:var(--surface); }
+  .header-user.is-logged-in{ width:42px; height:42px; padding:0; border-radius:50%; font-size:19px; border:none; }
 
-  main.cat-main{ max-width:1200px; margin:0 auto; padding:36px 22px 80px; }
-  .cat-head{ margin-bottom:26px; }
-  .cat-head p{ font-size:12px; color:var(--gold-light); text-transform:uppercase; letter-spacing:.1em; font-weight:700; margin-bottom:6px; }
-  .cat-head h1{ font-size:26px; color:#fff; }
-  .cat-count{ font-size:13px; color:var(--text-soft); margin-top:6px; }
+  /* ---------- Rodapé ---------- */
+  footer.store-footer{ background:var(--brown-deep); color:var(--text-soft); padding:40px 22px 30px; border-top:1.5px solid var(--gold); text-align:center; }
+  .trust-row{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; font-size:12px; color:var(--text-soft); margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid var(--line); max-width:900px; margin-left:auto; margin-right:auto; }
+  .trust-row span{ display:inline-flex; align-items:center; gap:6px; }
+  .social-row{ display:flex; justify-content:center; gap:12px; margin:14px 0 18px; }
+  .footer-eyebrow{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-soft); opacity:.7; }
 
-  .prod-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
-  @media (min-width: 700px){ .prod-grid{ grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; } }
-  .prod-card{ background:var(--surface); border:1.5px solid var(--gold); border-radius:16px; overflow:hidden; position:relative; transition:box-shadow .2s, border-color .2s; cursor:pointer; }
-  .prod-card:hover{ box-shadow:var(--shadow); border-color:var(--brown-light); }
-  .prod-img{ height:150px; background:var(--bg-2); display:flex; align-items:center; justify-content:center; font-size:44px; position:relative; overflow:hidden; }
+  /* ---------- WhatsApp flutuante + Navegação inferior ---------- */
+  .whatsapp-float{ position:fixed; right:16px; bottom:calc(78px + env(safe-area-inset-bottom)); z-index:150; width:52px; height:52px; border-radius:50%; background:#25D366; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(0,0,0,0.45); }
+  .bottom-nav{ position:fixed; bottom:0; left:0; right:0; z-index:200; background:rgba(9,6,4,0.97); backdrop-filter:blur(8px); border-top:1.5px solid var(--gold); display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .bottom-nav a{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px; border-radius:10px; color:var(--text-soft); font-size:10.5px; font-weight:600; transition:.15s; position:relative; }
+  .bottom-nav a svg{ flex-shrink:0; }
+  .bottom-nav a.active{ color:var(--gold-light); }
+  .bottom-nav a .nav-badge{ position:absolute; top:0; right:22%; background:var(--gold); color:var(--text); font-size:9px; font-weight:800; width:15px; height:15px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+
+  /* ---------- Link "Voltar à loja" ---------- */
+  .back-link{ display:inline-flex; align-items:center; gap:6px; color:var(--text-soft); font-size:13px; font-weight:600; margin-bottom:18px; transition:color .15s; }
+  .back-link:hover{ color:var(--gold-light); }
+
+  /* ===================== RD:CONTA1:CSS ===================== */
+  /* ---------- Hero da categoria ---------- */
+  .cat-hero{
+    position:relative; height:240px; border-radius:18px; overflow:hidden;
+    margin-bottom:28px; background:var(--bg-2);
+  }
+  .cat-hero-img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    opacity:0; transition:opacity .4s ease;
+  }
+  .cat-hero-img.is-loaded{ opacity:1; }
+  .cat-hero-overlay{
+    position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(10,6,4,0.92) 10%, rgba(10,6,4,0.45) 55%, rgba(10,6,4,0.15) 100%);
+  }
+  .cat-hero-content{ position:absolute; left:0; right:0; bottom:0; padding:20px 22px; }
+  .cat-hero-content h1{ font-size:26px; color:#fff; margin-bottom:4px; }
+  .cat-hero-content p{ font-size:13px; color:var(--text-soft); }
+  @media (min-width:900px){ .cat-hero{ height:320px; } .cat-hero-content h1{ font-size:34px; } }
+
+  /* Carrossel côncavo (Destaques da categoria). NOTA DE INTEGRAÇÃO: .carousel-wrap
+     e .empty-state também apareciam definidos em RD:CONTA3:CSS com valores parciais
+     em conflito — mantive só esta versão (mais completa) e removi as duplicadas
+     da Conta 3 mais abaixo, para não haver dependência de ordem no CSS. */
+  .carousel-wrap{ position:relative; margin-bottom:40px; }
+  .carousel-inner{ position:relative; }
+  .carousel-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:34px; height:34px; border-radius:50%; background:rgba(20,12,7,0.55); backdrop-filter:blur(2px); border:none; color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; }
+  .carousel-arrow.left{ left:10px; } .carousel-arrow.right{ right:10px; }
+  .carousel-dots{ display:flex; justify-content:center; gap:5px; margin-top:10px; }
+  .carousel-dots .dot{ width:6px; height:6px; border-radius:50%; background:var(--line); }
+  .carousel-dots .dot.active{ background:var(--gold); width:16px; border-radius:4px; transition:.2s; }
+
+  .destaques-viewport{
+    overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; scroll-snap-type:x mandatory;
+    -ms-overflow-style:none; scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+            mask-image:linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  }
+  .destaques-viewport::-webkit-scrollbar{ display:none; }
+  .destaques-track{ display:flex; gap:12px; padding:14px 20% 20px; perspective:1300px; overflow:visible; scroll-snap-type:none; }
+  .destaques-track .prod-card{ flex:0 0 60%; width:auto; height:230px; scroll-snap-align:center; }
+  @media (min-width:900px){
+    .destaques-track{ padding:14px 40% 20px; }
+    .destaques-track .prod-card{ flex:0 0 20%; height:280px; }
+    .destaques-viewport{
+      -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+              mask-image:linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+  }
+
+  .prod-card{ flex:0 0 auto; width:190px; height:250px; scroll-snap-align:center; border-radius:16px; overflow:hidden; position:relative; background:var(--bg-2); will-change:transform, opacity; transition:box-shadow .2s, transform .2s; }
+  .prod-card:hover{ box-shadow:var(--shadow); transform:translateY(-2px); }
+  .prod-img{ position:absolute; inset:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:42px; overflow:hidden; }
   .prod-img-main, .prod-img-hover{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .35s ease; }
   .prod-img-hover{ opacity:0; }
   .prod-img:hover .prod-img-hover{ opacity:1; }
   .prod-img:hover .prod-img-main{ opacity:0; }
-  .prod-img.show-alt .prod-img-hover{ opacity:1; }
-  .prod-img.show-alt .prod-img-main{ opacity:0; }
-  .prod-tag{ position:absolute; top:9px; left:9px; background:var(--brown-light); color:var(--text); font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
-  .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--text); z-index:2; cursor:pointer; }
-  .prod-body{ padding:13px 14px 15px; }
-  .prod-name{ font-size:13.5px; font-weight:700; margin-bottom:3px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .prod-brand{ font-size:11px; color:var(--text-soft); margin-bottom:8px; }
+  .prod-tag{ position:absolute; top:9px; left:9px; background:rgba(10,6,4,0.65); color:var(--gold-light); font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(10,6,4,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; transition:.2s; z-index:2; }
+  .prod-body{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:34px 12px 12px; background:linear-gradient(to top, rgba(10,6,4,0.94) 15%, rgba(10,6,4,0.55) 60%, transparent 100%); }
+  .prod-name{ font-size:13.5px; font-weight:700; margin-bottom:3px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prod-brand{ font-size:11px; color:rgba(255,255,255,0.65); margin-bottom:8px; }
   .prod-price-row{ display:flex; align-items:center; justify-content:space-between; }
   .prod-price{ font-weight:700; font-size:14px; color:var(--gold-light); }
-  .prod-add{ width:29px; height:29px; border-radius:50%; background:var(--brown-light); color:var(--text); font-size:15px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid var(--gold); cursor:pointer; }
-  .prod-add:hover{ background:var(--gold); border-color:var(--gold-light); transform:scale(1.08); }
-  .empty-state{ text-align:center; padding:70px 20px; color:var(--text-soft); }
+  .prod-add{ width:29px; height:29px; border-radius:50%; background:var(--gold); color:var(--brown-deep); font-size:15px; font-weight:800; display:flex; align-items:center; justify-content:center; transition:.2s; flex-shrink:0; border:none; }
+  .prod-add:hover{ background:var(--gold-light); transform:scale(1.08); }
+  .empty-state{ padding:30px 10px; text-align:center; color:var(--text-soft); font-size:13px; }
 
-  footer.store-footer{ background:var(--brown-deep); color:var(--text-soft); padding:34px 22px 24px; border-top:1.5px solid var(--gold); text-align:center; font-size:12.5px; }
+  /* ===================== RD:CONTA2:CSS ===================== */
+  /* .novidades-wrap é grid (não flex) para o botão "Ver mais" ter, como
+     contentor de posicionamento, a secção inteira — só assim o
+     position:sticky tem margem para colar durante o scroll de cada grade. */
+  .novidades-wrap{
+    position:relative;
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:start;
+    column-gap:12px;
+    margin-bottom:40px;
+  }
+  .novidades-wrap .novidades-title{ grid-column:1; font-size:21px; margin-bottom:16px; }
+
+  .novidades-grid{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .novidades-grid .prod-card{ width:100%; height:250px; }
+  .novidades-grid .prod-card.novidade-hidden{ display:none; }
+  .novidades-grid .prod-card.novidade-enter{ opacity:0; transform:translateY(18px); transition:opacity .45s ease, transform .45s ease; }
+  .novidades-grid .prod-card.novidade-enter.novidade-enter-active{ opacity:1; transform:translateY(0); }
+
+  .btn-ver-mais{
+    grid-column:2; grid-row:1;
+    padding:9px 20px; font-size:13px; white-space:nowrap;
+    position:sticky; top:88px; z-index:4;
+    transition:opacity .25s ease;
+  }
+  .btn-ver-mais.is-hidden{ opacity:0; pointer-events:none; }
+
+  @media (max-width:640px){
+    .novidades-grid{ grid-template-columns:repeat(2, 1fr); gap:10px; }
+    .novidades-grid .prod-card{ height:210px; }
+    .btn-ver-mais{ padding:8px 14px; font-size:12px; }
+  }
+
+  /* ===================== RD:CONTA3:CSS ===================== */
+  /* NOTA DE INTEGRAÇÃO: removi daqui ".carousel-wrap{ margin-bottom:40px; }" e
+     ".empty-state{ color:var(--text-soft); padding:24px 0; }" — ambos
+     duplicavam (com valores diferentes) regras já definidas em RD:CONTA1:CSS. */
+  .carousel-arrows{ display:flex; gap:8px; }
+
+  .carousel-track--flat{
+    display:flex;
+    gap:14px;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+    scroll-behavior:smooth;
+    padding-bottom:6px;
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+  }
+  .carousel-track--flat::-webkit-scrollbar{ display:none; }
+  .carousel-track--flat > *{
+    flex:0 0 190px;
+    scroll-snap-align:start;
+  }
+
+  .carousel-wrap.no-arrows .carousel-arrows{ display:none; }
+
+  main.store{ max-width:1200px; margin:0 auto; padding:26px 22px 50px; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease; } .reveal.in-view{ opacity:1; transform:translateY(0); }
 </style>
 </head>
 <body>
 
+<div id="loading-overlay">
+  <div class="loading-logo-wrap"><img src="../assets/logo.png" alt="Roque Digital"></div>
+  <p>A carregar…</p>
+</div>
+
 <header class="client-header">
-  <div class="header-top">
+  <div class="header-row">
     <div class="brand">
-      <div class="logo-box"><img src="../assets/logo.png" alt="Roque Digital"></div>
-      <div class="brand-name">Roque Digital<span>LOJA ONLINE</span></div>
+      <div class="logo-circle"><img src="../assets/logo.png" alt="Roque Digital"></div>
+      <div class="brand-text">
+        <div class="brand-name js-site-name">Roque Digital</div>
+        <div class="brand-tag js-site-slogan">Loja Online</div>
+      </div>
     </div>
-    <a href="index.html" class="back-link">← Voltar à loja</a>
+    <a href="conta.html" class="header-user" id="headerAccountLink">Entrar</a>
   </div>
 </header>
 
-<main class="cat-main">
-  <div class="cat-head">
-    <p>Categoria</p>
-    <h1 id="catTitle">A carregar…</h1>
-    <div class="cat-count" id="catCount"></div>
-  </div>
-  <div class="prod-grid" id="catGridProdutos"></div>
+<main class="store">
+  <a href="index.html" class="back-link">← Voltar à loja</a>
+
+  <!-- ===================== RD:CONTA1:HTML (Hero + Carrossel côncavo) ===================== -->
+  <section class="cat-hero reveal">
+    <img id="catHeroImg" class="cat-hero-img" src="" alt="" onload="this.classList.add('is-loaded')">
+    <div class="cat-hero-overlay"></div>
+    <div class="cat-hero-content">
+      <h1 id="catTitle">Categoria</h1>
+      <p id="catCount">A carregar produtos…</p>
+    </div>
+  </section>
+
+  <section class="carousel-wrap reveal" id="catDestaquesSection">
+    <div class="section-head">
+      <div><h2>Destaques da categoria</h2></div>
+    </div>
+
+    <div class="carousel-inner" id="catDestaquesCarousel">
+      <button class="carousel-arrow left" onclick="moverCatDestaques(-1)">‹</button>
+      <button class="carousel-arrow right" onclick="moverCatDestaques(1)">›</button>
+      <div class="destaques-viewport" id="catDestaquesViewport">
+        <div class="carousel-track destaques-track" id="catDestaquesTrack">
+          <div class="prod-card" data-id="iphone15pro">
+            <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+            <div class="prod-body"><div class="prod-name">iPhone 15 Pro</div><div class="prod-brand">Apple</div>
+              <div class="prod-price-row"><span class="prod-price">850.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+          </div>
+          <div class="prod-card" data-id="perfume-elan">
+            <div class="prod-img"><span class="prod-tag">PROMOÇÃO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+            <div class="prod-body"><div class="prod-name">Perfume Élan</div><div class="prod-brand">Lattafa</div>
+              <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+          </div>
+          <div class="prod-card" data-id="relogio-aurora">
+            <div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+            <div class="prod-body"><div class="prod-name">Relógio Aurora</div><div class="prod-brand">Casio</div>
+              <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+          </div>
+          <div class="prod-card" data-id="airpods-pro">
+            <div class="prod-img"><span class="prod-tag">MAIS VENDIDO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+            <div class="prod-body"><div class="prod-name">AirPods Pro</div><div class="prod-brand">Apple</div>
+              <div class="prod-price-row"><span class="prod-price">75.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+          </div>
+          <div class="prod-card" data-id="camisa-slim">
+            <div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+            <div class="prod-body"><div class="prod-name">Camisa Slim</div><div class="prod-brand">Zara</div>
+              <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-dots" id="catDestaquesDots"></div>
+
+    <p class="empty-state" id="catDestaquesEmpty" style="display:none;">Ainda não há produtos em destaque nesta categoria.</p>
+  </section>
+
+  <!-- ===================== RD:CONTA3:HTML:INICIO (Coleção 1) ===================== -->
+  <section class="carousel-wrap reveal" id="colecao1Wrap">
+    <div class="section-head">
+      <h2 id="colecao1Titulo">Nike Collection</h2>
+      <div class="carousel-arrows">
+        <button class="carousel-arrow" aria-label="Anterior" onclick="scrollCarousel('colecao1Track', -210)">‹</button>
+        <button class="carousel-arrow" aria-label="Seguinte" onclick="scrollCarousel('colecao1Track', 210)">›</button>
+      </div>
+    </div>
+    <div class="carousel-track carousel-track--flat" id="colecao1Track">
+      <!-- preenchido por carregarColecaoEspecial() -->
+    </div>
+  </section>
+
+  <!-- ===================== RD:CONTA2:HTML (5 grades) ===================== -->
+  <section class="novidades-wrap reveal" id="secaoTenis">
+    <h2 class="novidades-title" id="secTitle-tenis">Tênis</h2>
+    <button type="button" class="btn-outline btn-ver-mais" data-ver-mais data-target="tenisTrack">Ver mais</button>
+    <div class="novidades-grid" id="tenisTrack">
+      <div class="prod-card" data-id="tenis-runner"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Sneaker Runner</div><div class="prod-brand">Nike</div>
+          <div class="prod-price-row"><span class="prod-price">45.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="tenis-classic"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Sapatilha Classic</div><div class="prod-brand">Adidas</div>
+          <div class="prod-price-row"><span class="prod-price">38.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="tenis-bota"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Bota Urbana</div><div class="prod-brand">Timberland</div>
+          <div class="prod-price-row"><span class="prod-price">62.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="tenis-slipon"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Ténis Slip-On</div><div class="prod-brand">Vans</div>
+          <div class="prod-price-row"><span class="prod-price">32.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="tenis-chuteira"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Chuteira Pro</div><div class="prod-brand">Puma</div>
+          <div class="prod-price-row"><span class="prod-price">40.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="tenis-retro"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Sapatilha Retro</div><div class="prod-brand">New Balance</div>
+          <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+    </div>
+  </section>
+
+  <section class="novidades-wrap reveal" id="secaoCamisas">
+    <h2 class="novidades-title" id="secTitle-camisas">Camisas</h2>
+    <button type="button" class="btn-outline btn-ver-mais" data-ver-mais data-target="camisasTrack">Ver mais</button>
+    <div class="novidades-grid" id="camisasTrack">
+      <div class="prod-card" data-id="camisa-slim"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Camisa Slim</div><div class="prod-brand">Zara</div>
+          <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="camisa-xadrez"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Camisa Xadrez</div><div class="prod-brand">H&M</div>
+          <div class="prod-price-row"><span class="prod-price">16.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="camisa-linho"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Camisa Linho</div><div class="prod-brand">Mango</div>
+          <div class="prod-price-row"><span class="prod-price">22.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="camisa-casual"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Camisa Casual</div><div class="prod-brand">Zara</div>
+          <div class="prod-price-row"><span class="prod-price">15.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="camisa-social"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Camisa Social</div><div class="prod-brand">Hugo Boss</div>
+          <div class="prod-price-row"><span class="prod-price">30.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="camisa-oversized"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Camisa Oversized</div><div class="prod-brand">Bershka</div>
+          <div class="prod-price-row"><span class="prod-price">17.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+    </div>
+  </section>
+
+  <section class="novidades-wrap reveal" id="secaoRelogios">
+    <h2 class="novidades-title" id="secTitle-relogios">Relógios</h2>
+    <button type="button" class="btn-outline btn-ver-mais" data-ver-mais data-target="relogiosTrack">Ver mais</button>
+    <div class="novidades-grid" id="relogiosTrack">
+      <div class="prod-card" data-id="relogio-aurora"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Relógio Aurora</div><div class="prod-brand">Casio</div>
+          <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="relogio-classico"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Relógio Clássico</div><div class="prod-brand">Fossil</div>
+          <div class="prod-price-row"><span class="prod-price">65.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="relogio-desportivo"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Relógio Desportivo</div><div class="prod-brand">Casio</div>
+          <div class="prod-price-row"><span class="prod-price">42.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="relogio-digital"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Relógio Digital</div><div class="prod-brand">Casio</div>
+          <div class="prod-price-row"><span class="prod-price">28.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="relogio-couro"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Relógio Couro</div><div class="prod-brand">Fossil</div>
+          <div class="prod-price-row"><span class="prod-price">70.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="relogio-aco"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Relógio Aço</div><div class="prod-brand">Seiko</div>
+          <div class="prod-price-row"><span class="prod-price">85.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+    </div>
+  </section>
+
+  <section class="novidades-wrap reveal" id="secaoMoletons">
+    <h2 class="novidades-title" id="secTitle-moletons">Moletons</h2>
+    <button type="button" class="btn-outline btn-ver-mais" data-ver-mais data-target="moletonsTrack">Ver mais</button>
+    <div class="novidades-grid" id="moletonsTrack">
+      <div class="prod-card" data-id="moletom-basico"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Moletom Básico</div><div class="prod-brand">Zara</div>
+          <div class="prod-price-row"><span class="prod-price">20.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="moletom-capuz"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Moletom Capuz</div><div class="prod-brand">Nike</div>
+          <div class="prod-price-row"><span class="prod-price">28.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="moletom-oversized"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Moletom Oversized</div><div class="prod-brand">Bershka</div>
+          <div class="prod-price-row"><span class="prod-price">24.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="moletom-zip"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Moletom Zip</div><div class="prod-brand">Adidas</div>
+          <div class="prod-price-row"><span class="prod-price">32.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="moletom-estampado"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Moletom Estampado</div><div class="prod-brand">H&M</div>
+          <div class="prod-price-row"><span class="prod-price">22.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="moletom-fleece"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Moletom Fleece</div><div class="prod-brand">Puma</div>
+          <div class="prod-price-row"><span class="prod-price">26.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+    </div>
+  </section>
+
+  <section class="novidades-wrap reveal" id="secaoDiversos">
+    <h2 class="novidades-title" id="secTitle-diversos">Diversos</h2>
+    <button type="button" class="btn-outline btn-ver-mais" data-ver-mais data-target="diversosTrack">Ver mais</button>
+    <div class="novidades-grid" id="diversosTrack">
+      <div class="prod-card" data-id="mochila-urbana"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Mochila Urbana</div><div class="prod-brand">Herschel</div>
+          <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="bone-classico"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Boné Clássico</div><div class="prod-brand">New Era</div>
+          <div class="prod-price-row"><span class="prod-price">12.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="oculos-sol"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Óculos de Sol</div><div class="prod-brand">Ray-Ban</div>
+          <div class="prod-price-row"><span class="prod-price">40.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="cinto-couro"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Cinto de Couro</div><div class="prod-brand">Levi's</div>
+          <div class="prod-price-row"><span class="prod-price">14.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="carteira-slim"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Carteira Slim</div><div class="prod-brand">Fossil</div>
+          <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+      <div class="prod-card" data-id="meias-pack"><div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="prod-body"><div class="prod-name">Meias Pack</div><div class="prod-brand">Nike</div>
+          <div class="prod-price-row"><span class="prod-price">8.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== RD:CONTA3:HTML:FIM (Coleção 2) ===================== -->
+  <section class="carousel-wrap reveal" id="colecao2Wrap">
+    <div class="section-head">
+      <h2 id="colecao2Titulo">Calvin Klein Collection</h2>
+      <div class="carousel-arrows">
+        <button class="carousel-arrow" aria-label="Anterior" onclick="scrollCarousel('colecao2Track', -210)">‹</button>
+        <button class="carousel-arrow" aria-label="Seguinte" onclick="scrollCarousel('colecao2Track', 210)">›</button>
+      </div>
+    </div>
+    <div class="carousel-track carousel-track--flat" id="colecao2Track">
+      <!-- preenchido por carregarColecaoEspecial() -->
+    </div>
+  </section>
 </main>
 
-<footer class="store-footer">© 2026 Roque Digital. Todos os direitos reservados.</footer>
+<footer class="store-footer">
+  <div class="trust-row">
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Compra segura</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg> Entrega disponível</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Atendimento pelo WhatsApp</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M4 9h11a5 5 0 0 1 5 5v1"></path></svg> Política de troca</span>
+  </div>
+  <div class="footer-links">
+    <a href="sobre.html">Sobre nós</a>
+    <a href="contactos.html">Contactos</a>
+    <a href="entregas.html">Entregas</a>
+    <a href="trocas.html">Trocas e devoluções</a>
+    <a href="privacidade.html">Privacidade</a>
+    <a href="termos.html">Termos</a>
+  </div>
+  <p class="footer-eyebrow">Redes sociais</p>
+  <div class="social-row">
+    <a href="https://instagram.com/" target="_blank" rel="noopener" class="social-icon js-social-instagram" aria-label="Instagram">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+    </a>
+    <a href="https://facebook.com/" target="_blank" rel="noopener" class="social-icon js-social-facebook" aria-label="Facebook">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+    </a>
+    <a href="https://wa.me/244900000000" target="_blank" rel="noopener" class="social-icon js-social-whatsapp" aria-label="WhatsApp">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.004 2.003c-5.523 0-10 4.477-10 10 0 1.766.464 3.484 1.345 4.997l-1.42 5.19 5.318-1.394a9.958 9.958 0 0 0 4.757 1.207h.004c5.522 0 9.999-4.477 9.999-10 0-2.67-1.04-5.182-2.929-7.07a9.935 9.935 0 0 0-7.074-2.93zm0 18.19h-.003a8.164 8.164 0 0 1-4.166-1.14l-.299-.177-3.155.827.842-3.075-.194-.316a8.147 8.147 0 0 1-1.253-4.309c.001-4.508 3.671-8.176 8.184-8.176a8.13 8.13 0 0 1 5.786 2.398 8.126 8.126 0 0 1 2.394 5.79c-.002 4.51-3.672 8.178-8.136 8.178z"/><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+    </a>
+  </div>
+  <p class="footer-copy" id="footer-copy">© 2026 Roque Digital — Todos os direitos reservados.</p>
+</footer>
+
+<a href="https://wa.me/244900000000" target="_blank" rel="noopener" class="whatsapp-float js-whatsapp-float" aria-label="Fala connosco no WhatsApp">
+  <svg width="27" height="27" viewBox="0 0 24 24" fill="#fff"><path d="M12.004 2.003c-5.523 0-10 4.477-10 10 0 1.766.464 3.484 1.345 4.997l-1.42 5.19 5.318-1.394a9.958 9.958 0 0 0 4.757 1.207h.004c5.522 0 9.999-4.477 9.999-10 0-2.67-1.04-5.182-2.929-7.07a9.935 9.935 0 0 0-7.074-2.93zm0 18.19h-.003a8.164 8.164 0 0 1-4.166-1.14l-.299-.177-3.155.827.842-3.075-.194-.316a8.147 8.147 0 0 1-1.253-4.309c.001-4.508 3.671-8.176 8.184-8.176a8.13 8.13 0 0 1 5.786 2.398 8.126 8.126 0 0 1 2.394 5.79c-.002 4.51-3.672 8.178-8.136 8.178z"/><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+</a>
+
+<nav class="bottom-nav">
+  <a href="index.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V9.5"/></svg>
+    Início
+  </a>
+  <a href="carrinho.html" style="position:relative;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"/><circle cx="9.5" cy="20.5" r="1.5"/><circle cx="17.5" cy="20.5" r="1.5"/></svg>
+    Carrinho<span class="nav-badge" data-cart-badge style="display:none;">0</span>
+  </a>
+  <a href="favoritos.html" style="position:relative;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.6-10-9.3C.4 8 2.3 4 6.3 4c2 0 3.6 1.2 5.7 3.6C14.1 5.2 15.7 4 17.7 4c4 0 5.9 4 4.3 7.7-2.5 4.7-10 9.3-10 9.3z"/></svg>
+    Favoritos<span class="nav-badge" data-fav-badge style="display:none;">0</span>
+  </a>
+  <a href="index.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    Pesquisar
+  </a>
+</nav>
 
 <script>
+  window.addEventListener('load', ()=> document.getElementById('loading-overlay')?.classList.add('hide'));
+  const revealObserver = new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in-view')),{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
-  let supabase = null;
-  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e){}
-
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const params = new URLSearchParams(window.location.search);
-  const catId = params.get('id');
-  const catNome = params.get('nome');
+  const CATEGORIA_ID = params.get('id');
+  const CATEGORIA_NOME = params.get('nome');
 
-  window.__rdProducts = [];
+  // ===================== RD:CONTA4:JS =====================
+  async function atualizarLinkConta(){
+    const link = document.getElementById('headerAccountLink');
+    if(!link || !supabase) return;
+    const logado = await RD.isLoggedIn(supabase);
+    if(logado){ link.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'; link.classList.add('is-logged-in'); }
+    else { link.textContent = 'Entrar'; link.classList.remove('is-logged-in'); }
+  }
 
-  async function carregar(){
-    if(catNome) document.getElementById('catTitle').textContent = catNome;
-    if(!supabase || !catId){
-      document.getElementById('catGridProdutos').innerHTML = '<p class="empty-state">Categoria não encontrada.</p>';
+  async function carregarCategoria(){
+    RD.applySiteSettings(supabase);
+    atualizarLinkConta();
+
+    if(!CATEGORIA_ID){
+      document.getElementById('catTitle').textContent = CATEGORIA_NOME || 'Categoria';
+      document.getElementById('catCount').textContent = 'Categoria não encontrada.';
       return;
     }
 
-    const { data, error } = await supabase.from('products').select('*').eq('active', true).eq('category_id', catId);
-    const grid = document.getElementById('catGridProdutos');
+    // NOTA DE INTEGRAÇÃO (QA): estas duas consultas não tinham try/catch —
+    // uma falha do Supabase aqui abortava a função inteira e as 4 chamadas
+    // seguintes (Destaques/Grades/Coleções) nunca chegavam a correr, mesmo
+    // não havendo ecrã em branco. Envolvido em try/catch para que uma falha
+    // aqui só afete o título/contagem, nunca a cascata de carregamento.
+    try{
+      const { data: categoria } = await supabase.from('categories').select('*').eq('id', CATEGORIA_ID).single();
 
-    if(error || !data || data.length === 0){
-      grid.innerHTML = '<p class="empty-state">Ainda não há produtos nesta categoria.</p>';
+      document.getElementById('catTitle').textContent = categoria?.name || CATEGORIA_NOME || 'Categoria';
+      document.title = `${categoria?.name || CATEGORIA_NOME || 'Categoria'} — Roque Digital`;
+      if(categoria?.image_url) document.getElementById('catHeroImg').src = categoria.image_url;
+
+      const { count } = await supabase.from('products').select('id', { count:'exact', head:true }).eq('category_id', CATEGORIA_ID).eq('active', true);
+      document.getElementById('catCount').textContent = `${count || 0} produtos`;
+    }catch(e){
+      console.log('Não foi possível carregar título/contagem da categoria.', e);
+      document.getElementById('catTitle').textContent = CATEGORIA_NOME || 'Categoria';
       document.getElementById('catCount').textContent = '';
+    }
+
+    // Chama as funções expostas pelas Contas 1, 2 e 3.
+    window.carregarDestaquesCategoria?.(CATEGORIA_ID);
+    // NOTA DE INTEGRAÇÃO: a Conta 4 previu window.RD_GRADES[chave].carregarPorCategoria(id, indice)
+    // por grade, mas a Conta 2 expôs em vez disso uma única função
+    // window.carregarGradesDaCategoria(categoriaId) que trata das 5 grades
+    // internamente (usando .setProdutos() em cada instância de RD_GRADES).
+    // Chamo aqui o que a Conta 2 realmente expôs, em vez do loop original.
+    window.carregarGradesDaCategoria?.(CATEGORIA_ID);
+    window.carregarColecaoEspecial?.('colecao1Track','colecao1Titulo', CATEGORIA_ID, 1, 'Nike Collection');
+    window.carregarColecaoEspecial?.('colecao2Track','colecao2Titulo', CATEGORIA_ID, 2, 'Calvin Klein Collection');
+  }
+  // NOTA DE INTEGRAÇÃO: a chamada a carregarCategoria() foi retirada daqui
+  // (fim do bloco da Conta 4) e movida para a última linha do script,
+  // depois de todas as funções das 4 contas já estarem definidas — caso
+  // contrário window.carregarDestaquesCategoria / window.carregarGradesDaCategoria /
+  // window.carregarColecaoEspecial ainda não teriam sido atribuídas quando
+  // carregarCategoria() corresse.
+
+  // ===================== RD:CONTA1:JS =====================
+  // CONTA 1 — Destaques da categoria (carrossel côncavo) + Hero
+
+  async function carregarDestaquesCategoria(categoriaId){
+    const carrossel = document.getElementById('catDestaquesCarousel');
+    const dots = document.getElementById('catDestaquesDots');
+    const vazio = document.getElementById('catDestaquesEmpty');
+    const track = document.getElementById('catDestaquesTrack');
+    if(!track) return;
+
+    if(!categoriaId){
       return;
     }
 
-    window.__rdProducts = data.map(p=>({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover }));
-    document.getElementById('catCount').textContent = `${data.length} produto${data.length===1?'':'s'}`;
-    grid.innerHTML = data.map(p=> RD.productCardHTML(p)).join('');
+    try{
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('active', true)
+        .eq('category_id', categoriaId)
+        .order('created_at', { ascending:false })
+        .limit(9);
+
+      if(error || !data || !data.length){
+        if(carrossel) carrossel.style.display = 'none';
+        if(dots) dots.style.display = 'none';
+        if(vazio) vazio.style.display = 'block';
+        return;
+      }
+
+      if(vazio) vazio.style.display = 'none';
+      if(carrossel) carrossel.style.display = '';
+      if(dots) dots.style.display = '';
+
+      track.innerHTML = data.map(p => RD.productCardHTML(p)).join('');
+      renderDotsCatDestaques(data.length);
+      configurarCatDestaquesInfinito();
+    }catch(e){
+      console.log('Não foi possível carregar os destaques desta categoria.', e);
+    }
+  }
+  window.carregarDestaquesCategoria = carregarDestaquesCategoria;
+
+  function renderDotsCatDestaques(count){
+    const dots = document.getElementById('catDestaquesDots');
+    if(!dots) return;
+    dots.innerHTML = Array.from({ length: Math.min(count, 6) })
+      .map((_, i) => `<span class="dot ${i === 0 ? 'active' : ''}"></span>`)
+      .join('');
   }
 
-  async function toggleFav(el){
-    const card = el.closest('.prod-card');
-    const id = card ? card.dataset.id : null;
-    const product = window.__rdProducts.find(p=>p.id===id);
-    if(!product) return;
-    const ok = await RD.requireAccount(supabase, { type:'toggle-fav', product });
-    if(!ok) return;
-    const isFav = RD.toggleFavorite(product);
-    el.textContent = isFav ? '❤️' : '♡';
-    RD.showToast(isFav ? 'Adicionado aos favoritos' : 'Removido dos favoritos');
+  function configurarCatDestaquesInfinito(){
+    const viewport = document.getElementById('catDestaquesViewport');
+    const track = document.getElementById('catDestaquesTrack');
+    if(!viewport || !track) return;
+
+    track.querySelectorAll('[data-rd-clone]').forEach(el => el.remove());
+
+    const originais = Array.from(track.children);
+    track.dataset.rdTotal = String(originais.length);
+    if(originais.length < 2) return;
+
+    originais.slice().reverse().forEach(card=>{
+      const antes = card.cloneNode(true);
+      antes.setAttribute('data-rd-clone', '1');
+      track.insertBefore(antes, track.firstChild);
+    });
+    originais.forEach(card=>{
+      const depois = card.cloneNode(true);
+      depois.setAttribute('data-rd-clone', '1');
+      track.appendChild(depois);
+    });
+
+    requestAnimationFrame(()=>{
+      centrarCartao(track.children[originais.length], viewport, false);
+    });
   }
 
-  async function addToCartFromCard(el){
-    const card = el.closest('.prod-card');
-    const id = card ? card.dataset.id : null;
-    const product = window.__rdProducts.find(p=>p.id===id);
-    if(!product) return;
-    const ok = await RD.requireAccount(supabase, { type:'add-to-cart', product });
-    if(!ok) return;
-    RD.addToCart(product, 1);
-    RD.showToast('Adicionado ao carrinho');
+  function centrarCartao(card, viewport, suave){
+    if(!card || !viewport) return;
+    const alvo = card.offsetLeft - (viewport.clientWidth - card.offsetWidth) / 2;
+    viewport.scrollTo({ left: alvo, behavior: suave ? 'smooth' : 'auto' });
   }
 
-  document.addEventListener('click', function(e){
-    if(e.target.closest('.prod-fav, .prod-add')) return;
-    const card = e.target.closest('.prod-card[data-id]');
-    if(card) window.location.href = 'produto.html?id=' + encodeURIComponent(card.dataset.id);
-  });
+  function cartaoCentral(track, viewport){
+    const centro = viewport.scrollLeft + viewport.clientWidth / 2;
+    let escolhido = null, menorDist = Infinity, indice = -1;
+    Array.from(track.children).forEach((card, i)=>{
+      const centroCard = card.offsetLeft + card.offsetWidth / 2;
+      const dist = Math.abs(centroCard - centro);
+      if(dist < menorDist){ menorDist = dist; escolhido = card; indice = i; }
+    });
+    return { card: escolhido, indice };
+  }
+
+  function moverCatDestaques(direcao){
+    const viewport = document.getElementById('catDestaquesViewport');
+    const track = document.getElementById('catDestaquesTrack');
+    if(!viewport || !track) return;
+    const { indice } = cartaoCentral(track, viewport);
+    const alvo = track.children[indice + direcao];
+    if(alvo) centrarCartao(alvo, viewport, true);
+    if(typeof tocarSomDeslize === 'function') tocarSomDeslize(direcao);
+  }
+
+  function ajustarLoopCatDestaques(){
+    const viewport = document.getElementById('catDestaquesViewport');
+    const track = document.getElementById('catDestaquesTrack');
+    if(!viewport || !track) return;
+    const totalReal = parseInt(track.dataset.rdTotal || '0', 10);
+    if(!totalReal) return;
+    const { indice } = cartaoCentral(track, viewport);
+    if(indice < totalReal){
+      centrarCartao(track.children[indice + totalReal], viewport, false);
+    } else if(indice >= totalReal * 2){
+      centrarCartao(track.children[indice - totalReal], viewport, false);
+    }
+  }
 
   (function(){
-    let pressTimer = null;
-    document.addEventListener('touchstart', function(e){
-      const box = e.target.closest('.prod-img');
-      if(!box || !box.querySelector('.prod-img-hover')) return;
-      pressTimer = setTimeout(()=> box.classList.add('show-alt'), 350);
-    }, { passive:true });
-    document.addEventListener('touchend', function(){ clearTimeout(pressTimer); document.querySelectorAll('.prod-img.show-alt').forEach(b=>b.classList.remove('show-alt')); });
+    const viewport = document.getElementById('catDestaquesViewport');
+    if(!viewport) return;
+    let temporizador = null;
+    const aoParar = () => { clearTimeout(temporizador); temporizador = setTimeout(ajustarLoopCatDestaques, 90); };
+    viewport.addEventListener('scrollend', ajustarLoopCatDestaques);
+    viewport.addEventListener('scroll', aoParar);
   })();
 
-  carregar();
+  // Efeito de "superfície curva" — atua sobre qualquer .carousel-track da página.
+  (function(){
+    const MAX_SCALE = 1.08, MIN_SCALE = 0.82, MAX_TILT_DEG = 14;
+    function aplicarCurva(track){
+      const rect = track.getBoundingClientRect();
+      if(!rect.width) return;
+      const centerX = rect.left + rect.width / 2;
+      const halfWidth = rect.width / 2;
+      track.querySelectorAll('.prod-card').forEach(card=>{
+        const cr = card.getBoundingClientRect();
+        const cardCenter = cr.left + cr.width / 2;
+        const dx = cardCenter - centerX;
+        const normalized = Math.min(Math.abs(dx) / halfWidth, 1);
+        const scale = MAX_SCALE - normalized * (MAX_SCALE - MIN_SCALE);
+        const tilt = (dx / halfWidth) * MAX_TILT_DEG * -1;
+        const opacity = 1 - normalized * 0.4;
+        const z = Math.round((1 - normalized) * 20);
+        card.style.transform = `rotateY(${tilt}deg) scale(${scale})`;
+        card.style.opacity = String(opacity);
+        card.style.zIndex = String(z);
+      });
+    }
+    function tick(){
+      document.querySelectorAll('.carousel-track').forEach(aplicarCurva);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  document.addEventListener('DOMContentLoaded', ()=> configurarCatDestaquesInfinito());
+
+  // ===================== RD:CONTA2:JS =====================
+  // Fábrica de grades expansíveis (5 instâncias)
+
+  function montarCardProdutoGrade(p){
+    const fav = RD.isFavorite(p.id) ? '♥' : '♡';
+    const imgSrc = p.image_url || p.image || '';
+    const img = imgSrc ? `<img src="${imgSrc}" alt="${p.name}" loading="lazy">` : '';
+    return `
+      <div class="prod-card" data-id="${p.id}">
+        <div class="prod-img">${img}<div class="prod-fav" onclick="toggleFav(this)">${fav}</div></div>
+        <div class="prod-body">
+          <div class="prod-name">${p.name}</div>
+          <div class="prod-brand">${p.brand || ''}</div>
+          <div class="prod-price-row">
+            <span class="prod-price">${Number(p.price).toLocaleString('pt-PT')} Kz</span>
+            <div class="prod-add" onclick="addToCartFromCard(this)">+</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function criarGradeExpansivel(gridId){
+    const grid = document.getElementById(gridId);
+    const btn = document.querySelector(`.btn-ver-mais[data-target="${gridId}"]`);
+    const COLS = 3;
+    const INICIAIS = 2 * COLS;
+    const POR_CLIQUE = 2 * COLS;
+    const MAX = 8 * COLS;
+    let visiveis = INICIAIS;
+
+    function render(){
+      if(!grid) return;
+      const cards = Array.from(grid.querySelectorAll('.prod-card'));
+      cards.forEach((c, i)=> c.classList.toggle('novidade-hidden', i >= visiveis));
+      if(btn) btn.style.display = (visiveis < Math.min(cards.length, MAX)) ? '' : 'none';
+    }
+
+    if(btn){
+      btn.addEventListener('click', ()=>{
+        const cards = Array.from(grid.querySelectorAll('.prod-card'));
+        const novo = Math.min(visiveis + POR_CLIQUE, MAX, cards.length);
+        cards.slice(visiveis, novo).forEach((c, i)=>{
+          c.classList.remove('novidade-hidden');
+          c.classList.add('novidade-enter');
+          requestAnimationFrame(()=>{
+            setTimeout(()=> c.classList.add('novidade-enter-active'), i * 60);
+          });
+        });
+        visiveis = novo;
+        render();
+      });
+    }
+
+    render();
+
+    return {
+      grid,
+      setProdutos(lista){
+        if(!grid || !lista || !lista.length) return;
+        grid.innerHTML = lista.map(montarCardProdutoGrade).join('');
+        visiveis = INICIAIS;
+        render();
+      }
+    };
+  }
+
+  window.RD_GRADES = {
+    tenis:     criarGradeExpansivel('tenisTrack'),
+    camisas:   criarGradeExpansivel('camisasTrack'),
+    relogios:  criarGradeExpansivel('relogiosTrack'),
+    moletons:  criarGradeExpansivel('moletonsTrack'),
+    diversos:  criarGradeExpansivel('diversosTrack'),
+  };
+
+  const RD_CONTA2_RANGES = {
+    tenis:     [0, 23],
+    camisas:   [24, 47],
+    relogios:  [48, 71],
+    moletons:  [72, 95],
+    diversos:  [96, 119],
+  };
+
+  async function carregarGrade(nomeGrade, indiceColecao, categoriaId){
+    const gradeInstancia = window.RD_GRADES[nomeGrade];
+    if(!gradeInstancia) return;
+
+    const slugCurado = `${categoriaId}-colecao-${indiceColecao}`;
+    const curado = await RD.getCuratedSectionProducts(supabase, slugCurado, 24);
+    if(curado){
+      gradeInstancia.setProdutos(curado);
+      return;
+    }
+
+    try{
+      const [de, ate] = RD_CONTA2_RANGES[nomeGrade];
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('active', true)
+        .eq('category_id', categoriaId)
+        .order('created_at', { ascending:false })
+        .range(de, ate);
+
+      if(!error && data && data.length) gradeInstancia.setProdutos(data);
+    }catch(e){
+      console.log(`Não foi possível carregar a grade "${nomeGrade}".`, e);
+    }
+  }
+
+  async function carregarGradesDaCategoria(categoriaId){
+    if(!categoriaId) return;
+    await Promise.all([
+      carregarGrade('tenis', 1, categoriaId),
+      carregarGrade('camisas', 2, categoriaId),
+      carregarGrade('relogios', 3, categoriaId),
+      carregarGrade('moletons', 4, categoriaId),
+      carregarGrade('diversos', 5, categoriaId),
+    ]);
+  }
+  window.carregarGradesDaCategoria = carregarGradesDaCategoria;
+  // NOTA DE INTEGRAÇÃO: removida a auto-chamada que o fragmento da Conta 2
+  // tinha no fim ("if (CATEGORIA_ID) { carregarGradesDaCategoria(CATEGORIA_ID); }").
+  // Já é a própria carregarCategoria() (Conta 4) que chama isto agora, com
+  // a ordem de carregamento correta — a auto-chamada duplicava o pedido ao
+  // Supabase logo no arranque, antes mesmo da categoria estar confirmada.
+
+  // ===================== RD:CONTA3:JS =====================
+  // As 2 secções "Coleção" com setas
+
+  function scrollCarousel(trackId, delta){
+    const track = document.getElementById(trackId);
+    if(!track) return;
+    track.scrollBy({ left: delta, behavior: 'smooth' });
+  }
+
+  function ajustarSetasColecao(wrapId, trackId){
+    const wrap = document.getElementById(wrapId);
+    const track = document.getElementById(trackId);
+    if(!wrap || !track) return;
+    wrap.classList.toggle('no-arrows', track.children.length <= 2);
+  }
+
+  async function carregarColecaoEspecial(trackId, tituloId, categoriaId, slugSufixo, nomeReserva){
+    const curado = await RD.getCuratedSectionProducts(supabase, `${categoriaId}-especial-${slugSufixo}`, 12);
+    const track = document.getElementById(trackId);
+    const wrapId = trackId.replace('Track', 'Wrap');
+
+    if(curado && curado.length){
+      track.innerHTML = curado.map(p => RD.productCardHTML(p)).join('');
+    } else {
+      track.innerHTML = '<p class="empty-state">Esta coleção ainda não tem produtos escolhidos no painel.</p>';
+    }
+    ajustarSetasColecao(wrapId, trackId);
+  }
+  // NOTA DE INTEGRAÇÃO: removidas as duas chamadas diretas que o fragmento da
+  // Conta 3 tinha no fim ("carregarColecaoEspecial('colecao1Track', ...)" e
+  // "...'colecao2Track'..."), porque já são chamadas por carregarCategoria()
+  // (Conta 4) — mantê-las aqui duplicaria o pedido ao Supabase.
+
+  // ===================== Chamada final =====================
+  // Última linha do script: só corre depois de todas as funções das 4
+  // contas (Conta 1, 2, 3 e 4) já estarem definidas acima.
+  carregarCategoria();
 </script>
 </body>
 </html>
