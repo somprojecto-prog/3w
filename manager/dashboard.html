@@ -228,11 +228,26 @@
         </div>
       </div>
 
-      <!-- ========== INÍCIO (barras da página inicial) ========== -->
+      <!-- ========== INÍCIO (combo em destaque da página inicial) ========== -->
       <div class="mgr-panel" id="mgr-vitrine">
         <h1>Página inicial</h1>
-        <p class="mgr-sub">Muda o nome de cada barra e escolhe à mão os produtos que aparecem nela. Se não escolheres nenhum produto, a barra continua a preencher-se sozinha (mais recentes / mais vendidos).</p>
-        <div id="vitrineSecoes"></div>
+        <p class="mgr-sub">Escolhe os dois produtos do combo em destaque (a seguir a "Produtos em destaque") e o texto que explica a escolha. Se não escolheres produtos, a loja mostra automaticamente os dois mais recentes.</p>
+        <div class="panel" style="max-width:480px;">
+          <div class="field" style="margin-bottom:14px;">
+            <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">1º produto (cartão de trás)</label>
+            <select id="duo-produto-1"><option value="">Automático (mais recente)</option></select>
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">2º produto (cartão da frente)</label>
+            <select id="duo-produto-2"><option value="">Automático (mais recente)</option></select>
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">Texto "Porquê este combo?"</label>
+            <textarea id="duo-descricao" rows="3" placeholder="Selecionámos estes dois produtos porque..."></textarea>
+          </div>
+          <button class="btn btn-gold" onclick="guardarDuoDestaque()">Guardar combo</button>
+          <p class="upload-status" id="duo-status"></p>
+        </div>
       </div>
 
       <!-- ========== CATEGORIAS ========== -->
@@ -486,6 +501,7 @@
           <p class="upload-status" id="pf-imagem-status"></p>
         </div>
         <label class="toggle-row"><input id="pf-ativo" type="checkbox" checked style="width:auto;"> Produto ativo (visível na loja)</label>
+        <label class="toggle-row"><input id="pf-destaque" type="checkbox" style="width:auto;"> Mostrar em "Produtos em destaque" na página inicial</label>
         <button type="submit" class="btn btn-primary" style="width:100%;">Guardar produto</button>
       </form>
     </div>
@@ -577,7 +593,7 @@
 
   function carregarTudo(){
     carregarCategorias().then(()=>{
-      carregarProdutos().then(()=> carregarVitrine());
+      carregarProdutos().then(()=> carregarDuoManager());
     });
     carregarEncomendas();
     carregarEquipa();
@@ -587,81 +603,40 @@
     carregarMetodosPagamento();
   }
 
-  /* ================= INÍCIO (barras da página inicial) ================= */
-  let vitrineEstado = {};
-  const VITRINE_NOMES = { destaques:'🔥 Destaques', vendidos:'🏆 Mais vendidos', novidades:'✨ Novidades' };
-
-  async function carregarVitrine(){
+  /* ================= INÍCIO (combo em destaque da página inicial) ================= */
+  async function carregarDuoManager(){
     if(!supabase || modoDemo){
-      document.getElementById('vitrineSecoes').innerHTML = '<p class="mgr-sub">Liga o Supabase para editar as barras da página inicial.</p>';
+      document.querySelector('#mgr-vitrine .panel').insertAdjacentHTML('afterbegin', '<p class="mgr-sub">Liga o Supabase para editar o combo em destaque.</p>');
       return;
     }
-    const { data: secoes } = await supabase.from('home_sections').select('*');
+    const opcoes = cacheProdutos.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+    document.getElementById('duo-produto-1').innerHTML = '<option value="">Automático (mais recente)</option>' + opcoes;
+    document.getElementById('duo-produto-2').innerHTML = '<option value="">Automático (mais recente)</option>' + opcoes;
+
+    const { data: secao } = await supabase.from('home_sections').select('*').eq('slug','duo').maybeSingle();
+    document.getElementById('duo-descricao').value = secao?.description || '';
+
     const { data: itens } = await supabase.from('home_section_products')
-      .select('section_slug, position, products(id, name)').order('position');
-
-    vitrineEstado = {};
-    Object.keys(VITRINE_NOMES).forEach(slug=>{ vitrineEstado[slug] = { title:'', produtos:[] }; });
-    (secoes||[]).forEach(s=>{ if(vitrineEstado[s.slug]) vitrineEstado[s.slug].title = s.title; });
-    (itens||[]).forEach(it=>{
-      if(vitrineEstado[it.section_slug] && it.products) vitrineEstado[it.section_slug].produtos.push(it.products);
-    });
-    renderVitrinePanel();
+      .select('position, product_id').eq('section_slug','duo').order('position');
+    if(itens && itens[0]) document.getElementById('duo-produto-1').value = itens[0].product_id;
+    if(itens && itens[1]) document.getElementById('duo-produto-2').value = itens[1].product_id;
   }
 
-  function renderVitrinePanel(){
-    const wrap = document.getElementById('vitrineSecoes');
-    wrap.innerHTML = Object.keys(VITRINE_NOMES).map(slug=>{
-      const s = vitrineEstado[slug] || { title:'', produtos:[] };
-      const opcoes = cacheProdutos.filter(p=> !s.produtos.some(sp=>sp.id===p.id))
-        .map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
-      const lista = s.produtos.length
-        ? s.produtos.map(p=>`<li style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px;">${p.name} <span style="cursor:pointer; color:var(--danger); font-weight:700;" onclick="removerDaVitrine('${slug}','${p.id}')">✕</span></li>`).join('')
-        : '<li style="padding:8px 0; color:var(--text-soft); font-size:13px;">Nenhum escolhido — a barra preenche-se sozinha</li>';
-      return `
-        <div class="panel" style="margin-bottom:18px; max-width:560px;">
-          <h3 style="margin-bottom:14px;">${VITRINE_NOMES[slug]}</h3>
-          <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">Nome da barra (aparece na loja)</label>
-          <input type="text" id="vt-title-${slug}" value="${s.title||''}" style="margin-bottom:16px;">
-          <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">Produtos desta barra</label>
-          <ul id="vt-list-${slug}" style="list-style:none; padding:0; margin-bottom:12px;">${lista}</ul>
-          <div style="display:flex; gap:8px; margin-bottom:16px;">
-            <select id="vt-add-${slug}" style="flex:1;"><option value="">Escolher produto para adicionar…</option>${opcoes}</select>
-            <button class="btn btn-gold" onclick="adicionarNaVitrine('${slug}')">+ Adicionar</button>
-          </div>
-          <button class="btn btn-gold" onclick="guardarVitrine('${slug}')">Guardar barra</button>
-          <p class="upload-status" id="vt-status-${slug}"></p>
-        </div>`;
-    }).join('');
-  }
-
-  function adicionarNaVitrine(slug){
-    const sel = document.getElementById('vt-add-'+slug);
-    const id = sel.value;
-    if(!id) return;
-    const p = cacheProdutos.find(x=>x.id===id);
-    if(!p) return;
-    vitrineEstado[slug].produtos.push({ id:p.id, name:p.name });
-    renderVitrinePanel();
-  }
-
-  function removerDaVitrine(slug, id){
-    vitrineEstado[slug].produtos = vitrineEstado[slug].produtos.filter(p=>p.id!==id);
-    renderVitrinePanel();
-  }
-
-  async function guardarVitrine(slug){
-    const statusEl = document.getElementById('vt-status-'+slug);
+  async function guardarDuoDestaque(){
+    const statusEl = document.getElementById('duo-status');
     if(!supabase || modoDemo){ statusEl.style.color='var(--danger)'; statusEl.textContent = 'Liga o Supabase para guardar.'; return; }
 
-    const title = document.getElementById('vt-title-'+slug).value.trim();
-    const produtos = vitrineEstado[slug].produtos;
+    const descricao = document.getElementById('duo-descricao').value.trim() || null;
+    const id1 = document.getElementById('duo-produto-1').value;
+    const id2 = document.getElementById('duo-produto-2').value;
 
-    const { error: e1 } = await supabase.from('home_sections').update({ title }).eq('slug', slug);
-    await supabase.from('home_section_products').delete().eq('section_slug', slug);
+    const { error: e1 } = await supabase.from('home_sections')
+      .upsert({ slug:'duo', description: descricao }, { onConflict:'slug' });
+    await supabase.from('home_section_products').delete().eq('section_slug','duo');
     let e2 = null;
+    const produtos = [id1, id2].filter(Boolean);
     if(produtos.length){
-      const linhas = produtos.map((p,i)=>({ section_slug:slug, product_id:p.id, position:i }));
+      const linhas = produtos.map((id,i)=>({ section_slug:'duo', product_id:id, position:i }));
       const r = await supabase.from('home_section_products').insert(linhas);
       e2 = r.error;
     }
@@ -811,7 +786,7 @@
     lista.forEach(p=>{
       tbody.innerHTML += `<tr>
         <td>${p.image_url ? `<img class="thumb" src="${p.image_url}">` : `<div class="thumb"></div>`}</td>
-        <td>${p.name}</td>
+        <td>${p.name}${p.featured ? ' <span title="Em destaque na página inicial" style="color:var(--gold);">⭐</span>' : ''}</td>
         <td>${nomeCategoria(p.category_id)}</td>
         <td>${p.stock}</td>
         <td>${p.promo_price ? `<s style="opacity:.5;">${formatKz(p.price)}</s> ${formatKz(p.promo_price)}` : formatKz(p.price)}</td>
@@ -1073,6 +1048,7 @@
     document.getElementById('pf-stock').value = p ? p.stock : 0;
     document.getElementById('pf-tag').value = p ? (p.tag||'') : '';
     document.getElementById('pf-ativo').checked = p ? p.active : true;
+    document.getElementById('pf-destaque').checked = p ? !!p.featured : false;
 
     // Junta a galeria (images[]) com as fotos antigas (image_url/image_url_hover),
     // para produtos criados antes desta funcionalidade continuarem a aparecer.
@@ -1133,7 +1109,8 @@
       images: pfImagensAtuais,
       image_url: pfImagensAtuais[0] || null,
       image_url_hover: pfImagensAtuais[1] || null,
-      active: document.getElementById('pf-ativo').checked
+      active: document.getElementById('pf-ativo').checked,
+      featured: document.getElementById('pf-destaque').checked
     };
     if(!supabase || modoDemo){ showToast('Liga o Supabase para guardar produtos.'); fecharModalProduto(); return; }
     if(currentProdutoId){
