@@ -113,12 +113,12 @@
   .hero-dots span.active{ background:var(--gold); width:20px; border-radius:4px; }
 
   /* ---------- Cartão flutuante de produto (gira sobre a foto do hero) ---------- */
-  .hero-float-card{ position:absolute; right:20px; bottom:20px; z-index:3; width:150px; background:#E9EDF6; border-radius:16px; overflow:hidden; box-shadow:0 20px 40px -14px rgba(0,0,0,0.6); }
-  .hero-float-card .hf-img{ height:110px; background:#dfe5f1; display:flex; align-items:center; justify-content:center; font-size:34px; overflow:hidden; }
+  .hero-float-card{ position:absolute; right:20px; bottom:20px; z-index:3; width:150px; background:var(--surface); border-radius:16px; overflow:hidden; box-shadow:0 20px 40px -14px rgba(0,0,0,0.6); }
+  .hero-float-card .hf-img{ height:110px; background:var(--brown); display:flex; align-items:center; justify-content:center; font-size:34px; overflow:hidden; }
   .hero-float-card .hf-img img{ width:100%; height:100%; object-fit:cover; }
-  .hero-float-card .hf-name{ padding:9px 10px 4px; font-size:12.5px; font-weight:700; color:#0A0F1E; }
+  .hero-float-card .hf-name{ padding:9px 10px 4px; font-size:12.5px; font-weight:700; color:var(--text); }
   .hero-float-dots{ display:flex; justify-content:center; gap:5px; padding-bottom:10px; }
-  .hero-float-dots span{ width:5px; height:5px; border-radius:50%; background:#c5cde0; }
+  .hero-float-dots span{ width:5px; height:5px; border-radius:50%; background:var(--brown-light); }
   .hero-float-dots span.active{ background:var(--gold); width:14px; border-radius:3px; transition:.2s; }
   @media (max-width:640px){ .hero-float-card{ width:118px; right:14px; bottom:14px; } .hero-float-card .hf-img{ height:88px; } }
 
@@ -543,7 +543,7 @@
   <section class="collage-duo reveal" id="collageDuo"></section>
   <div class="combo-why reveal">
     <h3>Porquê este combo?</h3>
-    <p>Selecionámos estes dois produtos porque se complementam na perfeição, tanto no estilo como na utilidade do dia a dia. Juntos, entregam mais valor e uma experiência mais completa.</p>
+    <p id="secDesc-duo">Selecionámos estes dois produtos porque se complementam na perfeição, tanto no estilo como na utilidade do dia a dia. Juntos, entregam mais valor e uma experiência mais completa.</p>
   </div>
 </main>
 
@@ -688,18 +688,20 @@
   async function carregarProdutos(){
     RD.applyHomeSectionTitles(supabase);
 
-    const curadoDestaques = await RD.getCuratedSectionProducts(supabase, 'destaques', 10);
-    if(curadoDestaques){
-      registarProdutos(curadoDestaques);
-      document.getElementById('destaquesTrack').innerHTML = curadoDestaques.map(montarCardProduto).join('');
-      renderDots('destaquesTrack','destaquesDots', curadoDestaques.length);
-    } else {
-      const { data, error } = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false }).range(0,9);
-      if(!error && data && data.length){
-        registarProdutos(data);
-        document.getElementById('destaquesTrack').innerHTML = data.map(montarCardProduto).join('');
-        renderDots('destaquesTrack','destaquesDots', data.length);
-      }
+    // "Produtos em destaque" mostra os produtos marcados como destaque na
+    // ficha do produto (campo "featured"); se nenhum estiver marcado, mostra
+    // os 10 mais recentes automaticamente.
+    let { data: destaques, error: erroDestaques } = await supabase.from('products')
+      .select('*').eq('active', true).eq('featured', true)
+      .order('created_at', { ascending:false }).range(0,9);
+    if(erroDestaques || !destaques || destaques.length === 0){
+      const r = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false }).range(0,9);
+      destaques = (!r.error && r.data) ? r.data : [];
+    }
+    if(destaques.length){
+      registarProdutos(destaques);
+      document.getElementById('destaquesTrack').innerHTML = destaques.map(montarCardProduto).join('');
+      renderDots('destaquesTrack','destaquesDots', destaques.length);
     }
     configurarDestaquesInfinito();
 
@@ -756,10 +758,17 @@
   async function carregarDuoDestaque(){
     const box = document.getElementById('collageDuo');
     if(!box) return;
-    let produtos = (window.__rdProducts || []).slice(0, 2);
-    if(produtos.length < 2){
-      const { data } = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false }).limit(2);
-      if(data) produtos = data.map(p=>({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover }));
+    let produtos = null;
+    const curado = await RD.getCuratedSectionProducts(supabase, 'duo', 2);
+    if(curado && curado.length === 2){
+      produtos = curado.map(p=>({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover }));
+    }
+    if(!produtos){
+      produtos = (window.__rdProducts || []).slice(0, 2);
+      if(produtos.length < 2){
+        const { data } = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false }).limit(2);
+        if(data) produtos = data.map(p=>({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover }));
+      }
     }
     if(produtos.length < 2){ box.style.display = 'none'; return; }
     const [back, front] = produtos;
