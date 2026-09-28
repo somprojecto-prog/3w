@@ -272,7 +272,7 @@ const RD = {
 
   // ---------- Barras editáveis da página inicial (Destaques/Vendidos/Novidades) ----------
   // Aplica os títulos escolhidos no painel (tabela home_sections) aos
-  // cabeçalhos de cada barra, se existirem.
+  // cabeçalhos de cada barra, e a descrição (usada pelo combo "duo"), se existirem.
   async applyHomeSectionTitles(supabaseClient){
     if(!supabaseClient) return;
     try{
@@ -281,8 +281,10 @@ const RD = {
       data.forEach(s=>{
         const h2 = document.getElementById(`secTitle-${s.slug}`);
         const eyebrow = document.getElementById(`secEyebrow-${s.slug}`);
+        const desc = document.getElementById(`secDesc-${s.slug}`);
         if(h2 && s.title) h2.textContent = s.title;
         if(eyebrow && s.eyebrow) eyebrow.textContent = s.eyebrow;
+        if(desc && s.description) desc.textContent = s.description;
       });
     }catch(e){ /* mantém os títulos fixos como reserva */ }
   },
