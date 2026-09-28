@@ -8,7 +8,7 @@
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
 <style>
-  :root{ --bg:#242426; --bg-2:#2C2C2F; --surface:#2C2C2F; --brown:#2A2A2A; --brown-light:#3A3A3A; --brown-deep:#0D0D0D; --gold:#FF7A29; --gold-light:#FFA45C; --text:#F2F0EE; --text-soft:#A8A6A3; --line:#3A3A3D; --shadow:0 14px 34px -14px rgba(0,0,0,0.6); }
+  :root{ --bg:#0A0F1E; --bg-2:#121A30; --surface:#121A30; --brown:#141B30; --brown-light:#1F2A47; --brown-deep:#060A14; --gold:#F5A623; --gold-light:#FFC65C; --text:#F2F0EE; --text-soft:#A9B0C0; --line:#243050; --shadow:0 14px 34px -14px rgba(0,0,0,0.6); }
   *{box-sizing:border-box;margin:0;padding:0;} body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(70px + env(safe-area-inset-bottom));}
   h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;} a{color:inherit;text-decoration:none;} button{font-family:inherit;cursor:pointer;border:none;}
 
@@ -74,7 +74,7 @@
   .cat-hero-img.is-loaded{ opacity:1; }
   .cat-hero-overlay{
     position:absolute; inset:0;
-    background:linear-gradient(to top, rgba(10,10,10,0.92) 10%, rgba(10,10,10,0.45) 55%, rgba(10,10,10,0.15) 100%);
+    background:linear-gradient(to top, rgba(6,10,20,0.92) 10%, rgba(6,10,20,0.45) 55%, rgba(6,10,20,0.15) 100%);
   }
   .cat-hero-content{ position:absolute; left:0; right:0; bottom:0; padding:20px 22px; }
   .cat-hero-content h1{ font-size:26px; color:#fff; margin-bottom:4px; }
@@ -87,7 +87,7 @@
      da Conta 3 mais abaixo, para não haver dependência de ordem no CSS. */
   .carousel-wrap{ position:relative; margin-bottom:40px; }
   .carousel-inner{ position:relative; }
-  .carousel-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:34px; height:34px; border-radius:50%; background:rgba(20,12,7,0.55); backdrop-filter:blur(2px); border:none; color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; }
+  .carousel-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:34px; height:34px; border-radius:50%; background:rgba(6,10,20,0.55); backdrop-filter:blur(2px); border:none; color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; }
   .carousel-arrow.left{ left:10px; } .carousel-arrow.right{ right:10px; }
   .carousel-dots{ display:flex; justify-content:center; gap:5px; margin-top:10px; }
   .carousel-dots .dot{ width:6px; height:6px; border-radius:50%; background:var(--line); }
@@ -118,9 +118,9 @@
   .prod-img-hover{ opacity:0; }
   .prod-img:hover .prod-img-hover{ opacity:1; }
   .prod-img:hover .prod-img-main{ opacity:0; }
-  .prod-tag{ position:absolute; top:9px; left:9px; background:rgba(10,10,10,0.65); color:var(--gold-light); font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
-  .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(10,10,10,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; transition:.2s; z-index:2; }
-  .prod-body{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:34px 12px 12px; background:linear-gradient(to top, rgba(10,10,10,0.94) 15%, rgba(10,10,10,0.55) 60%, transparent 100%); }
+  .prod-tag{ position:absolute; top:9px; left:9px; background:rgba(6,10,20,0.65); color:var(--gold-light); font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(6,10,20,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; transition:.2s; z-index:2; }
+  .prod-body{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:34px 12px 12px; background:linear-gradient(to top, rgba(6,10,20,0.94) 15%, rgba(6,10,20,0.55) 60%, transparent 100%); }
   .prod-name{ font-size:13.5px; font-weight:700; margin-bottom:3px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .prod-brand{ font-size:11px; color:rgba(255,255,255,0.65); margin-bottom:8px; }
   .prod-price-row{ display:flex; align-items:center; justify-content:space-between; }
@@ -191,6 +191,8 @@
   .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
   .reveal{ opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease; } .reveal.in-view{ opacity:1; transform:translateY(0); }
 </style>
+<meta name="theme-color" content="#0A0F1E">
+<style>html{background:#0A0F1E;color-scheme:dark}</style>
 </head>
 <body>
 
