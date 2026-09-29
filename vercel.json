@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/manager", "destination": "/manager/index.html" },
+    { "source": "/loja", "destination": "/loja/index.html" }
+  ]
+}
