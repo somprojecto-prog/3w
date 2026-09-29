@@ -119,31 +119,79 @@ const RD = {
   },
 
   // ---------- Pesquisa inteligente ----------
-  // 1ª tentativa: correspondência direta no nome, marca ou categoria.
-  // Se nada corresponder, sugere produtos parecidos por semelhança de palavras,
-  // para o cliente nunca ficar sem nenhum resultado.
+  // 1ª tentativa: correspondência direta no nome, marca ou categoria — já
+  // sem distinguir acentos (ex: "tenis" encontra "Ténis").
+  // Se nada corresponder diretamente, entra a tolerância a erros de escrita:
+  // compara cada palavra pesquisada com as palavras dos produtos por
+  // distância de edição (letras trocadas, a mais, em falta ou erradas),
+  // para o cliente encontrar o que procura mesmo escrevendo tudo mal.
+  _normalizarTexto(str){
+    return (str || '').toString().toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // remove acentos
+  },
+  // Distância de edição (Damerau-Levenshtein) — quantas letras é preciso
+  // mudar, apagar, inserir ou trocar de posição (ex: "vasn"→"vans") para
+  // transformar uma palavra na outra. 0 = iguais.
+  _distanciaEdicao(a, b){
+    if(a === b) return 0;
+    const m = a.length, n = b.length;
+    if(!m) return n;
+    if(!n) return m;
+    const d = Array.from({length:m+1}, ()=> new Array(n+1).fill(0));
+    for(let i=0; i<=m; i++) d[i][0] = i;
+    for(let j=0; j<=n; j++) d[0][j] = j;
+    for(let i=1; i<=m; i++){
+      for(let j=1; j<=n; j++){
+        const custo = a[i-1] === b[j-1] ? 0 : 1;
+        d[i][j] = Math.min(
+          d[i-1][j] + 1,      // apagar
+          d[i][j-1] + 1,      // inserir
+          d[i-1][j-1] + custo // substituir
+        );
+        if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]){
+          d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1); // trocar duas letras adjacentes
+        }
+      }
+    }
+    return d[m][n];
+  },
+  // Quantos erros de escrita se toleram numa palavra, conforme o seu tamanho
+  // (palavras curtas toleram menos, para não gerar resultados aleatórios).
+  _toleranciaErros(tamanho){
+    if(tamanho <= 3) return 0;
+    if(tamanho <= 5) return 1;
+    if(tamanho <= 8) return 2;
+    return 3;
+  },
   searchProducts(query, products){
-    const q = (query || '').toLowerCase().trim();
+    const norm = this._normalizarTexto.bind(this);
+    const q = norm(query).trim();
     if(!q) return { exact:[], suggestions:[] };
 
-    const exact = products.filter(p =>
-      p.name.toLowerCase().includes(q) ||
-      (p.brand || '').toLowerCase().includes(q) ||
-      (p.category || '').toLowerCase().includes(q)
-    );
+    const haystackDe = p => norm(`${p.name} ${p.brand||''} ${p.category||''}`);
+
+    const exact = products.filter(p => haystackDe(p).includes(q));
     if(exact.length) return { exact, suggestions:[] };
 
     const qWords = q.split(/\s+/).filter(Boolean);
     const scored = products.map(p=>{
-      const hay = `${p.name} ${p.brand||''} ${p.category||''}`.toLowerCase();
-      const hayWords = hay.split(/\s+/);
+      const hay = haystackDe(p);
+      const hayWords = hay.split(/\s+/).filter(Boolean);
       let score = 0;
       qWords.forEach(w=>{
-        if(hay.includes(w)){ score += 2; return; }
+        if(hay.includes(w)){ score += 3; return; } // substring direta (já sem acentos)
+        // procura a palavra do produto mais parecida com a palavra pesquisada
+        let melhorDist = Infinity;
         hayWords.forEach(hw=>{
-          const len = Math.min(3, w.length, hw.length);
-          if(len >= 2 && (hw.startsWith(w.slice(0,len)) || w.startsWith(hw.slice(0,len)))) score += 1;
+          const d = this._distanciaEdicao(w, hw);
+          if(d < melhorDist) melhorDist = d;
         });
+        const tolerancia = this._toleranciaErros(w.length);
+        if(melhorDist <= tolerancia){
+          score += Math.max(1, 3 - melhorDist); // quanto menos erros, maior a pontuação
+        } else if(w.length >= 3 && hayWords.some(hw => hw.startsWith(w.slice(0,3)))){
+          score += 1; // reserva: pelo menos começam igual
+        }
       });
       return { p, score };
     }).filter(s=>s.score>0).sort((a,b)=>b.score-a.score);
