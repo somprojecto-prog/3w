@@ -1113,10 +1113,13 @@
       featured: document.getElementById('pf-destaque').checked
     };
     if(!supabase || modoDemo){ showToast('Liga o Supabase para guardar produtos.'); fecharModalProduto(); return; }
-    if(currentProdutoId){
-      await supabase.from('products').update(payload).eq('id', currentProdutoId);
-    }else{
-      await supabase.from('products').insert(payload);
+    const { error } = currentProdutoId
+      ? await supabase.from('products').update(payload).eq('id', currentProdutoId)
+      : await supabase.from('products').insert(payload);
+    if(error){
+      console.error('Erro ao guardar produto:', error);
+      showToast('Erro ao guardar: ' + error.message, 4000);
+      return; // mantém o modal aberto para não perderes o que escreveste
     }
     fecharModalProduto();
     showToast('Produto guardado.');
