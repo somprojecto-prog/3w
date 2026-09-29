@@ -1,6 +1,6 @@
 {
-  "rewrites": [
-    { "source": "/manager", "destination": "/manager/index.html" },
-    { "source": "/loja", "destination": "/loja/index.html" }
+  "redirects": [
+    { "source": "/manager", "destination": "/manager/", "permanent": false },
+    { "source": "/loja", "destination": "/loja/", "permanent": false }
   ]
 }
