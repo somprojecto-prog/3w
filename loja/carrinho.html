@@ -291,7 +291,13 @@
           const { data: existente } = await supabase.from('customers').select('id').eq('auth_user_id', session.user.id).single();
           if(existente) customerId = existente.id;
         }
-        if(!customerId){
+        if(customerId){
+          // Cliente já tinha conta: atualiza sempre os dados com o que
+          // escreveu agora, para não ficar com telefone/morada em falta.
+          await supabase.from('customers').update({
+            full_name: nome, phone: telefone, address: `${cidade} — ${morada}`
+          }).eq('id', customerId);
+        } else {
           const { data: customer } = await supabase.from('customers').insert({
             full_name: nome, phone: telefone, address: `${cidade} — ${morada}`,
             auth_user_id: session ? session.user.id : null
@@ -307,8 +313,24 @@
             const file = proofInput.files[0];
             const nomeFicheiro = `comprovativos/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${(file.name.split('.').pop()||'jpg')}`;
             const { error: upErr } = await supabase.storage.from('imagens').upload(nomeFicheiro, file);
-            if(!upErr){ proofUrl = supabase.storage.from('imagens').getPublicUrl(nomeFicheiro).data.publicUrl; }
-          }catch(eUp){ console.warn('Não foi possível enviar o comprovativo agora.', eUp); }
+            if(!upErr){
+              proofUrl = supabase.storage.from('imagens').getPublicUrl(nomeFicheiro).data.publicUrl;
+            } else {
+              console.warn('Não foi possível enviar o comprovativo agora.', upErr);
+              if(metodoProofMode === 'required'){
+                RD.showToast('Não foi possível enviar o comprovativo. Verifica a ligação e tenta novamente.');
+                btn.disabled = false; btn.textContent = btnTextoOriginal;
+                return;
+              }
+            }
+          }catch(eUp){
+            console.warn('Não foi possível enviar o comprovativo agora.', eUp);
+            if(metodoProofMode === 'required'){
+              RD.showToast('Não foi possível enviar o comprovativo. Verifica a ligação e tenta novamente.');
+              btn.disabled = false; btn.textContent = btnTextoOriginal;
+              return;
+            }
+          }
         }
 
         const { data: order } = await supabase.from('orders').insert({
