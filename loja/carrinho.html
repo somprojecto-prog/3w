@@ -254,6 +254,25 @@
     document.getElementById('checkoutForm').scrollIntoView({ behavior:'smooth' });
   }
 
+  // Número de WhatsApp que recebe os dados de cada nova encomenda
+  // (nome, contacto, morada, produtos, total, pagamento e link do comprovativo).
+  const WHATSAPP_PEDIDOS = '244921587610';
+
+  function enviarPedidoParaWhatsApp({ orderNumber, nome, telefone, cidade, morada, cart, deliveryFee, total, metodoPagamento, proofUrl }){
+    const linhas = cart.map(i => `• ${i.qty}x ${i.name} — ${RD.formatKz(i.price * i.qty)}`).join('\n');
+    let texto = `🛒 *Novo pedido #${orderNumber}*\n\n`;
+    texto += `👤 Nome: ${nome}\n`;
+    texto += `📞 Telefone: ${telefone}\n`;
+    texto += `📍 Local: ${cidade}${morada ? ' — ' + morada : ''}\n\n`;
+    texto += `*Produtos:*\n${linhas}\n\n`;
+    texto += `Taxa de entrega: ${RD.formatKz(deliveryFee)}\n`;
+    texto += `*Total: ${RD.formatKz(total)}*\n\n`;
+    texto += `💳 Pagamento: ${metodoPagamento}\n`;
+    texto += proofUrl ? `📎 Comprovativo: ${proofUrl}` : `📎 Comprovativo: não enviado`;
+    const link = `https://wa.me/${WHATSAPP_PEDIDOS}?text=${encodeURIComponent(texto)}`;
+    window.open(link, '_blank');
+  }
+
   async function finalizarPedido(){
     const nome = document.getElementById('ckName').value.trim();
     const telefone = document.getElementById('ckPhone').value.trim();
@@ -279,6 +298,7 @@
     const cart = RD.getCart();
     const total = RD.cartTotal() + DELIVERY_FEE;
     let orderNumber = 'RD' + Math.floor(1000 + Math.random()*9000);
+    let proofUrl = null;
 
     // Se o Supabase estiver ligado, tenta guardar o pedido a sério
     if(supabase){
@@ -306,7 +326,6 @@
         }
 
         // Envia o comprovativo de pagamento, se a pessoa escolheu um ficheiro
-        let proofUrl = null;
         const proofInput = document.getElementById('ckProof');
         if(metodoProofMode !== 'none' && proofInput.files[0]){
           try{
@@ -362,6 +381,11 @@
       items_list: listaItens,
       delivery_fee: RD.formatKz(DELIVERY_FEE),
       total: RD.formatKz(total)
+    });
+
+    enviarPedidoParaWhatsApp({
+      orderNumber, nome, telefone, cidade, morada, cart,
+      deliveryFee: DELIVERY_FEE, total, metodoPagamento, proofUrl
     });
 
     document.getElementById('orderNumberText').textContent = '#' + orderNumber;
