@@ -1,17 +1,24 @@
 // /api/notificar-pedido.js
 //
-// Serverless Function (Vercel) que envia um SMS automático para o gestor
-// da loja sempre que um pedido é finalizado no site (chamada feita a
-// partir de loja/carrinho.html, função notificarPedidoPorSMS()).
+// Serverless Function (Vercel) que envia uma notificação push (com som de
+// dinheiro, tocado do lado do navegador) para TODOS os telemóveis que
+// ativaram as notificações no painel manager — sempre que um pedido é
+// finalizado no site (chamada feita a partir de loja/carrinho.html).
 //
-// Usa a API REST da Twilio diretamente (sem dependências extra).
+// Usa Web Push (protocolo standard, grátis, sem servidor externo) através
+// da biblioteca "web-push". As subscrições de cada telemóvel ficam
+// guardadas na tabela `push_subscriptions` do Supabase (ver SQL fornecido).
 //
 // Variáveis de ambiente necessárias (configurar em Vercel → Settings →
 // Environment Variables):
-//   TWILIO_ACCOUNT_SID   -> começa com "AC..."
-//   TWILIO_AUTH_TOKEN    -> token secreto da conta Twilio
-//   TWILIO_FROM_NUMBER   -> número Twilio comprado (formato E.164, ex: +15017122661)
-//   NOTIFICAR_SMS_PARA   -> número do gestor que recebe o SMS (ex: +244921587610)
+//   VAPID_PUBLIC_KEY     -> mesma chave usada em manager/dashboard.html
+//   VAPID_PRIVATE_KEY    -> chave privada (secreta, só aqui no servidor)
+//   SUPABASE_URL          -> ex: https://xxxxxxxx.supabase.co
+//   SUPABASE_SERVICE_ROLE_KEY -> chave "service_role" do Supabase (Settings → API)
+//                                (precisa de ser a service_role, não a anon,
+//                                 para conseguir ler todas as subscrições)
+
+import webpush from 'web-push';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -20,14 +27,14 @@ export default async function handler(req, res) {
   }
 
   const {
-    TWILIO_ACCOUNT_SID,
-    TWILIO_AUTH_TOKEN,
-    TWILIO_FROM_NUMBER,
-    NOTIFICAR_SMS_PARA
+    VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY,
+    SUPABASE_URL,
+    SUPABASE_SERVICE_ROLE_KEY
   } = process.env;
 
-  if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN || !TWILIO_FROM_NUMBER || !NOTIFICAR_SMS_PARA) {
-    console.error('notificar-pedido: variáveis de ambiente do Twilio em falta.');
+  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    console.error('notificar-pedido: variáveis de ambiente em falta.');
     return res.status(500).json({ error: 'Configuração do servidor incompleta' });
   }
 
@@ -36,7 +43,6 @@ export default async function handler(req, res) {
       orderNumber,
       nome,
       telefone,
-      cidade,
       morada,
       itens,
       total,
@@ -47,45 +53,68 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Dados do pedido em falta' });
     }
 
-    let texto = `Novo pedido #${orderNumber}\n`;
-    texto += `Cliente: ${nome}\n`;
-    texto += `Tel: ${telefone || '-'}\n`;
-    texto += `Local: ${cidade || '-'}${morada ? ' - ' + morada : ''}\n`;
-    if (itens) texto += `Produtos:\n${itens}\n`;
-    texto += `Total: ${total || '-'}\n`;
-    texto += `Pagamento: ${metodoPagamento || '-'}`;
+    webpush.setVapidDetails('mailto:contacto@roquedigital.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
-    // Evita mensagens demasiado longas (custo extra em SMS concatenados)
-    if (texto.length > 600) texto = texto.slice(0, 597) + '...';
-
-    const corpo = new URLSearchParams({
-      To: NOTIFICAR_SMS_PARA,
-      From: TWILIO_FROM_NUMBER,
-      Body: texto
-    });
-
-    const auth = Buffer.from(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`).toString('base64');
-
-    const respostaTwilio = await fetch(
-      `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/Messages.json`,
+    // Vai buscar todas as subscrições guardadas (um telemóvel = uma linha)
+    const respostaSub = await fetch(
+      `${SUPABASE_URL}/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth`,
       {
-        method: 'POST',
         headers: {
-          'Authorization': `Basic ${auth}`,
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: corpo
+          apikey: SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
+        }
       }
     );
 
-    const dadosResposta = await respostaTwilio.json();
-
-    if (!respostaTwilio.ok) {
-      console.error('notificar-pedido: erro do Twilio ao enviar SMS:', dadosResposta);
-      return res.status(502).json({ error: 'Falha ao enviar SMS', detalhe: dadosResposta.message });
+    if (!respostaSub.ok) {
+      console.error('notificar-pedido: erro ao buscar subscrições:', await respostaSub.text());
+      return res.status(502).json({ error: 'Não foi possível ler as subscrições' });
     }
 
-    return res.status(200).json({ ok: true, sid: dadosResposta.sid });
+    const subscricoes = await respostaSub.json();
+
+    if (!subscricoes.length) {
+      return res.status(200).json({ ok: true, enviados: 0, aviso: 'Nenhum telemóvel com notificações ativadas.' });
+    }
+
+    const payload = JSON.stringify({
+      title: `💰 Novo pedido #${orderNumber}`,
+      body: `${nome} — ${telefone || 'sem tel.'}${morada ? ' — ' + morada : ''} — Total: ${total || '-'}`,
+      tag: `pedido-${orderNumber}`,
+      url: '/manager/dashboard.html'
+    });
+
+    const idsParaRemover = [];
+
+    const resultados = await Promise.allSettled(
+      subscricoes.map((s) =>
+        webpush.sendNotification(
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          payload
+        ).catch((err) => {
+          // 404/410 = subscrição expirada ou revogada pelo navegador -> limpar da base de dados
+          if (err && (err.statusCode === 404 || err.statusCode === 410)) {
+            idsParaRemover.push(s.id);
+          }
+          throw err;
+        })
+      )
+    );
+
+    if (idsParaRemover.length) {
+      await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?id=in.(${idsParaRemover.join(',')})`, {
+        method: 'DELETE',
+        headers: {
+          apikey: SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
+        }
+      }).catch((e) => console.warn('notificar-pedido: falha ao limpar subscrições expiradas:', e));
+    }
+
+    const enviados = resultados.filter((r) => r.status === 'fulfilled').length;
+    const falhas = resultados.length - enviados;
+
+    return res.status(200).json({ ok: true, enviados, falhas });
   } catch (err) {
     console.error('notificar-pedido: erro inesperado:', err);
     return res.status(500).json({ error: 'Erro interno' });
