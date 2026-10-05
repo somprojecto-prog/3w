@@ -151,15 +151,19 @@
       .catch(err=> console.warn('Não foi possível enviar o e-mail da encomenda.', err));
   }
 
-  // Envia um SMS automático (via Serverless Function + Twilio) para o
-  // gestor da loja sempre que um pedido é finalizado. Não bloqueia o
-  // fluxo da compra caso falhe — é só uma notificação extra.
-  function notificarPedidoPorSMS({ orderNumber, nome, telefone, cidade, morada, itens, total, metodoPagamento }){
+  // Dispara uma notificação push (com som de dinheiro) para todos os
+  // telemóveis ligados ao painel manager, sempre que um pedido é
+  // finalizado. Não bloqueia o fluxo da compra caso falhe.
+  function notificarGestorDoPedido({ orderNumber, nome, telefone, cidade, morada, itens, total, metodoPagamento }){
     fetch('/api/notificar-pedido', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderNumber, nome, telefone, cidade, morada, itens, total, metodoPagamento })
-    }).catch(err => console.warn('Não foi possível enviar o SMS de notificação do pedido.', err));
+      body: JSON.stringify({
+        orderNumber, nome, telefone,
+        morada: `${cidade || ''}${cidade && morada ? ' — ' : ''}${morada || ''}`,
+        itens, total, metodoPagamento
+      })
+    }).catch(err => console.warn('Não foi possível notificar o gestor sobre o pedido.', err));
   }
 
   let metodoPagamento = 'Multicaixa Express';
@@ -263,25 +267,6 @@
   function mostrarCheckout(){
     document.getElementById('checkoutForm').classList.add('open');
     document.getElementById('checkoutForm').scrollIntoView({ behavior:'smooth' });
-  }
-
-  // Número de WhatsApp que recebe os dados de cada nova encomenda
-  // (nome, contacto, morada, produtos, total, pagamento e link do comprovativo).
-  const WHATSAPP_PEDIDOS = '244921587610';
-
-  function enviarPedidoParaWhatsApp({ orderNumber, nome, telefone, cidade, morada, cart, deliveryFee, total, metodoPagamento, proofUrl }){
-    const linhas = cart.map(i => `• ${i.qty}x ${i.name} — ${RD.formatKz(i.price * i.qty)}`).join('\n');
-    let texto = `🛒 *Novo pedido #${orderNumber}*\n\n`;
-    texto += `👤 Nome: ${nome}\n`;
-    texto += `📞 Telefone: ${telefone}\n`;
-    texto += `📍 Local: ${cidade}${morada ? ' — ' + morada : ''}\n\n`;
-    texto += `*Produtos:*\n${linhas}\n\n`;
-    texto += `Taxa de entrega: ${RD.formatKz(deliveryFee)}\n`;
-    texto += `*Total: ${RD.formatKz(total)}*\n\n`;
-    texto += `💳 Pagamento: ${metodoPagamento}\n`;
-    texto += proofUrl ? `📎 Comprovativo: ${proofUrl}` : `📎 Comprovativo: não enviado`;
-    const link = `https://wa.me/${WHATSAPP_PEDIDOS}?text=${encodeURIComponent(texto)}`;
-    window.open(link, '_blank');
   }
 
   async function finalizarPedido(){
@@ -394,12 +379,7 @@
       total: RD.formatKz(total)
     });
 
-    enviarPedidoParaWhatsApp({
-      orderNumber, nome, telefone, cidade, morada, cart,
-      deliveryFee: DELIVERY_FEE, total, metodoPagamento, proofUrl
-    });
-
-    notificarPedidoPorSMS({
+    notificarGestorDoPedido({
       orderNumber, nome, telefone, cidade, morada,
       itens: listaItens, total: RD.formatKz(total), metodoPagamento
     });
