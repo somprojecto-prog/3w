@@ -1,0 +1,10 @@
+{
+  "name": "roque-digital",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Serverless Functions do site Roque Digital (notificações push de encomendas)",
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}
