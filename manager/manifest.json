@@ -1,0 +1,14 @@
+{
+  "name": "Roque Digital — Gestor",
+  "short_name": "RD Gestor",
+  "description": "Painel de gestão da loja Roque Digital",
+  "start_url": "/manager/dashboard.html",
+  "scope": "/manager/",
+  "display": "standalone",
+  "background_color": "#080B14",
+  "theme_color": "#0D1220",
+  "icons": [
+    { "src": "/assets/logo-small.png", "sizes": "500x500", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/logo.png", "sizes": "1254x1254", "type": "image/png", "purpose": "any" }
+  ]
+}

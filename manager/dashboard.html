@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Roque Digital — Painel de Gestão</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0D1220">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="../assets/style.css">
@@ -107,6 +109,23 @@
   .mdl-body .field{ margin-bottom:14px; }
   .mdl-body .field label{ display:block; font-size:12px; font-weight:700; color:var(--text-soft); margin-bottom:6px; text-transform:uppercase; letter-spacing:.03em; }
   .mdl-body .field input, .mdl-body .field select, .mdl-body .field textarea{ width:100%; padding:10px 13px; border:1.5px solid var(--line); border-radius:9px; font-size:13.5px; font-family:inherit; }
+
+  /* ---------- Detalhe de encomenda (layout profissional) ---------- */
+  .ord-detail{ display:flex; flex-direction:column; gap:16px; }
+  .ord-section{ background:#F7F8FB; border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .ord-section-title{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-soft); margin-bottom:10px; }
+  .ord-row{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:6px 0; }
+  .ord-row + .ord-row{ border-top:1px dashed var(--line); }
+  .ord-label{ font-size:12px; font-weight:600; color:var(--text-soft); flex-shrink:0; }
+  .ord-value{ font-size:13.5px; font-weight:600; color:var(--brown-900); text-align:right; }
+  .ord-value.mono{ font-variant-numeric:tabular-nums; }
+  .ord-copy{ margin-left:8px; font-size:10.5px; font-weight:700; color:var(--gold); background:none; border:1px solid var(--gold); border-radius:999px; padding:2px 8px; cursor:pointer; }
+  .ord-item-row{ display:flex; justify-content:space-between; font-size:13px; padding:5px 0; }
+  .ord-total-row{ display:flex; justify-content:space-between; font-size:15px; font-weight:800; color:var(--brown-900); padding-top:10px; margin-top:6px; border-top:1.5px solid var(--line); }
+  .ord-badge{ display:inline-block; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--gold); color:var(--brown-900); }
+  .ord-proof-box{ margin-top:10px; }
+  .ord-proof-box img{ max-width:100%; max-height:260px; border-radius:10px; border:1.5px solid var(--line); display:block; margin-top:8px; cursor:pointer; }
+  .ord-proof-missing{ font-size:12.5px; color:var(--text-soft); font-style:italic; }
   .mdl-row{ display:flex; gap:12px; }
   .mdl-row .field{ flex:1; }
   .image-upload-box{ border:1.5px dashed var(--line); border-radius:10px; height:110px; display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; background:var(--cream); }
@@ -423,6 +442,17 @@
           <div class="field-row"><label>Service ID</label><input id="cf-emailjs-service" type="text" placeholder="Ex: service_xxxxxxx"></div>
           <div class="field-row"><label>Template ID</label><input id="cf-emailjs-template" type="text" placeholder="Ex: template_xxxxxxx"></div>
         </div>
+
+        <div class="panel" style="margin-top:16px;">
+          <h3>🔔 Notificações no telemóvel</h3>
+          <p class="mgr-sub" style="margin-bottom:14px; color:var(--text-soft);">
+            Recebe uma notificação com som de dinheiro no telemóvel sempre que chega uma encomenda nova — funciona em Android e iPhone.
+            No iPhone, antes de ativar, adiciona este painel ao ecrã principal (Partilhar → "Adicionar ao Ecrã Principal") e abre-o a partir desse ícone.
+          </p>
+          <button class="btn btn-gold" id="btnAtivarNotificacoes" onclick="ativarNotificacoesPush()">Ativar notificações neste telemóvel</button>
+          <p id="notificacoesStatus" style="font-size:13px; margin-top:10px; color:var(--text-soft);"></p>
+        </div>
+
         <button class="btn btn-gold" style="margin-top:16px;" onclick="guardarConteudo()">Guardar alterações</button>
         <p id="conteudoStatus" style="font-size:13px; color:var(--success); margin-top:10px;"></p>
       </div>
@@ -534,6 +564,95 @@
     el.textContent = msg; el.classList.add('show');
     clearTimeout(window.__toastT);
     window.__toastT = setTimeout(()=> el.classList.remove('show'), 2500);
+  }
+
+  /* ================= NOTIFICAÇÕES PUSH (novas encomendas) ================= */
+  const VAPID_PUBLIC_KEY = 'BIqNTxJPdAGYQRc8VUIkkFuWo1Bo-W5CJl1DyoGaY7eTnIY6NNAVN4yIupDEHQtGjx19osBtrCwBth4OJeFcDGc';
+
+  function urlBase64ToUint8Array(base64String){
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+    return outputArray;
+  }
+
+  async function ativarNotificacoesPush(){
+    const statusEl = document.getElementById('notificacoesStatus');
+    if(!('serviceWorker' in navigator) || !('PushManager' in window)){
+      statusEl.textContent = 'Este navegador não suporta notificações push.';
+      return;
+    }
+    try{
+      statusEl.textContent = 'A ativar...';
+      const registo = await navigator.serviceWorker.register('sw.js');
+      await navigator.serviceWorker.ready;
+      const permissao = await Notification.requestPermission();
+      if(permissao !== 'granted'){
+        statusEl.textContent = 'Permissão de notificações recusada no telemóvel.';
+        return;
+      }
+      let subscricao = await registo.pushManager.getSubscription();
+      if(!subscricao){
+        subscricao = await registo.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+      }
+      const json = subscricao.toJSON();
+      if(supabase && !modoDemo){
+        const { error } = await supabase.from('push_subscriptions').upsert({
+          endpoint: json.endpoint,
+          p256dh: json.keys.p256dh,
+          auth: json.keys.auth
+        }, { onConflict: 'endpoint' });
+        if(error) console.error('Erro ao guardar subscrição push:', error);
+      }
+      statusEl.textContent = '✅ Notificações ativadas neste telemóvel.';
+      showToast('Notificações ativadas!');
+    } catch(err){
+      console.error('Erro ao ativar notificações push:', err);
+      statusEl.textContent = 'Não foi possível ativar. Verifica se adicionaste o painel ao ecrã principal (no iPhone) e tenta novamente.';
+    }
+  }
+
+  // Som tipo "caixa registadora" gerado por código (Web Audio API) — sem
+  // precisar de nenhum ficheiro de áudio externo.
+  function tocarSomDinheiro(){
+    try{
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const agora = ctx.currentTime;
+      const notas = [1046.5, 1318.5, 1568.0];
+      notas.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const inicio = agora + i * 0.09;
+        gain.gain.setValueAtTime(0.0001, inicio);
+        gain.gain.exponentialRampToValueAtTime(0.35, inicio + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.35);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(inicio);
+        osc.stop(inicio + 0.4);
+      });
+    } catch(e){ console.warn('Não foi possível tocar o som de notificação.', e); }
+  }
+
+  // Regista o service worker logo ao carregar a página (mesmo antes de
+  // clicar em "Ativar"), e ouve mensagens dele para tocar o som de
+  // dinheiro quando o painel está aberto/visível.
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if(event.data && event.data.tipo === 'nova-encomenda'){
+        tocarSomDinheiro();
+        showToast('💰 Nova encomenda recebida!');
+        if(typeof carregarEncomendas === 'function') carregarEncomendas();
+      }
+    });
   }
 
   /* ================= SESSÃO ================= */
@@ -1185,25 +1304,55 @@
   async function verDetalheEncomenda(o){
     const NOMES = { recebido:'Recebido', confirmado:'Confirmado', em_preparacao:'Em preparação', enviado:'Enviado', entregue:'Entregue', cancelado:'Cancelado' };
     const itens = (o.order_items||[]).map(i=>`
-      <p style="font-size:13.5px; margin-bottom:6px;">${i.quantity}x ${i.products?i.products.name:'Produto'} — ${formatKz(i.unit_price*i.quantity)}</p>
+      <div class="ord-item-row"><span>${i.quantity}x ${i.products?i.products.name:'Produto'}</span><span>${formatKz(i.unit_price*i.quantity)}</span></div>
     `).join('') || '<p class="empty-state">Sem itens registados.</p>';
 
     const metodo = o.payment_method === 'transferencia' ? 'Transferência bancária' : 'Multicaixa Express';
-    const comprovativo = o.payment_proof_url
-      ? `<a href="${o.payment_proof_url}" target="_blank" style="color:var(--brown-700); font-weight:700; font-size:12.5px;">📎 Ver comprovativo enviado</a>`
-      : `<span style="font-size:12.5px; color:var(--text-soft);">Sem comprovativo enviado</span>`;
+    const telefone = o.customers ? (o.customers.phone || '—') : '—';
+    const nome = o.customers ? o.customers.full_name : 'Cliente';
+    // Nota: cidade e morada ficam combinadas no campo address (ex: "Luanda — Rua X"), vindo de carrinho.html
+    const morada = o.customers ? (o.customers.address || '—') : '—';
+
+    const urlComprovativo = o.payment_proof_url || '';
+    const ehImagem = /\.(jpe?g|png|webp|gif)(\?|$)/i.test(urlComprovativo);
+    let comprovativoHtml;
+    if(!urlComprovativo){
+      comprovativoHtml = `<p class="ord-proof-missing">Sem comprovativo enviado</p>`;
+    } else if(ehImagem){
+      comprovativoHtml = `
+        <a href="${urlComprovativo}" target="_blank" style="font-size:12.5px; font-weight:700; color:var(--brown-700);">📎 Ver comprovativo em tamanho completo</a>
+        <div class="ord-proof-box"><img src="${urlComprovativo}" alt="Comprovativo de pagamento" onclick="window.open('${urlComprovativo}','_blank')"></div>
+      `;
+    } else {
+      comprovativoHtml = `<a href="${urlComprovativo}" target="_blank" style="font-size:12.5px; font-weight:700; color:var(--brown-700);">📎 Abrir ficheiro do comprovativo</a>`;
+    }
 
     document.getElementById('encomendaModalBody').innerHTML = `
-      <p style="font-weight:700; margin-bottom:4px;">${o.customers?o.customers.full_name:'Cliente'}</p>
-      <p style="color:var(--text-soft); font-size:13px; margin-bottom:14px;">📞 ${o.customers?o.customers.phone||'—':'—'}<br>📍 ${o.customers?o.customers.address||'—':'—'}</p>
-      ${itens}
-      <p style="font-size:13px; color:var(--text-soft); margin-top:10px;">Taxa de entrega: ${formatKz(o.delivery_fee||0)}</p>
-      <p style="font-weight:700; margin-top:6px; color:var(--brown-900);">Total: ${formatKz(o.total)}</p>
-      <p style="font-size:12.5px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line);">💳 Método: ${metodo}</p>
-      <p style="margin-top:6px;">${comprovativo}</p>
-      <div id="historicoEncomenda" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--line);">
-        <p style="font-size:12px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">HISTÓRICO</p>
-        <p class="empty-state" style="padding:6px 0;">A carregar...</p>
+      <div class="ord-detail">
+        <div class="ord-section">
+          <div class="ord-section-title">Cliente</div>
+          <div class="ord-row"><span class="ord-label">Nome</span><span class="ord-value">${nome}</span></div>
+          <div class="ord-row"><span class="ord-label">Telefone</span><span class="ord-value mono">${telefone}${telefone!=='—'?`<button class="ord-copy" onclick="navigator.clipboard.writeText('${telefone}'); showToast('Telefone copiado.')">copiar</button>`:''}</span></div>
+          <div class="ord-row"><span class="ord-label">Morada / Localização</span><span class="ord-value" style="text-align:right; max-width:240px;">${morada}</span></div>
+        </div>
+
+        <div class="ord-section">
+          <div class="ord-section-title">Produtos</div>
+          ${itens}
+          <div class="ord-item-row" style="color:var(--text-soft);"><span>Taxa de entrega</span><span>${formatKz(o.delivery_fee||0)}</span></div>
+          <div class="ord-total-row"><span>Total</span><span>${formatKz(o.total)}</span></div>
+        </div>
+
+        <div class="ord-section">
+          <div class="ord-section-title">Pagamento</div>
+          <div class="ord-row"><span class="ord-label">Método</span><span class="ord-badge">${metodo}</span></div>
+          <div class="ord-row" style="display:block;"><span class="ord-label">Comprovativo</span>${comprovativoHtml}</div>
+        </div>
+
+        <div class="ord-section" id="historicoEncomenda">
+          <div class="ord-section-title">Histórico do pedido</div>
+          <p class="empty-state" style="padding:6px 0;">A carregar...</p>
+        </div>
       </div>
     `;
     document.getElementById('encomendaModal').classList.add('open');
@@ -1212,7 +1361,7 @@
       const { data: historico } = await supabase.from('order_status_history').select('*').eq('order_id', o.id).order('changed_at', { ascending:true });
       const historicoEl = document.getElementById('historicoEncomenda');
       if(historico && historico.length){
-        historicoEl.innerHTML = `<p style="font-size:12px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">HISTÓRICO</p>` + historico.map(h=>`
+        historicoEl.innerHTML = `<div class="ord-section-title">Histórico do pedido</div>` + historico.map(h=>`
           <p style="font-size:12.5px; margin-bottom:5px;">• ${NOMES[h.status]||h.status} — ${new Date(h.changed_at).toLocaleString('pt-PT')}</p>
         `).join('');
       }
