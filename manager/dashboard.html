@@ -607,8 +607,14 @@
           p256dh: json.keys.p256dh,
           auth: json.keys.auth
         }, { onConflict: 'endpoint' });
-        if(error) console.error('Erro ao guardar subscrição push:', error);
+        if(error){
+          console.error('Erro ao guardar subscrição push:', error);
+          statusEl.style.color = 'var(--danger, #c0392b)';
+          statusEl.textContent = '❌ Erro ao guardar no servidor: ' + (error.message || error.details || JSON.stringify(error));
+          return;
+        }
       }
+      statusEl.style.color = '';
       statusEl.textContent = '✅ Notificações ativadas neste telemóvel.';
       showToast('Notificações ativadas!');
     } catch(err){
