@@ -38,6 +38,21 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Configuração do servidor incompleta' });
   }
 
+  // Diagnóstico: confirma, sem expor os valores, que nenhuma das 4
+  // variáveis tem algo estranho (comprimento errado ou caracteres fora
+  // de ASCII/Latin1, que partem os pedidos HTTP).
+  function diagnosticar(nome, valor) {
+    const foraDeAscii = [...valor].filter((c) => c.charCodeAt(0) > 255);
+    console.log(
+      `notificar-pedido: diagnóstico ${nome} -> tamanho=${valor.length}` +
+      (foraDeAscii.length ? ` ⚠️ CARACTERES INVÁLIDOS: ${JSON.stringify(foraDeAscii)}` : ' (limpo)')
+    );
+  }
+  diagnosticar('VAPID_PUBLIC_KEY', VAPID_PUBLIC_KEY);
+  diagnosticar('VAPID_PRIVATE_KEY', VAPID_PRIVATE_KEY);
+  diagnosticar('SUPABASE_URL', SUPABASE_URL);
+  diagnosticar('SUPABASE_SERVICE_ROLE_KEY', SUPABASE_SERVICE_ROLE_KEY);
+
   try {
     const {
       orderNumber,
@@ -53,11 +68,17 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Dados do pedido em falta' });
     }
 
-    webpush.setVapidDetails('mailto:contacto@roquedigital.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+    try {
+      webpush.setVapidDetails('mailto:contacto@roquedigital.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+      console.log('notificar-pedido: setVapidDetails OK');
+    } catch (eVapid) {
+      console.error('notificar-pedido: ERRO em setVapidDetails:', eVapid);
+      return res.status(500).json({ error: 'Falha ao configurar VAPID', detalhe: String(eVapid) });
+    }
 
     // Vai buscar todas as subscrições guardadas (um telemóvel = uma linha)
     const respostaSub = await fetch(
-      `${SUPABASE_URL}/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth`,
+      `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth`,
       {
         headers: {
           apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -72,14 +93,21 @@ export default async function handler(req, res) {
     }
 
     const subscricoes = await respostaSub.json();
+    console.log(`notificar-pedido: ${subscricoes.length} subscrição(ões) encontrada(s).`);
+
+    subscricoes.forEach((s, i) => {
+      diagnosticar(`subscricao[${i}].endpoint`, s.endpoint || '');
+      diagnosticar(`subscricao[${i}].p256dh`, s.p256dh || '');
+      diagnosticar(`subscricao[${i}].auth`, s.auth || '');
+    });
 
     if (!subscricoes.length) {
       return res.status(200).json({ ok: true, enviados: 0, aviso: 'Nenhum telemóvel com notificações ativadas.' });
     }
 
     const payload = JSON.stringify({
-      title: `💰 Novo pedido #${orderNumber}`,
-      body: `${nome} — ${telefone || 'sem tel.'}${morada ? ' — ' + morada : ''} — Total: ${total || '-'}`,
+      title: `Novo pedido #${orderNumber}`,
+      body: `${nome} - ${telefone || 'sem tel.'}${morada ? ' - ' + morada : ''} - Total: ${total || '-'}`,
       tag: `pedido-${orderNumber}`,
       url: '/manager/dashboard.html'
     });
@@ -87,11 +115,12 @@ export default async function handler(req, res) {
     const idsParaRemover = [];
 
     const resultados = await Promise.allSettled(
-      subscricoes.map((s) =>
+      subscricoes.map((s, i) =>
         webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           payload
         ).catch((err) => {
+          console.error(`notificar-pedido: ERRO ao enviar para subscricao[${i}] (id=${s.id}):`, err && err.message ? err.message : err);
           // 404/410 = subscrição expirada ou revogada pelo navegador -> limpar da base de dados
           if (err && (err.statusCode === 404 || err.statusCode === 410)) {
             idsParaRemover.push(s.id);
