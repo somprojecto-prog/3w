@@ -21,7 +21,7 @@ self.addEventListener('push', (event) => {
   const opcoes = {
     body: dados.body || 'Chegou uma nova encomenda no site.',
     icon: '/assets/logo-small.png',
-    badge: '/assets/logo-small.png',
+    badge: '/assets/badge-notificacao.png',
     tag: dados.tag || 'novo-pedido',
     data: { url: dados.url || '/manager/dashboard.html' },
     requireInteraction: true
