@@ -237,7 +237,10 @@ const RD = {
       if(data.destaque_preco) document.querySelectorAll('.js-destaque-preco').forEach(el=> el.textContent = Number(data.destaque_preco).toLocaleString('pt-PT') + ' Kz');
 
       // Cores do site (definidas no painel de gestão, em "Conteúdo do site")
-      const raiz = document.documentElement.style;
+      // O tema Preto & Dourado está fixo no CSS (assets/theme-black-gold.css).
+      // Para voltar a deixar o painel mudar as cores, põe esta constante a true.
+      const USAR_CORES_DO_PAINEL = false;
+      const raiz = USAR_CORES_DO_PAINEL ? document.documentElement.style : { setProperty(){} };
       if(data.cor_destaque) raiz.setProperty('--gold', data.cor_destaque);
       if(data.cor_destaque_clara) raiz.setProperty('--gold-light', data.cor_destaque_clara);
       if(data.cor_fundo) raiz.setProperty('--bg', data.cor_fundo);

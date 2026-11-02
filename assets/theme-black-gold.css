@@ -1,0 +1,174 @@
+/* ===========================================================
+   ROQUE DIGITAL — Tema Preto & Dourado (camada final)
+   Carregado DEPOIS dos estilos de cada página, por isso tem a
+   última palavra. Duas ideias:
+   1) Paleta preto puro + dourado.
+   2) Sem "ilhas a flutuar": secções de ponta a ponta, sem margens
+      vazias nem cantos redondos grandes, separadas por linhas finas.
+   =========================================================== */
+:root{
+  --bg:#000000;
+  --bg-2:#0D0D0D;
+  --surface:#141414;
+  --brown:#0D0D0D;
+  --brown-light:#1E1A0E;
+  --brown-deep:#000000;
+  --gold:#D4AF37;
+  --gold-light:#F1D77A;
+  --gold-dim:rgba(212,175,55,.28);
+  --text:#F5F1E6;
+  --text-soft:#A9A394;
+  --line:#2B2616;
+  --radius:4px;
+  /* margem lateral do conteúdo: 18px no telemóvel, centra a 1200px em ecrãs grandes */
+  --gutter:max(18px, calc((100vw - 1200px) / 2));
+}
+html,body{ background:#000; }
+
+/* ---------- Botões ---------- */
+.btn{ border-radius:3px; letter-spacing:.02em; }
+.btn-gold,
+.hero .btn-gold{
+  background:linear-gradient(135deg, var(--gold-light), var(--gold) 55%, #B8932A);
+  color:#000; border:none; box-shadow:none;
+}
+.btn-gold:hover, .hero .btn-gold:hover{ filter:brightness(1.08); background:linear-gradient(135deg, var(--gold-light), var(--gold) 55%, #B8932A); transform:none; }
+.btn-outline{ background:transparent; border:1.5px solid var(--gold); color:var(--gold-light); }
+.btn-outline:hover{ background:var(--gold); color:#000; }
+
+/* ---------- Cabeçalho e barra inferior: coladas aos bordos, linha dourada fina ---------- */
+.client-header, .top-header{ background:#000; box-shadow:none; border-bottom:1px solid var(--gold-dim); }
+.header-user{ box-shadow:none; color:#000; background:linear-gradient(135deg, var(--gold-light), var(--gold)); }
+.bottom-nav{ background:#000; box-shadow:none; border-top:1px solid var(--gold-dim); backdrop-filter:none; }
+.bottom-nav a{ border-radius:0; }
+footer.store-footer{ background:#000; border-top:1px solid var(--gold-dim); }
+.whatsapp-float{ box-shadow:0 6px 16px rgba(0,0,0,.6); }
+
+/* ===========================================================
+   PÁGINA INICIAL — secções de ponta a ponta
+   =========================================================== */
+main.store{ max-width:none; padding:0 0 0; }
+
+/* Hero: ocupa a largura toda, sem moldura nem cantos redondos */
+.hero{
+  border-radius:0; border:none; border-bottom:1px solid var(--gold-dim);
+  margin:0; box-shadow:none; background:#000;
+}
+.hero-copy{ padding:44px var(--gutter) 34px; max-width:none; }
+.hero-copy > *{ max-width:620px; }
+.hero h1{ color:#fff; }
+.hero-badge{ border-radius:2px; }
+.hero-dots span.active{ background:var(--gold); }
+/* cartão do produto encostado ao canto, em vez de a boiar */
+.hero-float-card{ right:0; bottom:0; border-radius:0; border:none; border-top:1px solid var(--gold); border-left:1px solid var(--gold); background:#0D0D0D; box-shadow:none; }
+@media (max-width:640px){ .hero-float-card{ right:0; bottom:0; } }
+
+/* Faixa de vantagens: faixa contínua */
+.feature-pill{ border-radius:0 !important; margin:0; background:#0D0D0D; border-bottom:1px solid var(--gold-dim); padding:18px 0; }
+.feature-item .fi-ic{ border-radius:50%; background:rgba(212,175,55,.12); color:var(--gold-light); }
+
+/* Cada secção é uma faixa: sem margens exteriores, só espaço interno */
+.carousel-wrap, .produtos-section, .testimonials, .highlight-section, .combo-why{
+  margin:0; padding-top:32px; padding-bottom:32px; border-bottom:1px solid var(--line);
+}
+.section-head, .produtos-head, .highlight-info, .testimonials .section-head{ padding-left:var(--gutter); padding-right:var(--gutter); }
+.section-head h2, .produtos-head h2{ color:#fff; }
+.section-head a{ color:var(--gold-light); }
+.section-eyebrow{ color:var(--gold); }
+.produtos-head h2::after{ background:linear-gradient(90deg, var(--gold-light), var(--gold)); }
+
+/* Categorias e carrosséis: de borda a borda, cartões encostados */
+.cat-grid{ gap:2px; padding:2px var(--gutter) 2px; margin-bottom:0; }
+.cat-card, .cat-grid .cat-card[style*="background-image"]{ border-radius:0; }
+.cat-card:hover{ transform:none; box-shadow:none; }
+.carousel-track, .destaques-track{ gap:2px; padding:2px var(--gutter) 2px; }
+.destaques-track{ padding-top:2px; padding-bottom:2px; }
+.carousel-arrow{ border-radius:0; background:rgba(0,0,0,.7); border:1px solid var(--gold-dim); color:var(--gold-light); }
+.carousel-arrow.left{ left:0; } .carousel-arrow.right{ right:0; }
+.carousel-dots{ margin-top:14px; }
+.carousel-dots .dot.active{ background:var(--gold); }
+.prod-card{ border-radius:0; }
+.prod-card:hover{ box-shadow:none; transform:none; }
+.prod-tag, .grid-card .g-cat, .collage-tag{ border-radius:2px; background:rgba(0,0,0,.8); border-color:var(--gold); color:var(--gold-light); }
+.prod-add, .collage-add{ background:var(--gold); color:#000; }
+.prod-price, .g-price{ color:var(--gold-light); }
+
+/* Grelha de produtos: azulejos colados, sem espaço vazio entre eles */
+.produtos-grid{ gap:2px; padding:0; }
+.prod-card.grid-card{ border:none; border-radius:0; background:#0D0D0D; box-shadow:none; }
+.grid-card .g-img{ background:#151515; }
+.grid-card .g-addbtn{ border-radius:2px; background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:#000; }
+@media (min-width:1200px){ .produtos-grid{ padding:0 var(--gutter); } }
+.produtos-vermais{ padding:0 var(--gutter); }
+
+/* Promoção */
+.promo-banner{ border-radius:0; border:none; border-top:1px solid var(--gold); border-bottom:1px solid var(--gold); margin:0; padding:26px var(--gutter); background:linear-gradient(120deg, rgba(212,175,55,.14), #000 70%); }
+.promo-code{ border-radius:2px; }
+
+/* Depoimentos: cartões colados */
+.testimonial-grid{ gap:2px; padding:0; }
+.testimonial-card{ border:none; border-radius:0; background:#0D0D0D; padding:22px var(--gutter); }
+@media (min-width:821px){ .testimonial-card{ padding:22px 26px; } .testimonial-grid{ padding:0 var(--gutter); } }
+
+/* Vídeo de destaque: vídeo de ponta a ponta no telemóvel */
+.highlight-section{ gap:0; padding-left:0; padding-right:0; align-items:stretch; }
+.highlight-video-box{ border-radius:0; border:none; box-shadow:none; }
+.highlight-info{ padding-top:22px; padding-bottom:6px; }
+.highlight-info .price{ color:var(--gold-light); }
+@media (min-width:821px){
+  .highlight-section{ grid-template-columns:1.3fr 1fr; align-items:center; }
+  .highlight-section .highlight-video-box{ margin-left:var(--gutter); }
+  .highlight-info{ padding-top:0; }
+}
+
+/* Duo de produtos: lado a lado, colados, sem sobreposição */
+.collage-duo{ max-width:none; height:auto; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:2px; border-bottom:1px solid var(--line); }
+.collage-duo .collage-card.collage-back,
+.collage-duo .collage-card.collage-front{
+  position:relative; top:auto; right:auto; bottom:auto; left:auto;
+  width:auto; height:auto; aspect-ratio:3/4; border:none; border-radius:0; box-shadow:none;
+}
+.combo-why{ max-width:none; text-align:center; padding-left:var(--gutter); padding-right:var(--gutter); }
+.combo-why > *{ max-width:520px; margin-left:auto; margin-right:auto; }
+
+/* Rodapé */
+.trust-row{ border-bottom-color:var(--line); }
+.social-icon{ border-color:var(--gold-dim); }
+
+/* ===========================================================
+   OUTRAS PÁGINAS DA LOJA (carrinho, conta, produto, categoria…)
+   =========================================================== */
+/* Páginas que usam um <main> estreito centrado: passa a ocupar a largura toda
+   e o espaço é dado por faixas, não por cartões soltos */
+main{ border-radius:0; }
+main:not(.store){ max-width:none; margin:0; padding-left:var(--gutter); padding-right:var(--gutter); }
+main.cat-main, main.product-main{ max-width:none; }
+main.page{ max-width:none; }
+main.page > *{ max-width:760px; margin-left:auto; margin-right:auto; }
+main.page > .info-card{ max-width:760px; }
+@media (min-width:700px){ main#view, main:not(.store):not(.page){ } }
+
+/* Cartões soltos → painéis rectos, de ponta a ponta, só com linhas */
+.cart-item, .summary, .info-card, .auth-card, .data-card, .order-item,
+.review-card, .review-form, .pay-opt, .p-tab, .field input, .field select,
+.product-image, .qty-box, .qty-stepper, .search-box input, .search-sort select,
+.auth-tab, .p-specs, .btn-fav, .review-login-cta, .cat-hero{
+  border-radius:2px;
+}
+.cart-item, .summary, .info-card, .auth-card, .data-card, .order-item, .review-card{
+  background:#0D0D0D; border:none; border-bottom:1px solid var(--line); box-shadow:none;
+  margin-left:calc(var(--gutter) * -1); margin-right:calc(var(--gutter) * -1);
+  padding-left:var(--gutter); padding-right:var(--gutter); border-radius:0;
+}
+.summary{ border-top:1px solid var(--gold-dim); }
+.cat-hero{ border-radius:0; margin-left:calc(var(--gutter) * -1); margin-right:calc(var(--gutter) * -1); }
+.product-image{ border-radius:0; }
+.fav-grid, .related-grid, .prod-grid, .novidades-grid{ gap:2px; }
+.fav-grid .prod-card, .related-grid .prod-card, .prod-grid .prod-card, .novidades-grid .prod-card{ border-radius:0; }
+
+.toast{ background:var(--gold); color:#000; }
+.search-overlay{ background:rgba(0,0,0,.96); }
+.search-box input{ background:#0D0D0D; border-color:var(--gold); }
+
+/* Scrollbar discreta */
+::selection{ background:var(--gold); color:#000; }

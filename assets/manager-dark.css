@@ -1,0 +1,58 @@
+/* Painel de gestão — Preto & Dourado (camada final, carregada depois dos estilos da página) */
+:root{
+  --brown-900:#000000; --brown-800:#0D0D0D; --brown-700:#F1D77A;
+  --gold:#D4AF37; --gold-light:#F1D77A;
+  --white:#0D0D0D; --cream:#F5F1E6; --cream-2:#1A1A1A;
+  --text:#F5F1E6; --text-soft:#A9A394; --line:#2B2616;
+  --success:#5FD08A; --danger:#FF7A66;
+  --page-bg:#000000;
+  --radius:4px;
+}
+html,body{ background:#000; color:var(--text); color-scheme:dark; }
+h1,h2,h3,h4,.display{ color:#F5F1E6; }
+.mgr-body h1{ color:#F5F1E6; } .mgr-body .mgr-sub{ color:var(--text-soft); }
+.mgr-sidebar{ background:#000; border-right:1px solid rgba(212,175,55,.28); }
+.mgr-topbar{ background:#000; border-bottom:1px solid rgba(212,175,55,.28); }
+.mgr-main{ background:#000; }
+.mgr-nav a{ color:#CFC8B4; } .mgr-nav a.active{ background:linear-gradient(135deg,#F1D77A,#D4AF37); color:#000; }
+.mgr-signout{ color:#A9A394; } .mgr-signout button{ color:#F1D77A; }
+
+/* painéis sem "ilhas": rectos, colados, só com linhas finas */
+.panel, .kpi-card, .mdl-box, .ord-section, .auth-box{ border-radius:0; box-shadow:none; background:#0D0D0D; border:none; border-bottom:1px solid var(--line); }
+.kpi-grid{ gap:2px; } .mgr-grid-2{ gap:2px; }
+.kpi-value, .ord-value, .ord-total-row{ color:#F5F1E6; }
+.kpi-card{ border-top:2px solid #D4AF37; }
+.mdl-box, .auth-box{ border:1px solid rgba(212,175,55,.35); }
+.mdl-backdrop, .mgr-sidebar-backdrop{ background:rgba(0,0,0,.75); }
+.mdl-head{ background:#0D0D0D; }
+.ord-section{ background:#0D0D0D; border:1px solid var(--line); }
+.mgr-hamburger{ background:#0D0D0D; color:#F1D77A; border-radius:0; }
+.toast{ background:#D4AF37; color:#000; }
+.gate{ background:#000; color:#F5F1E6; }
+
+input, select, textarea{ background:#000 !important; color:#F5F1E6 !important; border-color:#2B2616 !important; border-radius:2px !important; }
+input:focus, select:focus, textarea:focus{ border-color:#D4AF37 !important; outline:none; }
+input::placeholder, textarea::placeholder{ color:#6F6A5C; }
+.image-upload-box{ background:#000; border-radius:2px; }
+.thumb{ background:#1A1A1A; }
+.chip{ background:#1A1A1A; color:#A9A394; border-radius:2px; } .chip.active{ background:#D4AF37; color:#000; }
+.row-actions button{ color:#F1D77A; } .row-actions button.danger{ color:var(--danger); }
+.ord-copy{ color:#F1D77A; }
+
+/* botões */
+.btn{ border-radius:3px; }
+.btn-primary, .btn-gold{ background:linear-gradient(135deg,#F1D77A,#D4AF37 55%,#B8932A); color:#000; border:none; }
+.btn-primary:hover, .btn-gold:hover{ filter:brightness(1.08); background:linear-gradient(135deg,#F1D77A,#D4AF37 55%,#B8932A); transform:none; }
+.btn-outline{ background:transparent; border:1.5px solid #D4AF37; color:#F1D77A; }
+.btn-outline:hover{ background:#D4AF37; color:#000; }
+
+/* estados */
+.status-pill.recebido{ background:rgba(110,160,255,.15); color:#9DBBFF; }
+.status-pill.confirmado, .status-pill.entregue, .status-pill.ativo, .status-pill.normal{ background:rgba(95,208,138,.14); color:#5FD08A; }
+.status-pill.em_preparacao{ background:rgba(212,175,55,.16); color:#F1D77A; }
+.status-pill.enviado{ background:rgba(180,140,255,.15); color:#C9A8FF; }
+.status-pill.cancelado, .status-pill.inativo, .status-pill.critico{ background:rgba(255,122,102,.14); color:#FF7A66; }
+.msg.error{ background:rgba(255,122,102,.12); } .msg.ok{ background:rgba(95,208,138,.12); }
+.auth-foot a{ color:#F1D77A; }
+table.mgr-table th{ color:#A9A394; }
+.back-link{ color:#F1D77A !important; opacity:1 !important; }
