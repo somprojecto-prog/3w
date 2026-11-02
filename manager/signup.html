@@ -9,15 +9,15 @@
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/supabase.js"></script>
 <style>
-  /* ---------- Paleta igual à da loja (azul-marinho + dourado) ---------- */
+  /* ---------- Paleta Preto & Dourado ---------- */
   :root{
-    --brown-900:#0D1220;
-    --brown-800:#141B30;
-    --brown-700:#1A2338;
-    --gold:#F5A623;
-    --gold-light:#FFC65C;
+    --brown-900:#000000;
+    --brown-800:#0D0D0D;
+    --brown-700:#161616;
+    --gold:#D4AF37;
+    --gold-light:#F1D77A;
   }
-  body{ min-height:100vh; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 30% 20%, var(--brown-700), #080B14 65%); padding:20px; }
+  body{ min-height:100vh; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 30% 20%, var(--brown-700), #000000 65%); padding:20px; }
   .auth-box{ width:100%; max-width:420px; background:var(--white); border-radius:20px; padding:38px 34px; box-shadow:0 30px 60px -20px rgba(0,0,0,0.5); }
   .auth-logo{ width:64px; height:64px; border-radius:50%; overflow:hidden; margin:0 auto 18px; border:3px solid var(--gold); }
   .auth-logo img{ width:100%; height:100%; object-fit:cover; }
@@ -41,6 +41,7 @@
   .msg.ok{ background:#E4F3E9; color:var(--success); display:block; }
   .back-link{ position:fixed; top:20px; left:20px; color:var(--cream-2); font-size:13px; font-weight:600; opacity:.8; }
 </style>
+<link rel="stylesheet" href="../assets/manager-dark.css">
 </head>
 <body>
 

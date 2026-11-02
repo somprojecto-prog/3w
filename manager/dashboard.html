@@ -6,23 +6,23 @@
 <title>Roque Digital — Painel de Gestão</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="../assets/logo-small.png">
-<meta name="theme-color" content="#0D1220">
+<meta name="theme-color" content="#000000">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/supabase.js"></script>
 <style>
-  /* ---------- Paleta igual à da loja (azul-marinho + dourado) ---------- */
+  /* ---------- Paleta Preto & Dourado ---------- */
   :root{
-    --brown-900:#0D1220;   /* era castanho escuro, agora azul-marinho */
-    --brown-800:#141B30;
-    --brown-700:#1A2338;   /* usado em texto/links dentro de cartões brancos */
-    --gold:#F5A623;
-    --gold-light:#FFC65C;
-    --page-bg:#080B14;     /* fundo geral do painel (fora dos cartões) */
+    --brown-900:#000000;
+    --brown-800:#0D0D0D;
+    --brown-700:#161616;   /* usado em texto/links dentro de cartões brancos */
+    --gold:#D4AF37;
+    --gold-light:#F1D77A;
+    --page-bg:#000000;     /* fundo geral do painel (fora dos cartões) */
   }
   .mgr-body h1{ color:var(--cream); }
-  .mgr-body .mgr-sub{ color:#AEB8D6; }
+  .mgr-body .mgr-sub{ color:#B8AE95; }
 
   .mgr-shell{ display:flex; min-height:100vh; }
   .mgr-sidebar{ width:236px; background:var(--brown-900); color:#D9C7B4; flex-shrink:0; display:flex; flex-direction:column; padding:20px 14px; position:sticky; top:0; height:100vh; overflow-y:auto; }
@@ -32,7 +32,7 @@
   .mgr-brand-text{ font-family:'Fraunces',serif; font-weight:700; font-size:15px; color:var(--cream); line-height:1.15; }
   .mgr-brand-text span{ display:block; font-family:'Inter',sans-serif; font-size:9.5px; color:var(--gold-light); letter-spacing:0.1em; font-weight:700; margin-top:2px; }
   .mgr-nav-group{ margin-bottom:14px; }
-  .mgr-nav-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:0.09em; color:#7481A6; padding:8px 10px 6px; font-weight:700; }
+  .mgr-nav-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:0.09em; color:#8C8675; padding:8px 10px 6px; font-weight:700; }
   .mgr-nav a{ display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px; font-size:13.5px; font-weight:500; color:#D9C7B4; margin-bottom:2px; transition:.15s; cursor:pointer; }
   .mgr-nav a:hover{ background:rgba(255,255,255,0.06); color:var(--cream); }
   .mgr-nav a.active{ background:var(--gold); color:var(--brown-900); font-weight:700; }
@@ -45,7 +45,7 @@
   .mgr-topbar{ background:var(--brown-900); border-bottom:1.5px solid var(--gold); padding:14px 30px; display:flex; align-items:center; gap:20px; }
   .mgr-topbar .search-bar{ flex:1; max-width:340px; position:relative; }
   .mgr-topbar .search-bar input{ width:100%; padding:10px 14px 10px 36px; border:1.5px solid rgba(255,255,255,0.14); border-radius:999px; font-size:13.5px; background:rgba(255,255,255,0.06); color:var(--cream); }
-  .mgr-topbar .search-bar input::placeholder{ color:#8290B3; }
+  .mgr-topbar .search-bar input::placeholder{ color:#8C8675; }
   .mgr-topbar .search-bar .icon{ position:absolute; left:13px; top:50%; transform:translateY(-50%); opacity:.6; font-size:13px; }
   .mgr-user{ display:flex; align-items:center; gap:10px; margin-left:auto; font-size:13.5px; font-weight:600; color:var(--cream); }
   .mgr-user .dot{ width:34px; height:34px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--brown-900); }
@@ -154,6 +154,7 @@
     .mdl-row{ flex-direction:column; }
   }
 </style>
+<link rel="stylesheet" href="../assets/manager-dark.css">
 </head>
 <body>
 
@@ -1489,9 +1490,9 @@
     document.getElementById('cf-instagram').value = data.redes_instagram || '';
     document.getElementById('cf-facebook').value = data.redes_facebook || '';
     document.getElementById('cf-taxa-entrega').value = data.taxa_entrega != null ? data.taxa_entrega : 2000;
-    document.getElementById('cf-cor-destaque').value = data.cor_destaque || '#F5A623';
-    document.getElementById('cf-cor-destaque-clara').value = data.cor_destaque_clara || '#FFC65C';
-    document.getElementById('cf-cor-fundo').value = data.cor_fundo || '#080B14';
+    document.getElementById('cf-cor-destaque').value = data.cor_destaque || '#D4AF37';
+    document.getElementById('cf-cor-destaque-clara').value = data.cor_destaque_clara || '#F1D77A';
+    document.getElementById('cf-cor-fundo').value = data.cor_fundo || '#000000';
     document.getElementById('cf-destaque-titulo').value = data.destaque_titulo || '';
     document.getElementById('cf-destaque-descricao').value = data.destaque_descricao || '';
     document.getElementById('cf-destaque-preco').value = data.destaque_preco || '';
