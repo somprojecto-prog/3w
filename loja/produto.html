@@ -16,10 +16,10 @@
 <script src="../assets/store-common.js"></script>
 <style>
   :root{
-    --bg:#0A0F1E; --bg-2:#1E1E21; --surface:#2A2A2E;
-    --brown:#1E1E21; --brown-light:#3A3A40; --brown-deep:#121214;
-    --gold:#F5A623; --gold-light:#FFC65C;
-    --text:#F2F0EE; --text-soft:#B4B4BB; --line:#3A3A40;
+    --bg:#000000; --bg-2:#0D0D0D; --surface:#161616;
+    --brown:#0D0D0D; --brown-light:#2B2616; --brown-deep:#000000;
+    --gold:#D4AF37; --gold-light:#F1D77A;
+    --text:#F5F1E6; --text-soft:#A9A394; --line:#2B2616;
     --danger:#E5484D; --success:#3FB950;
     --radius:14px; --shadow:0 14px 34px -14px rgba(0,0,0,0.6);
   }
@@ -28,7 +28,7 @@
   h1,h2{ font-family:'Playfair Display',serif; font-weight:700; margin:0; }
   a{ text-decoration:none; }
   .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 22px; border-radius:10px; font-weight:700; font-size:14.5px; border:none; cursor:pointer; font-family:inherit; }
-  .btn-gold{ background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:#0A0F1E; box-shadow:0 10px 24px -8px rgba(245,166,35,0.5); }
+  .btn-gold{ background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:#000000; box-shadow:0 10px 24px -8px rgba(212,175,55,0.5); }
   .btn-gold:disabled{ opacity:.5; cursor:not-allowed; box-shadow:none; }
 
   .client-header{ background:var(--brown-deep); border-bottom:1.5px solid var(--gold); position:sticky; top:0; z-index:100; padding:16px 22px; }
@@ -130,8 +130,9 @@
     .product-grid{ grid-template-columns:1fr; }
   }
 </style>
-<meta name="theme-color" content="#0A0F1E">
-<style>html{background:#0A0F1E;color-scheme:dark}</style>
+<meta name="theme-color" content="#000000">
+<style>html{background:#000000;color-scheme:dark}</style>
+<link rel="stylesheet" href="../assets/theme-black-gold.css">
 </head>
 <body>
 
