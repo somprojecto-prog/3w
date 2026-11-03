@@ -99,6 +99,22 @@
   .review-login-cta a{ color:var(--gold-light); font-weight:700; }
 
   .related-section{ margin-top:56px; }
+  /* Cartões em grelha (mesmo desenho da lista de produtos) */
+  .prod-card.grid-card{ width:auto; height:auto; flex:none; background:var(--surface); border:1px solid var(--line); display:flex; flex-direction:column; }
+  .prod-card.grid-card:hover{ transform:translateY(-3px); }
+  .grid-card .g-img{ position:relative; aspect-ratio:1/1; background:#1A1A1A; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .grid-card .g-img img{ width:100%; height:100%; object-fit:cover; }
+  .grid-card .g-cat{ position:absolute; top:9px; left:9px; background:rgba(0,0,0,0.75); color:var(--gold-light); font-size:9px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .grid-card .g-fav{ position:absolute; top:8px; right:8px; width:25px; height:25px; border-radius:50%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; z-index:2; }
+  .grid-card .g-body{ padding:11px 12px 12px; display:flex; flex-direction:column; gap:5px; flex:1; }
+  .grid-card .g-name{ font-size:13px; font-weight:700; color:#fff; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grid-card .g-desc{ font-size:11px; color:var(--text-soft); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:0; }
+  .grid-card .g-price{ font-weight:800; font-size:14px; color:var(--gold-light); margin-top:auto; padding-top:2px; }
+  .grid-card .g-addbtn{ width:100%; padding:9px; border-radius:9px; background:var(--gold); color:var(--brown-deep); font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:6px; border:none; transition:.2s; }
+  .grid-card .g-addbtn:hover{ background:var(--gold-light); transform:translateY(-1px); }
+  .prod-card.grid-card{ position:relative; overflow:hidden; border-radius:18px; cursor:pointer; }
+  .prod-card.grid-card .prod-fav{ cursor:pointer; }
+
   .related-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
   @media (max-width:700px){ .related-grid{ grid-template-columns:repeat(2,1fr); } }
 
@@ -319,8 +335,57 @@
     const { data } = await supabase.from('products').select('*').eq('active', true).neq('id', p.id).limit(4);
     const grid = document.getElementById('relatedGrid');
     if(!data || !data.length){ grid.innerHTML = ''; return; }
-    grid.innerHTML = data.map(rp => `<a href="produto.html?id=${rp.id}" style="display:block; color:inherit;">${RD.productCardHTML(rp)}</a>`).join('');
+    window.__rdProducts = data;
+    grid.innerHTML = data.map(rp => cardRelacionado(rp)).join('');
   }
+
+  function escR(t){ return String(t ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function cardRelacionado(p){
+    const fav = RD.isFavorite(p.id) ? '❤️' : '♡';
+    const img = p.image_url ? `<img src="${escR(p.image_url)}" alt="${escR(p.name)}" loading="lazy">` : '📦';
+    return `
+      <div class="prod-card grid-card" data-id="${escR(p.id)}" data-href="produto.html?id=${encodeURIComponent(p.id)}">
+        <div class="g-img">
+          ${img}
+          <div class="prod-fav g-fav" onclick="toggleFav(this)">${fav}</div>
+        </div>
+        <div class="g-body">
+          <div class="g-name">${escR(p.name)}</div>
+          ${p.description ? `<div class="g-desc">${escR(p.description)}</div>` : ''}
+          <div class="g-price">${Number(p.price).toLocaleString('pt-PT')} Kz</div>
+          <button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button>
+        </div>
+      </div>`;
+  }
+
+  function produtoDoCartao(el){
+    const card = el.closest('.prod-card');
+    const id = card ? card.dataset.id : null;
+    return id ? (window.__rdProducts || []).find(p=>String(p.id)===String(id)) : null;
+  }
+  async function toggleFav(el){
+    const p = produtoDoCartao(el); if(!p) return;
+    const produto = produtoParaCarrinho(p);
+    const ok = await RD.requireAccount(supabase, { type:'toggle-fav', product: produto });
+    if(!ok) return;
+    const isFav = RD.toggleFavorite(produto);
+    el.textContent = isFav ? '❤️' : '♡';
+    RD.showToast(isFav ? 'Adicionado aos favoritos' : 'Removido dos favoritos');
+  }
+  async function addToCartFromCard(el){
+    const p = produtoDoCartao(el); if(!p) return;
+    const produto = produtoParaCarrinho(p);
+    const ok = await RD.requireAccount(supabase, { type:'add-to-cart', product: produto });
+    if(!ok) return;
+    RD.addToCart(produto, 1);
+    RD.showToast('Adicionado ao carrinho');
+  }
+  // Clicar no cartão (fora do coração e do botão) abre o produto
+  document.addEventListener('click', function(e){
+    const card = e.target.closest('.related-grid .grid-card');
+    if(!card || e.target.closest('.g-fav') || e.target.closest('.g-addbtn')) return;
+    location.href = card.dataset.href;
+  });
 
   // ---------- Quem está a ver a página (para saber se pode avaliar) ----------
   async function carregarSessao(){
