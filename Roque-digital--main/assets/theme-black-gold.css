@@ -1,0 +1,245 @@
+/* ===========================================================
+   ROQUE DIGITAL — Tema Preto & Dourado (camada final)
+   Carregado DEPOIS dos estilos de cada página, por isso tem a
+   última palavra. Duas ideias:
+   1) Paleta preto puro + dourado.
+   2) Sem "ilhas a flutuar": secções de ponta a ponta separadas por linhas
+      finas; os elementos dentro delas (cartões, botões, imagens, campos)
+      têm cantos redondos.
+   =========================================================== */
+:root{
+  --bg:#000000;
+  --bg-2:#0D0D0D;
+  --surface:#141414;
+  --brown:#0D0D0D;
+  --brown-light:#1E1A0E;
+  --brown-deep:#000000;
+  --gold:#D4AF37;
+  --gold-light:#F1D77A;
+  --gold-dim:rgba(212,175,55,.28);
+  --text:#F5F1E6;
+  --text-soft:#A9A394;
+  --line:#2B2616;
+  --radius:16px;
+  --r-sm:10px;
+  --r-md:16px;
+  --r-lg:22px;
+  /* margem lateral do conteúdo: 18px no telemóvel, centra a 1200px em ecrãs grandes */
+  --gutter:max(18px, calc((100vw - 1200px) / 2));
+}
+html,body{ background:#000; }
+
+/* ---------- Botões ---------- */
+.btn{ border-radius:14px; letter-spacing:.02em; }
+.btn-gold,
+.hero .btn-gold{
+  background:linear-gradient(135deg, var(--gold-light), var(--gold) 55%, #B8932A);
+  color:#000; border:none; box-shadow:none;
+}
+.btn-gold:hover, .hero .btn-gold:hover{ filter:brightness(1.08); background:linear-gradient(135deg, var(--gold-light), var(--gold) 55%, #B8932A); transform:none; }
+.btn-outline{ background:transparent; border:1.5px solid var(--gold); color:var(--gold-light); }
+.btn-outline:hover{ background:var(--gold); color:#000; }
+
+/* ---------- Cabeçalho e barra inferior: coladas aos bordos, linha dourada fina ---------- */
+.client-header, .top-header{ background:#000; box-shadow:none; border-bottom:1px solid var(--gold-dim); }
+.header-user{ box-shadow:none; color:#000; background:linear-gradient(135deg, var(--gold-light), var(--gold)); }
+.bottom-nav{ background:#000; box-shadow:none; border-top:1px solid var(--gold-dim); backdrop-filter:none; }
+.bottom-nav a{ border-radius:14px; }
+.bottom-nav{ border-radius:22px 22px 0 0; }
+footer.store-footer{ background:#000; border-top:1px solid var(--gold-dim); }
+.whatsapp-float{ box-shadow:0 6px 16px rgba(0,0,0,.6); }
+
+/* ===========================================================
+   PÁGINA INICIAL — secções de ponta a ponta
+   =========================================================== */
+main.store{ max-width:none; padding:0 0 0; }
+
+/* Hero: ocupa a largura toda, sem moldura nem cantos redondos */
+.hero{
+  border-radius:0 0 28px 28px; border:none; border-bottom:1px solid var(--gold-dim);
+  margin:0; box-shadow:none; background:#000;
+}
+.hero-copy{ padding:44px var(--gutter) 34px; max-width:none; }
+.hero-copy > *{ max-width:620px; }
+.hero h1{ color:#fff; }
+.hero-badge{ border-radius:999px; }
+.hero-dots span.active{ background:var(--gold); }
+/* cartão do produto no canto do hero */
+.hero-float-card{ right:16px; bottom:16px; border-radius:18px; border:1px solid var(--gold-dim); background:#0D0D0D; box-shadow:0 14px 30px -12px rgba(0,0,0,.8); }
+@media (max-width:640px){ .hero-float-card{ right:14px; bottom:14px; } }
+
+/* Faixa de vantagens: faixa contínua */
+.feature-pill{ border-radius:999px !important; margin:16px var(--gutter) 6px; background:#0D0D0D; border:1px solid var(--gold-dim); padding:14px 0; }
+.feature-item .fi-ic{ border-radius:50%; background:rgba(212,175,55,.12); color:var(--gold-light); }
+
+/* Cada secção é uma faixa: sem margens exteriores, só espaço interno */
+.carousel-wrap, .produtos-section, .testimonials, .highlight-section, .combo-why{
+  margin:0; padding-top:32px; padding-bottom:32px; border-bottom:1px solid var(--line);
+}
+.section-head, .produtos-head, .testimonials .section-head{ padding-left:var(--gutter); padding-right:var(--gutter); }
+.section-head h2, .produtos-head h2{ color:#fff; }
+.section-head a{ color:var(--gold-light); }
+.section-eyebrow{ color:var(--gold); }
+.produtos-head h2::after{ background:linear-gradient(90deg, var(--gold-light), var(--gold)); }
+
+/* Categorias e carrosséis: faixa de ponta a ponta, cartões redondos lá dentro */
+.cat-grid{ gap:10px; padding:2px var(--gutter) 2px; margin-bottom:0; }
+.cat-card, .cat-grid .cat-card[style*="background-image"]{ border-radius:18px; }
+.cat-card:hover{ transform:none; box-shadow:none; }
+.carousel-track, .destaques-track{ gap:10px; padding:2px var(--gutter) 2px; }
+.destaques-track{ padding-top:2px; padding-bottom:2px; }
+.carousel-arrow{ border-radius:50%; background:rgba(0,0,0,.7); border:1px solid var(--gold-dim); color:var(--gold-light); }
+.carousel-arrow.left{ left:10px; } .carousel-arrow.right{ right:10px; }
+.carousel-dots{ margin-top:14px; }
+.carousel-dots .dot.active{ background:var(--gold); }
+.prod-card{ border-radius:18px; }
+.prod-card:hover{ box-shadow:none; transform:none; }
+.prod-tag, .grid-card .g-cat, .collage-tag{ border-radius:999px; background:rgba(0,0,0,.8); border-color:var(--gold); color:var(--gold-light); }
+.prod-add, .collage-add{ background:var(--gold); color:#000; }
+.prod-price, .g-price{ color:var(--gold-light); }
+
+/* Grelha de produtos */
+.produtos-grid{ gap:10px; padding:0 var(--gutter); }
+.prod-card.grid-card{ border:1px solid var(--line); border-radius:18px; background:#0D0D0D; box-shadow:none; }
+.grid-card .g-img{ background:#151515; }
+.grid-card .g-addbtn{ border-radius:12px; background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:#000; }
+.produtos-vermais{ padding:0 var(--gutter); }
+
+/* Promoção */
+.promo-banner{ border-radius:20px; border:1px solid var(--gold); margin:0 var(--gutter); padding:24px 22px; background:linear-gradient(120deg, rgba(212,175,55,.14), #000 70%); }
+.promo-code{ border-radius:12px; }
+
+/* Depoimentos */
+.testimonial-grid{ gap:10px; padding:0 var(--gutter); }
+.testimonial-card{ border:1px solid var(--line); border-radius:18px; background:#0D0D0D; padding:22px; }
+
+/* Vídeo de destaque: vídeo de ponta a ponta no telemóvel */
+.highlight-section{ gap:0; padding-left:var(--gutter); padding-right:var(--gutter); align-items:stretch; }
+.highlight-video-box{ border-radius:22px; border:1px solid var(--line); box-shadow:none; }
+.highlight-info{ padding:22px 0 6px; }
+.highlight-info .price{ color:var(--gold-light); }
+@media (min-width:821px){
+  .highlight-section{ grid-template-columns:1.3fr 1fr; align-items:center; }
+  .highlight-section{ gap:36px; }
+  .highlight-info{ padding:0; }
+}
+
+/* Duo de produtos: lado a lado, sem sobreposição */
+.collage-duo{ max-width:none; height:auto; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:32px var(--gutter); border-bottom:1px solid var(--line); }
+.collage-duo .collage-card.collage-back,
+.collage-duo .collage-card.collage-front{
+  position:relative; top:auto; right:auto; bottom:auto; left:auto;
+  width:auto; height:auto; aspect-ratio:3/4; border:none; border-radius:20px; box-shadow:none;
+}
+.combo-why{ max-width:none; text-align:center; padding-left:var(--gutter); padding-right:var(--gutter); }
+.combo-why > *{ max-width:520px; margin-left:auto; margin-right:auto; }
+
+/* Rodapé */
+.trust-row{ border-bottom-color:var(--line); }
+.social-icon{ border-color:var(--gold-dim); }
+footer.store-footer{ border-radius:28px 28px 0 0; }
+
+/* ===========================================================
+   OUTRAS PÁGINAS DA LOJA (carrinho, conta, produto, categoria…)
+   =========================================================== */
+/* Páginas que usam um <main> estreito centrado: passa a ocupar a largura toda
+   e o espaço é dado por faixas, não por cartões soltos */
+main{ border-radius:0; }
+main:not(.store){ max-width:none; margin:0; padding-left:var(--gutter); padding-right:var(--gutter); }
+main.cat-main, main.product-main{ max-width:none; }
+main.page{ max-width:none; }
+main.page > *{ max-width:760px; margin-left:auto; margin-right:auto; }
+main.page > .info-card{ max-width:760px; }
+@media (min-width:700px){ main#view, main:not(.store):not(.page){ } }
+
+/* Cartões e campos com cantos redondos */
+.cart-item, .summary, .info-card, .auth-card, .data-card, .order-item,
+.review-card, .review-form, .review-login-cta, .p-specs{
+  background:#0D0D0D; border:1px solid var(--line); border-radius:18px; box-shadow:none;
+}
+.summary{ border-color:var(--gold-dim); }
+.pay-opt, .p-tab, .field input, .field select, .qty-box, .qty-stepper,
+.search-box input, .search-sort select, .auth-tab, .btn-fav{ border-radius:12px; }
+.qty-stepper{ border-radius:999px; }
+.cat-hero{ border-radius:22px; margin-left:0; margin-right:0; overflow:hidden; }
+.product-image{ border-radius:20px; overflow:hidden; }
+.product-thumbs img{ border-radius:12px; }
+.fav-grid, .related-grid, .prod-grid, .novidades-grid{ gap:10px; }
+.fav-grid .prod-card, .related-grid .prod-card, .prod-grid .prod-card, .novidades-grid .prod-card{ border-radius:18px; }
+.back-link{ border-radius:10px; }
+
+.toast{ background:var(--gold); color:#000; }
+.search-overlay{ background:rgba(0,0,0,.96); }
+.search-box input{ background:#0D0D0D; border-color:var(--gold); }
+
+/* Scrollbar discreta */
+::selection{ background:var(--gold); color:#000; }
+
+/* ===========================================================
+   VERSÃO DO COMPUTADOR (>= 1024px)
+   =========================================================== */
+.desk-nav{ display:none; }
+@media (min-width:1024px){
+  /* O menu passa para o cabeçalho; a barra de baixo desaparece */
+  .bottom-nav{ display:none !important; }
+  body, body.has-desk-nav{ padding-bottom:0 !important; }
+  .whatsapp-float{ bottom:28px; right:28px; width:58px; height:58px; }
+  .toast{ bottom:30px; }
+
+  .client-header, .top-header{ padding:14px var(--gutter); }
+  .client-header .header-row, .top-header{ max-width:none; }
+  .client-header .header-row{ gap:28px; }
+  .brand{ flex:0 0 auto; }
+  .client-header .header-row .header-user{ margin-left:0; }
+
+  .desk-nav{ display:flex; align-items:center; gap:4px; margin-left:auto; margin-right:8px; }
+  .top-header .desk-nav{ margin-left:auto; }
+  .desk-nav a{
+    position:relative; display:inline-flex; align-items:center; gap:8px;
+    padding:10px 18px; border-radius:999px; color:var(--text-soft);
+    font-size:14px; font-weight:600; transition:background .2s, color .2s;
+  }
+  .desk-nav a:hover{ color:var(--gold-light); background:rgba(212,175,55,.10); }
+  .desk-nav a.active{ color:#000; background:linear-gradient(135deg, var(--gold-light), var(--gold)); }
+  .desk-nav a.active svg{ stroke:#000; }
+  .desk-badge{ font-style:normal; font-size:10px; font-weight:800; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:var(--gold); color:#000; display:inline-flex; align-items:center; justify-content:center; }
+  .desk-nav a.active .desk-badge{ background:#000; color:var(--gold-light); }
+
+  /* Início: hero maior e mais arejado */
+  .hero{ min-height:560px; align-items:center; border-radius:0 0 36px 36px; }
+  .hero-copy{ padding:64px var(--gutter); }
+  .hero h1{ font-size:58px; line-height:1.08; }
+  .hero p{ font-size:17px; max-width:520px; }
+  .hero-copy > *{ max-width:640px; }
+  .hero-float-card{ right:max(24px, calc((100vw - 1200px) / 2)); bottom:32px; width:190px; }
+  .hero-float-card .hf-img{ height:140px; }
+  .hero-float-card .hf-name{ font-size:14px; padding:12px 14px 6px; }
+
+  .feature-pill{ margin:26px var(--gutter) 10px; }
+  .section-head h2, .produtos-head h2{ font-size:28px; }
+  .carousel-wrap, .produtos-section, .testimonials{ padding-top:44px; padding-bottom:44px; }
+
+  /* Categorias em grelha, em vez de carrossel */
+  .cat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; overflow:visible; }
+  .cat-card, .cat-grid .cat-card[style*="background-image"]{ width:auto; min-height:230px; border-radius:22px; }
+  .cat-grid .cat-card-name{ font-size:18px; bottom:18px; }
+  .cat-card:hover{ transform:translateY(-4px); }
+  .carousel-wrap:has(#catGrid) .carousel-arrow{ display:none; }
+  #produtos .carousel-arrow, .carousel-inner > .carousel-arrow{ width:42px; height:42px; }
+
+  .prod-card:hover{ transform:translateY(-4px); box-shadow:0 18px 36px -16px rgba(212,175,55,.35); }
+  .destaques-track .prod-card{ width:250px; height:330px; }
+  .produtos-grid{ grid-template-columns:repeat(5,1fr); gap:18px; }
+  .testimonial-grid{ grid-template-columns:repeat(3,1fr); gap:18px; }
+  .collage-duo{ grid-template-columns:1fr 1fr; gap:18px; max-width:none; }
+  .collage-duo .collage-card.collage-back, .collage-duo .collage-card.collage-front{ aspect-ratio:4/3; }
+  .highlight-info h2{ font-size:40px; }
+
+  /* Outras páginas: conteúdo centrado e com largura confortável */
+  main#view, main.page, main:not(.store):not(.page){ max-width:1200px; margin-left:auto; margin-right:auto; padding-left:24px; padding-right:24px; }
+  main.page{ max-width:860px; }
+  footer.store-footer{ padding:56px var(--gutter) 40px; }
+}
+@media (min-width:1500px){
+  .produtos-grid{ grid-template-columns:repeat(6,1fr); }
+}

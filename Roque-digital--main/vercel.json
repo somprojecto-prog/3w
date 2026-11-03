@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/manager", "destination": "/manager/", "permanent": false },
+    { "source": "/loja", "destination": "/loja/", "permanent": false }
+  ]
+}

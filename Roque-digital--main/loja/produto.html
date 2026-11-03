@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produto — Roque Digital</title>
+<link rel="icon" type="image/png" href="../assets/logo-small.png">
+<link rel="apple-touch-icon" href="../assets/logo-small.png">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="Roque Digital">
+<meta property="og:image" content="https://somprojecto-prog.github.io/Roque-digital-/assets/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<style>
+  :root{
+    --bg:#000000; --bg-2:#0D0D0D; --surface:#161616;
+    --brown:#0D0D0D; --brown-light:#2B2616; --brown-deep:#000000;
+    --gold:#D4AF37; --gold-light:#F1D77A;
+    --text:#F5F1E6; --text-soft:#A9A394; --line:#2B2616;
+    --danger:#E5484D; --success:#3FB950;
+    --radius:14px; --shadow:0 14px 34px -14px rgba(0,0,0,0.6);
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; padding-bottom:40px; }
+  h1,h2{ font-family:'Playfair Display',serif; font-weight:700; margin:0; }
+  a{ text-decoration:none; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 22px; border-radius:10px; font-weight:700; font-size:14.5px; border:none; cursor:pointer; font-family:inherit; }
+  .btn-gold{ background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:#000000; box-shadow:0 10px 24px -8px rgba(212,175,55,0.5); }
+  .btn-gold:disabled{ opacity:.5; cursor:not-allowed; box-shadow:none; }
+
+  .client-header{ background:var(--brown-deep); border-bottom:1.5px solid var(--gold); position:sticky; top:0; z-index:100; padding:16px 22px; }
+  .header-row{ max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+  .brand{ display:flex; align-items:center; gap:12px; color:inherit; }
+  .logo-circle{ width:44px; height:44px; border-radius:50%; overflow:hidden; border:1.5px solid var(--gold); flex-shrink:0; }
+  .logo-circle img{ width:100%; height:100%; object-fit:cover; }
+  .brand-name{ font-family:'Playfair Display',serif; font-weight:700; font-size:18px; color:var(--text); }
+  .brand-tag{ font-family:'Inter',sans-serif; font-weight:700; font-size:11px; letter-spacing:0.12em; color:var(--gold); margin-top:2px; text-transform:uppercase; }
+  .header-user{ width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--text); font-size:19px; flex-shrink:0; }
+
+  main.product-main{ max-width:1100px; margin:0 auto; padding:26px 22px 70px; }
+  .back-link{ display:inline-block; margin-bottom:22px; font-size:13px; color:var(--text-soft); }
+  .back-link:hover{ color:var(--gold-light); }
+
+  .product-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:40px; margin-bottom:56px; }
+  .product-image{ background:var(--surface); border:1px solid var(--line); border-radius:22px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-size:110px; overflow:hidden; cursor:zoom-in; }
+  .product-thumbs{ display:flex; gap:8px; margin-top:10px; overflow-x:auto; }
+  .product-thumbs img{ width:64px; height:64px; object-fit:cover; border-radius:10px; border:1.5px solid var(--line); cursor:pointer; flex-shrink:0; opacity:.65; transition:.2s; }
+  .product-thumbs img.active{ border-color:var(--gold); opacity:1; }
+  .product-image img{ width:100%; height:100%; object-fit:cover; transition:transform .35s ease; }
+  .product-image:hover img{ transform:scale(1.12); }
+
+  .p-brand{ font-size:12.5px; color:var(--gold-light); font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
+  .p-name{ font-size:28px; margin-bottom:12px; color:#fff; }
+  .p-meta-row{ display:flex; align-items:center; gap:16px; margin-bottom:20px; font-size:13px; color:var(--text-soft); flex-wrap:wrap; }
+  .stock-dot{ font-weight:700; }
+  .stock-dot.out{ color:var(--danger); }
+  .p-price-row{ display:flex; align-items:baseline; gap:10px; margin-bottom:20px; }
+  .p-price{ font-size:26px; font-weight:800; color:var(--gold); }
+  .p-old{ font-size:15px; color:var(--text-soft); text-decoration:line-through; }
+  .p-desc{ font-size:14.5px; line-height:1.75; color:var(--text-soft); margin-bottom:26px; max-width:480px; }
+
+  .qty-row{ display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+  .qty-box{ display:flex; align-items:center; border:1.5px solid var(--line); border-radius:12px; overflow:hidden; background:var(--surface); }
+  .qty-box button{ width:38px; height:38px; background:var(--brown-light); border:none; font-size:16px; font-weight:700; color:var(--text); cursor:pointer; }
+  .qty-box span{ width:42px; text-align:center; font-weight:700; color:var(--text); }
+
+  .p-toast{ font-size:12.5px; color:var(--success); font-weight:700; height:18px; margin-bottom:10px; }
+  .p-actions{ display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+  .p-actions .btn{ flex:1; min-width:180px; }
+  .btn-fav{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 22px; border-radius:10px; font-weight:700; font-size:14.5px; border:1.5px solid var(--line); background:var(--surface); color:var(--text); cursor:pointer; font-family:inherit; }
+  .btn-fav.active{ border-color:var(--danger); color:var(--danger); }
+
+  .p-specs{ margin-top:26px; border-top:1px solid var(--line); padding-top:20px; list-style:none; padding-left:0; }
+  .p-specs li{ font-size:13px; color:var(--text-soft); line-height:2; }
+  .p-features{ margin-top:20px; border-top:1px solid var(--line); padding-top:20px; }
+  .p-features h3{ font-size:15px; margin-bottom:10px; color:var(--gold-light); font-family:'Inter',sans-serif; font-weight:700; }
+  .p-features ul{ padding-left:18px; margin:0; }
+  .p-features li{ font-size:13px; color:var(--text-soft); line-height:1.9; }
+
+  .section-eyebrow{ color:var(--gold-light); font-weight:700; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:4px; }
+  .reviews-head{ margin-bottom:20px; }
+  .reviews-head h2{ font-size:21px; color:#fff; }
+
+  .review-card{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-bottom:14px; }
+  .review-stars{ color:var(--gold); font-size:13.5px; margin-bottom:8px; letter-spacing:2px; }
+  .review-text{ font-size:13.5px; color:var(--text); line-height:1.65; margin-bottom:10px; }
+  .review-name{ font-size:12px; font-weight:700; color:var(--text-soft); text-transform:uppercase; letter-spacing:.04em; }
+  .review-empty{ font-size:13px; color:var(--text-soft); margin-bottom:14px; }
+
+  .review-form{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:22px; }
+  .review-form textarea{ width:100%; min-height:80px; margin-top:10px; padding:11px 13px; border-radius:10px; border:1.5px solid var(--line); background:var(--bg-2); color:var(--text); font-family:inherit; font-size:13.5px; resize:vertical; }
+  .star-picker{ display:flex; gap:4px; font-size:24px; cursor:pointer; }
+  .star-picker span{ color:var(--line); }
+  .star-picker span.active{ color:var(--gold); }
+  .review-login-cta{ font-size:13px; color:var(--text-soft); }
+  .review-login-cta a{ color:var(--gold-light); font-weight:700; }
+
+  .related-section{ margin-top:56px; }
+  .related-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  @media (max-width:700px){ .related-grid{ grid-template-columns:repeat(2,1fr); } }
+
+  /* ---------- Cartão de produto (igual ao da página inicial) ---------- */
+  .prod-card{ background:var(--surface); border:1.5px solid var(--gold); border-radius:16px; overflow:hidden; position:relative; transition:box-shadow .2s, border-color .2s; }
+  .prod-card:hover{ box-shadow:var(--shadow); border-color:var(--brown-light); }
+  .prod-img{ height:130px; background:var(--bg-2); display:flex; align-items:center; justify-content:center; font-size:42px; position:relative; overflow:hidden; }
+  .prod-img-main, .prod-img-hover{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .35s ease; }
+  .prod-img-hover{ opacity:0; }
+  .prod-img:hover .prod-img-hover{ opacity:1; }
+  .prod-img:hover .prod-img-main{ opacity:0; }
+  .prod-img.show-alt .prod-img-hover{ opacity:1; }
+  .prod-img.show-alt .prod-img-main{ opacity:0; }
+  .prod-tag{ position:absolute; top:9px; left:9px; background:var(--brown-light); color:var(--text); font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--text); transition:.2s; z-index:2; cursor:pointer; }
+  .prod-body{ padding:13px 14px 15px; }
+  .prod-name{ font-size:13.5px; font-weight:700; margin-bottom:3px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prod-brand{ font-size:11px; color:var(--text-soft); margin-bottom:8px; }
+  .prod-price-row{ display:flex; align-items:center; justify-content:space-between; }
+  .prod-price{ font-weight:700; font-size:14px; color:var(--gold-light); }
+  .prod-add{ width:29px; height:29px; border-radius:50%; background:var(--brown-light); color:var(--text); font-size:15px; font-weight:800; display:flex; align-items:center; justify-content:center; transition:.2s; flex-shrink:0; border:1px solid var(--gold); cursor:pointer; }
+
+  .not-found{ text-align:center; padding:100px 20px; }
+  .not-found a{ display:inline-block; margin-top:16px; font-weight:700; color:var(--gold-light); }
+
+  footer.store-footer{ background:var(--brown-deep); color:var(--text-soft); padding:34px 22px 24px; border-top:1.5px solid var(--gold); text-align:center; font-size:12.5px; }
+
+  @media (max-width:840px){
+    .product-grid{ grid-template-columns:1fr; }
+  }
+</style>
+<meta name="theme-color" content="#000000">
+<style>html{background:#000000;color-scheme:dark}</style>
+<link rel="stylesheet" href="../assets/theme-black-gold.css">
+<script src="../assets/logo-sync.js"></script>
+<script src="../assets/desktop-nav.js"></script>
+</head>
+<body>
+
+<header class="client-header">
+  <div class="header-row">
+    <a href="index.html" class="brand">
+      <div class="logo-circle"><img src="../assets/logo.png" alt="Roque Digital"></div>
+      <div>
+        <div class="brand-name">Roque Digital</div>
+        <div class="brand-tag">Loja Online</div>
+      </div>
+    </a>
+    <a href="conta.html" class="header-user is-logged-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+  </div>
+</header>
+
+<main class="product-main">
+  <a href="index.html" class="back-link">← Voltar à loja</a>
+
+  <div id="notFoundView" class="not-found" style="display:none;">
+    <div style="font-size:52px;">🔍</div>
+    <h1 style="font-size:22px; margin-top:14px; color:#fff;">Produto não encontrado</h1>
+    <p style="color:var(--text-soft); margin-top:8px;">Pode ter sido removido ou o link está incorreto.</p>
+    <a href="index.html">← Voltar à loja</a>
+  </div>
+
+  <div id="productContent">
+  <div class="product-grid">
+    <div>
+      <div class="product-image" id="productImage">📦</div>
+      <div class="product-thumbs" id="productThumbs"></div>
+    </div>
+    <div>
+      <div class="p-brand" id="pBrand">Marca</div>
+      <h1 class="p-name" id="pName">Produto</h1>
+      <div class="p-meta-row">
+        <span class="prod-rating" id="pRating">⭐ 4.8 (126 avaliações)</span>
+        <span class="stock-dot" id="pStock">Em stock</span>
+      </div>
+      <div class="p-price-row">
+        <span class="p-old" id="pOld" style="display:none;"></span>
+        <span class="p-price" id="pPrice">0 Kz</span>
+      </div>
+      <p class="p-desc" id="pDesc">Descrição do produto.</p>
+
+      <div class="qty-row">
+        <span style="font-size:13px; font-weight:700; color:var(--text-soft);">Quantidade</span>
+        <div class="qty-box">
+          <button id="qtyMinus">−</button>
+          <span id="qtyValue">1</span>
+          <button id="qtyPlus">+</button>
+        </div>
+      </div>
+
+      <div class="p-toast" id="pToast"></div>
+      <div class="p-actions">
+        <button class="btn btn-gold" id="addCartBtn">Adicionar ao carrinho</button>
+        <button class="btn-fav" id="addFavBtn">♡ Guardar nos favoritos</button>
+      </div>
+
+      <ul class="p-specs">
+        <li>🚚 Entrega em 24–72h em Luanda e arredores</li>
+        <li>🔒 Pagamento seguro — Multicaixa Express, transferência ou na entrega</li>
+        <li>↩️ Trocas e devoluções até 7 dias após a receção</li>
+      </ul>
+
+      <div class="p-features" id="pFeaturesWrap" style="display:none;">
+        <h3>Características</h3>
+        <ul id="pFeatures"></ul>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="reviews-head"><p class="section-eyebrow">Opiniões</p><h2>Avaliações de clientes</h2></div>
+    <div id="reviewFormWrap"></div>
+    <div id="reviewsList"><p class="review-empty">A carregar avaliações…</p></div>
+  </section>
+
+  <section class="related-section">
+    <div class="reviews-head"><p class="section-eyebrow">Podes gostar também</p><h2>Produtos relacionados</h2></div>
+    <div class="related-grid" id="relatedGrid"></div>
+  </section>
+  </div>
+</main>
+
+<footer class="store-footer">© 2026 Roque Digital. Todos os direitos reservados.</footer>
+
+<script>
+  const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+  let supabase = null;
+  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e){}
+
+  const params = new URLSearchParams(window.location.search);
+  const productId = params.get('id');
+
+  let produtoAtual = null;    // linha da tabela products
+  let currentCustomer = null; // linha da tabela customers (se tiver sessão)
+  let estrelaEscolhida = 0;
+
+  function trocarFotoProduto(url, thumbEl){
+    const mainImg = document.getElementById('productImageMain');
+    if(mainImg) mainImg.src = url;
+    document.querySelectorAll('#productThumbs img').forEach(t=> t.classList.remove('active'));
+    thumbEl.classList.add('active');
+  }
+
+  function mostrarNaoEncontrado(){
+    document.getElementById('productContent').style.display = 'none';
+    document.getElementById('notFoundView').style.display = 'block';
+  }
+
+  function produtoParaCarrinho(p){
+    return { id:p.id, name:p.name, brand:p.brand, price:Number(p.price), image:p.image_url, imageHover:p.image_url_hover, category:p.category || '' };
+  }
+
+  async function carregarProduto(){
+    if(!supabase || !productId){ mostrarNaoEncontrado(); return; }
+
+    const { data: p, error } = await supabase.from('products').select('*').eq('id', productId).single();
+    if(error || !p){ mostrarNaoEncontrado(); return; }
+    produtoAtual = p;
+
+    document.title = p.name + " — Roque Digital";
+    let ogTitle = document.querySelector('meta[property="og:title"]');
+    if(!ogTitle){ ogTitle = document.createElement('meta'); ogTitle.setAttribute('property','og:title'); document.head.appendChild(ogTitle); }
+    ogTitle.setAttribute('content', p.name + ' — Roque Digital');
+    let ogDesc = document.querySelector('meta[property="og:description"]');
+    if(!ogDesc){ ogDesc = document.createElement('meta'); ogDesc.setAttribute('property','og:description'); document.head.appendChild(ogDesc); }
+    ogDesc.setAttribute('content', `${p.brand||''} · ${Number(p.price).toLocaleString('pt-PT')} Kz — disponível na Roque Digital`);
+    let metaDesc = document.querySelector('meta[name="description"]');
+    if(!metaDesc){ metaDesc = document.createElement('meta'); metaDesc.setAttribute('name','description'); document.head.appendChild(metaDesc); }
+    metaDesc.setAttribute('content', `${p.name} — ${p.brand||''} por ${Number(p.price).toLocaleString('pt-PT')} Kz na Roque Digital.`);
+    if(p.image_url){
+      let ogImg = document.querySelector('meta[property="og:image"]');
+      if(!ogImg){ ogImg = document.createElement('meta'); ogImg.setAttribute('property','og:image'); document.head.appendChild(ogImg); }
+      ogImg.setAttribute('content', p.image_url);
+    }
+    document.getElementById('pBrand').textContent = p.brand || '';
+    document.getElementById('pName').textContent = p.name;
+    document.getElementById('pPrice').textContent = Number(p.price).toLocaleString('pt-PT') + ' Kz';
+    document.getElementById('pDesc').textContent = p.description || '';
+
+    if(p.promo_price){
+      document.getElementById('pOld').style.display = 'inline';
+      document.getElementById('pOld').textContent = Number(p.price).toLocaleString('pt-PT') + ' Kz';
+      document.getElementById('pPrice').textContent = Number(p.promo_price).toLocaleString('pt-PT') + ' Kz';
+    }
+
+    const galeria = (Array.isArray(p.images) && p.images.length) ? p.images : [p.image_url, p.image_url_hover].filter(Boolean);
+    const imgBox = document.getElementById('productImage');
+    imgBox.innerHTML = galeria.length ? `<img id="productImageMain" src="${galeria[0]}">` : '📦';
+
+    const thumbsBox = document.getElementById('productThumbs');
+    if(galeria.length > 1){
+      thumbsBox.innerHTML = galeria.map((url,i)=> `<img src="${url}" class="${i===0?'active':''}" onclick="trocarFotoProduto('${url}', this)">`).join('');
+    } else {
+      thumbsBox.innerHTML = '';
+    }
+
+    if(Array.isArray(p.features) && p.features.length){
+      document.getElementById('pFeaturesWrap').style.display = 'block';
+      document.getElementById('pFeatures').innerHTML = p.features.map(f=>`<li>${f}</li>`).join('');
+    }
+
+    const stockEl = document.getElementById('pStock');
+    const addCartBtn = document.getElementById('addCartBtn');
+    const semStock = typeof p.stock === 'number' && p.stock <= 0;
+    if(semStock){
+      stockEl.textContent = 'Esgotado'; stockEl.classList.add('out');
+      addCartBtn.disabled = true; addCartBtn.textContent = 'Esgotado';
+    } else {
+      stockEl.textContent = 'Em stock';
+    }
+
+    carregarRelacionados(p);
+    carregarAvaliacoes();
+  }
+
+  async function carregarRelacionados(p){
+    const { data } = await supabase.from('products').select('*').eq('active', true).neq('id', p.id).limit(4);
+    const grid = document.getElementById('relatedGrid');
+    if(!data || !data.length){ grid.innerHTML = ''; return; }
+    grid.innerHTML = data.map(rp => `<a href="produto.html?id=${rp.id}" style="display:block; color:inherit;">${RD.productCardHTML(rp)}</a>`).join('');
+  }
+
+  // ---------- Quem está a ver a página (para saber se pode avaliar) ----------
+  async function carregarSessao(){
+    if(!supabase) return;
+    const { data:{ session } } = await supabase.auth.getSession();
+    if(!session) return;
+    const { data: customer } = await supabase.from('customers').select('*').eq('auth_user_id', session.user.id).single();
+    currentCustomer = customer || null;
+  }
+
+  // ---------- Avaliações ----------
+  // Nota: apagar uma avaliação só é possível no painel de gestão — o cliente
+  // nunca vê essa opção aqui, propositadamente.
+  async function carregarAvaliacoes(){
+    await carregarSessao();
+    renderFormAvaliacao();
+
+    const { data, error } = await supabase
+      .from('product_reviews')
+      .select('id, rating, comment, created_at, customer_id, customers(full_name)')
+      .eq('product_id', produtoAtual.id)
+      .order('created_at', { ascending:false });
+
+    const list = document.getElementById('reviewsList');
+    if(error || !data || data.length === 0){
+      list.innerHTML = '<p class="review-empty">Ainda não há avaliações — sê a primeira pessoa a avaliar este produto.</p>';
+      document.getElementById('pRating').textContent = '';
+      return;
+    }
+
+    const media = data.reduce((s,r)=> s + r.rating, 0) / data.length;
+    document.getElementById('pRating').textContent = `${RD.renderStars(media)} (${data.length})`;
+
+    list.innerHTML = data.map(r => `
+      <div class="review-card">
+        <div class="review-stars">${RD.renderStars(r.rating)}</div>
+        ${r.comment ? `<p class="review-text">${r.comment}</p>` : ''}
+        <div class="review-name">${(r.customers && r.customers.full_name) || 'Cliente'} · ${new Date(r.created_at).toLocaleDateString('pt-PT')}</div>
+      </div>`).join('');
+  }
+
+  function renderFormAvaliacao(){
+    const wrap = document.getElementById('reviewFormWrap');
+    if(!currentCustomer){
+      wrap.innerHTML = `<p class="review-login-cta">
+        <a href="conta.html?next=${encodeURIComponent('produto.html?id=' + productId)}">Inicia sessão</a> para avaliares este produto.
+      </p>`;
+      return;
+    }
+    wrap.innerHTML = `
+      <div class="review-form">
+        <div class="star-picker" id="starPicker">
+          ${[1,2,3,4,5].map(n=>`<span data-n="${n}" onclick="escolherEstrela(${n})">★</span>`).join('')}
+        </div>
+        <textarea id="reviewComment" placeholder="Conta a tua experiência com este produto (opcional)"></textarea>
+        <button class="btn btn-gold" style="margin-top:12px;" onclick="enviarAvaliacao()">Publicar avaliação</button>
+      </div>`;
+  }
+
+  function escolherEstrela(n){
+    estrelaEscolhida = n;
+    document.querySelectorAll('#starPicker span').forEach(s=> s.classList.toggle('active', Number(s.dataset.n) <= n));
+  }
+
+  async function enviarAvaliacao(){
+    if(!currentCustomer || !produtoAtual) return;
+    if(estrelaEscolhida < 1){ RD.showToast('Escolhe pelo menos 1 estrela'); return; }
+    const comment = document.getElementById('reviewComment').value.trim();
+
+    const { error } = await supabase.from('product_reviews').upsert({
+      product_id: produtoAtual.id,
+      customer_id: currentCustomer.id,
+      rating: estrelaEscolhida,
+      comment
+    }, { onConflict: 'product_id,customer_id' });
+
+    if(error){ RD.showToast('Erro ao publicar: ' + error.message); return; }
+    RD.showToast('Avaliação publicada!');
+    estrelaEscolhida = 0;
+    carregarAvaliacoes();
+  }
+
+  // ---------- Quantidade ----------
+  let qty = 1;
+  const qtyValue = document.getElementById('qtyValue');
+  document.getElementById('qtyMinus').addEventListener('click', ()=>{ if(qty>1){ qty--; qtyValue.textContent = qty; } });
+  document.getElementById('qtyPlus').addEventListener('click', ()=>{ qty++; qtyValue.textContent = qty; });
+
+  // ---------- Carrinho / favoritos (exige conta) ----------
+  const toast = document.getElementById('pToast');
+  const addCartBtn = document.getElementById('addCartBtn');
+  addCartBtn.addEventListener('click', async ()=>{
+    if(!produtoAtual) return;
+    const produto = produtoParaCarrinho(produtoAtual);
+    const ok = await RD.requireAccount(supabase, { type:'add-to-cart', product: produto });
+    if(!ok) return;
+    RD.addToCart(produto, qty);
+    // Vai direto para o carrinho, para o cliente finalizar a compra.
+    window.location.href = 'carrinho.html';
+  });
+
+  const favBtn = document.getElementById('addFavBtn');
+  favBtn.addEventListener('click', async ()=>{
+    if(!produtoAtual) return;
+    const produto = produtoParaCarrinho(produtoAtual);
+    const ok = await RD.requireAccount(supabase, { type:'toggle-fav', product: produto });
+    if(!ok) return;
+    const isFav = RD.toggleFavorite(produto);
+    favBtn.classList.toggle('active', isFav);
+    favBtn.textContent = isFav ? '♥ Guardado nos favoritos' : '♡ Guardar nos favoritos';
+  });
+
+  // Troca de foto ao manter pressionado, igual à página inicial.
+  (function(){
+    let pressTimer = null;
+    document.addEventListener('touchstart', function(e){
+      const box = e.target.closest('.prod-img');
+      if(!box || !box.querySelector('.prod-img-hover')) return;
+      pressTimer = setTimeout(()=> box.classList.add('show-alt'), 350);
+    }, { passive:true });
+    document.addEventListener('touchend', function(){ clearTimeout(pressTimer); document.querySelectorAll('.prod-img.show-alt').forEach(b=>b.classList.remove('show-alt')); });
+    document.addEventListener('touchcancel', function(){ clearTimeout(pressTimer); document.querySelectorAll('.prod-img.show-alt').forEach(b=>b.classList.remove('show-alt')); });
+  })();
+
+  carregarProduto().then(()=>{
+    if(produtoAtual) favBtn.classList.toggle('active', RD.isFavorite(produtoAtual.id));
+  });
+</script>
+
+</body>
+</html>
