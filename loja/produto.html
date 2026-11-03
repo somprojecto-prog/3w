@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Produto — Roque Digital</title>
+<title>Produto — 3W Store</title>
 <link rel="icon" type="image/png" href="../assets/logo-small.png">
 <link rel="apple-touch-icon" href="../assets/logo-small.png">
 <meta property="og:type" content="product">
-<meta property="og:site_name" content="Roque Digital">
+<meta property="og:site_name" content="3W Store">
 <meta property="og:image" content="https://somprojecto-prog.github.io/Roque-digital-/assets/logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -141,9 +141,9 @@
 <header class="client-header">
   <div class="header-row">
     <a href="index.html" class="brand">
-      <div class="logo-circle"><img src="../assets/logo.png" alt="Roque Digital"></div>
+      <div class="logo-circle"><img src="../assets/logo.png" alt="3W Store"></div>
       <div>
-        <div class="brand-name">Roque Digital</div>
+        <div class="brand-name">3W Store</div>
         <div class="brand-tag">Loja Online</div>
       </div>
     </a>
@@ -221,7 +221,7 @@
   </div>
 </main>
 
-<footer class="store-footer">© 2026 Roque Digital. Todos os direitos reservados.</footer>
+<footer class="store-footer">© 2026 3W Store. Todos os direitos reservados.</footer>
 
 <script>
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
@@ -259,16 +259,16 @@
     if(error || !p){ mostrarNaoEncontrado(); return; }
     produtoAtual = p;
 
-    document.title = p.name + " — Roque Digital";
+    document.title = p.name + " — 3W Store";
     let ogTitle = document.querySelector('meta[property="og:title"]');
     if(!ogTitle){ ogTitle = document.createElement('meta'); ogTitle.setAttribute('property','og:title'); document.head.appendChild(ogTitle); }
-    ogTitle.setAttribute('content', p.name + ' — Roque Digital');
+    ogTitle.setAttribute('content', p.name + ' — 3W Store');
     let ogDesc = document.querySelector('meta[property="og:description"]');
     if(!ogDesc){ ogDesc = document.createElement('meta'); ogDesc.setAttribute('property','og:description'); document.head.appendChild(ogDesc); }
-    ogDesc.setAttribute('content', `${p.brand||''} · ${Number(p.price).toLocaleString('pt-PT')} Kz — disponível na Roque Digital`);
+    ogDesc.setAttribute('content', `${p.brand||''} · ${Number(p.price).toLocaleString('pt-PT')} Kz — disponível na 3W Store`);
     let metaDesc = document.querySelector('meta[name="description"]');
     if(!metaDesc){ metaDesc = document.createElement('meta'); metaDesc.setAttribute('name','description'); document.head.appendChild(metaDesc); }
-    metaDesc.setAttribute('content', `${p.name} — ${p.brand||''} por ${Number(p.price).toLocaleString('pt-PT')} Kz na Roque Digital.`);
+    metaDesc.setAttribute('content', `${p.name} — ${p.brand||''} por ${Number(p.price).toLocaleString('pt-PT')} Kz na 3W Store.`);
     if(p.image_url){
       let ogImg = document.querySelector('meta[property="og:image"]');
       if(!ogImg){ ogImg = document.createElement('meta'); ogImg.setAttribute('property','og:image'); document.head.appendChild(ogImg); }

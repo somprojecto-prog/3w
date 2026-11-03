@@ -1,5 +1,5 @@
 /* ==========================================================
-   ROQUE DIGITAL — Módulo partilhado (carrinho, favoritos, pesquisa)
+   3W STORE — Módulo partilhado (carrinho, favoritos, pesquisa)
    Usado por: loja/index.html, loja/carrinho.html,
               loja/favoritos.html, loja/conta.html
    ========================================================== */
@@ -249,7 +249,7 @@ const RD = {
 
       const footerCopy = document.getElementById('footer-copy');
       if(footerCopy){
-        const nome = data.nome_site || 'Roque Digital';
+        const nome = data.nome_site || '3W Store';
         const texto = data.rodape_texto || 'Todos os direitos reservados.';
         footerCopy.textContent = `© ${new Date().getFullYear()} ${nome} — ${texto}`;
       }

@@ -1,5 +1,5 @@
 /* ===========================================================
-   ROQUE DIGITAL — Menu do computador
+   3W STORE — Menu do computador
    Em ecrãs grandes (>= 1024px) mostra no cabeçalho o menu
    Início · Carrinho · Produtos · Favoritos · Pesquisar
    (no telemóvel continua a barra inferior). Incluído em todas as páginas da loja.

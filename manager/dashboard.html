@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Roque Digital — Painel de Gestão</title>
+<title>3W Store — Painel de Gestão</title>
 <link rel="manifest" href="/api/manifest">
 <link rel="icon" type="image/png" href="../assets/logo-small.png">
 <meta name="theme-color" content="#000000">
@@ -166,8 +166,8 @@
 <div class="mgr-shell" id="mgrShell" style="display:none;">
   <aside class="mgr-sidebar" id="mgrSidebar">
     <div class="mgr-brand">
-      <div class="logo-circle"><img src="../assets/logo.png" alt="Roque Digital"></div>
-      <div class="mgr-brand-text">Roque Digital<span>PAINEL DE GESTÃO</span></div>
+      <div class="logo-circle"><img src="../assets/logo.png" alt="3W Store"></div>
+      <div class="mgr-brand-text">3W Store<span>PAINEL DE GESTÃO</span></div>
     </div>
     <nav class="mgr-nav">
       <div class="mgr-nav-group"><a class="active" data-tab="dash" onclick="return mgrTab(event,'dash')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span> Dashboard</a></div>
@@ -1592,7 +1592,7 @@
   async function guardarConteudo(){
     if(!supabase || modoDemo){ showToast('Liga o Supabase para guardar o conteúdo.'); return; }
     const payload = {
-      nome_site: document.getElementById('cf-nome').value.trim() || 'Roque Digital',
+      nome_site: document.getElementById('cf-nome').value.trim() || '3W Store',
       slogan: document.getElementById('cf-slogan').value.trim(),
       hero_titulo: document.getElementById('cf-hero-titulo').value.trim(),
       hero_descricao: document.getElementById('cf-hero-desc').value.trim(),

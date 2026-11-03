@@ -1,5 +1,5 @@
 /* ===========================================================
-   ROQUE DIGITAL — Logótipo único para todo o site
+   3W STORE — Logótipo único para todo o site
    O logótipo é escolhido no painel (Imagens → Logótipo) e guardado em
    site_settings.logo_url. Este ficheiro, incluído em TODAS as páginas
    (loja e painel), aplica essa imagem em:

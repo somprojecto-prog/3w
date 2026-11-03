@@ -28,9 +28,9 @@ export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300');
   res.status(200).send(JSON.stringify({
-    name: 'Roque Digital — Gestor',
+    name: '3W Store — Gestor',
     short_name: 'RD Gestor',
-    description: 'Painel de gestão da loja Roque Digital',
+    description: 'Painel de gestão da loja 3W Store',
     start_url: '/manager/dashboard.html',
     scope: '/manager/',
     display: 'standalone',
