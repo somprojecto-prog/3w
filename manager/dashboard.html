@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Roque Digital — Painel de Gestão</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="/api/manifest">
 <link rel="icon" type="image/png" href="../assets/logo-small.png">
 <meta name="theme-color" content="#000000">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -155,6 +155,7 @@
   }
 </style>
 <link rel="stylesheet" href="../assets/manager-dark.css">
+<script src="../assets/logo-sync.js"></script>
 </head>
 <body>
 
@@ -469,7 +470,8 @@
               <img id="img-logo-preview" style="display:none;">
               <span id="img-logo-placeholder">Toque para escolher uma imagem</span>
             </div>
-            <input type="file" id="img-logo-file" accept="image/*" style="display:none;" onchange="handleImagemUpload(this,'logo_url','img-logo')">
+            <button type="button" class="btn btn-primary" style="margin-top:10px; padding:9px 18px; font-size:13px;" onclick="document.getElementById('img-logo-file').click()">Escolher novo logótipo</button>
+            <input type="file" id="img-logo-file" accept="image/*" style="display:none;" onchange="trocarLogotipo(this)">
             <p class="upload-status" id="img-logo-status"></p>
           </div>
           <div class="field">
@@ -775,7 +777,7 @@
   async function uploadImagem(file){
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
     const nome = `${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
-    const { error } = await supabase.storage.from('imagens').upload(nome, file, { cacheControl:'3600', upsert:false });
+    const { error } = await supabase.storage.from('imagens').upload(nome, file, { cacheControl:'3600', upsert:false, contentType: file.type || 'image/png' });
     if(error) throw error;
     const { data } = supabase.storage.from('imagens').getPublicUrl(nome);
     return data.publicUrl;
@@ -799,6 +801,72 @@
     }catch(err){ console.error(err); statusEl.textContent = 'Erro ao enviar imagem: ' + err.message; }
   }
 
+  // ---------- Logótipo: redimensiona (512x512, fundo transparente), envia e aplica em todo o site ----------
+  function redimensionarLogo(file, lado){
+    lado = lado || 512;
+    return new Promise((resolve)=>{
+      const urlTmp = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = ()=>{
+        try{
+          const c = document.createElement('canvas'); c.width = c.height = lado;
+          const ctx = c.getContext('2d');
+          const esc = lado / Math.max(img.width, img.height);
+          const w = img.width * esc, h = img.height * esc;
+          ctx.drawImage(img, (lado-w)/2, (lado-h)/2, w, h);
+          c.toBlob((b)=>{ URL.revokeObjectURL(urlTmp); resolve(b ? new File([b], 'logo.png', { type:'image/png' }) : file); }, 'image/png');
+        }catch(e){ URL.revokeObjectURL(urlTmp); resolve(file); }
+      };
+      img.onerror = ()=>{ URL.revokeObjectURL(urlTmp); resolve(file); };
+      img.src = urlTmp;
+    });
+  }
+
+  function explicarErroUpload(err){
+    const m = (err && (err.message || err.error_description || err.details)) || String(err);
+    if(/row-level security|violates|not authorized|permission/i.test(m)) return 'Sem permissão no Supabase (Storage/RLS). Confirma que a tua conta é admin e que o bucket "imagens" permite enviar. Detalhe: ' + m;
+    if(/bucket.*not found/i.test(m)) return 'O bucket "imagens" não existe no Supabase → Storage. Cria-o (público). Detalhe: ' + m;
+    return m;
+  }
+
+  async function trocarLogotipo(inputEl){
+    const file = inputEl.files && inputEl.files[0];
+    if(!file) return;
+    const statusEl = document.getElementById('img-logo-status');
+    const previewImg = document.getElementById('img-logo-preview');
+    const placeholder = document.getElementById('img-logo-placeholder');
+    statusEl.style.color = '';
+    if(!supabase || modoDemo){ statusEl.style.color='var(--danger)'; statusEl.textContent = 'Sem ligação ao Supabase (modo demonstração). Entra com a tua conta de admin.'; showToast('Sem ligação ao Supabase.'); inputEl.value=''; return; }
+    statusEl.textContent = 'A preparar a imagem…';
+    try{
+      const ficheiro = await redimensionarLogo(file, 512);
+      statusEl.textContent = 'A enviar…';
+      const url = await uploadImagem(ficheiro);
+
+      // guarda no site_settings (atualiza a linha id=1; se não existir, cria-a)
+      let r = await supabase.from('site_settings').update({ logo_url: url }).eq('id', 1).select('id');
+      if(r.error) throw r.error;
+      if(!r.data || r.data.length === 0){
+        r = await supabase.from('site_settings').insert({ id: 1, logo_url: url }).select('id');
+        if(r.error) throw r.error;
+      }
+
+      previewImg.src = url; previewImg.style.display = 'block'; placeholder.style.display = 'none';
+      if(window.RDLogo) RDLogo.definir(url);   // troca já em todo o painel e site
+      statusEl.style.color = 'var(--success)';
+      statusEl.textContent = 'Logótipo guardado — já aplicado em todo o site, ícone e notificações.';
+      showToast('Logótipo atualizado!');
+    }catch(err){
+      console.error('Erro ao trocar logótipo:', err);
+      const msg = explicarErroUpload(err);
+      statusEl.style.color = 'var(--danger)';
+      statusEl.textContent = 'Erro: ' + msg;
+      showToast('Erro ao trocar o logótipo.');
+    }finally{
+      inputEl.value = '';   // permite escolher o mesmo ficheiro outra vez
+    }
+  }
+
   // Usado nas Imagens do site (guarda direto no site_settings)
   async function handleImagemUpload(inputEl, campo, previewPrefix){
     const file = inputEl.files[0];
@@ -815,7 +883,8 @@
       if(error) throw error;
       previewImg.src = url; previewImg.style.display = 'block';
       placeholder.style.display = 'none';
-      statusEl.textContent = 'Imagem guardada e já aplicada ao site.';
+      if(campo === 'logo_url' && window.RDLogo) RDLogo.definir(url); // troca o logótipo em todo o site/painel
+      statusEl.textContent = campo === 'logo_url' ? 'Logótipo guardado — já aplicado em todo o site, ícone e notificações.' : 'Imagem guardada e já aplicada ao site.';
     }catch(err){ console.error(err); statusEl.textContent = 'Erro ao enviar imagem: ' + err.message; }
   }
 

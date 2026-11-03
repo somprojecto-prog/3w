@@ -20,7 +20,7 @@ self.addEventListener('push', (event) => {
   const titulo = dados.title || 'Nova encomenda';
   const opcoes = {
     body: dados.body || 'Chegou uma nova encomenda no site.',
-    icon: '/assets/logo-small.png',
+    icon: dados.icon || '/assets/logo-small.png',
     badge: '/assets/badge-notificacao.png',
     tag: dados.tag || 'novo-pedido',
     data: { url: dados.url || '/manager/dashboard.html' },
