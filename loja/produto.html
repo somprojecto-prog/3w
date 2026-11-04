@@ -46,7 +46,15 @@
 
   .product-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:40px; margin-bottom:56px; }
   .product-image{ background:var(--surface); border:1px solid var(--line); border-radius:22px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-size:110px; overflow:hidden; cursor:zoom-in; }
-  .product-thumbs{ display:flex; gap:8px; margin-top:10px; overflow-x:auto; }
+  /* Evita que muitas fotos alarguem a coluna e estraguem o layout da página */
+  .product-grid > div{ min-width:0; }
+  .product-image{ position:relative; }
+  .product-thumbs{ display:flex; gap:8px; margin-top:10px; overflow-x:auto; scrollbar-width:none; -ms-overflow-style:none; scroll-behavior:smooth; max-width:100%; }
+  .product-thumbs::-webkit-scrollbar{ display:none; }
+  .gal-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:3; width:42px; height:42px; border-radius:50%; background:rgba(0,0,0,.62); border:1px solid rgba(212,175,55,.55); color:var(--gold-light); font-size:24px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0 0 3px; transition:background .2s, transform .2s; }
+  .gal-arrow:hover{ background:var(--gold); color:#000; }
+  .gal-arrow.prev{ left:10px; } .gal-arrow.next{ right:10px; }
+  .gal-count{ position:absolute; bottom:10px; right:12px; z-index:3; background:rgba(0,0,0,.65); color:#fff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }
   .product-thumbs img{ width:64px; height:64px; object-fit:cover; border-radius:10px; border:1.5px solid var(--line); cursor:pointer; flex-shrink:0; opacity:.65; transition:.2s; }
   .product-thumbs img.active{ border-color:var(--gold); opacity:1; }
   .product-image img{ width:100%; height:100%; object-fit:cover; transition:transform .35s ease; }
@@ -252,12 +260,36 @@
   let currentCustomer = null; // linha da tabela customers (se tiver sessão)
   let estrelaEscolhida = 0;
 
-  function trocarFotoProduto(url, thumbEl){
+  // ---------- Galeria de fotos (setas ‹ › , miniaturas e deslizar com o dedo) ----------
+  let galeriaAtual = [], idxFoto = 0;
+  function irParaFoto(i){
+    if(!galeriaAtual.length) return;
+    idxFoto = (i + galeriaAtual.length) % galeriaAtual.length;   // dá a volta no fim/início
     const mainImg = document.getElementById('productImageMain');
-    if(mainImg) mainImg.src = url;
-    document.querySelectorAll('#productThumbs img').forEach(t=> t.classList.remove('active'));
-    thumbEl.classList.add('active');
+    if(mainImg) mainImg.src = galeriaAtual[idxFoto];
+    const thumbs = document.querySelectorAll('#productThumbs img');
+    thumbs.forEach((t,k)=> t.classList.toggle('active', k === idxFoto));
+    if(thumbs[idxFoto]) thumbs[idxFoto].scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' });
+    const c = document.getElementById('galCount');
+    if(c) c.textContent = (idxFoto+1) + ' / ' + galeriaAtual.length;
   }
+  function fotoAnterior(e){ if(e) e.stopPropagation(); irParaFoto(idxFoto - 1); }
+  function fotoSeguinte(e){ if(e) e.stopPropagation(); irParaFoto(idxFoto + 1); }
+  function trocarFotoProduto(url, thumbEl){ irParaFoto(galeriaAtual.indexOf(url)); }
+
+  // deslizar no telemóvel
+  (function(){
+    let x0 = null;
+    document.addEventListener('touchstart', e=>{ x0 = e.target.closest('#productImage') ? e.touches[0].clientX : null; }, { passive:true });
+    document.addEventListener('touchend', e=>{
+      if(x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if(Math.abs(dx) > 40){ dx < 0 ? fotoSeguinte() : fotoAnterior(); }
+    }, { passive:true });
+    document.addEventListener('keydown', e=>{
+      if(e.key === 'ArrowLeft') fotoAnterior(); else if(e.key === 'ArrowRight') fotoSeguinte();
+    });
+  })();
 
   function mostrarNaoEncontrado(){
     document.getElementById('productContent').style.display = 'none';
@@ -303,11 +335,18 @@
 
     const galeria = (Array.isArray(p.images) && p.images.length) ? p.images : [p.image_url, p.image_url_hover].filter(Boolean);
     const imgBox = document.getElementById('productImage');
+    galeriaAtual = galeria.slice(); idxFoto = 0;
     imgBox.innerHTML = galeria.length ? `<img id="productImageMain" src="${galeria[0]}">` : '📦';
+    if(galeria.length > 1){
+      imgBox.insertAdjacentHTML('beforeend',
+        `<button type="button" class="gal-arrow prev" aria-label="Foto anterior" onclick="fotoAnterior(event)">‹</button>
+         <button type="button" class="gal-arrow next" aria-label="Foto seguinte" onclick="fotoSeguinte(event)">›</button>
+         <span class="gal-count" id="galCount">1 / ${galeria.length}</span>`);
+    }
 
     const thumbsBox = document.getElementById('productThumbs');
     if(galeria.length > 1){
-      thumbsBox.innerHTML = galeria.map((url,i)=> `<img src="${url}" class="${i===0?'active':''}" onclick="trocarFotoProduto('${url}', this)">`).join('');
+      thumbsBox.innerHTML = galeria.map((url,i)=> `<img src="${url}" class="${i===0?'active':''}" onclick="irParaFoto(${i})">`).join('');
     } else {
       thumbsBox.innerHTML = '';
     }
