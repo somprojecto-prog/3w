@@ -220,10 +220,16 @@ main.page > .info-card{ max-width:760px; }
   .carousel-wrap, .produtos-section, .testimonials{ padding-top:44px; padding-bottom:44px; }
 
   /* Categorias em grelha, em vez de carrossel */
-  .cat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; overflow:visible; }
-  .cat-card, .cat-grid .cat-card[style*="background-image"]{ width:auto; min-height:230px; border-radius:22px; }
+  .cat-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:18px; overflow:visible; }
+  .cat-card{ width:auto; }
+  .cat-grid .cat-card[style*="background-image"]{ min-height:230px; border-radius:22px; }
   .cat-grid .cat-card-name{ font-size:18px; bottom:18px; }
   .cat-card:hover{ transform:translateY(-4px); }
+  .cat-grid .cat-card:not([style*="background-image"]){ min-height:170px; padding:26px 16px; }
+  .cat-grid .cat-card .emoji{ width:68px; height:68px; font-size:32px; margin-bottom:14px; }
+  .cat-grid .cat-card .cat-thumb{ width:76px; height:76px; border-radius:20px; margin-bottom:14px; }
+  .cat-grid .cat-card .label{ font-size:17px; }
+  .cat-grid .cat-card:not([style*="background-image"])::after{ font-size:13px; }
   .carousel-wrap:has(#catGrid) .carousel-arrow{ display:none; }
   #produtos .carousel-arrow, .carousel-inner > .carousel-arrow{ width:42px; height:42px; }
 
@@ -242,4 +248,47 @@ main.page > .info-card{ max-width:760px; }
 }
 @media (min-width:1500px){
   .produtos-grid{ grid-template-columns:repeat(6,1fr); }
+}
+
+/* ===========================================================
+   CATEGORIAS (sem foto): cartão com ícone dourado e nome
+   =========================================================== */
+.cat-grid .cat-card:not([style*="background-image"]){
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:linear-gradient(160deg, #141414, #0A0A0A); border:1px solid var(--line);
+  border-radius:20px; padding:20px 10px; transition:border-color .2s, transform .2s, background .2s;
+}
+.cat-grid .cat-card:not([style*="background-image"]):hover{ border-color:var(--gold); background:linear-gradient(160deg, #1A160A, #0A0A0A); }
+.cat-grid .cat-card .emoji{
+  display:flex; align-items:center; justify-content:center; width:54px; height:54px; margin:0 auto 10px;
+  border-radius:50%; background:rgba(212,175,55,.12); border:1px solid var(--gold-dim); font-size:26px;
+}
+.cat-grid .cat-card .label{ color:var(--text); font-size:13.5px; font-weight:700; }
+.cat-grid .cat-card:not([style*="background-image"])::after{ content:"Ver produtos →"; display:block; margin-top:6px; font-size:11px; color:var(--gold); font-weight:600; opacity:.85; }
+
+/* ===========================================================
+   PESQUISA: ecrã cheio, resultados em grelha (telemóvel e computador)
+   =========================================================== */
+.search-overlay{ background:#000; padding:14px 14px 30px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.search-box{ position:sticky; top:0; z-index:5; max-width:720px; margin:0 auto 14px; padding:6px 0 10px; background:linear-gradient(#000 80%, transparent); }
+.search-box input{ border-radius:16px; padding:15px 48px 15px 18px; font-size:16px; }
+.search-close{ right:16px; top:calc(50% - 2px); width:30px; height:30px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#1A1A1A; font-size:16px; }
+.search-sort{ max-width:1200px; margin:0 auto 14px; padding:0 2px; justify-content:space-between; }
+.search-sort select{ border-radius:12px; padding:8px 12px; }
+.search-results{ max-width:1200px; max-height:none; overflow:visible; }
+.search-results-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+.search-results-grid .prod-card.grid-card{ min-width:0; }
+.search-hint{ line-height:1.5; }
+@media (min-width:700px){ .search-overlay{ padding:24px var(--gutter) 40px; } .search-results-grid{ grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:16px; } .search-sort{ justify-content:flex-end; } }
+@media (min-width:1024px){
+  .cat-grid .cat-card:not([style*="background-image"]){ min-height:170px; padding:26px 16px; }
+  .cat-grid .cat-card .emoji{ width:68px; height:68px; font-size:32px; margin-bottom:14px; }
+  .cat-grid .cat-card .cat-thumb{ width:76px; height:76px; border-radius:20px; margin-bottom:14px; }
+  .cat-grid .cat-card .label{ font-size:17px; }
+  .cat-grid .cat-card:not([style*="background-image"])::after{ font-size:13px; margin-top:8px; }
+}
+@media (min-width:1024px){
+  .carousel-arrow{ width:44px; height:44px; font-size:22px; }
+  .carousel-arrow.left{ left:max(10px, calc(var(--gutter) - 24px)); }
+  .carousel-arrow.right{ right:max(10px, calc(var(--gutter) - 24px)); }
 }

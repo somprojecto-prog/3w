@@ -997,23 +997,21 @@
     return (window.__rdProducts && window.__rdProducts.length) ? window.__rdProducts : DEMO_PRODUCTS;
   }
 
+  // Resultado da pesquisa: mesmo cartão em grelha da secção "Produtos"
   function cartaoResultado(p){
-    const emoji = p.emoji || '📦';
-    const imagem = prodImgMarkup(p.image, p.imageHover, emoji);
+    const fav = RD.isFavorite(p.id) ? '❤️' : '♡';
     return `
-      <div class="prod-card" data-id="${p.id}">
-        <div class="prod-img">
-          ${imagem}
-          ${p.tag ? `<span class="prod-tag">${p.tag}</span>` : ''}
-          <div class="prod-fav" onclick="toggleFav(this)">${RD.isFavorite(p.id) ? '❤️' : '♡'}</div>
+      <div class="prod-card grid-card" data-id="${p.id}">
+        <div class="g-img">
+          ${prodImgMarkup(p.image_url || p.image, p.image_url_hover || p.imageHover, p.emoji || '📦')}
+          ${p.tag ? `<span class="g-cat">${p.tag}</span>` : ''}
+          <div class="prod-fav g-fav" onclick="toggleFav(this)">${fav}</div>
         </div>
-        <div class="prod-body">
-          <div class="prod-name">${p.name}</div>
-          <div class="prod-brand">${p.brand || ''}</div>
-          <div class="prod-price-row">
-            <span class="prod-price">${RD.formatKz(p.price)}</span>
-            <div class="prod-add" onclick="addToCartFromCard(this)">+</div>
-          </div>
+        <div class="g-body">
+          <div class="g-name">${p.name}</div>
+          ${p.brand ? `<div class="g-desc">${p.brand}</div>` : ''}
+          <div class="g-price">${RD.formatKz(p.price)}</div>
+          <button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button>
         </div>
       </div>`;
   }
