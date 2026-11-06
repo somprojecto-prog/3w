@@ -394,3 +394,14 @@ const RD = {
 };
 
 document.addEventListener('DOMContentLoaded', ()=> RD.updateBadges());
+
+// Pede as notificações automaticamente (ver assets/push-auto.js)
+(function(){
+  try{
+    var base = (document.currentScript && document.currentScript.src) || '';
+    if(!base) return;
+    var el = document.createElement('script');
+    el.src = base.replace(/store-common\.js.*$/, 'push-auto.js');
+    document.head.appendChild(el);
+  }catch(e){}
+})();
