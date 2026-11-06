@@ -10,7 +10,8 @@
     cart:'<path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"/><circle cx="9.5" cy="20.5" r="1.5"/><circle cx="17.5" cy="20.5" r="1.5"/>',
     grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     heart:'<path d="M12 21s-7.5-4.6-10-9.3C.4 8 2.3 4 6.3 4c2 0 3.6 1.2 5.7 3.6C14.1 5.2 15.7 4 17.7 4c4 0 5.9 4 4.3 7.7-2.5 4.7-10 9.3-10 9.3z"/>',
-    search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'
+    search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
   };
   function svg(k){ return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg>'; }
 
@@ -24,6 +25,7 @@
       if(k==='home') return pagina==='index.html' || pagina==='';
       if(k==='cart') return pagina==='carrinho.html';
       if(k==='fav')  return pagina==='favoritos.html';
+      if(k==='msg')  return pagina==='mensagens.html';
       if(k==='prod') return pagina==='secao.html' && slug==='todos';
       return false;
     }
@@ -32,6 +34,7 @@
       {k:'cart', t:'Carrinho',  h:'carrinho.html',             ic:'cart',  badge:'data-cart-badge'},
       {k:'prod', t:'Produtos',  h:'secao.html?slug=todos',     ic:'grid'},
       {k:'fav',  t:'Favoritos', h:'favoritos.html',            ic:'heart', badge:'data-fav-badge'},
+      {k:'msg',  t:'Mensagens', h:'mensagens.html',            ic:'msg',   badge:'data-msg-badge'},
       {k:'busca',t:'Pesquisar', h:'index.html#pesquisar',      ic:'search'}
     ];
     var nav = document.createElement('nav');
@@ -50,7 +53,7 @@
     if(window.RD && RD.updateBadges) RD.updateBadges();
   }
 
-  /* ---- Cabeçalho do telemóvel (estilo YouTube): ícones de carrinho e pesquisa.
+  /* ---- Cabeçalho do telemóvel: ícone de mensagens.
      O CSS só os mostra abaixo de 1024px; no computador ficam escondidos. ---- */
   function construirMobile(){
     var header = document.querySelector('header.client-header');
@@ -61,19 +64,31 @@
     box.className = 'mob-actions';
     function ic(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg>'; }
     box.innerHTML =
-      '<a class="mob-btn" href="carrinho.html" aria-label="Carrinho">'+ic('cart')+'<em class="mob-badge" data-cart-badge style="display:none">0</em></a>'+
-      '<a class="mob-btn" href="index.html#pesquisar" data-k="busca" aria-label="Pesquisar">'+ic('search')+'</a>';
-    box.querySelector('[data-k="busca"]').addEventListener('click', function(e){
-      if(typeof window.abrirPesquisa === 'function'){ window.abrirPesquisa(e); }
-    });
+      '<a class="mob-btn" href="mensagens.html" aria-label="Mensagens">'+ic('msg')+'<em class="mob-badge" data-msg-badge style="display:none">0</em></a>';
     var user = alvo.querySelector('.header-user');
     if(user){ alvo.insertBefore(box, user); } else { alvo.appendChild(box); }
     if(window.RD && RD.updateBadges) RD.updateBadges();
   }
 
+  /* ---- Emblema de mensagens por ler (precisa de sessão iniciada) ---- */
+  function emblemaMensagens(){
+    try{
+      if(!window.supabase || !window.supabase.createClient) return;
+      var sb = window.supabase.createClient('https://ijbkwdtooypmgngtuwpy.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q');
+      sb.auth.getSession().then(function(r){
+        var ses = r && r.data && r.data.session; if(!ses) return;
+        return sb.from('chat_messages').select('id',{count:'exact',head:true}).eq('receiver_id',ses.user.id).is('read_at',null).then(function(x){
+          var n = (x && x.count) || 0;
+          document.querySelectorAll('[data-msg-badge]').forEach(function(el){ el.textContent = n>99?'99+':n; el.style.display = n>0 ? '' : 'none'; });
+        });
+      }).catch(function(){});
+    }catch(e){}
+  }
+
   function init(){
     construir();
     construirMobile();
+    emblemaMensagens();
     // Vindo de outra página com #pesquisar → abre a pesquisa
     window.addEventListener('load', function(){
       if(location.hash === '#pesquisar' && typeof window.abrirPesquisa === 'function'){

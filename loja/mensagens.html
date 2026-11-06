@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mensagens — 3W Store</title>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<style>
+  :root{
+    --bg:#000; --bg-2:#0D0D0D; --surface:#161616; --gold:#D4AF37; --gold-light:#F1D77A;
+    --text:#F5F1E6; --text-soft:#A9A394; --line:#2B2616;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{ height:100%; }
+  body{ font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; border:none; background:none; color:inherit; cursor:pointer; }
+  .bar{ display:flex; align-items:center; gap:12px; padding:calc(12px + env(safe-area-inset-top)) 16px 12px; background:#0F0F0F; border-bottom:1px solid var(--line); flex-shrink:0; }
+  .bar .back{ font-size:22px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:50%; }
+  .bar h1{ font-size:17px; font-weight:700; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .view{ flex:1; min-height:0; display:none; flex-direction:column; }
+  .view.on{ display:flex; }
+  .wrap{ width:100%; max-width:720px; margin:0 auto; }
+
+  /* Lista */
+  .search{ padding:12px 16px 4px; }
+  .search input{ width:100%; padding:13px 16px; border-radius:14px; border:1.5px solid var(--line); background:var(--surface); color:var(--text); font-size:16px; }
+  .search input:focus{ outline:none; border-color:var(--gold); }
+  .list{ flex:1; overflow-y:auto; padding:8px 8px 24px; -webkit-overflow-scrolling:touch; }
+  .sec-t{ font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-soft); padding:10px 10px 4px; }
+  .row{ display:flex; align-items:center; gap:12px; padding:11px 10px; border-radius:14px; width:100%; text-align:left; }
+  .row:active{ background:rgba(255,255,255,.07); }
+  .av{ width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; font-weight:800; font-size:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .row .mid{ flex:1; min-width:0; }
+  .row .nm{ font-size:15px; font-weight:700; }
+  .row .pv{ font-size:13px; color:var(--text-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+  .row .meta{ display:flex; flex-direction:column; align-items:flex-end; gap:5px; font-size:11.5px; color:var(--text-soft); }
+  .unread{ background:var(--gold); color:#000; font-weight:800; font-size:11px; min-width:20px; height:20px; padding:0 6px; border-radius:999px; display:flex; align-items:center; justify-content:center; }
+  .empty{ text-align:center; color:var(--text-soft); font-size:14px; line-height:1.6; padding:50px 24px; }
+  .empty b{ display:block; font-size:40px; margin-bottom:10px; }
+
+  /* Conversa */
+  .msgs{ flex:1; overflow-y:auto; padding:14px 12px; display:flex; flex-direction:column; gap:6px; -webkit-overflow-scrolling:touch; }
+  .b{ max-width:80%; padding:9px 12px; border-radius:16px; font-size:15px; line-height:1.4; word-wrap:break-word; overflow-wrap:anywhere; }
+  .b.me{ align-self:flex-end; background:var(--gold); color:#000; border-bottom-right-radius:5px; }
+  .b.them{ align-self:flex-start; background:var(--surface); border:1px solid var(--line); border-bottom-left-radius:5px; }
+  .b .t{ font-size:10.5px; opacity:.65; margin-top:3px; text-align:right; }
+  .b img, .b video{ display:block; max-width:100%; width:260px; border-radius:12px; background:#000; }
+  .b.media{ padding:5px; }
+  .b.media .t{ padding:0 6px 2px; }
+  .pcard{ display:flex; gap:10px; align-items:center; width:250px; max-width:100%; }
+  .pcard .pi{ width:58px; height:58px; border-radius:10px; background:#000; display:flex; align-items:center; justify-content:center; font-size:26px; overflow:hidden; flex-shrink:0; }
+  .pcard .pi img{ width:100%; height:100%; object-fit:cover; }
+  .pcard .pn{ font-size:14px; font-weight:700; }
+  .pcard .pp{ font-size:13px; font-weight:700; margin-top:2px; }
+  .pcard .pl{ font-size:12px; margin-top:4px; text-decoration:underline; }
+  .day{ align-self:center; font-size:11.5px; color:var(--text-soft); margin:8px 0 2px; }
+
+  .comp{ display:flex; align-items:flex-end; gap:6px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:#0F0F0F; border-top:1px solid var(--line); flex-shrink:0; }
+  .ib{ width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:21px; flex-shrink:0; }
+  .ib:active{ background:rgba(255,255,255,.1); }
+  .comp textarea{ flex:1; resize:none; max-height:110px; padding:11px 14px; border-radius:20px; border:1.5px solid var(--line); background:var(--surface); color:var(--text); font-size:16px; font-family:inherit; line-height:1.3; }
+  .comp textarea:focus{ outline:none; border-color:var(--gold); }
+  .send{ width:42px; height:42px; border-radius:50%; background:var(--gold); color:#000; font-size:19px; font-weight:800; flex-shrink:0; }
+  .send:disabled{ opacity:.5; }
+
+  /* Favoritos para enviar */
+  .sheet-bg{ position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:50; display:none; align-items:flex-end; justify-content:center; }
+  .sheet-bg.on{ display:flex; }
+  .sheet{ background:#111; border-top:1.5px solid var(--gold); border-radius:20px 20px 0 0; width:100%; max-width:720px; max-height:70vh; display:flex; flex-direction:column; padding-bottom:env(safe-area-inset-bottom); }
+  .sheet h2{ font-size:16px; padding:16px 18px 8px; }
+  .sheet .sl{ overflow-y:auto; padding:4px 10px 14px; }
+  .sheet .pi{ width:46px; height:46px; border-radius:10px; background:#000; display:flex; align-items:center; justify-content:center; font-size:22px; overflow:hidden; flex-shrink:0; }
+  .sheet .pi img{ width:100%; height:100%; object-fit:cover; }
+  .sheet .x{ margin:0 18px 12px; padding:12px; border-radius:12px; background:var(--surface); font-weight:700; }
+  .toast2{ position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#222; border:1px solid var(--gold); color:var(--text); padding:10px 16px; border-radius:999px; font-size:13px; z-index:99; display:none; }
+</style>
+</head>
+<body>
+
+<!-- LISTA -->
+<section class="view on" id="vList">
+  <div class="bar"><a href="index.html" class="back" aria-label="Voltar">←</a><h1>Mensagens</h1></div>
+  <div class="wrap search"><input id="q" type="search" placeholder="Procurar pessoas pelo nome…" autocomplete="off"></div>
+  <div class="wrap list" id="list"></div>
+</section>
+
+<!-- CONVERSA -->
+<section class="view" id="vChat">
+  <div class="bar"><button class="back" id="btnBack" aria-label="Voltar">←</button><div class="av" id="chatAv" style="width:36px;height:36px;font-size:15px"></div><h1 id="chatNome"></h1></div>
+  <div class="msgs wrap" id="msgs"></div>
+  <div class="comp wrap">
+    <button class="ib" id="btnFile" aria-label="Enviar foto ou vídeo">📎</button>
+    <button class="ib" id="btnFav" aria-label="Enviar um favorito">❤️</button>
+    <textarea id="txt" rows="1" placeholder="Escreve uma mensagem…"></textarea>
+    <button class="send" id="btnSend" aria-label="Enviar">➤</button>
+  </div>
+  <input type="file" id="file" accept="image/*,video/*" hidden>
+</section>
+
+<!-- FAVORITOS -->
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet">
+    <h2>Enviar um dos teus favoritos</h2>
+    <div class="sl" id="favList"></div>
+    <button class="x" id="sheetX">Fechar</button>
+  </div>
+</div>
+<div class="toast2" id="toast2"></div>
+
+<script>
+  const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+  let sb = null;
+  try{ sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e){}
+
+  const $ = id => document.getElementById(id);
+  let ME = null;            // id do utilizador
+  let CUR = null;           // conversa aberta {id, name}
+  let shown = new Set();    // ids de mensagens já desenhadas
+  let nameCache = {};
+  let lastDay = '';
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function ini(n){ return (n||'?').trim().charAt(0).toUpperCase() || '?'; }
+  function hora(d){ return new Date(d).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}); }
+  function dia(d){
+    const x = new Date(d), h = new Date();
+    if(x.toDateString()===h.toDateString()) return 'Hoje';
+    const o = new Date(); o.setDate(h.getDate()-1);
+    if(x.toDateString()===o.toDateString()) return 'Ontem';
+    return x.toLocaleDateString('pt-PT');
+  }
+  function aviso(t){ const e=$('toast2'); e.textContent=t; e.style.display='block'; clearTimeout(aviso._t); aviso._t=setTimeout(()=>e.style.display='none',2200); }
+  function safeUrl(u){ return /^https?:\/\//i.test(u||'') ? u : ''; }
+
+  async function nomes(ids){
+    const falta = ids.filter(i=>!(i in nameCache));
+    if(falta.length){
+      const { data } = await sb.rpc('chat_user_names', { ids: falta });
+      (data||[]).forEach(r=>{ nameCache[r.user_id] = r.full_name; });
+      falta.forEach(i=>{ if(!(i in nameCache)) nameCache[i] = 'Cliente'; });
+    }
+  }
+  function previa(m){
+    if(m.kind==='image') return '📷 Foto';
+    if(m.kind==='video') return '🎥 Vídeo';
+    if(m.kind==='product') return '🛍️ ' + ((m.product&&m.product.name)||'Produto');
+    return m.body || '';
+  }
+
+  /* ---------- LISTA ---------- */
+  async function carregarConversas(){
+    const { data, error } = await sb.from('chat_messages').select('*').order('created_at',{ascending:false}).limit(400);
+    if(error){ $('list').innerHTML = '<div class="empty"><b>⚠️</b>Não foi possível carregar as mensagens.<br>Confirma que correste o ficheiro mensagens.sql no Supabase.</div>'; return; }
+    const conv = {};
+    (data||[]).forEach(m=>{
+      const other = m.sender_id===ME ? m.receiver_id : m.sender_id;
+      if(!conv[other]) conv[other] = { id:other, last:m, unread:0 };
+      if(m.receiver_id===ME && !m.read_at) conv[other].unread++;
+    });
+    const arr = Object.values(conv);
+    await nomes(arr.map(c=>c.id));
+    if($('q').value.trim().length>=2) return; // a pesquisar: não desenhar por cima
+    if(!arr.length){
+      $('list').innerHTML = '<div class="empty"><b>💬</b>Ainda não tens conversas.<br>Procura uma pessoa pelo nome na caixa acima e envia a primeira mensagem.</div>';
+      return;
+    }
+    $('list').innerHTML = arr.map(c=>`
+      <button class="row" data-id="${esc(c.id)}">
+        <div class="av">${esc(ini(nameCache[c.id]))}</div>
+        <div class="mid"><div class="nm">${esc(nameCache[c.id])}</div><div class="pv">${c.last.sender_id===ME?'Tu: ':''}${esc(previa(c.last))}</div></div>
+        <div class="meta"><span>${esc(hora(c.last.created_at))}</span>${c.unread?`<span class="unread">${c.unread}</span>`:''}</div>
+      </button>`).join('');
+  }
+  $('list').addEventListener('click', e=>{
+    const r = e.target.closest('.row'); if(!r) return;
+    abrirConversa(r.dataset.id);
+  });
+
+  let tBusca = null;
+  $('q').addEventListener('input', ()=>{
+    clearTimeout(tBusca);
+    const v = $('q').value.trim();
+    if(v.length<2){ carregarConversas(); return; }
+    tBusca = setTimeout(async ()=>{
+      const { data, error } = await sb.rpc('chat_search_users', { q: v });
+      if(error){ $('list').innerHTML = '<div class="empty">Erro na pesquisa.</div>'; return; }
+      (data||[]).forEach(r=>{ nameCache[r.user_id]=r.full_name; });
+      $('list').innerHTML = (data&&data.length)
+        ? '<div class="sec-t">Pessoas</div>' + data.map(r=>`
+            <button class="row" data-id="${esc(r.user_id)}"><div class="av">${esc(ini(r.full_name))}</div><div class="mid"><div class="nm">${esc(r.full_name)}</div><div class="pv">Toca para enviar mensagem</div></div></button>`).join('')
+        : '<div class="empty"><b>🔎</b>Ninguém encontrado com esse nome.</div>';
+    }, 300);
+  });
+
+  /* ---------- CONVERSA ---------- */
+  function bolha(m){
+    const eu = m.sender_id===ME;
+    let corpo = '', extra = '';
+    if(m.kind==='image'){ extra=' media'; const u=safeUrl(m.media_url); corpo = `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt="Foto"></a>`; }
+    else if(m.kind==='video'){ extra=' media'; corpo = `<video src="${esc(safeUrl(m.media_url))}" controls playsinline preload="metadata"></video>`; }
+    else if(m.kind==='product'){
+      const p = m.product||{};
+      const img = safeUrl(p.image);
+      corpo = `<a class="pcard" href="produto.html?id=${encodeURIComponent(p.id||'')}">
+        <div class="pi">${img?`<img src="${esc(img)}" alt="">`:esc(p.emoji||'📦')}</div>
+        <div><div class="pn">${esc(p.name||'Produto')}</div><div class="pp">${p.price!=null?esc(RD.formatKz(p.price)):''}</div><div class="pl">Ver produto</div></div></a>`;
+    }
+    else corpo = esc(m.body).replace(/\n/g,'<br>');
+    return `<div class="b ${eu?'me':'them'}${extra}">${corpo}<div class="t">${esc(hora(m.created_at))}</div></div>`;
+  }
+  function desenhar(m, rolar){
+    if(shown.has(m.id)) return;
+    shown.add(m.id);
+    const box = $('msgs');
+    const d = dia(m.created_at);
+    if(d!==lastDay){ lastDay = d; box.insertAdjacentHTML('beforeend', `<div class="day">${esc(d)}</div>`); }
+    box.insertAdjacentHTML('beforeend', bolha(m));
+    if(rolar) box.scrollTop = box.scrollHeight;
+  }
+  async function marcarLidas(){
+    if(!CUR) return;
+    await sb.from('chat_messages').update({ read_at: new Date().toISOString() })
+      .eq('receiver_id', ME).eq('sender_id', CUR.id).is('read_at', null);
+  }
+  async function carregarMensagens(){
+    if(!CUR) return;
+    const id = CUR.id;
+    const { data, error } = await sb.from('chat_messages').select('*')
+      .or(`and(sender_id.eq.${ME},receiver_id.eq.${id}),and(sender_id.eq.${id},receiver_id.eq.${ME})`)
+      .order('created_at',{ascending:true}).limit(300);
+    if(error || !CUR || CUR.id!==id) return;
+    const antes = shown.size;
+    (data||[]).forEach(m=>desenhar(m,false));
+    if(shown.size!==antes) $('msgs').scrollTop = $('msgs').scrollHeight;
+    marcarLidas();
+  }
+  async function abrirConversa(id){
+    if(!(id in nameCache)) await nomes([id]);
+    CUR = { id, name: nameCache[id] };
+    shown = new Set(); lastDay = '';
+    $('msgs').innerHTML = '';
+    $('chatNome').textContent = CUR.name;
+    $('chatAv').textContent = ini(CUR.name);
+    $('vList').classList.remove('on'); $('vChat').classList.add('on');
+    history.replaceState(null,'','mensagens.html?com='+encodeURIComponent(id));
+    await carregarMensagens();
+    $('msgs').scrollTop = $('msgs').scrollHeight;
+  }
+  function fecharConversa(){
+    CUR = null;
+    $('vChat').classList.remove('on'); $('vList').classList.add('on');
+    history.replaceState(null,'','mensagens.html');
+    carregarConversas();
+  }
+  $('btnBack').addEventListener('click', fecharConversa);
+
+  async function enviar(campos){
+    if(!CUR) return false;
+    const { data, error } = await sb.from('chat_messages')
+      .insert(Object.assign({ sender_id: ME, receiver_id: CUR.id }, campos)).select().single();
+    if(error){ aviso('Não foi possível enviar'); return false; }
+    desenhar(data, true);
+    return true;
+  }
+
+  $('btnSend').addEventListener('click', async ()=>{
+    const t = $('txt').value.trim(); if(!t) return;
+    $('btnSend').disabled = true;
+    const ok = await enviar({ kind:'text', body:t });
+    if(ok){ $('txt').value=''; $('txt').style.height='auto'; }
+    $('btnSend').disabled = false;
+  });
+  $('txt').addEventListener('input', e=>{ e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,110)+'px'; });
+
+  $('btnFile').addEventListener('click', ()=>$('file').click());
+  $('file').addEventListener('change', async e=>{
+    const f = e.target.files[0]; e.target.value='';
+    if(!f || !CUR) return;
+    const tipo = f.type.startsWith('image/') ? 'image' : f.type.startsWith('video/') ? 'video' : null;
+    if(!tipo){ aviso('Só fotos e vídeos'); return; }
+    if(f.size > 50*1024*1024){ aviso('Ficheiro muito grande (máx. 50 MB)'); return; }
+    aviso('A enviar…');
+    const ext = (f.name.split('.').pop() || (tipo==='image'?'jpg':'mp4')).toLowerCase().replace(/[^a-z0-9]/g,'');
+    const nome = `${ME}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+    const up = await sb.storage.from('chat-media').upload(nome, f, { contentType: f.type, cacheControl:'3600' });
+    if(up.error){ aviso('Falhou o envio do ficheiro'); return; }
+    const url = sb.storage.from('chat-media').getPublicUrl(nome).data.publicUrl;
+    await enviar({ kind: tipo, media_url: url });
+  });
+
+  /* Favoritos */
+  $('btnFav').addEventListener('click', ()=>{
+    const favs = RD.getFavs();
+    $('favList').innerHTML = favs.length ? favs.map((p,i)=>`
+      <button class="row" data-i="${i}">
+        <div class="pi">${safeUrl(p.image)?`<img src="${esc(p.image)}" alt="">`:esc(p.emoji||'📦')}</div>
+        <div class="mid"><div class="nm">${esc(p.name)}</div><div class="pv">${esc(RD.formatKz(p.price))}</div></div>
+      </button>`).join('') : '<div class="empty">Ainda não tens favoritos.<br>Toca no ♡ de um produto na loja para o guardares.</div>';
+    $('sheetBg').classList.add('on');
+  });
+  $('favList').addEventListener('click', async e=>{
+    const r = e.target.closest('.row'); if(!r) return;
+    const p = RD.getFavs()[Number(r.dataset.i)]; if(!p) return;
+    $('sheetBg').classList.remove('on');
+    await enviar({ kind:'product', product:{ id:p.id, name:p.name, brand:p.brand||null, price:p.price, image:p.image||null, emoji:p.emoji||null } });
+  });
+  $('sheetX').addEventListener('click', ()=>$('sheetBg').classList.remove('on'));
+  $('sheetBg').addEventListener('click', e=>{ if(e.target===$('sheetBg')) $('sheetBg').classList.remove('on'); });
+
+  /* Tempo real + reserva (verifica de 6 em 6 segundos) */
+  function ligarTempoReal(){
+    try{
+      sb.channel('chat-'+ME).on('postgres_changes',
+        { event:'INSERT', schema:'public', table:'chat_messages', filter:'receiver_id=eq.'+ME },
+        p=>{ if(CUR && p.new.sender_id===CUR.id){ desenhar(p.new,true); marcarLidas(); } else if(!CUR){ carregarConversas(); } else { aviso('Nova mensagem'); } }
+      ).subscribe();
+    }catch(e){}
+    setInterval(()=>{ if(document.hidden) return; if(CUR) carregarMensagens(); else carregarConversas(); }, 6000);
+  }
+
+  async function iniciar(){
+    if(!sb){ $('list').innerHTML='<div class="empty">Supabase não está ligado.</div>'; return; }
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session){ location.href = 'conta.html?next=' + encodeURIComponent('mensagens.html' + location.search); return; }
+    ME = session.user.id;
+    await carregarConversas();
+    ligarTempoReal();
+    const com = new URLSearchParams(location.search).get('com');
+    if(com && com!==ME) abrirConversa(com);
+  }
+  iniciar();
+</script>
+</body>
+</html>

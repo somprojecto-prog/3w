@@ -206,7 +206,7 @@ main.page > .info-card{ max-width:760px; }
   .client-header .brand-name{ font-family:'Inter',sans-serif; font-weight:800; font-size:20px; letter-spacing:-.045em; line-height:1; }
 
   /* Ícones à direita */
-  .mob-actions{ display:none !important; } /* carrinho e pesquisa escondidos no telemóvel */
+  .mob-actions{ display:flex; align-items:center; gap:0; flex-shrink:0; }
   .mob-btn{ position:relative; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--text); background:transparent; -webkit-tap-highlight-color:transparent; transition:background .15s; }
   .mob-btn:active{ background:rgba(255,255,255,.12); }
   .mob-btn svg{ width:24px; height:24px; }
