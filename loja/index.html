@@ -774,6 +774,7 @@
         ${back.tag ? `<span class="collage-tag">${back.tag}</span>` : ''}
         <div class="collage-fav" onclick="event.preventDefault(); toggleFav(this)">♡</div>
         ${prodImgMarkup(back.image, back.imageHover, '📦')}
+        <div class="collage-info"><div class="name">${back.name}</div><div class="price">${Number(back.price).toLocaleString('pt-PT')} Kz</div></div>
         <div class="collage-add" onclick="event.preventDefault(); addToCartFromCard(this)">+</div>
       </a>
       <a href="produto.html?id=${front.id}" class="collage-card collage-front prod-card" data-id="${front.id}">
@@ -783,6 +784,29 @@
         <div class="collage-info"><div class="name">${front.name}</div><div class="price">${Number(front.price).toLocaleString('pt-PT')} Kz</div></div>
         <div class="collage-add" onclick="event.preventDefault(); addToCartFromCard(this)">+</div>
       </a>`;
+    iniciarTrocaDuo(box);
+  }
+
+  // De 5 em 5 segundos os dois cartões trocam de lugar (o de cima desce e o de baixo sobe).
+  let __duoTimer = null;
+  function iniciarTrocaDuo(box){
+    clearInterval(__duoTimer);
+    const medir = ()=>{
+      const cards = box.querySelectorAll('.collage-card');
+      if(cards.length < 2) return;
+      const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
+      box.style.setProperty('--dx', (cards[0].getBoundingClientRect().width + gap) + 'px');
+    };
+    medir();
+    window.addEventListener('resize', medir);
+    let pausado = false;
+    box.addEventListener('mouseenter', ()=> pausado = true);
+    box.addEventListener('mouseleave', ()=> pausado = false);
+    __duoTimer = setInterval(()=>{
+      if(pausado || document.hidden) return;
+      medir();   // mede de novo (o ecrã pode ter mudado de tamanho)
+      box.classList.toggle('trocado');
+    }, 5000);
   }
 
   function renderDots(trackId, dotsId, count){
