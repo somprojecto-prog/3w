@@ -259,19 +259,33 @@
 
   async function enviar(campos){
     if(!CUR) return false;
-    const { data, error } = await sb.from('chat_messages')
-      .insert(Object.assign({ sender_id: ME, receiver_id: CUR.id }, campos)).select().single();
-    if(error){ aviso('Não foi possível enviar'); return false; }
-    desenhar(data, true);
-    return true;
+    try{
+      const req = sb.from('chat_messages')
+        .insert(Object.assign({ sender_id: ME, receiver_id: CUR.id }, campos)).select().single();
+      const limite = new Promise((_,rej)=>setTimeout(()=>rej(new Error('tempo')), 15000));
+      const { data, error } = await Promise.race([req, limite]);
+      if(error || !data){ aviso('Não foi possível enviar'); return false; }
+      desenhar(data, true);
+      return true;
+    }catch(e){ aviso('Sem ligação. Tenta outra vez'); return false; }
   }
 
-  $('btnSend').addEventListener('click', async ()=>{
+  // Enviar texto: limpa a caixa logo, e devolve o texto se falhar. Nunca fica bloqueado.
+  let aEnviar = false;
+  async function enviarTexto(){
+    if(aEnviar) return;
     const t = $('txt').value.trim(); if(!t) return;
-    $('btnSend').disabled = true;
+    aEnviar = true;
+    $('txt').value=''; $('txt').style.height='auto';
     const ok = await enviar({ kind:'text', body:t });
-    if(ok){ $('txt').value=''; $('txt').style.height='auto'; }
-    $('btnSend').disabled = false;
+    if(!ok && !$('txt').value){ $('txt').value = t; }
+    aEnviar = false;
+  }
+  // Mantém o teclado aberto ao tocar em Enviar (assim o toque não se perde)
+  ['pointerdown','mousedown','touchstart'].forEach(ev=>$('btnSend').addEventListener(ev, e=>e.preventDefault(), {passive:false}));
+  $('btnSend').addEventListener('click', enviarTexto);
+  $('txt').addEventListener('keydown', e=>{
+    if(e.key==='Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); enviarTexto(); }
   });
   $('txt').addEventListener('input', e=>{ e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,110)+'px'; });
 
