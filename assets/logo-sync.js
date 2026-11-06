@@ -14,6 +14,7 @@
   var SB_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
   var CK = "rd_logo_url";
+  var BASE = ((document.currentScript && document.currentScript.src) || "").replace(/logo-sync\.js.*$/, "");
   var LOGO_PADRAO = /assets\/logo(-small)?\.png(\?.*)?$/;
 
   function lerCache(){ try{ return localStorage.getItem(CK) || ""; }catch(e){ return ""; } }
@@ -50,6 +51,8 @@
     }).then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){
       var url = rows && rows[0] && rows[0].logo_url || "";
       if(url && url !== lerCache()){ gravarCache(url); }
+      // Sem logótipo guardado na base de dados: esquece o antigo e volta ao logótipo do site
+      if(!url && lerCache()){ gravarCache(""); var d = BASE + "logo.png"; if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', function(){ aplicar(d); }); } else { aplicar(d); } return; }
       if(url){ if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', function(){ aplicar(url); }); } else { aplicar(url); } }
     }).catch(function(){});
   }
