@@ -32,6 +32,11 @@
   .row{ display:flex; align-items:center; gap:12px; padding:11px 10px; border-radius:14px; width:100%; text-align:left; }
   .row:active{ background:rgba(255,255,255,.07); }
   .av{ width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; font-weight:800; font-size:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .av{ overflow:hidden; }
+  .av img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .notif{ margin:8px 16px 0; padding:11px 14px; border-radius:14px; background:var(--surface); border:1px solid var(--line); font-size:13px; line-height:1.45; color:var(--text-soft); display:none; }
+  .notif.on{ display:block; }
+  .notif button{ margin-top:8px; padding:10px 16px; border-radius:999px; background:var(--gold); color:#000; font-weight:800; font-size:13.5px; }
   .row .mid{ flex:1; min-width:0; }
   .row .nm{ font-size:15px; font-weight:700; }
   .row .pv{ font-size:13px; color:var(--text-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
@@ -83,6 +88,7 @@
 <section class="view on" id="vList">
   <div class="bar"><a href="index.html" class="back" aria-label="Voltar">←</a><h1>Mensagens</h1></div>
   <div class="wrap search"><input id="q" type="search" placeholder="Procurar pessoas pelo nome…" autocomplete="off"></div>
+  <div class="wrap notif" id="notifBox"></div>
   <div class="wrap list" id="list"></div>
 </section>
 
@@ -120,6 +126,7 @@
   let CUR = null;           // conversa aberta {id, name}
   let shown = new Set();    // ids de mensagens já desenhadas
   let nameCache = {};
+  let avCache = {};
   let lastDay = '';
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -139,10 +146,12 @@
     const falta = ids.filter(i=>!(i in nameCache));
     if(falta.length){
       const { data } = await sb.rpc('chat_user_names', { ids: falta });
-      (data||[]).forEach(r=>{ nameCache[r.user_id] = r.full_name; });
+      (data||[]).forEach(r=>{ nameCache[r.user_id] = r.full_name; avCache[r.user_id] = r.avatar_url || ''; });
       falta.forEach(i=>{ if(!(i in nameCache)) nameCache[i] = 'Cliente'; });
     }
   }
+  function avInner(id,nm){ const u = safeUrl(avCache[id]); return u ? `<img src="${esc(u)}" alt="">` : esc(ini(nm)); }
+  function av(id,nm){ return `<div class="av">${avInner(id,nm)}</div>`; }
   function previa(m){
     if(m.kind==='image') return '📷 Foto';
     if(m.kind==='video') return '🎥 Vídeo';
@@ -169,7 +178,7 @@
     }
     $('list').innerHTML = arr.map(c=>`
       <button class="row" data-id="${esc(c.id)}">
-        <div class="av">${esc(ini(nameCache[c.id]))}</div>
+        ${av(c.id, nameCache[c.id])}
         <div class="mid"><div class="nm">${esc(nameCache[c.id])}</div><div class="pv">${c.last.sender_id===ME?'Tu: ':''}${esc(previa(c.last))}</div></div>
         <div class="meta"><span>${esc(hora(c.last.created_at))}</span>${c.unread?`<span class="unread">${c.unread}</span>`:''}</div>
       </button>`).join('');
@@ -187,10 +196,10 @@
     tBusca = setTimeout(async ()=>{
       const { data, error } = await sb.rpc('chat_search_users', { q: v });
       if(error){ $('list').innerHTML = '<div class="empty">Erro na pesquisa.</div>'; return; }
-      (data||[]).forEach(r=>{ nameCache[r.user_id]=r.full_name; });
+      (data||[]).forEach(r=>{ nameCache[r.user_id]=r.full_name; avCache[r.user_id]=r.avatar_url||''; });
       $('list').innerHTML = (data&&data.length)
         ? '<div class="sec-t">Pessoas</div>' + data.map(r=>`
-            <button class="row" data-id="${esc(r.user_id)}"><div class="av">${esc(ini(r.full_name))}</div><div class="mid"><div class="nm">${esc(r.full_name)}</div><div class="pv">Toca para enviar mensagem</div></div></button>`).join('')
+            <button class="row" data-id="${esc(r.user_id)}">${av(r.user_id, r.full_name)}<div class="mid"><div class="nm">${esc(r.full_name)}</div><div class="pv">Toca para enviar mensagem</div></div></button>`).join('')
         : '<div class="empty"><b>🔎</b>Ninguém encontrado com esse nome.</div>';
     }, 300);
   });
@@ -243,7 +252,7 @@
     shown = new Set(); lastDay = '';
     $('msgs').innerHTML = '';
     $('chatNome').textContent = CUR.name;
-    $('chatAv').textContent = ini(CUR.name);
+    $('chatAv').innerHTML = avInner(id, CUR.name);
     $('vList').classList.remove('on'); $('vChat').classList.add('on');
     history.replaceState(null,'','mensagens.html?com='+encodeURIComponent(id));
     await carregarMensagens();
@@ -266,6 +275,7 @@
       const { data, error } = await Promise.race([req, limite]);
       if(error || !data){ aviso('Não foi possível enviar'); return false; }
       desenhar(data, true);
+      notificar(data.id);
       return true;
     }catch(e){ aviso('Sem ligação. Tenta outra vez'); return false; }
   }
@@ -335,6 +345,54 @@
     setInterval(()=>{ if(document.hidden) return; if(CUR) carregarMensagens(); else carregarConversas(); }, 6000);
   }
 
+
+  /* ---------- Notificações ---------- */
+  const VAPID_PUBLIC_KEY = 'BIqNTxJPdAGYQRc8VUIkkFuWo1Bo-W5CJl1DyoGaY7eTnIY6NNAVN4yIupDEHQtGjx19osBtrCwBth4OJeFcDGc';
+  function b64(base64){
+    const pad = '='.repeat((4 - base64.length % 4) % 4);
+    const raw = atob((base64 + pad).replace(/-/g,'+').replace(/_/g,'/'));
+    return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+  }
+  function notificar(id){
+    sb.auth.getSession().then(({data:{session}})=>{
+      if(!session) return;
+      fetch('/api/notificar-mensagem', { method:'POST', keepalive:true,
+        headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token },
+        body: JSON.stringify({ message_id:id }) }).catch(()=>{});
+    }).catch(()=>{});
+  }
+  async function guardarSubscricao(){
+    const reg = await navigator.serviceWorker.register('sw-loja.js');
+    await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64(VAPID_PUBLIC_KEY) });
+    const j = sub.toJSON();
+    const { error } = await sb.rpc('chat_save_push', { p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth });
+    if(error) throw error;
+  }
+  function caixaNotif(html){ const b=$('notifBox'); if(html){ b.innerHTML=html; b.classList.add('on'); } else { b.classList.remove('on'); b.innerHTML=''; } }
+  async function ativarNotificacoes(){
+    try{
+      const perm = await Notification.requestPermission();
+      if(perm!=='granted'){ prepararNotificacoes(); return; }
+      await guardarSubscricao();
+      caixaNotif('🔔 Notificações ativas neste aparelho.');
+      setTimeout(()=>caixaNotif(''), 3000);
+    }catch(e){ caixaNotif('Não foi possível ativar as notificações. Tenta outra vez.'); }
+  }
+  async function prepararNotificacoes(){
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const instalado = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if(!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)){
+      if(ios && !instalado) caixaNotif('Para receber notificações no iPhone: toca em <b>Partilhar</b> no Safari, escolhe <b>Adicionar ao ecrã principal</b> e abre o site a partir desse ícone.');
+      return;
+    }
+    if(Notification.permission==='granted'){ try{ await guardarSubscricao(); }catch(e){} caixaNotif(''); return; }
+    if(Notification.permission==='denied'){ caixaNotif('As notificações estão bloqueadas. Ativa-as nas definições do navegador para este site.'); return; }
+    caixaNotif('Queres ser avisado quando receberes uma mensagem?<br><button id="btnNotif">🔔 Ativar notificações</button>');
+    $('btnNotif').addEventListener('click', ativarNotificacoes);
+  }
+
   async function iniciar(){
     if(!sb){ $('list').innerHTML='<div class="empty">Supabase não está ligado.</div>'; return; }
     const { data:{ session } } = await sb.auth.getSession();
@@ -342,6 +400,7 @@
     ME = session.user.id;
     await carregarConversas();
     ligarTempoReal();
+    prepararNotificacoes();
     const com = new URLSearchParams(location.search).get('com');
     if(com && com!==ME) abrirConversa(com);
   }

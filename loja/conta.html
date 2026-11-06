@@ -50,6 +50,9 @@
   .auth-tabs{ display:flex; gap:8px; margin-bottom:22px; background:var(--bg-2); border-radius:10px; padding:4px; }
   .auth-tab{ flex:1; text-align:center; padding:9px; border-radius:8px; font-size:13.5px; font-weight:700; color:var(--text-soft); }
   .auth-tab.active{ background:var(--brown-light); color:var(--text); }
+  .avatar-box{ display:flex; align-items:center; gap:16px; margin-bottom:20px; }
+  .avatar-big{ width:84px; height:84px; border-radius:50%; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; font-weight:800; font-size:34px; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
+  .avatar-big img{ width:100%; height:100%; object-fit:cover; display:block; }
   .field{ margin-bottom:14px; }
   .field label{ display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:6px; }
   .field input{ width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line); background:var(--bg-2); color:var(--text); font-size:14px; font-family:inherit; }
@@ -151,6 +154,14 @@
     <div class="p-panel active" id="panel-perfil">
       <h2 style="font-size:19px; margin-bottom:16px;">Os meus dados</h2>
       <div class="data-card">
+        <div class="avatar-box">
+          <div class="avatar-big" id="pfAvatar">?</div>
+          <div>
+            <button type="button" class="btn btn-gold" onclick="document.getElementById('pfFoto').click()">Alterar foto</button>
+            <div class="auth-msg" id="avatarMsg"></div>
+          </div>
+          <input type="file" id="pfFoto" accept="image/*" hidden onchange="trocarFoto(this)">
+        </div>
         <div class="field"><label>Nome</label><input type="text" id="pfName"></div>
         <div class="field"><label>E-mail</label><input type="email" id="pfEmail" disabled></div>
         <div class="field"><label>Telefone</label><input type="text" id="pfPhone" placeholder="9XX XXX XXX"></div>
@@ -260,7 +271,67 @@
     if(data.session) setTimeout(verificarSessao, 500);
   }
 
+
+  // ---------- Foto de perfil ----------
+  function desenharAvatar(){
+    const el = document.getElementById('pfAvatar');
+    const url = currentCustomer && currentCustomer.avatar_url;
+    if(url && /^https?:\/\//i.test(url)){ el.innerHTML = '<img alt="" src="' + url.replace(/"/g,'&quot;') + '">'; }
+    else { el.textContent = ((currentCustomer && currentCustomer.full_name) || '?').trim().charAt(0).toUpperCase() || '?'; }
+  }
+
+  function reduzirImagem(file){
+    return new Promise((resolve, reject)=>{
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = ()=>{
+        const L = 400, lado = Math.min(img.width, img.height);
+        const cv = document.createElement('canvas'); cv.width = L; cv.height = L;
+        cv.getContext('2d').drawImage(img, (img.width-lado)/2, (img.height-lado)/2, lado, lado, 0, 0, L, L);
+        URL.revokeObjectURL(url);
+        cv.toBlob(b=> b ? resolve(b) : reject(new Error('blob')), 'image/jpeg', 0.85);
+      };
+      img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('imagem')); };
+      img.src = url;
+    });
+  }
+
+  async function trocarFoto(input){
+    const f = input.files[0]; input.value = '';
+    const msg = document.getElementById('avatarMsg');
+    if(!f || !currentCustomer) return;
+    if(!f.type.startsWith('image/')){ msg.className='auth-msg error'; msg.textContent='Escolhe uma imagem.'; return; }
+    msg.className='auth-msg ok'; msg.textContent='A enviar a foto...';
+    try{
+      const blob = await reduzirImagem(f);
+      const caminho = currentCustomer.auth_user_id + '/' + Date.now() + '.jpg';
+      const up = await supabase.storage.from('avatars').upload(caminho, blob, { contentType:'image/jpeg', cacheControl:'3600' });
+      if(up.error) throw up.error;
+      const url = supabase.storage.from('avatars').getPublicUrl(caminho).data.publicUrl;
+      const { error } = await supabase.from('customers').update({ avatar_url: url }).eq('id', currentCustomer.id);
+      if(error) throw error;
+      // apaga a foto anterior (se existir)
+      const antiga = currentCustomer.avatar_url;
+      if(antiga && antiga.includes('/avatars/')){
+        const velho = decodeURIComponent(antiga.split('/avatars/')[1].split('?')[0]);
+        if(velho.startsWith(currentCustomer.auth_user_id + '/')) supabase.storage.from('avatars').remove([velho]).catch(()=>{});
+      }
+      currentCustomer.avatar_url = url;
+      desenharAvatar();
+      msg.className='auth-msg ok'; msg.textContent='Foto atualizada!';
+      setTimeout(()=> msg.style.display='none', 2500);
+    }catch(e){
+      msg.className='auth-msg error'; msg.textContent='Não foi possível guardar a foto. Tenta outra imagem.';
+    }
+  }
+
   async function terminarSessao(){
+    // deixa de enviar notificações de mensagens para este aparelho
+    try{
+      const reg = await navigator.serviceWorker.getRegistration('/loja/');
+      const sub = reg && await reg.pushManager.getSubscription();
+      if(sub && supabase) await supabase.rpc('chat_remove_push', { p_endpoint: sub.endpoint });
+    }catch(e){}
     if(supabase) await supabase.auth.signOut();
     currentCustomer = null;
     verificarSessao();
@@ -315,6 +386,7 @@
     document.getElementById('pfEmail').value = currentCustomer?.email || '';
     document.getElementById('pfPhone').value = currentCustomer?.phone || '';
     document.getElementById('pfAddress').value = currentCustomer?.address || '';
+    desenharAvatar();
   }
 
   async function guardarPerfil(){
