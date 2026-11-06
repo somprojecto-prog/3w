@@ -124,13 +124,29 @@ main.store{ max-width:none; padding:0 0 0; }
   .highlight-info{ padding:0; }
 }
 
-/* Duo de produtos: lado a lado, sem sobreposição */
-.collage-duo{ max-width:none; height:auto; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:32px var(--gutter); border-bottom:1px solid var(--line); }
+/* Duo de produtos: dois cartões lado a lado, um ligeiramente mais abaixo (ambos
+   100% visíveis). De 5 em 5 segundos trocam de lugar (a lógica está no index.html). */
+.collage-duo{
+  --off:34px; --dx:0px; --dy:0px;
+  max-width:760px; height:auto; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:14px;
+  align-items:start; padding:34px 16px calc(34px + var(--off)); border-bottom:none; position:relative;
+}
 .collage-duo .collage-card.collage-back,
 .collage-duo .collage-card.collage-front{
-  position:relative; top:auto; right:auto; bottom:auto; left:auto;
-  width:auto; height:auto; aspect-ratio:3/4; border:none; border-radius:20px; box-shadow:none;
+  position:relative; top:auto; right:auto; bottom:auto; left:auto; width:auto; height:auto;
+  aspect-ratio:4/5; border:1px solid var(--gold-dim); border-radius:20px; box-shadow:0 18px 36px -18px rgba(0,0,0,.9);
+  transition:transform 1s cubic-bezier(.65,0,.25,1), box-shadow .3s; will-change:transform;
 }
+.collage-duo .collage-card.collage-front{ margin-top:var(--off); z-index:1; }
+.collage-duo .collage-card.collage-back{ z-index:2; }
+/* trocam de lugar */
+.collage-duo.trocado .collage-card.collage-back{ transform:translate(var(--dx), var(--off)); }
+.collage-duo.trocado .collage-card.collage-front{ transform:translate(calc(var(--dx) * -1), calc(var(--off) * -1)); }
+.collage-duo .collage-info{ padding:26px 14px 14px; }
+.collage-duo .collage-info .name{ font-size:14px; line-height:1.25; }
+.collage-duo .collage-info .price{ font-size:14px; }
+@media (prefers-reduced-motion:reduce){ .collage-duo .collage-card{ transition:none !important; } }
+
 .combo-why{ max-width:none; text-align:center; padding-left:var(--gutter); padding-right:var(--gutter); }
 .combo-why > *{ max-width:520px; margin-left:auto; margin-right:auto; }
 
@@ -237,8 +253,8 @@ main.page > .info-card{ max-width:760px; }
   .destaques-track .prod-card{ width:250px; height:330px; }
   .produtos-grid{ grid-template-columns:repeat(5,1fr); gap:18px; }
   .testimonial-grid{ grid-template-columns:repeat(3,1fr); gap:18px; }
-  .collage-duo{ grid-template-columns:1fr 1fr; gap:18px; max-width:none; }
-  .collage-duo .collage-card.collage-back, .collage-duo .collage-card.collage-front{ aspect-ratio:4/3; }
+  .collage-duo{ --off:48px; gap:24px; max-width:820px; padding-top:44px; padding-bottom:calc(44px + var(--off)); }
+  .collage-duo .collage-info .name{ font-size:16px; } .collage-duo .collage-info .price{ font-size:15px; }
   .highlight-info h2{ font-size:40px; }
 
   /* Outras páginas: conteúdo centrado e com largura confortável */
