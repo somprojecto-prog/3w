@@ -50,8 +50,30 @@
     if(window.RD && RD.updateBadges) RD.updateBadges();
   }
 
+  /* ---- Cabeçalho do telemóvel (estilo YouTube): ícones de carrinho e pesquisa.
+     O CSS só os mostra abaixo de 1024px; no computador ficam escondidos. ---- */
+  function construirMobile(){
+    var header = document.querySelector('header.client-header');
+    if(!header || header.querySelector('.mob-actions')) return;
+    var alvo = header.querySelector('.header-row, .header-top');
+    if(!alvo) return;
+    var box = document.createElement('div');
+    box.className = 'mob-actions';
+    function ic(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg>'; }
+    box.innerHTML =
+      '<a class="mob-btn" href="carrinho.html" aria-label="Carrinho">'+ic('cart')+'<em class="mob-badge" data-cart-badge style="display:none">0</em></a>'+
+      '<a class="mob-btn" href="index.html#pesquisar" data-k="busca" aria-label="Pesquisar">'+ic('search')+'</a>';
+    box.querySelector('[data-k="busca"]').addEventListener('click', function(e){
+      if(typeof window.abrirPesquisa === 'function'){ window.abrirPesquisa(e); }
+    });
+    var user = alvo.querySelector('.header-user');
+    if(user){ alvo.insertBefore(box, user); } else { alvo.appendChild(box); }
+    if(window.RD && RD.updateBadges) RD.updateBadges();
+  }
+
   function init(){
     construir();
+    construirMobile();
     // Vindo de outra página com #pesquisar → abre a pesquisa
     window.addEventListener('load', function(){
       if(location.hash === '#pesquisar' && typeof window.abrirPesquisa === 'function'){
