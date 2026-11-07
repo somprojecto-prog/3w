@@ -17,6 +17,28 @@ self.addEventListener('push', (event) => {
   let dados = {};
   try { dados = event.data ? event.data.json() : {}; } catch (e) { dados = {}; }
 
+  const tipo = dados.tipo || 'pedido';
+  const titulo = dados.title || 'Nova encomenda';
+  const opcoes = {
+    body: dados.body || 'Chegou uma nova encomenda no site.',
+    icon: dados.icon || '/assets/notif-encomenda.png',
+    badge: dados.badge || '/assets/badge-encomenda.png',
+    tag: dados.tag || 'novo-pedido',
+    renotify: true,
+    vibrate: [200, 100, 200],
+    timestamp: Date.now(),
+    data: { url: dados.url || '/manager/dashboard.html', tipo },
+    requireInteraction: tipo === 'pedido'
+  };
+
+  event.waitUntil(self.clients.claim());
+});
+
+// Chega um push do servidor (enviado pela Serverless Function /api/notificar-pedido)
+self.addEventListener('push', (event) => {
+  let dados = {};
+  try { dados = event.data ? event.data.json() : {}; } catch (e) { dados = {}; }
+
   const titulo = dados.title || 'Nova encomenda';
   const opcoes = {
     body: dados.body || 'Chegou uma nova encomenda no site.',
@@ -38,7 +60,7 @@ self.addEventListener('push', (event) => {
       // áudio a partir da própria página, não daqui do service worker).
       const listaClientes = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       listaClientes.forEach((cliente) => {
-        cliente.postMessage({ tipo: 'nova-encomenda', dados });
+        cliente.postMessage({ tipo: tipo === 'pedido' ? 'nova-encomenda' : 'notificacao', dados });
       });
     })()
   );

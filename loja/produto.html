@@ -494,14 +494,25 @@
     if(estrelaEscolhida < 1){ RD.showToast('Escolhe pelo menos 1 estrela'); return; }
     const comment = document.getElementById('reviewComment').value.trim();
 
-    const { error } = await supabase.from('product_reviews').upsert({
+    const { data: linhasRev, error } = await supabase.from('product_reviews').upsert({
       product_id: produtoAtual.id,
       customer_id: currentCustomer.id,
       rating: estrelaEscolhida,
       comment
-    }, { onConflict: 'product_id,customer_id' });
+    }, { onConflict: 'product_id,customer_id' }).select('id');
 
     if(error){ RD.showToast('Erro ao publicar: ' + error.message); return; }
+
+    // avisa o painel (uma vez por avaliação)
+    try{
+      const rid = linhasRev && linhasRev[0] && linhasRev[0].id;
+      const { data:{ session } } = await supabase.auth.getSession();
+      if(rid && session){
+        fetch('/api/notificar-evento', { method:'POST', keepalive:true,
+          headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token },
+          body: JSON.stringify({ tipo:'avaliacao_nova', review_id: rid }) }).catch(()=>{});
+      }
+    }catch(e){}
     RD.showToast('Avaliação publicada!');
     estrelaEscolhida = 0;
     carregarAvaliacoes();

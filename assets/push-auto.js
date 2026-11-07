@@ -12,24 +12,43 @@
     return Uint8Array.from(raw.split('').map(function(c){ return c.charCodeAt(0); }));
   }
 
+  function suportado(){
+    return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window) &&
+           window.supabase && window.supabase.createClient;
+  }
+  var _sb = null;
+  function cliente(){ if(!_sb) _sb = window.supabase.createClient(URL_SB, KEY_SB); return _sb; }
+
+  async function guardarSubscricao(){
+    var sb = cliente();
+    var reg = await navigator.serviceWorker.register('/loja/sw-loja.js');
+    await navigator.serviceWorker.ready;
+    var sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64(VAPID) });
+    var j = sub.toJSON();
+    await sb.rpc('chat_save_push', { p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth });
+  }
+
+  // Usado ao criar conta: pede a permissão logo no toque em "Criar conta"
+  window.RDPush = {
+    pedirPermissao: function(){
+      try{
+        if(!('Notification' in window)) return Promise.resolve('unsupported');
+        if(Notification.permission !== 'default') return Promise.resolve(Notification.permission);
+        return Notification.requestPermission();
+      }catch(e){ return Promise.resolve('default'); }
+    },
+    guardar: function(){ return suportado() ? guardarSubscricao() : Promise.resolve(); }
+  };
+
   function arrancar(){
     try{
-      if(!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
-      if(!window.supabase || !window.supabase.createClient) return;
-      var sb = window.supabase.createClient(URL_SB, KEY_SB);
-
-      async function guardar(){
-        var reg = await navigator.serviceWorker.register('/loja/sw-loja.js');
-        await navigator.serviceWorker.ready;
-        var sub = await reg.pushManager.getSubscription();
-        if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64(VAPID) });
-        var j = sub.toJSON();
-        await sb.rpc('chat_save_push', { p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth });
-      }
+      if(!suportado()) return;
+      var sb = cliente();
 
       sb.auth.getSession().then(function(r){
         var ses = r && r.data && r.data.session; if(!ses) return;
-        if(Notification.permission === 'granted'){ guardar().catch(function(){}); return; }
+        if(Notification.permission === 'granted'){ guardarSubscricao().catch(function(){}); return; }
         if(Notification.permission !== 'default') return;
 
         var feito = false;
@@ -37,7 +56,7 @@
         function pedir(){
           if(feito) return; feito = true;
           evs.forEach(function(e){ document.removeEventListener(e, pedir, true); });
-          Notification.requestPermission().then(function(p){ if(p === 'granted') guardar().catch(function(){}); });
+          Notification.requestPermission().then(function(p){ if(p === 'granted') guardarSubscricao().catch(function(){}); });
         }
         evs.forEach(function(e){ document.addEventListener(e, pedir, true); });
       }).catch(function(){});

@@ -40,6 +40,14 @@
   .msg.error{ background:#FBEAE6; color:var(--danger); display:block; }
   .msg.ok{ background:#E4F3E9; color:var(--success); display:block; }
   .back-link{ position:fixed; top:20px; left:20px; color:var(--cream-2); font-size:13px; font-weight:600; opacity:.8; }
+  .info-box{ background:rgba(212,175,55,.10); border:1px solid rgba(212,175,55,.35); color:var(--cream-2); border-radius:10px; padding:11px 13px; font-size:12.5px; line-height:1.5; margin-bottom:18px; }
+  .pw-wrap{ position:relative; }
+  .pw-wrap input{ padding-right:84px; }
+  .pw-eye{ position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:8px 10px; font-size:12px; font-weight:700; color:var(--brown-700); background:none; border:none; cursor:pointer; }
+  .pw-hint{ font-size:11.5px; color:var(--text-soft); margin-top:6px; }
+  .closed{ text-align:center; padding:10px 0 4px; }
+  .closed .ic{ font-size:38px; margin-bottom:10px; }
+  .closed p{ font-size:13.5px; color:var(--text-soft); line-height:1.55; }
 </style>
 <link rel="stylesheet" href="../assets/manager-dark.css">
 <script src="../assets/logo-sync.js"></script>
@@ -50,28 +58,49 @@
 
 <div class="auth-box">
   <div class="auth-logo"><img src="../assets/logo.png" alt="3W Store"></div>
-  <h1 class="auth-title" style="text-align:center;">Pedir acesso ao painel</h1>
-  <p class="auth-sub">A tua conta fica pendente até um Admin te dar acesso</p>
 
-  <form id="signupForm">
-    <div class="field">
-      <label>Nome completo</label>
-      <input type="text" id="fullName" required placeholder="O teu nome">
+  <!-- Registo fechado -->
+  <div id="fechado" style="display:none;">
+    <h1 class="auth-title" style="text-align:center;">Registo fechado</h1>
+    <div class="closed">
+      <div class="ic">🔒</div>
+      <p>A conta de administrador deste painel já foi criada, por isso o registo está fechado.<br>Se és da equipa, entra com a tua conta.</p>
     </div>
-    <div class="field">
-      <label>Email</label>
-      <input type="email" id="email" required placeholder="oteuemail@exemplo.com">
-    </div>
-    <div class="field">
-      <label>Palavra-passe</label>
-      <input type="password" id="password" required minlength="6" placeholder="Mínimo 6 caracteres">
-    </div>
+    <a href="index.html" class="btn btn-primary auth-btn" style="display:block;text-align:center;margin-top:20px;">Ir para o login</a>
+  </div>
 
-    <button type="submit" class="btn btn-primary auth-btn">Pedir acesso</button>
-    <div id="msg" class="msg"></div>
-  </form>
+  <!-- Criar a conta (só uma vez) -->
+  <div id="aberto" style="display:none;">
+    <h1 class="auth-title" style="text-align:center;">Criar conta de administrador</h1>
+    <p class="auth-sub">Configuração inicial do painel</p>
+    <div class="info-box">🔐 Esta é a conta principal do painel. <b>Só pode ser criada uma vez</b> — depois de criada, o registo fecha automaticamente.</div>
 
-  <p class="auth-foot">Já tens conta? <a href="index.html">Entrar</a></p>
+    <form id="signupForm" novalidate>
+      <div class="field">
+        <label>Nome completo</label>
+        <input type="text" id="fullName" required placeholder="O teu nome" autocomplete="name">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" required placeholder="oteuemail@exemplo.com" autocomplete="email" inputmode="email">
+      </div>
+      <div class="field">
+        <label>Palavra-passe</label>
+        <div class="pw-wrap"><input type="password" id="password" required placeholder="Mínimo 8 caracteres" autocomplete="new-password"><button type="button" class="pw-eye" onclick="verPass('password',this)">Mostrar</button></div>
+        <div class="pw-hint">Usa 8 ou mais caracteres, com letras e números.</div>
+      </div>
+      <div class="field">
+        <label>Confirmar palavra-passe</label>
+        <div class="pw-wrap"><input type="password" id="password2" required placeholder="Repete a palavra-passe" autocomplete="new-password"><button type="button" class="pw-eye" onclick="verPass('password2',this)">Mostrar</button></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary auth-btn">Criar conta de administrador</button>
+      <div id="msg" class="msg"></div>
+      <p class="pw-hint" style="text-align:center;margin-top:12px;">🔔 Vamos pedir permissão para receber as notificações do painel (encomendas, contas novas e avaliações).</p>
+    </form>
+
+    <p class="auth-foot">Já tens conta? <a href="index.html">Entrar</a></p>
+  </div>
 </div>
 
 <script>
@@ -83,106 +112,85 @@
   const btn = form.querySelector('button[type="submit"]');
   const btnTextoOriginal = btn.textContent;
 
-  // A biblioteca do Supabase agora vem de ../assets/supabase.js (ficheiro
-  // local, dentro do próprio site) em vez de um CDN externo — deixa de
-  // haver risco de bloqueio pela rede/operadora e a ligação é instantânea.
   let supabase = null;
-  try{
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  } catch(e1){
-    msg.className = 'msg error';
-    msg.textContent = 'Não foi possível iniciar o Supabase: ' + e1.message;
-    btn.disabled = true;
-    btn.textContent = 'Indisponível';
+  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e1){}
+
+  function verPass(id, b){
+    const el = document.getElementById(id);
+    const ver = el.type === 'password';
+    el.type = ver ? 'text' : 'password';
+    b.textContent = ver ? 'Esconder' : 'Mostrar';
   }
-
-  // Mostra QUALQUER erro de JavaScript não apanhado diretamente no ecrã —
-  // útil para depurar no telemóvel, onde não há consola aberta.
-  window.addEventListener('error', function(ev){
-    msg.className = 'msg error';
-    msg.textContent = 'Erro de JavaScript: ' + ev.message + (ev.filename ? ' (' + ev.filename + ':' + ev.lineno + ')' : ' — sem detalhes (erro de origem cruzada).');
-    btn.disabled = false;
-    btn.textContent = btnTextoOriginal;
-  });
-  window.addEventListener('unhandledrejection', function(ev){
-    msg.className = 'msg error';
-    msg.textContent = 'Erro (promise): ' + (ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason));
-    btn.disabled = false;
-    btn.textContent = btnTextoOriginal;
-  });
-
-  // Rede de segurança: se o Supabase não responder em 10s, mostra erro
-  // em vez de deixar o botão preso para sempre.
+  function erro(t){ msg.className = 'msg error'; msg.textContent = t; }
+  function ok(t){ msg.className = 'msg ok'; msg.textContent = t; }
   function comTimeout(promessa, ms){
-    return Promise.race([
-      promessa,
-      new Promise((_, reject)=> setTimeout(()=> reject(new Error('TIMEOUT')), ms))
-    ]);
+    return Promise.race([ promessa, new Promise((_, rej)=> setTimeout(()=> rej(new Error('TIMEOUT')), ms)) ]);
   }
+
+  // O registo só está aberto enquanto ainda não existe nenhuma conta do painel
+  (async function verificar(){
+    try{
+      if(!supabase) throw new Error('sem supabase');
+      const { data, error } = await comTimeout(supabase.rpc('manager_signup_open'), 10000);
+      if(error) throw error;
+      document.getElementById(data === true ? 'aberto' : 'fechado').style.display = 'block';
+    }catch(e){
+      document.getElementById('fechado').style.display = 'block';
+    }
+  })();
 
   form.addEventListener('submit', async (e)=>{
     e.preventDefault();
-    msg.className = 'msg';
-    msg.textContent = '';
-    const fullName = document.getElementById('fullName').value;
-    const email = document.getElementById('email').value;
+    msg.className = 'msg'; msg.textContent = '';
+    const fullName = document.getElementById('fullName').value.trim().replace(/\s+/g,' ');
+    const email = document.getElementById('email').value.trim().toLowerCase();
     const password = document.getElementById('password').value;
+    const password2 = document.getElementById('password2').value;
 
-    if(!supabase){
-      msg.className = 'msg error';
-      msg.textContent = 'Liga o Supabase primeiro (edita SUPABASE_URL e SUPABASE_ANON_KEY neste ficheiro).';
-      return;
-    }
+    if(fullName.length < 3){ erro('Escreve o teu nome completo.'); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ erro('Escreve um email válido.'); return; }
+    if(password.length < 8 || !/[a-zA-Z]/.test(password) || !/\d/.test(password)){ erro('A palavra-passe precisa de 8+ caracteres, com letras e números.'); return; }
+    if(password !== password2){ erro('As palavras-passe não coincidem.'); return; }
+    if(!supabase){ erro('Não foi possível ligar ao servidor.'); return; }
+
+    // Pede já a permissão de notificações (tem de ser no toque do botão)
+    try{ if('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }catch(e2){}
 
     btn.disabled = true;
     btn.textContent = 'A criar conta…';
 
     try{
       const { data, error } = await comTimeout(
-        supabase.auth.signUp({
-          email, password,
-          options:{ data:{ full_name: fullName, role: 'pendente' } }
-        }),
-        10000
+        supabase.auth.signUp({ email, password, options:{ data:{ full_name: fullName, role: 'pendente' } } }),
+        15000
       );
-
-      btn.disabled = false;
-      btn.textContent = btnTextoOriginal;
-
       if(error){
-        msg.className = 'msg error';
-        msg.textContent = (error.message && error.message.includes('already')) ? 'Este email já tem conta.' : 'Erro ao criar conta: ' + (error.message || JSON.stringify(error));
+        btn.disabled = false; btn.textContent = btnTextoOriginal;
+        if(/already|registered/i.test(error.message || '')) erro('Este email já tem conta.');
+        else if(/fechado/i.test(error.message || '') || /Database error/i.test(error.message || '')) erro('O registo está fechado: a conta de administrador já foi criada.');
+        else erro('Não foi possível criar a conta: ' + (error.message || 'erro desconhecido'));
         return;
       }
 
-      if(!data){
-        msg.className = 'msg error';
-        msg.textContent = 'O Supabase respondeu sem dados. Tenta novamente.';
-        return;
-      }
-
-      if(data.session){
-        // "Confirm email" está desligado — já tem sessão, mas fica pendente
-        msg.className = 'msg ok';
-        msg.textContent = 'Pedido enviado! A tua conta está pendente — pede a um Admin para te dar acesso em "Equipa".';
-        await supabase.auth.signOut();
-        form.reset();
-      } else if(data.user){
-        msg.className = 'msg ok';
-        msg.textContent = 'Pedido enviado! Se o teu Supabase pedir confirmação por email, confirma primeiro; depois, pede a um Admin para te dar acesso em "Equipa".';
-        form.reset();
+      if(data && data.session){
+        // Sessão iniciada: reclama a função de administrador (só funciona para a primeira conta)
+        const { data: papel } = await comTimeout(supabase.rpc('manager_claim_admin'), 10000);
+        if(papel === 'admin'){
+          ok('Conta de administrador criada! A abrir o painel…');
+          setTimeout(()=>{ window.location.href = 'dashboard.html'; }, 1500);
+        } else {
+          await supabase.auth.signOut();
+          btn.disabled = false; btn.textContent = btnTextoOriginal;
+          erro('A conta foi criada, mas não ficou como administrador. Contacta o suporte.');
+        }
       } else {
-        msg.className = 'msg error';
-        msg.textContent = 'Resposta inesperada do Supabase (sem utilizador nem sessão). Detalhe: ' + JSON.stringify(data);
+        btn.disabled = false; btn.textContent = btnTextoOriginal;
+        ok('Conta criada! Confirma o teu email e depois entra — ficará ativa como administrador.');
+        form.reset();
       }
-    } catch(e){
-      btn.disabled = false;
-      btn.textContent = btnTextoOriginal;
-      msg.className = 'msg error';
-      msg.textContent = e && e.message === 'TIMEOUT'
-        ? 'O Supabase não respondeu a tempo (10s). Verifica a ligação à internet ou se o projeto Supabase está ativo.'
-        : 'Erro inesperado: ' + (e && e.message ? e.message : String(e));
-      console.error('Erro no signup:', e);
+    }catch(e3){
+      btn.disabled = false; btn.textContent = btnTextoOriginal;
+      erro(e3 && e3.message === 'TIMEOUT' ? 'O servidor não respondeu a tempo. Tenta outra vez.' : 'Erro inesperado: ' + (e3 && e3.message ? e3.message : e3));
     }
   });
 </script>

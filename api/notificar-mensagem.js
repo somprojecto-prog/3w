@@ -82,7 +82,9 @@ export default async function handler(req, res) {
     const payload = JSON.stringify({
       title: nome,
       body: corpo,
-      icon: cli.avatar_url || '/assets/logo-small.png',
+      tipo: 'mensagem',
+      icon: '/assets/notif-mensagem.png',
+      badge: '/assets/badge-mensagem.png',
       tag: `msg-${user.id}`,
       from: user.id,
       url: `/loja/mensagens.html?com=${user.id}`

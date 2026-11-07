@@ -50,6 +50,19 @@
   .auth-tabs{ display:flex; gap:8px; margin-bottom:22px; background:var(--bg-2); border-radius:10px; padding:4px; }
   .auth-tab{ flex:1; text-align:center; padding:9px; border-radius:8px; font-size:13.5px; font-weight:700; color:var(--text-soft); }
   .auth-tab.active{ background:var(--brown-light); color:var(--text); }
+  .opt{ font-weight:500; color:var(--text-soft); font-size:11.5px; }
+  .pw-wrap{ position:relative; }
+  .pw-wrap input{ padding-right:84px; }
+  .pw-eye{ position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:8px 10px; font-size:12px; font-weight:700; color:var(--gold); background:none; border:none; cursor:pointer; }
+  .pw-meter{ height:5px; border-radius:99px; background:var(--line); margin-top:8px; overflow:hidden; }
+  .pw-meter span{ display:block; height:100%; width:0; border-radius:99px; transition:width .25s, background .25s; }
+  .pw-hint{ font-size:11.5px; color:var(--text-soft); margin-top:6px; }
+  .check-row{ display:flex; gap:10px; align-items:flex-start; font-size:12.5px; line-height:1.45; color:var(--text-soft); margin:4px 0 14px; cursor:pointer; }
+  .check-row input{ width:18px; height:18px; margin-top:1px; accent-color:var(--gold); flex-shrink:0; }
+  .check-row a{ color:var(--gold); text-decoration:underline; }
+  .field.erro input{ border-color:#c0392b !important; }
+  .field .erro-txt{ font-size:11.5px; color:#e0705f; margin-top:5px; display:none; }
+  .field.erro .erro-txt{ display:block; }
   .avatar-box{ display:flex; align-items:center; gap:16px; margin-bottom:20px; }
   .avatar-big{ width:84px; height:84px; border-radius:50%; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; font-weight:800; font-size:34px; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
   .avatar-big img{ width:100%; height:100%; object-fit:cover; display:block; }
@@ -126,18 +139,27 @@
 
       <div class="auth-panel active" id="loginPanel">
         <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="oteuemail@exemplo.com" autocomplete="email"></div>
-        <div class="field"><label>Palavra-passe</label><input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"></div>
+        <div class="field"><label>Palavra-passe</label><div class="pw-wrap"><input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"><button type="button" class="pw-eye" onclick="verPass('loginPassword',this)">Mostrar</button></div></div>
         <button class="btn btn-gold" id="loginBtn" onclick="fazerLogin()">Entrar</button>
         <div class="auth-msg" id="loginMsg"></div>
       </div>
 
       <div class="auth-panel" id="signupPanel">
-        <div class="field"><label>Nome completo</label><input type="text" id="suName" placeholder="O teu nome" autocomplete="name"></div>
-        <div class="field"><label>Email</label><input type="email" id="suEmail" placeholder="oteuemail@exemplo.com" autocomplete="email"></div>
-        <div class="field"><label>Palavra-passe</label><input type="password" id="suPassword" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+        <div class="field" id="fNome"><label>Nome completo</label><input type="text" id="suName" placeholder="O teu nome e apelido" autocomplete="name"><div class="erro-txt">Escreve o teu nome completo.</div></div>
+        <div class="field" id="fEmail"><label>Email</label><input type="email" id="suEmail" placeholder="oteuemail@exemplo.com" autocomplete="email" inputmode="email"><div class="erro-txt">Escreve um email válido.</div></div>
+        <div class="field" id="fTel"><label>Telefone <span class="opt">(opcional)</span></label><input type="tel" id="suPhone" placeholder="9XX XXX XXX" autocomplete="tel" inputmode="tel"><div class="erro-txt">Escreve um número de telefone válido.</div></div>
+        <div class="field" id="fPass"><label>Palavra-passe</label>
+          <div class="pw-wrap"><input type="password" id="suPassword" placeholder="Mínimo 8 caracteres" autocomplete="new-password" oninput="forcaPass()"><button type="button" class="pw-eye" onclick="verPass('suPassword',this)">Mostrar</button></div>
+          <div class="pw-meter"><span id="pwBar"></span></div>
+          <div class="pw-hint" id="pwHint">Usa 8 ou mais caracteres, com letras e números.</div>
+          <div class="erro-txt">A palavra-passe precisa de 8+ caracteres, com letras e números.</div></div>
+        <div class="field" id="fPass2"><label>Confirmar palavra-passe</label>
+          <div class="pw-wrap"><input type="password" id="suPassword2" placeholder="Repete a palavra-passe" autocomplete="new-password"><button type="button" class="pw-eye" onclick="verPass('suPassword2',this)">Mostrar</button></div>
+          <div class="erro-txt">As palavras-passe não coincidem.</div></div>
+        <label class="check-row"><input type="checkbox" id="suTerms"><span>Li e aceito os <a href="termos.html" target="_blank">Termos</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</span></label>
         <button class="btn btn-gold" id="signupBtn" onclick="fazerRegisto()">Criar conta</button>
         <div class="auth-msg" id="signupMsg"></div>
-        <p class="auth-terms">Ao criar conta, aceitas os <a href="termos.html">Termos</a> e a <a href="privacidade.html">Política de Privacidade</a>.</p>
+        <p class="auth-terms">🔔 Ao criar conta vamos pedir permissão para te enviar notificações (mensagens e estado das encomendas).</p>
       </div>
     </div>
   </div>
@@ -238,16 +260,58 @@
     setTimeout(verificarSessao, 400);
   }
 
+  function verPass(id, btn){
+    const el = document.getElementById(id);
+    const ver = el.type === 'password';
+    el.type = ver ? 'text' : 'password';
+    btn.textContent = ver ? 'Esconder' : 'Mostrar';
+  }
+
+  function pontosPass(p){
+    let n = 0;
+    if(p.length >= 8) n++;
+    if(p.length >= 12) n++;
+    if(/[a-zA-Z]/.test(p) && /\d/.test(p)) n++;
+    if(/[^a-zA-Z0-9]/.test(p) || (/[a-z]/.test(p) && /[A-Z]/.test(p))) n++;
+    return n; // 0 a 4
+  }
+  function forcaPass(){
+    const p = document.getElementById('suPassword').value;
+    const n = p ? Math.max(1, pontosPass(p)) : 0;
+    const bar = document.getElementById('pwBar'), hint = document.getElementById('pwHint');
+    const cores = ['transparent','#c0392b','#e08a2e','#d4af37','#3aa76d'];
+    const textos = ['Usa 8 ou mais caracteres, com letras e números.','Fraca','Razoável','Boa','Forte'];
+    bar.style.width = (n*25) + '%'; bar.style.background = cores[n];
+    hint.textContent = textos[n];
+  }
+  function marcarErro(id, ligado){ document.getElementById(id).classList.toggle('erro', !!ligado); }
+
   async function fazerRegisto(){
-    const nome = document.getElementById('suName').value.trim();
-    const email = document.getElementById('suEmail').value.trim();
+    const nome = document.getElementById('suName').value.trim().replace(/\s+/g,' ');
+    const email = document.getElementById('suEmail').value.trim().toLowerCase();
+    const telefone = document.getElementById('suPhone').value.trim();
     const password = document.getElementById('suPassword').value;
+    const password2 = document.getElementById('suPassword2').value;
+    const aceitou = document.getElementById('suTerms').checked;
     const msg = document.getElementById('signupMsg');
     const btn = document.getElementById('signupBtn');
     if(!supabase){ msg.className='auth-msg error'; msg.textContent='Supabase não está ligado.'; return; }
-    if(!nome || !email || password.length < 6){ msg.className='auth-msg error'; msg.textContent='Preenche todos os campos (palavra-passe com 6+ caracteres).'; return; }
+
+    const okNome = nome.length >= 3 && nome.includes(' ');
+    const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    const okTel = !telefone || telefone.replace(/\D/g,'').length >= 9;
+    const okPass = password.length >= 8 && /[a-zA-Z]/.test(password) && /\d/.test(password);
+    const okPass2 = password === password2 && password2.length > 0;
+    marcarErro('fNome', !okNome); marcarErro('fEmail', !okEmail); marcarErro('fTel', !okTel);
+    marcarErro('fPass', !okPass); marcarErro('fPass2', !okPass2);
+    if(!(okNome && okEmail && okTel && okPass && okPass2)){ msg.className='auth-msg error'; msg.textContent='Verifica os campos assinalados.'; return; }
+    if(!aceitou){ msg.className='auth-msg error'; msg.textContent='Para criar conta tens de aceitar os Termos e a Política de Privacidade.'; return; }
+
+    // Pede já a permissão de notificações (tem de acontecer no toque do botão)
+    const permissao = window.RDPush ? RDPush.pedirPermissao() : Promise.resolve('unsupported');
 
     btn.disabled = true; btn.textContent = 'A criar conta…';
+    msg.className = 'auth-msg'; msg.textContent = '';
 
     // Nota: não enviamos "role" nos metadados — assim o trigger do Supabase
     // sabe que esta conta é de um CLIENTE, e não cria uma linha em "profiles"
@@ -258,17 +322,29 @@
 
     btn.disabled = false; btn.textContent = 'Criar conta';
 
-    if(error){ msg.className='auth-msg error'; msg.textContent = error.message.includes('already') ? 'Este email já tem conta.' : 'Erro: ' + error.message; return; }
+    if(error){ msg.className='auth-msg error'; msg.textContent = /already|registered/i.test(error.message) ? 'Este email já tem conta. Tenta entrar.' : 'Não foi possível criar a conta: ' + error.message; return; }
 
     if(data.user){
       await supabase.from('customers').insert({
-        auth_user_id: data.user.id, full_name: nome, email: email
+        auth_user_id: data.user.id, full_name: nome, email: email, phone: telefone || null
       });
     }
 
-    msg.className='auth-msg ok';
-    msg.textContent = data.session ? 'Conta criada! A entrar...' : 'Conta criada! Verifica o teu email para confirmar.';
-    if(data.session) setTimeout(verificarSessao, 500);
+    const primeiro = nome.split(' ')[0];
+    if(data.session){
+      msg.className='auth-msg ok'; msg.textContent = 'Conta criada! Bem-vindo(a), ' + primeiro + '.';
+      // guarda este telemóvel para receber notificações e avisa o painel da nova conta
+      permissao.then(async p=>{
+        if(p === 'granted' && window.RDPush){ try{ await RDPush.guardar(); }catch(e){} }
+      }).catch(()=>{});
+      fetch('/api/notificar-evento', { method:'POST', keepalive:true,
+        headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + data.session.access_token },
+        body: JSON.stringify({ tipo:'conta_nova' }) }).catch(()=>{});
+      setTimeout(verificarSessao, 1200);
+    } else {
+      msg.className='auth-msg ok';
+      msg.textContent = 'Conta criada! Enviámos um email de confirmação — confirma-o para poderes entrar.';
+    }
   }
 
 

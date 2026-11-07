@@ -105,20 +105,20 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, enviados: 0, aviso: 'Nenhum telemóvel com notificações ativadas.' });
     }
 
-    // Logótipo atual do site (o mesmo escolhido no painel) para o ícone da notificação
-    let iconeLogo;
-    try {
-      const rLogo = await fetch(
-        `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/site_settings?select=logo_url&id=eq.1`,
-        { headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` } }
-      );
-      if (rLogo.ok) { const l = await rLogo.json(); iconeLogo = l && l[0] && l[0].logo_url || undefined; }
-    } catch (eLogo) { console.warn('notificar-pedido: não foi possível ler o logótipo:', eLogo); }
+    const corta = (t, n) => { t = String(t == null ? '' : t); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+    const linhas = [
+      `${corta(nome, 60)}${total ? ' · ' + corta(total, 30) : ''}`,
+      telefone ? `📞 ${corta(telefone, 30)}` : '',
+      morada ? `📍 ${corta(morada, 90)}` : '',
+      metodoPagamento ? `💳 ${corta(metodoPagamento, 40)}` : ''
+    ].filter(Boolean);
 
     const payload = JSON.stringify({
-      icon: iconeLogo,
-      title: `Novo pedido #${orderNumber}`,
-      body: `${nome} - ${telefone || 'sem tel.'}${morada ? ' - ' + morada : ''} - Total: ${total || '-'}`,
+      tipo: 'pedido',
+      icon: '/assets/notif-encomenda.png',
+      badge: '/assets/badge-encomenda.png',
+      title: `Nova encomenda ${String(orderNumber).startsWith('#') ? orderNumber : '#' + orderNumber}`,
+      body: linhas.join('\n'),
       tag: `pedido-${orderNumber}`,
       url: '/manager/dashboard.html'
     });

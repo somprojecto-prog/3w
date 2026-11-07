@@ -60,7 +60,7 @@
     <div id="msg" class="msg"></div>
   </form>
 
-  <p class="auth-foot">Ainda não tens conta? <a href="signup.html">Pedir acesso</a></p>
+  <p class="auth-foot">Primeira vez? <a href="signup.html">Criar conta de administrador</a></p>
 </div>
 
 <script>
@@ -152,6 +152,14 @@
       return;
     }
 
+    // Primeira conta do painel: fica administrador automaticamente (só se ainda não houver admin)
+    if(!profile || profile.role === 'pendente'){
+      try{
+        const { data: papel } = await comTimeout(supabase.rpc('manager_claim_admin'), 10000);
+        if(papel === 'admin'){ profile = { role: 'admin', full_name: (profile && profile.full_name) || '' }; }
+      }catch(e){}
+    }
+
     if(!profile || (profile.role !== 'admin' && profile.role !== 'gestor')){
       btn.disabled = false;
       btn.textContent = btnTextoOriginal;
@@ -167,6 +175,15 @@
     msg.textContent = 'Sessão iniciada. A redirecionar...';
     setTimeout(()=>{ window.location.href = 'dashboard.html'; }, 700);
   });
+
+  // Esconde o link "Pedir acesso" quando o registo já está fechado
+  try{
+    if(supabase){
+      supabase.rpc('manager_signup_open').then(function(r){
+        if(r && r.data === false){ var f = document.querySelector('.auth-foot'); if(f) f.style.display = 'none'; }
+      }).catch(function(){});
+    }
+  }catch(e){}
 </script>
 
 </body>

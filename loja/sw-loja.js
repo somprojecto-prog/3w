@@ -14,12 +14,15 @@ self.addEventListener('push', (event) => {
     const aVer = janelas.some((c) => c.visibilityState === 'visible' && d.from && c.url.includes('com=' + d.from));
     if (aVer) return;
 
+    const t = d.tipo || 'mensagem';
     await self.registration.showNotification(d.title || 'Nova mensagem', {
       body: d.body || '',
-      icon: d.icon || '/assets/logo-small.png',
-      badge: '/assets/badge-notificacao.png',
+      icon: d.icon || (t === 'mensagem' ? '/assets/notif-mensagem.png' : '/assets/notif-encomenda.png'),
+      badge: d.badge || (t === 'mensagem' ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
       tag: d.tag || 'mensagem',
       renotify: true,
+      vibrate: [150, 80, 150],
+      timestamp: Date.now(),
       data: { url: d.url || '/loja/mensagens.html' }
     });
   })());
