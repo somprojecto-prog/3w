@@ -311,10 +311,11 @@
           if(existente) customerId = existente.id;
         }
         if(customerId){
-          // Cliente já tinha conta: atualiza sempre os dados com o que
-          // escreveu agora, para não ficar com telefone/morada em falta.
+          // Cliente já tinha conta: atualiza telefone e morada com o que
+          // escreveu agora. O nome da conta NÃO muda aqui (só de 30 em 30
+          // dias, na página "A minha conta").
           await supabase.from('customers').update({
-            full_name: nome, phone: telefone, address: `${cidade} — ${morada}`
+            phone: telefone, address: `${cidade} — ${morada}`
           }).eq('id', customerId);
         } else {
           const { data: customer } = await supabase.from('customers').insert({

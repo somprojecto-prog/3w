@@ -87,7 +87,7 @@
 <!-- LISTA -->
 <section class="view on" id="vList">
   <div class="bar"><a href="index.html" class="back" aria-label="Voltar">←</a><h1>Mensagens</h1></div>
-  <div class="wrap search"><input id="q" type="search" placeholder="Procurar pessoas pelo nome…" autocomplete="off"></div>
+  <div class="wrap search"><input id="q" type="search" placeholder="Procurar pelo nome ou @ (3+ letras)…" autocomplete="off"></div>
   <div class="wrap notif" id="notifBox"></div>
   <div class="wrap list" id="list"></div>
 </section>
@@ -127,6 +127,7 @@
   let shown = new Set();    // ids de mensagens já desenhadas
   let nameCache = {};
   let avCache = {};
+  let unCache = {};
   let lastDay = '';
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -146,7 +147,7 @@
     const falta = ids.filter(i=>!(i in nameCache));
     if(falta.length){
       const { data } = await sb.rpc('chat_user_names', { ids: falta });
-      (data||[]).forEach(r=>{ nameCache[r.user_id] = r.full_name; avCache[r.user_id] = r.avatar_url || ''; });
+      (data||[]).forEach(r=>{ nameCache[r.user_id] = r.full_name; avCache[r.user_id] = r.avatar_url || ''; unCache[r.user_id] = r.username || ''; });
       falta.forEach(i=>{ if(!(i in nameCache)) nameCache[i] = 'Cliente'; });
     }
   }
@@ -192,14 +193,14 @@
   $('q').addEventListener('input', ()=>{
     clearTimeout(tBusca);
     const v = $('q').value.trim();
-    if(v.length<2){ carregarConversas(); return; }
+    if(v.replace(/^@/,'').length<3){ carregarConversas(); return; }
     tBusca = setTimeout(async ()=>{
       const { data, error } = await sb.rpc('chat_search_users', { q: v });
       if(error){ $('list').innerHTML = '<div class="empty">Erro na pesquisa.</div>'; return; }
-      (data||[]).forEach(r=>{ nameCache[r.user_id]=r.full_name; avCache[r.user_id]=r.avatar_url||''; });
+      (data||[]).forEach(r=>{ nameCache[r.user_id]=r.full_name; avCache[r.user_id]=r.avatar_url||''; unCache[r.user_id]=r.username||''; });
       $('list').innerHTML = (data&&data.length)
         ? '<div class="sec-t">Pessoas</div>' + data.map(r=>`
-            <button class="row" data-id="${esc(r.user_id)}">${av(r.user_id, r.full_name)}<div class="mid"><div class="nm">${esc(r.full_name)}</div><div class="pv">Toca para enviar mensagem</div></div></button>`).join('')
+            <button class="row" data-id="${esc(r.user_id)}">${av(r.user_id, r.full_name)}<div class="mid"><div class="nm">${esc(r.full_name)}</div><div class="pv">${r.username ? '@'+esc(r.username) : 'Toca para enviar mensagem'}</div></div></button>`).join('')
         : '<div class="empty"><b>🔎</b>Ninguém encontrado com esse nome.</div>';
     }, 300);
   });
@@ -251,7 +252,7 @@
     CUR = { id, name: nameCache[id] };
     shown = new Set(); lastDay = '';
     $('msgs').innerHTML = '';
-    $('chatNome').textContent = CUR.name;
+    $('chatNome').textContent = CUR.name + (unCache[id] ? '  ·  @' + unCache[id] : '');
     $('chatAv').innerHTML = avInner(id, CUR.name);
     $('vList').classList.remove('on'); $('vChat').classList.add('on');
     history.replaceState(null,'','mensagens.html?com='+encodeURIComponent(id));
