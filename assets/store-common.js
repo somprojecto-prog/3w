@@ -65,6 +65,22 @@ const RD = {
 
   formatKz(n){ return Number(n).toLocaleString('pt-PT') + ' Kz'; },
 
+  // ---------- Vendedor (mercado) ----------
+  escHTML(t){ return String(t==null?'':t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
+  // Linha pequena "foto + @vendedor" que aparece por baixo de cada cartão.
+  // Produtos da própria loja (sem seller_id) mostram "3W Store".
+  sellerRowHTML(p){
+    const e = this.escHTML.bind(this);
+    if(p && p.seller_id && p.seller_username){
+      const nome = p.seller_name || p.seller_username;
+      const ok = p.seller_avatar && /^https?:\/\//i.test(p.seller_avatar);
+      const av = ok ? `<img src="${e(p.seller_avatar)}" alt="">` : `<span>${e(String(nome).trim().charAt(0).toUpperCase() || '?')}</span>`;
+      return `<a class="prod-seller" href="perfil.html?u=${encodeURIComponent(p.seller_username)}" aria-label="Vendedor ${e(nome)}"><i class="ps-av">${av}</i><b class="ps-name">@${e(p.seller_username)}</b></a>`;
+    }
+    return `<span class="prod-seller is-store"><i class="ps-av"><img src="../assets/logo-small.png" alt=""></i><b class="ps-name">3W Store</b></span>`;
+  },
+
+
   // ---------- Conta obrigatória (carrinho / favoritos / avaliações) ----------
   PENDING_KEY:'rd_pending_action',
 
@@ -297,6 +313,7 @@ const RD = {
             <span class="prod-price">${Number(p.price).toLocaleString('pt-PT')} Kz</span>
             <div class="prod-add" onclick="addToCartFromCard(this)">+</div>
           </div>
+          ${this.sellerRowHTML(p)}
         </div>
       </div>`;
   },

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1014">
+<title>Perfil — 3W Store</title>
+<link rel="icon" type="image/png" href="../assets/logo-small.png">
+<link rel="apple-touch-icon" href="../assets/logo-small.png">
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<style>
+  /* ============ Perfil — desenho igual ao do Instagram (modo escuro) ============ */
+  :root{
+    --ig-bg:#0c1014; --ig-btn:#262b32; --ig-btn-2:#31363e; --ig-line:#262b32;
+    --ig-txt:#f5f5f5; --ig-mut:#a8adb5; --ig-blue:#0095f6; --ig-red:#ff3040;
+    --ig-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; background:var(--ig-bg); color:var(--ig-txt); font-family:var(--ig-font); }
+  body{ min-height:100vh; padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
+  button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+  a{ color:inherit; text-decoration:none; }
+  svg{ display:block; }
+  .ig{ max-width:935px; margin:0 auto; }
+
+  /* barra de cima */
+  .ig-top{ position:sticky; top:0; z-index:20; background:var(--ig-bg); display:flex; align-items:center; gap:14px;
+           height:56px; padding:0 16px; padding-top:env(safe-area-inset-top); }
+  .ig-top .ico{ width:28px; height:28px; display:grid; place-items:center; flex:0 0 auto; position:relative; }
+  .ig-top .uname{ flex:1; min-width:0; display:flex; align-items:center; gap:8px; font-size:20px; font-weight:700; letter-spacing:.1px; }
+  .ig-top .uname span.t{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px; }
+  .ig-top .dot{ width:9px; height:9px; border-radius:50%; background:var(--ig-red); }
+  .ig-top .dot[hidden]{ display:none; }
+
+  /* cabeçalho */
+  .head{ padding:8px 16px 0; }
+  .head-row{ display:flex; align-items:center; gap:20px; }
+  .av-wrap{ position:relative; width:86px; height:86px; flex:0 0 auto; margin-top:30px; }
+  .av{ width:86px; height:86px; border-radius:50%; overflow:hidden; background:var(--ig-btn); display:grid; place-items:center;
+       font-size:34px; font-weight:700; }
+  .av img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .av-plus{ position:absolute; right:-2px; bottom:-2px; width:28px; height:28px; border-radius:50%; background:#fff; color:#000;
+            border:3px solid var(--ig-bg); display:grid; place-items:center; }
+  .note{ position:absolute; left:-10px; top:-34px; max-width:122px; padding:8px 11px; border-radius:18px; background:var(--ig-btn);
+         color:var(--ig-mut); font-size:12.5px; line-height:1.18; text-align:center; z-index:2; cursor:pointer;
+         display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .note-wrap{ position:absolute; left:-10px; top:-34px; z-index:2; }
+  .note-wrap .note{ position:relative; left:0; top:0; }
+  .note-wrap::after{ content:""; position:absolute; left:26px; bottom:-7px; width:9px; height:9px; border-radius:50%; background:var(--ig-btn); }
+  .note-wrap::before{ content:""; position:absolute; left:36px; bottom:-12px; width:5px; height:5px; border-radius:50%; background:var(--ig-btn); }
+  .head-main{ flex:1; min-width:0; }
+  .dname{ font-size:17px; font-weight:700; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stats{ display:flex; gap:16px; }
+  .stat{ display:flex; flex-direction:column; line-height:1.15; text-align:left; }
+  .stat b{ font-size:19px; font-weight:700; }
+  .stat span{ font-size:13.5px; color:var(--ig-txt); white-space:nowrap; }
+
+  .cat{ margin-top:14px; font-size:15px; color:var(--ig-mut); }
+  .bio{ margin-top:2px; font-size:15px; line-height:1.34; white-space:pre-line; word-break:break-word; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chip{ display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 14px; border-radius:10px;
+         border:1px solid var(--ig-line); font-size:14px; font-weight:600; color:var(--ig-txt); background:transparent; max-width:100%; }
+  .chip.add{ color:var(--ig-mut); }
+  .chip span.lbl{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chip .x{ color:var(--ig-mut); font-size:16px; margin-left:2px; }
+
+  .btns{ display:flex; gap:8px; margin-top:16px; }
+  .btn{ flex:1; height:38px; border-radius:11px; background:var(--ig-btn); font-size:15px; font-weight:600;
+        display:flex; align-items:center; justify-content:center; gap:6px; }
+  .btn:active{ background:var(--ig-btn-2); }
+  .btn.blue{ background:var(--ig-blue); color:#fff; }
+  .btn.sq{ flex:0 0 42px; }
+
+  /* separadores */
+  .tabs{ display:flex; margin-top:14px; border-bottom:1px solid var(--ig-line); }
+  .tab{ flex:1; height:50px; display:grid; place-items:center; color:var(--ig-mut); border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .tab.on{ color:var(--ig-txt); border-bottom-color:var(--ig-txt); }
+
+  /* grelha 3 colunas */
+  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+  .cell{ position:relative; aspect-ratio:3/4; background:#171b21; overflow:hidden; display:block; width:100%; }
+  .cell img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .cell .ph{ width:100%; height:100%; display:grid; place-items:center; font-size:34px; color:var(--ig-mut); }
+  .cell .views{ position:absolute; left:8px; bottom:8px; display:flex; align-items:center; gap:5px; font-size:15px; font-weight:700;
+                text-shadow:0 1px 4px rgba(0,0,0,.7); }
+  .cell .kind{ position:absolute; right:8px; top:8px; filter:drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+  .cell .price{ position:absolute; left:6px; top:7px; background:rgba(0,0,0,.62); backdrop-filter:blur(4px); padding:3px 7px;
+                border-radius:8px; font-size:11.5px; font-weight:700; }
+  .cell .paused{ position:absolute; right:8px; bottom:8px; background:rgba(0,0,0,.7); padding:3px 8px; border-radius:8px; font-size:11px; font-weight:700; }
+  .empty{ padding:54px 28px; text-align:center; color:var(--ig-mut); }
+  .empty .ring{ width:62px; height:62px; margin:0 auto 14px; border:2px solid var(--ig-txt); border-radius:50%; display:grid; place-items:center; color:var(--ig-txt); }
+  .empty h3{ margin:0 0 6px; color:var(--ig-txt); font-size:22px; font-weight:700; }
+  .empty p{ margin:0 0 14px; font-size:14.5px; line-height:1.4; }
+  .empty a.blue{ color:var(--ig-blue); font-weight:700; font-size:15px; }
+
+  /* barra de baixo */
+  .bottom{ position:fixed; left:0; right:0; bottom:0; z-index:25; background:var(--ig-bg); border-top:1px solid var(--ig-line);
+           display:flex; justify-content:space-around; align-items:center; height:calc(54px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom); }
+  .bottom a{ flex:1; height:54px; display:grid; place-items:center; color:var(--ig-txt); }
+  .bottom .me{ width:28px; height:28px; border-radius:50%; overflow:hidden; background:var(--ig-btn); outline:2px solid var(--ig-txt); display:grid; place-items:center; font-size:12px; font-weight:700; }
+  .bottom .me img{ width:100%; height:100%; object-fit:cover; }
+
+  /* folhas (menus, editar, listas) */
+  .scrim{ position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:40; display:none; }
+  .scrim.open{ display:block; }
+  .sheet{ position:fixed; left:0; right:0; bottom:0; z-index:41; background:#1b1f26; border-radius:18px 18px 0 0; max-width:620px; margin:0 auto;
+          max-height:86vh; overflow:auto; padding:10px 16px calc(18px + env(safe-area-inset-bottom)); transform:translateY(110%); transition:transform .22s ease; }
+  .sheet.open{ transform:none; }
+  .sheet .grab{ width:42px; height:4px; border-radius:2px; background:#4a5059; margin:2px auto 14px; }
+  .sheet h3{ margin:0 0 12px; font-size:17px; text-align:center; }
+  .sheet .item{ display:flex; align-items:center; gap:14px; width:100%; padding:14px 6px; font-size:16px; border-bottom:1px solid var(--ig-line); text-align:left; }
+  .sheet .item:last-child{ border-bottom:0; }
+  .sheet .item svg{ flex:0 0 auto; }
+  .sheet .item.danger{ color:var(--ig-red); }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:13px; color:var(--ig-mut); margin-bottom:5px; }
+  .field input,.field textarea{ width:100%; background:#12161b; border:1px solid var(--ig-line); border-radius:10px; color:var(--ig-txt); font:inherit; font-size:16px; padding:11px 12px; outline:none; }
+  .field textarea{ resize:none; min-height:96px; }
+  .field input:focus,.field textarea:focus{ border-color:#4a5059; }
+  .field .cnt{ text-align:right; font-size:12px; color:var(--ig-mut); margin-top:3px; }
+  .person{ display:flex; align-items:center; gap:12px; padding:9px 2px; }
+  .person .pa{ width:46px; height:46px; border-radius:50%; overflow:hidden; background:var(--ig-btn); display:grid; place-items:center; font-weight:700; flex:0 0 auto; }
+  .person .pa img{ width:100%; height:100%; object-fit:cover; }
+  .person .pn{ flex:1; min-width:0; line-height:1.25; }
+  .person .pn b{ display:block; font-size:15px; }
+  .person .pn span{ color:var(--ig-mut); font-size:13.5px; }
+
+  /* visualizador de publicação */
+  .post{ position:fixed; inset:0; z-index:60; background:var(--ig-bg); overflow:auto; display:none; }
+  .post.open{ display:block; }
+  .post-in{ max-width:560px; margin:0 auto; padding-bottom:calc(30px + env(safe-area-inset-bottom)); }
+  .post-top{ position:sticky; top:0; z-index:3; background:var(--ig-bg); display:flex; align-items:center; gap:12px; padding:10px 14px; padding-top:calc(10px + env(safe-area-inset-top)); }
+  .post-top .pa{ width:34px; height:34px; border-radius:50%; overflow:hidden; background:var(--ig-btn); display:grid; place-items:center; font-weight:700; font-size:14px; }
+  .post-top .pa img{ width:100%; height:100%; object-fit:cover; }
+  .post-top b{ flex:1; font-size:15px; }
+  .media{ position:relative; }
+  .slides{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; aspect-ratio:3/4; background:#000; }
+  .slides::-webkit-scrollbar{ display:none; }
+  .slides > *{ flex:0 0 100%; scroll-snap-align:center; width:100%; height:100%; object-fit:cover; background:#000; }
+  .slides .ph{ display:grid; place-items:center; font-size:60px; color:var(--ig-mut); }
+  .dots{ display:flex; justify-content:center; gap:5px; padding:10px 0 2px; }
+  .dots i{ width:6px; height:6px; border-radius:50%; background:#4a5059; }
+  .dots i.on{ background:var(--ig-blue); }
+  .acts{ display:flex; align-items:center; gap:16px; padding:8px 14px 4px; }
+  .acts .sp{ flex:1; }
+  .pinfo{ padding:4px 14px 0; }
+  .pinfo .pp{ font-size:21px; font-weight:800; }
+  .pinfo .pn2{ margin-top:2px; font-size:16px; font-weight:600; }
+  .pinfo .pd{ margin-top:6px; font-size:15px; line-height:1.4; color:#dcdfe4; white-space:pre-line; word-break:break-word; }
+  .pinfo .pv{ margin-top:8px; font-size:13px; color:var(--ig-mut); }
+  .pbtns{ display:flex; gap:8px; padding:16px 14px 0; flex-wrap:wrap; }
+  .pbtns .btn{ min-width:140px; }
+
+  .toast{ position:fixed; left:50%; bottom:calc(76px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:#e9ebee; color:#111; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; z-index:90; opacity:0; pointer-events:none; transition:.2s; max-width:88vw; text-align:center; }
+  .toast.on{ opacity:1; transform:translateX(-50%); }
+  .center-msg{ padding:90px 24px; text-align:center; color:var(--ig-mut); line-height:1.5; }
+  .center-msg a{ color:var(--ig-blue); font-weight:700; }
+  @media (min-width:700px){ .head{ padding:20px 24px 0; } .av-wrap{ width:120px; height:120px; } .av{ width:120px; height:120px; font-size:46px; } }
+</style>
+</head>
+<body>
+<div class="ig" id="app"><div class="center-msg">A carregar…</div></div>
+
+<nav class="bottom" id="bottomNav">
+  <a href="index.html" aria-label="Início"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.6 12 3l9 7.6V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+  <a href="index.html#pesquisar" aria-label="Pesquisar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></a>
+  <a href="vender.html" aria-label="Vender"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg></a>
+  <a href="mensagens.html" aria-label="Mensagens"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 4 3 11l7 2.5L12.5 21z"/><path d="m10 13.5 5-5"/></svg></a>
+  <a href="perfil.html" aria-label="O meu perfil"><span class="me" id="navMe">?</span></a>
+</nav>
+
+<div class="scrim" id="scrim" onclick="fecharFolhas()"></div>
+<div class="sheet" id="sheet"></div>
+<div class="post" id="post"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fotoIn" accept="image/*" hidden>
+<script>
+  const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const $ = id => document.getElementById(id);
+  const esc = t => RD.escHTML(t);
+
+  // ---------- ícones ----------
+  const S = (d, o={}) => `<svg width="${o.w||26}" height="${o.h||o.w||26}" viewBox="0 0 24 24" fill="${o.fill||'none'}" stroke="${o.stroke||'currentColor'}" stroke-width="${o.sw||2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC = {
+    plus:    S('<path d="M12 4v16M4 12h16"/>', {w:28, sw:2}),
+    chevron: S('<path d="m6 9 6 6 6-6"/>', {w:18, sw:2.4}),
+    back:    S('<path d="M15 5 8 12l7 7"/>', {w:28}),
+    threads: S('<path d="M17.6 11.2c-.3-3.2-2.2-5-5.3-5-2.8 0-4.9 1.8-4.9 5.4v1.8c0 3.4 2.2 5.4 5 5.4 2.6 0 4.4-1.5 4.4-3.6 0-2-1.7-3.2-3.9-3.2-1.5 0-2.7.7-2.7 1.8 0 1 .9 1.6 2 1.6 1.7 0 2.6-1.3 2.6-3.7v-.4"/>', {w:30}),
+    menu:    S('<path d="M3 6h18M3 12h18M3 18h18"/>', {w:30, sw:2.2}),
+    grid:    S('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>', {w:27}),
+    reels:   S('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l3 5.5M15 3l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5z" fill="currentColor"/>', {w:27, sw:1.8}),
+    repost:  S('<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>', {w:27, sw:1.8}),
+    tagged:  S('<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/>', {w:27, sw:1.7}),
+    eye:     S('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', {w:17, sw:2.3}),
+    heart:   S('<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/>', {w:28}),
+    heartOn: S('<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/>', {w:28, fill:'#ff3040', stroke:'#ff3040'}),
+    send:    S('<path d="M21 4 3 11l7 2.5L12.5 21z"/><path d="m10 13.5 5-5"/>', {w:27}),
+    share:   S('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>', {w:26}),
+    multi:   S('<rect x="8" y="3" width="13" height="13" rx="2.5"/><path d="M4 8v9a3 3 0 0 0 3 3h9"/>', {w:20, sw:2.2}),
+    play:    S('<path d="M7 4.5v15l13-7.5z"/>', {w:20, fill:'#fff', stroke:'#fff'}),
+    bag:     S('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>', {w:24}),
+    user:    S('<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>', {w:24}),
+    cart:    S('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 12h11l2-8H6"/>', {w:24}),
+    heartS:  S('<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/>', {w:24}),
+    box:     S('<path d="m21 8-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>', {w:24}),
+    gear:    S('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', {w:24, sw:1.7}),
+    out:     S('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', {w:24}),
+    link:    S('<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>', {w:24}),
+    trash:   S('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>', {w:24}),
+    pause:   S('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>', {w:24}),
+    x:       S('<path d="M5 5l14 14M19 5 5 19"/>', {w:28}),
+  };
+
+  // ---------- estado ----------
+  let ME = null, MYC = null, P = null, IS_ME = false, FOLLOWING = false;
+  let POSTS = [], REPOSTS = [], TAB = 0, LIST = [], MYREPOSTS = new Set();
+
+  function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
+  const okUrl = u => u && /^https?:\/\//i.test(u);
+  function avatarHTML(url, nome){ return okUrl(url) ? `<img src="${esc(url)}" alt="">` : esc((nome||'?').trim().charAt(0).toUpperCase() || '?'); }
+  function irLogin(){ location.href = 'conta.html?next=' + encodeURIComponent('perfil.html' + location.search); }
+  function fmtN(n){ n = Number(n)||0; return n >= 10000 ? (n/1000).toFixed(n>=100000?0:1).replace('.0','') + ' mil' : n.toLocaleString('pt-PT'); }
+
+  async function init(){
+    const { data:{ session } } = await sb.auth.getSession();
+    ME = session ? session.user.id : null;
+    const u = new URLSearchParams(location.search).get('u');
+    if(!u && !ME){ irLogin(); return; }
+    if(ME){
+      const r = await sb.from('customers').select('*').eq('auth_user_id', ME).maybeSingle();
+      MYC = r.data || null;
+      const nav = $('navMe'); if(MYC) nav.innerHTML = avatarHTML(MYC.avatar_url, MYC.full_name || MYC.username);
+    }
+    if(!u && MYC && !MYC.username){
+      $('app').innerHTML = `<div class="center-msg"><b style="color:#fff;font-size:18px;">Escolhe o teu @ primeiro</b><br>O @ é o nome do teu perfil.<br><br><a href="conta.html">Escolher o meu @</a></div>`;
+      return;
+    }
+    const r = await sb.rpc('public_profile', u ? { p_username:u } : { p_user:ME });
+    if(r.error){
+      $('app').innerHTML = `<div class="center-msg">O perfil ainda não está ativo.<br>Corre o ficheiro <b>supabase/marketplace.sql</b> no Supabase.<br><br><a href="index.html">Voltar à loja</a></div>`;
+      console.error(r.error); return;
+    }
+    if(!r.data){ $('app').innerHTML = `<div class="center-msg"><b style="color:#fff;font-size:18px;">Perfil não encontrado</b><br>Este utilizador não existe.<br><br><a href="index.html">Voltar à loja</a></div>`; return; }
+    P = r.data; IS_ME = !!ME && P.user_id === ME;
+    document.title = '@' + P.username + ' — 3W Store';
+    if(ME && !IS_ME){
+      const f = await sb.from('follows').select('follower_id').eq('follower_id', ME).eq('following_id', P.user_id).maybeSingle();
+      FOLLOWING = !!f.data;
+    }
+    if(ME){
+      const rp = await sb.from('product_reposts').select('product_id').eq('user_id', ME);
+      MYREPOSTS = new Set((rp.data||[]).map(x=>String(x.product_id)));
+    }
+    await carregarPosts();
+    render();
+    if(IS_ME) verPontoVermelho();
+  }
+
+  async function carregarPosts(){
+    let q = sb.from('products').select('*').eq('seller_id', P.user_id).order('created_at', { ascending:false });
+    if(!IS_ME) q = q.eq('active', true);
+    const r = await q; POSTS = r.data || [];
+    const rr = await sb.from('product_reposts').select('product_id, created_at').eq('user_id', P.user_id).order('created_at', { ascending:false });
+    const ids = (rr.data||[]).map(x=>x.product_id);
+    if(ids.length){
+      const pr = await sb.from('products').select('*').in('id', ids).eq('active', true);
+      const mp = {}; (pr.data||[]).forEach(p=> mp[String(p.id)] = p);
+      REPOSTS = ids.map(id=>mp[String(id)]).filter(Boolean);
+    } else REPOSTS = [];
+  }
+
+  async function verPontoVermelho(){
+    try{
+      const r = await sb.from('friendships').select('id', { count:'exact', head:true }).eq('addressee_id', ME).eq('status','pending');
+      const d = $('redDot'); if(d && r.count > 0) d.hidden = false;
+    }catch(e){}
+  }
+
+  // ---------- desenho do perfil ----------
+  function render(){
+    const nome = P.full_name || P.username;
+    const note = P.note;
+    const noteHTML = IS_ME
+      ? `<div class="note-wrap"><div class="note" onclick="abrirNota()">${note ? esc(note) : 'Nota…'}</div></div>`
+      : (note ? `<div class="note-wrap"><div class="note" style="cursor:default">${esc(note)}</div></div>` : '');
+    const plus = IS_ME ? `<button class="av-plus" onclick="$('fotoIn').click()" aria-label="Alterar foto">${S('<path d="M12 5v14M5 12h14"/>',{w:16, sw:3.2})}</button>` : '';
+    const links = Array.isArray(P.links) ? P.links : [];
+    const chips = links.map((l,i)=>`<a class="chip" href="${esc(l.u)}" target="_blank" rel="noopener nofollow">${IC.link.replace('width="24" height="24"','width="16" height="16"')}<span class="lbl">${esc(l.t)}</span></a>`).join('')
+      + (IS_ME ? `<button class="chip add" onclick="abrirBanners()">${S('<path d="M12 5v14M5 12h14"/>',{w:17, sw:2.2})}<span class="lbl">Adicionar banners</span></button>` : '');
+
+    const topBar = IS_ME ? `
+      <a class="ico" href="vender.html" aria-label="Publicar produto">${IC.plus}</a>
+      <button class="uname" onclick="abrirMenu()"><span class="t">${esc(P.username)}</span>${IC.chevron}<span class="dot" id="redDot" hidden></span></button>
+      <a class="ico" href="mensagens.html" aria-label="Mensagens">${IC.threads}</a>
+      <button class="ico" onclick="abrirMenu()" aria-label="Menu">${IC.menu}</button>`
+    : `
+      <button class="ico" onclick="history.length>1?history.back():location.href='index.html'" aria-label="Voltar">${IC.back}</button>
+      <div class="uname"><span class="t">${esc(P.username)}</span></div>
+      <button class="ico" onclick="abrirMenu()" aria-label="Mais">${S('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',{w:28})}</button>`;
+
+    const botoes = IS_ME ? `
+      <button class="btn" onclick="abrirEditar()">Editar perfil</button>
+      <button class="btn" onclick="partilharPerfil()">Partilhar perfil</button>`
+    : `
+      <button class="btn ${FOLLOWING?'':'blue'}" id="btnSeguir" onclick="seguir()">${FOLLOWING ? 'A seguir' : 'Seguir'}</button>
+      <button class="btn" onclick="falarVendedor()">Mensagem</button>
+      <button class="btn sq" onclick="partilharPerfil()" aria-label="Partilhar">${IC.share.replace('width="26" height="26"','width="20" height="20"')}</button>`;
+
+    $('app').innerHTML = `
+      <header class="ig-top">${topBar}</header>
+      <section class="head">
+        <div class="head-row">
+          <div class="av-wrap">${noteHTML}<div class="av">${avatarHTML(P.avatar_url, nome)}</div>${plus}</div>
+          <div class="head-main">
+            <div class="dname">${esc(nome)}</div>
+            <div class="stats">
+              <div class="stat"><b id="stPosts">${fmtN(P.posts)}</b><span>publicações</span></div>
+              <button class="stat" onclick="abrirLista('followers')"><b id="stFol">${fmtN(P.followers)}</b><span>seguidores</span></button>
+              <button class="stat" onclick="abrirLista('following')"><b>${fmtN(P.following)}</b><span>a seguir</span></button>
+            </div>
+          </div>
+        </div>
+        ${P.category_label ? `<div class="cat">${esc(P.category_label)}</div>` : ''}
+        ${P.bio ? `<div class="bio" style="${P.category_label?'':'margin-top:14px'}">${esc(P.bio)}</div>` : ''}
+        ${chips ? `<div class="chips">${chips}</div>` : ''}
+        <div class="btns">${botoes}</div>
+        <div class="tabs">
+          <button class="tab" data-t="0" onclick="setTab(0)" aria-label="Publicações">${IC.grid}</button>
+          <button class="tab" data-t="1" onclick="setTab(1)" aria-label="Vídeos">${IC.reels}</button>
+          <button class="tab" data-t="2" onclick="setTab(2)" aria-label="Republicações">${IC.repost}</button>
+          <button class="tab" data-t="3" onclick="setTab(3)" aria-label="Marcado">${IC.tagged}</button>
+        </div>
+      </section>
+      <div id="tabBody"></div>`;
+    setTab(TAB);
+  }
+
+  function imagensDe(p){
+    let a = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+    if(!a.length) a = [p.image_url, p.image_url_hover].filter(Boolean);
+    return a;
+  }
+
+  function setTab(n){
+    TAB = n;
+    document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('on', Number(t.dataset.t) === n));
+    let items = [], vazio = null;
+    if(n === 0){
+      items = POSTS;
+      vazio = IS_ME
+        ? { t:'Partilha o teu primeiro produto', p:'Os produtos que publicares aparecem aqui e na página inicial da loja.', a:'<a class="blue" href="vender.html">Publicar o primeiro produto</a>' }
+        : { t:'Ainda sem publicações', p:'Este vendedor ainda não publicou produtos.' };
+    } else if(n === 1){
+      items = POSTS.filter(p=>p.video_url);
+      vazio = { t:'Vídeos', p: IS_ME ? 'Os produtos com vídeo aparecem aqui. Podes juntar um vídeo ao publicar.' : 'Ainda sem vídeos.' };
+    } else if(n === 2){
+      items = REPOSTS;
+      vazio = { t:'Republicações', p: IS_ME ? 'Os produtos que republicares de outros vendedores aparecem aqui.' : 'Ainda sem republicações.' };
+    } else {
+      vazio = { t:'Fotos e vídeos em que apareces', p: IS_ME ? 'Quando alguém te marcar num produto, aparece aqui.' : 'Ainda sem marcações.' };
+    }
+    LIST = items;
+    if(!items.length){
+      $('tabBody').innerHTML = `<div class="empty"><div class="ring">${[IC.grid,IC.reels,IC.repost,IC.tagged][n].replace(/width="27" height="27"/,'width="30" height="30"')}</div><h3>${esc(vazio.t)}</h3><p>${esc(vazio.p||'')}</p>${vazio.a||''}</div>`;
+      return;
+    }
+    $('tabBody').innerHTML = `<div class="grid">` + items.map((p,i)=>{
+      const im = imagensDe(p)[0];
+      const kind = p.video_url ? IC.play : (imagensDe(p).length > 1 ? IC.multi : '');
+      return `<button class="cell" onclick="abrirPost(${i})">
+        ${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="ph">📦</div>`}
+        ${kind ? `<span class="kind">${kind}</span>` : ''}
+        ${IS_ME && p.active === false ? `<span class="paused">Pausado</span>` : ''}
+        <span class="views">${IC.eye}${fmtN(p.views)}</span>
+        <span class="price">${Number(p.price).toLocaleString('pt-PT')} Kz</span>
+      </button>`;
+    }).join('') + `</div>`;
+  }
+
+  // ---------- folhas ----------
+  function abrirFolha(html){ $('sheet').innerHTML = `<div class="grab"></div>${html}`; $('scrim').classList.add('open'); requestAnimationFrame(()=>$('sheet').classList.add('open')); }
+  function fecharFolhas(){ $('sheet').classList.remove('open'); $('scrim').classList.remove('open'); }
+
+  function abrirMenu(){
+    if(IS_ME){
+      abrirFolha(`
+        <button class="item" onclick="location.href='vender.html'">${IC.plus.replace('width="28" height="28"','width="24" height="24"')} Publicar produto</button>
+        <button class="item" onclick="location.href='mensagens.html'">${IC.send.replace('width="27" height="27"','width="24" height="24"')} Mensagens</button>
+        <button class="item" onclick="location.href='favoritos.html'">${IC.heartS} Favoritos</button>
+        <button class="item" onclick="location.href='conta.html'">${IC.box} Encomendas</button>
+        <button class="item" onclick="location.href='carrinho.html'">${IC.cart} Carrinho</button>
+        <button class="item" onclick="location.href='conta.html'">${IC.gear} Definições da conta</button>
+        <button class="item" onclick="partilharPerfil()">${IC.share.replace('width="26" height="26"','width="24" height="24"')} Partilhar perfil</button>
+        <button class="item danger" onclick="sair()">${IC.out} Terminar sessão</button>`);
+    } else {
+      abrirFolha(`
+        <button class="item" onclick="partilharPerfil()">${IC.share.replace('width="26" height="26"','width="24" height="24"')} Partilhar perfil</button>
+        <button class="item" onclick="copiarLink()">${IC.link} Copiar link do perfil</button>
+        <button class="item" onclick="fecharFolhas()">${IC.x.replace('width="28" height="28"','width="24" height="24"')} Fechar</button>`);
+    }
+  }
+  async function sair(){ await sb.auth.signOut(); location.href = 'index.html'; }
+
+  function linkPerfil(){ return location.origin + location.pathname.replace(/[^/]*$/, '') + 'perfil.html?u=' + encodeURIComponent(P.username); }
+  async function copiarLink(){ try{ await navigator.clipboard.writeText(linkPerfil()); toast('Link copiado'); }catch(e){ toast(linkPerfil()); } fecharFolhas(); }
+  async function partilharPerfil(){
+    fecharFolhas();
+    if(navigator.share){ try{ await navigator.share({ title:'@'+P.username+' — 3W Store', url:linkPerfil() }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+    copiarLink();
+  }
+
+  async function seguir(){
+    if(!ME){ irLogin(); return; }
+    const b = $('btnSeguir'); b.disabled = true;
+    if(FOLLOWING){
+      const r = await sb.from('follows').delete().eq('follower_id', ME).eq('following_id', P.user_id);
+      if(!r.error){ FOLLOWING = false; P.followers--; }
+    } else {
+      const r = await sb.from('follows').insert({ follower_id:ME, following_id:P.user_id });
+      if(!r.error){ FOLLOWING = true; P.followers++; }
+    }
+    b.disabled = false; b.textContent = FOLLOWING ? 'A seguir' : 'Seguir'; b.classList.toggle('blue', !FOLLOWING);
+    $('stFol').textContent = fmtN(P.followers);
+  }
+  function falarVendedor(){ if(!ME){ irLogin(); return; } location.href = 'mensagens.html?com=' + P.user_id; }
+
+  async function abrirLista(kind){
+    abrirFolha(`<h3>${kind==='followers'?'Seguidores':'A seguir'}</h3><div id="listaPessoas"><div class="center-msg" style="padding:30px">A carregar…</div></div>`);
+    const r = await sb.rpc('profile_follow_list', { p_user:P.user_id, p_kind:kind });
+    const l = r.data || [];
+    $('listaPessoas').innerHTML = l.length ? l.map(x=>`
+      <a class="person" href="perfil.html?u=${encodeURIComponent(x.username||'')}">
+        <div class="pa">${avatarHTML(x.avatar_url, x.full_name||x.username)}</div>
+        <div class="pn"><b>${esc(x.username||'')}</b><span>${esc(x.full_name||'')}</span></div></a>`).join('')
+      : `<div class="center-msg" style="padding:30px">Ainda ninguém.</div>`;
+  }
+
+  // ---------- editar perfil ----------
+  function abrirEditar(){
+    abrirFolha(`
+      <h3>Editar perfil</h3>
+      <div class="field"><label>Categoria (aparece a cinzento por cima da bio)</label>
+        <input id="edCat" maxlength="30" placeholder="ex: Roupa, Eletrónica, Beleza" value="${esc(P.category_label||'')}"></div>
+      <div class="field"><label>Bio</label>
+        <textarea id="edBio" maxlength="150" oninput="$('edCnt').textContent=this.value.length+'/150'">${esc(P.bio||'')}</textarea>
+        <div class="cnt" id="edCnt">${(P.bio||'').length}/150</div></div>
+      <button class="btn" style="width:100%;margin-bottom:10px" onclick="$('fotoIn').click()">Alterar foto de perfil</button>
+      <a class="btn" style="width:100%;margin-bottom:10px;color:var(--ig-mut)" href="conta.html">Mudar nome e @ (definições)</a>
+      <button class="btn blue" style="width:100%" id="edSave" onclick="guardarEditar()">Guardar</button>`);
+  }
+  async function guardarEditar(){
+    if(!MYC) return;
+    const bio = $('edBio').value.trim().slice(0,150) || null, cat = $('edCat').value.trim().slice(0,30) || null;
+    $('edSave').disabled = true;
+    const r = await sb.from('customers').update({ bio, category_label:cat }).eq('id', MYC.id);
+    if(r.error){ $('edSave').disabled = false; toast('Não foi possível guardar'); console.error(r.error); return; }
+    P.bio = bio; P.category_label = cat; fecharFolhas(); render(); toast('Perfil atualizado');
+  }
+
+  function reduzirImagem(file, L=480){
+    return new Promise((res, rej)=>{
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = ()=>{ const lado = Math.min(img.width, img.height), cv = document.createElement('canvas'); cv.width = L; cv.height = L;
+        cv.getContext('2d').drawImage(img, (img.width-lado)/2, (img.height-lado)/2, lado, lado, 0, 0, L, L);
+        URL.revokeObjectURL(url); cv.toBlob(b=> b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.86); };
+      img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error('img')); }; img.src = url;
+    });
+  }
+  $('fotoIn').addEventListener('change', async e=>{
+    const f = e.target.files[0]; e.target.value = '';
+    if(!f || !MYC || !f.type.startsWith('image/')) return;
+    toast('A enviar a foto…');
+    try{
+      const blob = await reduzirImagem(f);
+      const caminho = ME + '/' + Date.now() + '.jpg';
+      const up = await sb.storage.from('avatars').upload(caminho, blob, { contentType:'image/jpeg', cacheControl:'3600' });
+      if(up.error) throw up.error;
+      const url = sb.storage.from('avatars').getPublicUrl(caminho).data.publicUrl;
+      const r = await sb.from('customers').update({ avatar_url:url }).eq('id', MYC.id);
+      if(r.error) throw r.error;
+      const antiga = MYC.avatar_url;
+      if(antiga && antiga.includes('/avatars/')){ const velho = decodeURIComponent(antiga.split('/avatars/')[1].split('?')[0]); if(velho.startsWith(ME + '/')) sb.storage.from('avatars').remove([velho]).catch(()=>{}); }
+      MYC.avatar_url = url; P.avatar_url = url; $('navMe').innerHTML = avatarHTML(url, P.full_name); fecharFolhas(); render(); toast('Foto atualizada');
+    }catch(err){ console.error(err); toast('Não foi possível enviar a foto'); }
+  });
+
+  // ---------- nota (24 h, como no Instagram) ----------
+  function abrirNota(){
+    abrirFolha(`
+      <h3>Nova nota</h3>
+      <div class="field"><textarea id="ntTxt" maxlength="60" placeholder="Partilha o que estás a pensar…" style="min-height:70px" oninput="$('ntCnt').textContent=this.value.length+'/60'">${esc(P.note||'')}</textarea><div class="cnt" id="ntCnt">${(P.note||'').length}/60</div></div>
+      <p style="color:var(--ig-mut);font-size:13px;margin:0 0 14px">A nota aparece por cima da tua foto durante 24 horas.</p>
+      <button class="btn blue" style="width:100%;margin-bottom:10px" onclick="guardarNota(false)">Partilhar</button>
+      ${P.note ? `<button class="btn" style="width:100%;color:var(--ig-red)" onclick="guardarNota(true)">Apagar nota</button>` : ''}`);
+  }
+  async function guardarNota(apagar){
+    const txt = apagar ? null : ($('ntTxt').value.trim().slice(0,60) || null);
+    const r = await sb.from('customers').update({ note:txt, note_at: txt ? new Date().toISOString() : null }).eq('id', MYC.id);
+    if(r.error){ toast('Não foi possível guardar'); return; }
+    P.note = txt; fecharFolhas(); render();
+  }
+
+  // ---------- banners (links no perfil) ----------
+  function abrirBanners(){
+    const l = Array.isArray(P.links) ? P.links : [];
+    abrirFolha(`
+      <h3>Banners</h3>
+      <div id="bnList">${l.map((x,i)=>`<div class="item" style="padding:10px 6px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(x.t)}</b><br><span style="color:var(--ig-mut);font-size:13px">${esc(x.u)}</span></span><button onclick="removerBanner(${i})" style="color:var(--ig-red);font-weight:600">Remover</button></div>`).join('')}</div>
+      ${l.length >= 5 ? '<p style="color:var(--ig-mut);font-size:13px">Máximo de 5 banners.</p>' : `
+      <div class="field" style="margin-top:12px"><label>Título</label><input id="bnT" maxlength="30" placeholder="ex: O meu WhatsApp"></div>
+      <div class="field"><label>Link</label><input id="bnU" inputmode="url" autocapitalize="none" placeholder="https://…"></div>
+      <button class="btn blue" style="width:100%" onclick="addBanner()">Adicionar banner</button>`}`);
+  }
+  async function salvarLinks(links){
+    const r = await sb.from('customers').update({ links }).eq('id', MYC.id);
+    if(r.error){ toast('Não foi possível guardar'); return false; }
+    P.links = links; render(); return true;
+  }
+  async function addBanner(){
+    let t = $('bnT').value.trim(), u = $('bnU').value.trim();
+    if(!t || !u){ toast('Preenche o título e o link'); return; }
+    if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    try{ new URL(u); }catch(e){ toast('Link inválido'); return; }
+    const l = (Array.isArray(P.links) ? P.links : []).concat([{ t, u }]).slice(0,5);
+    if(await salvarLinks(l)) abrirBanners();
+  }
+  async function removerBanner(i){
+    const l = (Array.isArray(P.links) ? P.links : []).filter((_,k)=>k!==i);
+    if(await salvarLinks(l)) abrirBanners();
+  }
+
+  // ---------- visualizador de publicação ----------
+  function produtoRD(p){
+    return { id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover, category:'', rating:null,
+             seller_id:p.seller_id, seller_name:p.seller_name, seller_username:p.seller_username, seller_avatar:p.seller_avatar };
+  }
+  let CUR = null;
+  function abrirPost(i){
+    const p = LIST[i]; if(!p) return; CUR = p;
+    const imgs = imagensDe(p), meu = ME && p.seller_id === ME;
+    const slides = (p.video_url ? [`<video src="${esc(p.video_url)}" controls playsinline preload="metadata"></video>`] : [])
+      .concat(imgs.map(u=>`<img src="${esc(u)}" alt="${esc(p.name)}">`));
+    if(!slides.length) slides.push('<div class="ph">📦</div>');
+    const fav = RD.isFavorite(p.id), rep = MYREPOSTS.has(String(p.id));
+    const vend = p.seller_username || P.username, vendNome = p.seller_name || vend, vendAv = p.seller_avatar || P.avatar_url;
+    $('post').innerHTML = `<div class="post-in">
+      <div class="post-top">
+        <button onclick="fecharPost()" aria-label="Fechar">${IC.back}</button>
+        <a class="pa" href="perfil.html?u=${encodeURIComponent(vend)}">${avatarHTML(vendAv, vendNome)}</a>
+        <b><a href="perfil.html?u=${encodeURIComponent(vend)}">${esc(vend)}</a></b>
+        ${meu ? `<button onclick="menuPost()" aria-label="Opções">${S('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',{w:26})}</button>` : ''}
+      </div>
+      <div class="media"><div class="slides" id="slides" onscroll="pontos()">${slides.join('')}</div></div>
+      ${slides.length > 1 ? `<div class="dots" id="dots">${slides.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>` : ''}
+      <div class="acts">
+        <button id="aFav" onclick="postFav()" aria-label="Favorito">${fav ? IC.heartOn : IC.heart}</button>
+        ${meu ? '' : `<button id="aRep" onclick="postRepost()" aria-label="Republicar" style="${rep?'color:#4ade80':''}">${IC.repost}</button>`}
+        ${meu || !p.seller_id ? '' : `<button onclick="falarComVendedor('${esc(p.seller_id)}')" aria-label="Mensagem">${IC.send}</button>`}
+        <span class="sp"></span>
+        <button onclick="postPartilhar()" aria-label="Partilhar">${IC.share}</button>
+      </div>
+      <div class="pinfo">
+        <div class="pp">${Number(p.price).toLocaleString('pt-PT')} Kz</div>
+        <div class="pn2">${esc(p.name)}</div>
+        ${p.description ? `<div class="pd">${esc(p.description)}</div>` : ''}
+        <div class="pv">${IC.eye.replace('width="17" height="17"','width="14" height="14"')} <span id="pvN" style="vertical-align:3px">${fmtN(p.views)}</span> visualizações${p.active===false?' · <b>Pausado</b>':''}</div>
+      </div>
+      <div class="pbtns">
+        <button class="btn blue" onclick="postCarrinho()">${IC.cart.replace('width="24" height="24"','width="20" height="20"')} Adicionar ao carrinho</button>
+        <a class="btn" href="produto.html?id=${encodeURIComponent(p.id)}">Ver produto</a>
+      </div></div>`;
+    $('post').classList.add('open'); $('post').scrollTop = 0; document.body.style.overflow = 'hidden';
+    if(!meu){
+      const k = 'v_' + p.id;
+      if(!sessionStorage.getItem(k)){
+        sessionStorage.setItem(k, '1'); p.views = (Number(p.views)||0) + 1; $('pvN').textContent = fmtN(p.views);
+        sb.rpc('increment_product_views', { p_id:String(p.id) }).then(()=>{}, ()=>{});
+      }
+    }
+  }
+  function fecharPost(){ $('post').classList.remove('open'); document.body.style.overflow = ''; if(TAB===0||TAB===1||TAB===2) setTab(TAB); }
+  function pontos(){ const s = $('slides'), d = $('dots'); if(!d) return; const i = Math.round(s.scrollLeft / s.clientWidth); [...d.children].forEach((x,k)=>x.classList.toggle('on', k===i)); }
+  async function postFav(){
+    if(!ME){ irLogin(); return; }
+    const on = RD.toggleFavorite(produtoRD(CUR)); $('aFav').innerHTML = on ? IC.heartOn : IC.heart; toast(on ? 'Adicionado aos favoritos' : 'Removido dos favoritos');
+  }
+  async function postCarrinho(){ if(!ME){ irLogin(); return; } RD.addToCart(produtoRD(CUR), 1); toast('Adicionado ao carrinho'); }
+  async function postRepost(){
+    if(!ME){ irLogin(); return; }
+    const id = String(CUR.id), on = MYREPOSTS.has(id);
+    const r = on ? await sb.from('product_reposts').delete().eq('user_id', ME).eq('product_id', CUR.id)
+                 : await sb.from('product_reposts').insert({ user_id:ME, product_id:CUR.id });
+    if(r.error){ toast('Não foi possível republicar'); return; }
+    on ? MYREPOSTS.delete(id) : MYREPOSTS.add(id);
+    $('aRep').style.color = on ? '' : '#4ade80'; toast(on ? 'Republicação removida' : 'Republicado no teu perfil');
+    if(IS_ME){ const rr = await sb.from('product_reposts').select('product_id').eq('user_id', ME); const ids=(rr.data||[]).map(x=>x.product_id);
+      if(ids.length){ const pr = await sb.from('products').select('*').in('id', ids).eq('active', true); const mp={}; (pr.data||[]).forEach(p=>mp[String(p.id)]=p); REPOSTS = ids.map(i=>mp[String(i)]).filter(Boolean); } else REPOSTS=[]; }
+  }
+  function falarComVendedor(id){ if(!ME){ irLogin(); return; } location.href = 'mensagens.html?com=' + id; }
+  async function postPartilhar(){
+    const url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'produto.html?id=' + encodeURIComponent(CUR.id);
+    if(navigator.share){ try{ await navigator.share({ title:CUR.name, url }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+    try{ await navigator.clipboard.writeText(url); toast('Link copiado'); }catch(e){ toast(url); }
+  }
+  function menuPost(){
+    abrirFolha(`
+      <button class="item" onclick="alternarPausa()">${IC.pause} ${CUR.active===false ? 'Reativar publicação' : 'Pausar publicação'}</button>
+      <button class="item danger" onclick="apagarPost()">${IC.trash} Apagar publicação</button>`);
+    $('sheet').style.zIndex = 70; $('scrim').style.zIndex = 69;
+  }
+  const _fechar = fecharFolhas;
+  fecharFolhas = function(){ _fechar(); $('sheet').style.zIndex = ''; $('scrim').style.zIndex = ''; };
+  async function alternarPausa(){
+    const novo = CUR.active === false;
+    const r = await sb.from('products').update({ active:novo }).eq('id', CUR.id);
+    if(r.error){ toast('Não foi possível alterar'); return; }
+    CUR.active = novo; fecharFolhas(); fecharPost(); P.posts += novo ? 1 : -1; $('stPosts').textContent = fmtN(P.posts); toast(novo ? 'Publicação reativada' : 'Publicação pausada');
+  }
+  async function apagarPost(){
+    if(!confirm('Apagar este produto para sempre?')) return;
+    const r = await sb.from('products').delete().eq('id', CUR.id);
+    if(r.error){ toast('Não foi possível apagar'); return; }
+    imagensDe(CUR).concat(CUR.video_url ? [CUR.video_url] : []).forEach(u=>{
+      if(u.includes('/anuncios/')){ const path = decodeURIComponent(u.split('/anuncios/')[1].split('?')[0]); if(path.startsWith(ME + '/')) sb.storage.from('anuncios').remove([path]).catch(()=>{}); }
+    });
+    POSTS = POSTS.filter(p=>p.id !== CUR.id); if(CUR.active !== false) P.posts--; $('stPosts').textContent = fmtN(P.posts);
+    fecharFolhas(); fecharPost(); toast('Produto apagado');
+  }
+
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if($('post').classList.contains('open')) fecharPost(); else fecharFolhas(); } });
+  init();
+</script>
+</body>
+</html>

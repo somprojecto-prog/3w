@@ -169,7 +169,7 @@
   }
 
   document.addEventListener('click', function(e){
-    if(e.target.closest('.prod-fav, .prod-add')) return;
+    if(e.target.closest('.prod-fav, .prod-add, .prod-seller')) return;
     const card = e.target.closest('.prod-card[data-id]');
     if(card) window.location.href = 'produto.html?id=' + encodeURIComponent(card.dataset.id);
   });

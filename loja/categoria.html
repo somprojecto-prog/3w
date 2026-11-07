@@ -379,6 +379,7 @@
           ${p.description ? `<div class="g-desc">${esc(p.description)}</div>` : ''}
           <div class="g-price">${Number(p.price).toLocaleString('pt-PT')} Kz</div>
           <button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button>
+          ${window.RD && RD.sellerRowHTML ? RD.sellerRowHTML(p) : ''}
         </div>
       </div>`;
   }

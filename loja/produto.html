@@ -68,6 +68,13 @@
   .p-price-row{ display:flex; align-items:baseline; gap:10px; margin-bottom:20px; }
   .p-price{ font-size:26px; font-weight:800; color:var(--gold); }
   .p-old{ font-size:15px; color:var(--text-soft); text-decoration:line-through; }
+  .seller-box{ display:flex; align-items:center; gap:12px; margin:-10px 0 24px; padding:12px 14px; max-width:480px; border:1px solid var(--gold-dim); border-radius:14px; background:var(--surface); }
+  .seller-box .sb-av{ flex:0 0 auto; width:42px; height:42px; border-radius:50%; overflow:hidden; display:grid; place-items:center; font-weight:800; color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold)); }
+  .seller-box .sb-av img{ width:100%; height:100%; object-fit:cover; }
+  .seller-box .sb-t{ flex:1; min-width:0; line-height:1.3; }
+  .seller-box .sb-t small{ display:block; font-size:11.5px; color:var(--text-soft); letter-spacing:.06em; text-transform:uppercase; }
+  .seller-box .sb-t b{ display:block; font-size:15px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .seller-box .sb-a{ flex:0 0 auto; padding:8px 12px; border-radius:10px; border:1px solid var(--gold-dim); color:var(--gold-light); font-size:13px; font-weight:700; text-decoration:none; }
   .p-desc{ font-size:14.5px; line-height:1.75; color:var(--text-soft); margin-bottom:26px; max-width:480px; }
 
   .qty-row{ display:flex; align-items:center; gap:14px; margin-bottom:24px; }
@@ -203,6 +210,7 @@
         <span class="p-price" id="pPrice">0 Kz</span>
       </div>
       <p class="p-desc" id="pDesc">Descrição do produto.</p>
+      <div class="seller-box" id="pSeller"></div>
 
       <div class="qty-row">
         <span style="font-size:13px; font-weight:700; color:var(--text-soft);">Quantidade</span>
@@ -326,6 +334,20 @@
     document.getElementById('pName').textContent = p.name;
     document.getElementById('pPrice').textContent = Number(p.price).toLocaleString('pt-PT') + ' Kz';
     document.getElementById('pDesc').textContent = p.description || '';
+    // Vendedor (mercado): foto + @ + atalho para o perfil e para a conversa
+    (function(){
+      const box = document.getElementById('pSeller'); if(!box) return;
+      const e = RD.escHTML;
+      if(p.seller_id && p.seller_username){
+        const nome = p.seller_name || p.seller_username;
+        const av = p.seller_avatar && /^https?:\/\//i.test(p.seller_avatar) ? `<img src="${e(p.seller_avatar)}" alt="">` : e(String(nome).trim().charAt(0).toUpperCase() || '?');
+        box.innerHTML = `<div class="sb-av">${av}</div><div class="sb-t"><small>Vendido por</small><b>@${e(p.seller_username)}</b></div>
+          <a class="sb-a" href="perfil.html?u=${encodeURIComponent(p.seller_username)}">Ver perfil</a>
+          <a class="sb-a" href="mensagens.html?com=${encodeURIComponent(p.seller_id)}">Mensagem</a>`;
+      } else {
+        box.innerHTML = `<div class="sb-av" style="background:#000;box-shadow:0 0 0 1.5px var(--gold-dim)"><img src="../assets/logo-small.png" alt=""></div><div class="sb-t"><small>Vendido por</small><b>3W Store</b></div>`;
+      }
+    })();
 
     if(p.promo_price){
       document.getElementById('pOld').style.display = 'inline';

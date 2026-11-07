@@ -493,6 +493,18 @@
     </div>
   </section>
 
+  <section class="produtos reveal" id="comunidade" style="display:none;">
+    <div class="produtos-head">
+      <h2>Da comunidade</h2>
+      <p class="produtos-count">Produtos publicados pelos clientes da 3W</p>
+    </div>
+    <div class="community-cta">
+      <p><b>Tens algo para vender?</b>Publica o teu produto grátis e aparece aqui na página inicial.</p>
+      <a href="vender.html" class="btn btn-gold">+ Vender</a>
+    </div>
+    <div class="produtos-grid" id="comunidadeGrid"></div>
+  </section>
+
   <section class="testimonials reveal">
     <div class="section-head"><h2>Depoimentos</h2></div>
     <div class="testimonial-grid" id="testimonialGrid">
@@ -664,6 +676,7 @@
             <span class="prod-price">${Number(p.price).toLocaleString('pt-PT')} Kz</span>
             <div class="prod-add" onclick="addToCartFromCard(this)">+</div>
           </div>
+          ${RD.sellerRowHTML(p)}
         </div>
       </div>`;
   }
@@ -677,7 +690,8 @@
       if(window.__rdProducts.some(x=>x.id===p.id)) return;
       window.__rdProducts.push({
         id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag,
-        image:p.image_url, imageHover:p.image_url_hover, category:p.category || '', rating:p.rating || null
+        image:p.image_url, imageHover:p.image_url_hover, category:p.category || '', rating:p.rating || null,
+        seller_id:p.seller_id, seller_name:p.seller_name, seller_username:p.seller_username, seller_avatar:p.seller_avatar
       });
     });
   }
@@ -703,7 +717,29 @@
     configurarDestaquesInfinito();
 
     carregarGrelhaProdutos();
+    carregarComunidade();
     carregarDuoDestaque();
+  }
+
+  // Secção "Da comunidade": últimos produtos publicados por clientes (com o
+  // vendedor por baixo de cada cartão). Fica escondida se ainda não houver nenhum.
+  async function carregarComunidade(){
+    const sec = document.getElementById('comunidade');
+    const grid = document.getElementById('comunidadeGrid');
+    if(!sec || !grid || !supabase) return;
+    try{
+      const { data, error } = await supabase.from('products').select('*')
+        .eq('active', true).not('seller_id', 'is', null)
+        .order('created_at', { ascending:false }).range(0,7);
+      if(error || !data) return;
+      sec.style.display = '';
+      if(!data.length){
+        grid.innerHTML = '<p style="grid-column:1/-1;color:var(--text-soft);font-size:13px;">Ainda ninguém publicou. Sê o primeiro!</p>';
+        return;
+      }
+      registarProdutos(data);
+      grid.innerHTML = data.map(montarCardGrelha).join('');
+    }catch(e){ console.warn('Comunidade indisponível', e); }
   }
 
   // Monta um cartão da grelha "Produtos" (categoria, nome, descrição, preço
@@ -721,6 +757,7 @@
           ${p.description ? `<div class="g-desc">${p.description}</div>` : ''}
           <div class="g-price">${Number(p.price).toLocaleString('pt-PT')} Kz</div>
           <button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button>
+          ${RD.sellerRowHTML(p)}
         </div>
       </div>`;
   }
@@ -983,7 +1020,7 @@
   // Toca num cartão de produto (fora do ♡ e do +) para abrir a ficha
   // completa do produto.
   document.addEventListener('click', function(e){
-    if(e.target.closest('.prod-fav, .prod-add')) return;
+    if(e.target.closest('.prod-fav, .prod-add, .prod-seller')) return;
     const card = e.target.closest('.prod-card[data-id]');
     if(card) window.location.href = 'produto.html?id=' + encodeURIComponent(card.dataset.id);
   });
@@ -1036,6 +1073,7 @@
           ${p.brand ? `<div class="g-desc">${p.brand}</div>` : ''}
           <div class="g-price">${RD.formatKz(p.price)}</div>
           <button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button>
+          ${RD.sellerRowHTML(p)}
         </div>
       </div>`;
   }
