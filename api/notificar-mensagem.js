@@ -93,7 +93,7 @@ export default async function handler(req, res) {
     const expirados = [];
     const resultados = await Promise.allSettled(
       subs.map((s) =>
-        webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload)
+        webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { urgency: 'high', TTL: 86400 })
           .catch((err) => {
             if (err && (err.statusCode === 404 || err.statusCode === 410)) expirados.push(s.id);
             throw err;

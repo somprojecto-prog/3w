@@ -129,7 +129,8 @@ export default async function handler(req, res) {
       subscricoes.map((s, i) =>
         webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          payload
+          payload,
+          { urgency: 'high', TTL: 86400 }
         ).catch((err) => {
           console.error(`notificar-pedido: ERRO ao enviar para subscricao[${i}] (id=${s.id}):`, err && err.message ? err.message : err);
           // 404/410 = subscrição expirada ou revogada pelo navegador -> limpar da base de dados
