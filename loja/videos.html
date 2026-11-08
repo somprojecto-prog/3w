@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
+<script src="../assets/conduta.js"></script>
 <style>
   :root{ --gold:#D4AF37; --gold-light:#F1D77A; --gold-dim:rgba(212,175,55,.28); --txt:#F5F1E6; --soft:#A9A394; --line:#2B2616; }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -97,6 +98,7 @@
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  Conduta.iniciar(sb);
   const $ = id => document.getElementById(id), esc = t => RD.escHTML(t);
   let ITEMS = [], SOM = false, ME = null; const LIKED = new Set();
   const IC = {
@@ -154,6 +156,7 @@
           <button onclick="gosto(${i},this)" aria-label="Gosto"><span class="c ${on?'on':''}">${IC.heart(on)}</span><em>${fmtN(it.likes)}</em></button>
           ${falar}
           <button onclick="partilhar(${i})" aria-label="Partilhar"><span class="c">${IC.share}</span>Partilhar</button>
+          ${it.sellerId !== ME ? `<button onclick="denunciarItem(${i})" aria-label="Denunciar"><span class="c"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>Denunciar</button>` : ''}
           ${it.productId ? `<a href="produto.html?id=${encodeURIComponent(it.productId)}" aria-label="Ver produto"><span class="c gold">${IC.cart}</span>Produto</a>` : ''}`;
         info = `${dono}${it.text ? `<div class="pcap">${esc(it.text)}</div>` : ''}`;
       } else {
@@ -163,6 +166,7 @@
           <button onclick="carrinho(${i})" aria-label="Carrinho"><span class="c gold">${IC.cart}</span>Comprar</button>
           ${falar}
           <button onclick="partilhar(${i})" aria-label="Partilhar"><span class="c">${IC.share}</span>Partilhar</button>
+          ${it.sellerId !== ME ? `<button onclick="denunciarItem(${i})" aria-label="Denunciar"><span class="c"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>Denunciar</button>` : ''}
           <a href="produto.html?id=${encodeURIComponent(it.id)}" aria-label="Ver produto"><span class="c">${IC.open}</span>Ver</a>`;
         info = `${dono}<div class="pname">${esc(it.text)}</div><div class="pprice">${Number(it.price).toLocaleString('pt-PT')} Kz</div>${it.desc?`<div class="pdesc">${esc(it.desc)}</div>`:''}`;
       }
@@ -195,6 +199,10 @@
     const alvoP = Q.get('p');
     if(alvoP){ const k = ITEMS.findIndex(x=>x.kind==='p' && String(x.id)===alvoP); if(k > 0) $('feed').children[k].scrollIntoView(); }
     RD.updateBadges();
+  }
+  function denunciarItem(i){
+    const it = ITEMS[i];
+    Conduta.denunciar(sb, { type: it.kind === 'v' ? 'video' : 'product', id: it.id, titulo: it.kind === 'v' ? 'vídeo' : 'produto' });
   }
   function alternarSom(){
     SOM = !SOM; $('vol').innerHTML = SOM ? IC.on : IC.off;

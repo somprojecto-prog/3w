@@ -2,6 +2,8 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>3W Store — Painel de Gestão</title>
 <link rel="manifest" href="/api/manifest">
@@ -178,6 +180,7 @@
         <a data-tab="stock" onclick="return mgrTab(event,'stock')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span> Inventário</a>
         <a data-tab="avaliacoes" onclick="return mgrTab(event,'avaliacoes')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg></span> Avaliações</a>
         <a data-tab="depoimentos" onclick="return mgrTab(event,'depoimentos')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span> Depoimentos</a>
+        <a data-tab="moderacao" onclick="mgrTab(event,'moderacao'); modAba('prod'); return false;"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.2 8.3 8 9 4.8-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span> Moderação <span id="modBadgeNav" style="color:var(--gold); font-weight:700;"></span></a>
       </div>
       <div class="mgr-nav-group">
         <div class="mgr-nav-label">Vendas</div>
@@ -303,6 +306,23 @@
         <div class="panel" style="padding:0; overflow-x:auto;">
           <table class="mgr-table" id="stockTable"><tr><th>Produto</th><th>Stock</th><th>Estado</th></tr></table>
         </div>
+      </div>
+
+      <!-- ========== MODERAÇÃO ========== -->
+      <div class="mgr-panel" id="mgr-moderacao">
+        <h1>Moderação</h1><p class="mgr-sub">Segurança do mercado: aprova produtos novos, resolve denúncias, avisa ou bane contas e gere as palavras proibidas. Tudo o que decides fica registado.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" id="modAbas">
+          <button class="btn btn-gold" data-a="prod" onclick="modAba('prod')">Produtos em análise <span id="modBadgeProd"></span></button>
+          <button class="btn btn-outline" data-a="den" onclick="modAba('den')">Denúncias <span id="modBadgeDen"></span></button>
+          <button class="btn btn-outline" data-a="user" onclick="modAba('user')">Utilizadores</button>
+          <button class="btn btn-outline" data-a="termos" onclick="modAba('termos')">Palavras proibidas</button>
+          <button class="btn btn-outline" data-a="log" onclick="modAba('log')">Registo</button>
+        </div>
+        <div id="mod-prod"></div>
+        <div id="mod-den" style="display:none;"></div>
+        <div id="mod-user" style="display:none;"></div>
+        <div id="mod-termos" style="display:none;"></div>
+        <div id="mod-log" style="display:none;"></div>
       </div>
 
       <!-- ========== AVALIAÇÕES ========== -->
@@ -558,6 +578,8 @@
   try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
   catch(e1){ console.error('Não foi possível iniciar o Supabase:', e1); }
 
+  // Escapa texto vindo de clientes antes de o pôr no ecrã (impede código malicioso no painel)
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
   let meuPapel = 'gestor';
   let modoDemo = false;
 
@@ -729,6 +751,7 @@
     document.getElementById('mgrShell').style.display='flex';
     carregarTudo();
     autoPush();
+    iniciarProtecaoSessao();
   }
 
   async function terminarSessao(){
@@ -752,6 +775,230 @@
     document.getElementById('sidebarBackdrop').classList.toggle('open');
   }
 
+  /* ================= MODERAÇÃO ================= */
+  const gm = id => document.getElementById(id);
+  let modAbaAtual = 'prod';
+  const FALTA_SQL = '<div class="empty-state">Falta correr o ficheiro <b>supabase/seguranca.sql</b> no Supabase (SQL Editor → Run).</div>';
+  function modAba(n){
+    modAbaAtual = n;
+    ['prod','den','user','termos','log'].forEach(k=>{ gm('mod-'+k).style.display = k===n ? 'block' : 'none'; });
+    document.querySelectorAll('#modAbas button').forEach(b=>{ b.className = 'btn ' + (b.dataset.a===n ? 'btn-gold' : 'btn-outline'); });
+    carregarModeracao();
+  }
+  function modErro(e){ showToast('Não foi possível: ' + String((e && e.message) || e).replace(/^[A-Z_]+:\s*/, '')); }
+  async function carregarModeracao(){
+    if(!supabase || modoDemo) return;
+    modBadges();
+    if(modAbaAtual === 'prod') return modProdutos();
+    if(modAbaAtual === 'den') return modDenuncias();
+    if(modAbaAtual === 'user') return modUtilizadores();
+    if(modAbaAtual === 'termos') return modTermos();
+    return modRegisto();
+  }
+  async function modBadges(){
+    try{
+      const a = await supabase.from('products').select('id', { count:'exact', head:true }).eq('moderation_status', 'pending');
+      const b = await supabase.from('reports').select('id', { count:'exact', head:true }).eq('status', 'open');
+      gm('modBadgeProd').textContent = a.count ? '(' + a.count + ')' : '';
+      gm('modBadgeDen').textContent = b.count ? '(' + b.count + ')' : '';
+      const tot = (a.count || 0) + (b.count || 0);
+      gm('modBadgeNav').textContent = tot ? '(' + tot + ')' : '';
+    }catch(e){}
+  }
+
+  // --- Produtos ---
+  async function modProdutos(filtro){
+    filtro = filtro || (gm('modFiltroProd') && gm('modFiltroProd').value) || 'pending';
+    const box = gm('mod-prod');
+    const r = await supabase.from('products')
+      .select('id,name,price,description,image_url,images,video_url,seller_id,seller_name,seller_username,moderation_status,moderation_note,created_at')
+      .eq('moderation_status', filtro).order('created_at', { ascending: filtro === 'pending' }).limit(50);
+    if(r.error){ box.innerHTML = FALTA_SQL; return; }
+    const lista = (r.data || []).map(p=>{
+      const imgs = (Array.isArray(p.images) && p.images.length ? p.images : [p.image_url]).filter(Boolean).slice(0, 6);
+      return `<div class="panel" style="margin-bottom:12px;">
+        <div style="display:flex; gap:14px; flex-wrap:wrap;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; max-width:330px;">${imgs.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);"></a>`).join('') || '<span class="empty-state" style="padding:0">sem fotos</span>'}</div>
+          <div style="flex:1; min-width:220px;">
+            <div style="font-weight:700; font-size:16px;">${esc(p.name)}</div>
+            <div style="color:var(--gold); font-weight:700; margin:2px 0 6px;">${Number(p.price).toLocaleString('pt-PT')} Kz</div>
+            <div style="font-size:13px; margin-bottom:6px;">Vendedor: <b>${p.seller_username ? '@' + esc(p.seller_username) : '—'}</b> ${p.seller_name ? '(' + esc(p.seller_name) + ')' : ''}</div>
+            <div style="font-size:13.5px; white-space:pre-line;">${esc(p.description || '(sem descrição)')}</div>
+            ${p.video_url ? `<div style="margin-top:6px;"><a href="${esc(p.video_url)}" target="_blank" rel="noopener">Ver vídeo</a></div>` : ''}
+            ${p.moderation_note ? `<div style="margin-top:8px; font-size:12.5px; color:var(--danger);">${esc(p.moderation_note)}</div>` : ''}
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          ${filtro !== 'approved' ? `<button class="btn btn-gold" onclick="modDecidirProduto('${esc(String(p.id))}','approved')">Aprovar</button>` : ''}
+          ${filtro !== 'rejected' ? `<button class="btn btn-outline" onclick="modDecidirProduto('${esc(String(p.id))}','rejected',false)">Recusar</button>
+          <button class="btn btn-outline" style="color:var(--danger); border-color:var(--danger);" onclick="modDecidirProduto('${esc(String(p.id))}','rejected',true)">Recusar e avisar vendedor</button>` : `<button class="btn btn-outline" onclick="modDecidirProduto('${esc(String(p.id))}','approved')">Voltar a aprovar</button>`}
+        </div></div>`;
+    }).join('');
+    box.innerHTML = `<div style="margin-bottom:12px;"><select id="modFiltroProd" onchange="modProdutos(this.value)" style="padding:8px 12px; border-radius:10px; border:1.5px solid var(--line);">
+        <option value="pending" ${filtro==='pending'?'selected':''}>Em análise</option><option value="rejected" ${filtro==='rejected'?'selected':''}>Recusados</option><option value="approved" ${filtro==='approved'?'selected':''}>Aprovados (últimos 50)</option></select></div>`
+      + (lista || '<div class="empty-state">Nenhum produto nesta lista. 🎉</div>');
+  }
+  async function modDecidirProduto(id, estado, aviso){
+    let nota = null;
+    if(estado === 'rejected'){
+      nota = prompt('Motivo da recusa (o vendedor vai ver isto):', 'Produto não permitido pelas regras da comunidade');
+      if(nota === null) return;
+    } else if(!confirm('Aprovar este produto? Fica logo à venda na loja.')) return;
+    const r = await supabase.rpc('moderate_product', { p_id: id, p_status: estado, p_note: nota, p_strike: !!aviso });
+    if(r.error){ modErro(r.error); return; }
+    showToast(estado === 'approved' ? 'Produto aprovado.' : 'Produto recusado.');
+    modProdutos(); modBadges();
+  }
+
+  // --- Denúncias ---
+  async function modDenuncias(){
+    const box = gm('mod-den');
+    const r = await supabase.from('reports').select('*').eq('status', 'open').order('created_at', { ascending: true }).limit(200);
+    if(r.error){ box.innerHTML = FALTA_SQL; return; }
+    const grupos = {};
+    (r.data || []).forEach(x=>{ const k = x.target_type + ':' + x.target_id; (grupos[k] = grupos[k] || []).push(x); });
+    const chaves = Object.keys(grupos).sort((a,b)=> grupos[b].length - grupos[a].length);
+    if(!chaves.length){ box.innerHTML = '<div class="empty-state">Sem denúncias abertas. 🎉</div>'; return; }
+    // nomes do que foi denunciado
+    const ids = t => [...new Set(chaves.filter(k=>k.startsWith(t+':')).map(k=>k.split(':').slice(1).join(':')))];
+    const nomes = {};
+    try{
+      if(ids('product').length){ const p = await supabase.from('products').select('id,name,seller_username').in('id', ids('product')); (p.data||[]).forEach(x=> nomes['product:'+x.id] = `${x.name} (vendedor @${x.seller_username || '—'})`); }
+      if(ids('video').length){ const v = await supabase.from('videos').select('id,caption,seller_username').in('id', ids('video')); (v.data||[]).forEach(x=> nomes['video:'+x.id] = `Vídeo de @${x.seller_username || '—'}: ${x.caption || '(sem legenda)'}`); }
+      if(ids('user').length){ const u = await supabase.from('customers').select('auth_user_id,username,full_name').in('auth_user_id', ids('user')); (u.data||[]).forEach(x=> nomes['user:'+x.auth_user_id] = `@${x.username || '—'} (${x.full_name || ''})`); }
+      if(ids('review').length){ const c = await supabase.from('product_reviews').select('id,comment').in('id', ids('review')); (c.data||[]).forEach(x=> nomes['review:'+x.id] = `Comentário: ${x.comment || ''}`); }
+    }catch(e){}
+    const TIPO = { product:'Produto', video:'Vídeo', user:'Perfil', review:'Comentário', message:'Mensagem' };
+    box.innerHTML = chaves.map(k=>{
+      const g = grupos[k], x = g[0], motivos = [...new Set(g.map(i=>i.reason))];
+      const link = x.target_type === 'product' ? `<a href="../loja/produto.html?id=${encodeURIComponent(x.target_id)}" target="_blank" rel="noopener">abrir produto</a>`
+                 : x.target_type === 'video' ? `<a href="../loja/videos.html?v=${encodeURIComponent(x.target_id)}" target="_blank" rel="noopener">abrir vídeo</a>`
+                 : x.target_type === 'user' ? `<a href="../loja/perfil.html?u=${encodeURIComponent((nomes[k]||'').split(' ')[0].replace('@',''))}" target="_blank" rel="noopener">abrir perfil</a>` : '';
+      return `<div class="panel" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div><span class="status-pill ${g.length >= 3 ? 'inativo' : 'preparando'}">${TIPO[x.target_type] || x.target_type}</span> <b>${g.length} denúncia${g.length>1?'s':''}</b></div>
+          <div style="font-size:12px; color:var(--text-soft);">${new Date(x.created_at).toLocaleString('pt-PT')}</div>
+        </div>
+        <div style="margin:8px 0; font-weight:600;">${esc(nomes[k] || x.target_id)} ${link ? ' · ' + link : ''}</div>
+        <div style="font-size:13px;">Motivos: ${motivos.map(esc).join('; ')}</div>
+        ${g.filter(i=>i.details).slice(0,3).map(i=>`<div style="font-size:12.5px; color:var(--text-soft); margin-top:4px;">“${esc(i.details)}”</div>`).join('')}
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-outline" onclick="modResolver('${esc(x.id)}','dismiss')">Arquivar (sem problema)</button>
+          ${x.target_type !== 'user' ? `<button class="btn btn-outline" onclick="modResolver('${esc(x.id)}','hide')">Esconder / remover</button>` : ''}
+          <button class="btn btn-outline" onclick="modResolver('${esc(x.id)}','warn')">Avisar dono</button>
+          <button class="btn btn-outline" style="color:var(--danger); border-color:var(--danger);" onclick="modResolver('${esc(x.id)}','ban')">Banir dono</button>
+        </div></div>`;
+    }).join('');
+  }
+  async function modResolver(id, acao){
+    let nota = null;
+    if(acao === 'warn' || acao === 'ban'){
+      nota = prompt(acao === 'ban' ? 'Motivo do banimento (a pessoa vai ver isto):' : 'Motivo do aviso (a pessoa vai ver isto):', 'Violação das regras da comunidade');
+      if(nota === null) return;
+      if(acao === 'ban' && !confirm('Banir esta conta? Os produtos e vídeos dela saem da loja e ela não consegue voltar a entrar.')) return;
+    }
+    const r = await supabase.rpc('resolve_report', { p_id: id, p_action: acao, p_note: nota });
+    if(r.error){ modErro(r.error); return; }
+    showToast('Feito.'); modDenuncias(); modBadges();
+  }
+
+  // --- Utilizadores ---
+  async function modUtilizadores(){
+    const box = gm('mod-user');
+    const q = (gm('modBusca') && gm('modBusca').value.trim()) || '';
+    let qry = supabase.from('customers').select('id,auth_user_id,full_name,username,email,phone,strikes,banned,banned_reason,suspended_until,created_at').order('created_at', { ascending: false }).limit(50);
+    if(q){ const t = q.replace(/[%,()]/g, ' '); qry = qry.or(`full_name.ilike.%${t}%,username.ilike.%${t}%,email.ilike.%${t}%`); }
+    const r = await qry;
+    if(r.error){ box.innerHTML = FALTA_SQL; return; }
+    const agora = new Date();
+    box.innerHTML = `<div style="margin-bottom:12px; display:flex; gap:8px;"><input id="modBusca" value="${esc(q)}" placeholder="Procurar por nome, @ ou email" style="flex:1; padding:9px 12px; border-radius:10px; border:1.5px solid var(--line);" onkeydown="if(event.key==='Enter')modUtilizadores()"><button class="btn btn-gold" onclick="modUtilizadores()">Procurar</button></div>
+      <div class="panel" style="padding:0; overflow-x:auto;"><table class="mgr-table"><tr><th>Cliente</th><th>Contacto</th><th>Avisos</th><th>Estado</th><th></th></tr>`
+      + (r.data || []).map(c=>{
+        const susp = c.suspended_until && new Date(c.suspended_until) > agora;
+        const estado = c.banned ? `<span class="status-pill inativo">Banido</span><div style="font-size:11.5px">${esc(c.banned_reason || '')}</div>` : susp ? `<span class="status-pill preparando">Suspenso até ${new Date(c.suspended_until).toLocaleDateString('pt-PT')}</span>` : '<span class="status-pill ativo">Normal</span>';
+        const uid = esc(c.auth_user_id || '');
+        return `<tr><td>${esc(c.full_name || '—')}<div style="font-size:12px; color:var(--text-soft);">@${esc(c.username || '—')}</div></td>
+          <td style="font-size:12.5px;">${esc(c.email || '—')}<br>${esc(c.phone || '')}</td><td>${Number(c.strikes) || 0}/3</td><td>${estado}</td>
+          <td class="row-actions">${c.auth_user_id ? (c.banned
+            ? `<button onclick="modUser('${uid}','unban')">Desbanir</button>`
+            : `<button onclick="modUser('${uid}','warn')">Avisar</button><button class="danger" onclick="modUser('${uid}','ban')">Banir</button>`) : ''}</td></tr>`;
+      }).join('') + `</table></div>`;
+  }
+  async function modUser(uid, acao){
+    let r;
+    if(acao === 'unban'){
+      if(!confirm('Desbanir esta conta?')) return;
+      r = await supabase.rpc('unban_user', { p_user: uid });
+    } else {
+      const nota = prompt(acao === 'ban' ? 'Motivo do banimento (a pessoa vai ver isto):' : 'Motivo do aviso (a pessoa vai ver isto):', 'Violação das regras da comunidade');
+      if(nota === null) return;
+      if(acao === 'ban' && !confirm('Banir esta conta? Os produtos e vídeos dela saem da loja e ela não consegue voltar a entrar.')) return;
+      r = await supabase.rpc(acao === 'ban' ? 'ban_user' : 'warn_user', { p_user: uid, p_reason: nota });
+    }
+    if(r.error){ modErro(r.error); return; }
+    showToast('Feito.'); modUtilizadores();
+  }
+
+  // --- Palavras proibidas ---
+  async function modTermos(){
+    const box = gm('mod-termos');
+    const r = await supabase.from('blocked_terms').select('*').order('category').order('term');
+    if(r.error){ box.innerHTML = FALTA_SQL; return; }
+    const CAT = { ilicito:'Ilícito', golpe:'Golpe', ofensa:'Ofensa', ameaca:'Ameaça', sexual:'Sexual', contrafaccao:'Contrafação' };
+    box.innerHTML = `<p class="mgr-sub" style="margin-top:0;"><b>Bloquear</b> = recusa logo (e dá aviso a quem tentou). <b>Em análise</b> = o produto fica à espera de um manager. Funciona sem acentos nem maiúsculas.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <input id="tNovo" placeholder="Nova palavra ou expressão" style="flex:1; min-width:180px; padding:9px 12px; border-radius:10px; border:1.5px solid var(--line);">
+        <select id="tCat" style="padding:9px; border-radius:10px; border:1.5px solid var(--line);">${Object.keys(CAT).map(k=>`<option value="${k}">${CAT[k]}</option>`).join('')}</select>
+        <select id="tAcao" style="padding:9px; border-radius:10px; border:1.5px solid var(--line);"><option value="block">Bloquear</option><option value="review">Em análise</option></select>
+        <button class="btn btn-gold" onclick="modAddTermo()">Adicionar</button></div>
+      <div class="panel" style="padding:0; overflow-x:auto;"><table class="mgr-table"><tr><th>Palavra</th><th>Tipo</th><th>Ação</th><th>Ativa</th><th></th></tr>`
+      + (r.data || []).map(t=>`<tr><td>${esc(t.term)}</td><td>${esc(CAT[t.category] || t.category)}</td><td>${t.action === 'block' ? 'Bloquear' : 'Em análise'}</td>
+        <td><span class="status-pill ${t.active ? 'ativo' : 'inativo'}" style="cursor:pointer;" onclick="modToggleTermo(${Number(t.id)}, ${!t.active})">${t.active ? 'Sim' : 'Não'}</span></td>
+        <td class="row-actions"><button class="danger" onclick="modDelTermo(${Number(t.id)})">Apagar</button></td></tr>`).join('') + `</table></div>`;
+  }
+  async function modAddTermo(){
+    const term = gm('tNovo').value.trim(); if(term.length < 2){ showToast('Escreve a palavra.'); return; }
+    const r = await supabase.from('blocked_terms').insert({ term, category: gm('tCat').value, action: gm('tAcao').value });
+    if(r.error){ showToast(/duplicate|unique/i.test(r.error.message) ? 'Essa palavra já existe.' : 'Não foi possível adicionar.'); return; }
+    supabase.rpc('mod_log', { p_action:'termo_add', p_type:'term', p_target:term, p_note:null }).then(()=>{}, ()=>{});
+    modTermos();
+  }
+  async function modToggleTermo(id, ativo){ await supabase.from('blocked_terms').update({ active: ativo }).eq('id', id); modTermos(); }
+  async function modDelTermo(id){ if(!confirm('Apagar esta palavra da lista?')) return; await supabase.from('blocked_terms').delete().eq('id', id); modTermos(); }
+
+  // --- Registo ---
+  async function modRegisto(){
+    const box = gm('mod-log');
+    const r = await supabase.from('moderation_log').select('*').order('created_at', { ascending: false }).limit(150);
+    if(r.error){ box.innerHTML = FALTA_SQL; return; }
+    box.innerHTML = `<div class="panel" style="padding:0; overflow-x:auto;"><table class="mgr-table"><tr><th>Quando</th><th>Ação</th><th>Alvo</th><th>Nota</th></tr>`
+      + ((r.data || []).map(l=>`<tr><td style="white-space:nowrap;">${new Date(l.created_at).toLocaleString('pt-PT')}</td><td>${esc(l.action)}</td><td style="font-size:12px;">${esc(l.target_type || '')} ${esc(String(l.target_id || '').slice(0, 24))}</td><td>${esc(l.note || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="empty-state">Ainda sem registos.</td></tr>')
+      + `</table></div>`;
+  }
+
+  /* ================= SEGURANÇA DA SESSÃO ================= */
+  // 1) Termina sozinho se ninguém mexer durante 20 minutos
+  // 2) De 3 em 3 minutos confirma no servidor que esta conta ainda é admin/gestor
+  let _inat = null;
+  function iniciarProtecaoSessao(){
+    const LIMITE = 20 * 60 * 1000;
+    const reset = () => { clearTimeout(_inat); _inat = setTimeout(async () => {
+      try{ sessionStorage.setItem('mgr_aviso', 'Sessão terminada por inatividade.'); }catch(e){}
+      await terminarSessao();
+    }, LIMITE); };
+    ['click','keydown','touchstart','mousemove','scroll'].forEach(ev => window.addEventListener(ev, reset, { passive: true }));
+    reset();
+    setInterval(async () => {
+      try{
+        const { data: { session } } = await supabase.auth.getSession();
+        if(!session){ window.location.href = 'index.html'; return; }
+        const { data: p, error } = await supabase.from('profiles').select('role').eq('id', session.user.id).single();
+        if(!error && (!p || !['admin','gestor'].includes(p.role))){ await terminarSessao(); }
+      }catch(e){}
+    }, 3 * 60 * 1000);
+    supabase.auth.onAuthStateChange(ev => { if(ev === 'SIGNED_OUT') window.location.href = 'index.html'; });
+  }
+
   function carregarTudo(){
     carregarCategorias().then(()=>{
       carregarProdutos().then(()=> carregarDuoManager());
@@ -762,6 +1009,7 @@
     carregarAvaliacoesManager();
     carregarDepoimentos();
     carregarMetodosPagamento();
+    if(!modoDemo) modBadges();
   }
 
   /* ================= INÍCIO (combo em destaque da página inicial) ================= */
@@ -770,7 +1018,7 @@
       document.querySelector('#mgr-vitrine .panel').insertAdjacentHTML('afterbegin', '<p class="mgr-sub">Liga o Supabase para editar o combo em destaque.</p>');
       return;
     }
-    const opcoes = cacheProdutos.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+    const opcoes = cacheProdutos.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
     document.getElementById('duo-produto-1').innerHTML = '<option value="">Automático (mais recente)</option>' + opcoes;
     document.getElementById('duo-produto-2').innerHTML = '<option value="">Automático (mais recente)</option>' + opcoes;
 
@@ -974,7 +1222,7 @@
     renderCategoriasPanel();
   }
   function preencherSelectCategorias(){
-    document.getElementById('pf-categoria').innerHTML = cacheCategorias.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+    document.getElementById('pf-categoria').innerHTML = cacheCategorias.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
   }
   function nomeCategoria(id){
     const c = cacheCategorias.find(c=>c.id===id);
@@ -1013,14 +1261,14 @@
     if(!lista.length){ tbody.innerHTML += `<tr><td colspan="7" class="empty-state">Sem produtos.</td></tr>`; return; }
     lista.forEach(p=>{
       tbody.innerHTML += `<tr>
-        <td>${p.image_url ? `<img class="thumb" src="${p.image_url}">` : `<div class="thumb"></div>`}</td>
-        <td>${p.name}${p.featured ? ' <span title="Em destaque na página inicial" style="color:var(--gold);">⭐</span>' : ''}</td>
+        <td>${p.image_url ? `<img class="thumb" src="${esc(p.image_url)}">` : `<div class="thumb"></div>`}</td>
+        <td>${esc(p.name)}${p.featured ? ' <span title="Em destaque na página inicial" style="color:var(--gold);">⭐</span>' : ''}</td>
         <td>${nomeCategoria(p.category_id)}</td>
         <td>${p.stock}</td>
         <td>${p.promo_price ? `<s style="opacity:.5;">${formatKz(p.price)}</s> ${formatKz(p.promo_price)}` : formatKz(p.price)}</td>
         <td><span class="status-pill ${p.active?'ativo':'inativo'}" style="cursor:pointer;" onclick="toggleAtivoProduto('${p.id}', ${!p.active})">${p.active?'Ativo':'Inativo'}</span></td>
         <td class="row-actions">
-          <button onclick='abrirModalProduto(${JSON.stringify(p).replace(/'/g,"&apos;")})'>Editar</button>
+          <button onclick="abrirModalProduto(${esc(JSON.stringify(p))})">Editar</button>
           <button class="danger" onclick="apagarProduto('${p.id}')">Apagar</button>
         </td>
       </tr>`;
@@ -1033,7 +1281,7 @@
     if(!lista.length){ tbody.innerHTML += `<tr><td colspan="3" class="empty-state">Sem produtos.</td></tr>`; return; }
     lista.forEach(p=>{
       const critico = p.stock <= 5;
-      tbody.innerHTML += `<tr><td>${p.name}</td><td>${p.stock}</td><td><span class="status-pill ${critico?'critico':'normal'}">${critico?'Crítico':'Normal'}</span></td></tr>`;
+      tbody.innerHTML += `<tr><td>${esc(p.name)}</td><td>${p.stock}</td><td><span class="status-pill ${critico?'critico':'normal'}">${critico?'Crítico':'Normal'}</span></td></tr>`;
     });
   }
 
@@ -1108,11 +1356,11 @@
       return;
     }
     data.forEach(t=>{
-      const nome = t.location ? `${t.author}, ${t.location}` : t.author;
+      const nome = t.location ? `${esc(t.author)}, ${t.location}` : t.author;
       tbody.innerHTML += `<tr>
         <td>${nome}</td>
         <td style="color:var(--gold); white-space:nowrap;">${'★'.repeat(t.stars)}${'☆'.repeat(5-t.stars)}</td>
-        <td style="max-width:320px;">${(t.text||'').replace(/</g,'&lt;')}</td>
+        <td style="max-width:320px;">${esc(t.text||'')}</td>
         <td class="row-actions"><button class="danger" onclick="apagarDepoimento('${t.id}')">Apagar</button></td>
       </tr>`;
     });
@@ -1170,7 +1418,7 @@
     cacheMetodosPagamento = data;
     data.forEach(m=>{
       tbody.innerHTML += `<tr>
-        <td>${m.name}</td>
+        <td>${esc(m.name)}</td>
         <td style="max-width:280px;">${(m.instructions||'').replace(/</g,'&lt;')}</td>
         <td>${m.proof_mode === 'required' ? 'Obrigatório' : (m.proof_mode === 'optional' ? 'Opcional' : 'Não')}</td>
         <td><span class="status-pill ${m.active?'ativo':'inativo'}" style="cursor:pointer;" onclick="toggleAtivoPagamento('${m.id}', ${!m.active})">${m.active?'Ativo':'Inativo'}</span></td>
@@ -1380,7 +1628,7 @@
     let lista = cacheEncomendas.filter(o=>{
       if(estado && o.status !== estado) return false;
       if(termo){
-        const alvo = `${o.customers?o.customers.full_name:''} ${o.order_number}`.toLowerCase();
+        const alvo = `${esc(o.customers?o.customers.full_name:'')} ${esc(o.order_number)}`.toLowerCase();
         if(!alvo.includes(termo)) return false;
       }
       return true;
@@ -1391,14 +1639,14 @@
     const NOMES = { recebido:'Recebido', confirmado:'Confirmado', em_preparacao:'Em preparação', enviado:'Enviado', entregue:'Entregue', cancelado:'Cancelado' };
     lista.forEach(o=>{
       tbody.innerHTML += `<tr>
-        <td>#RD${o.order_number}</td>
-        <td>${o.customers ? o.customers.full_name : '—'}</td>
+        <td>#RD${esc(o.order_number)}</td>
+        <td>${esc(o.customers ? o.customers.full_name : '—')}</td>
         <td>${new Date(o.created_at).toLocaleDateString('pt-PT')}</td>
         <td>${formatKz(o.total)}</td>
         <td><select onchange="mudarEstadoEncomenda('${o.id}', this.value)" style="font-size:12px; padding:4px 8px; border-radius:8px; border:1.5px solid var(--line);">
           ${ESTADOS.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${NOMES[s]}</option>`).join('')}
         </select></td>
-        <td class="row-actions"><button onclick='verDetalheEncomenda(${JSON.stringify(o).replace(/'/g,"&apos;")})'>Ver detalhes</button></td>
+        <td class="row-actions"><button onclick="verDetalheEncomenda(${esc(JSON.stringify(o))})">Ver detalhes</button></td>
       </tr>`;
     });
   }
@@ -1422,7 +1670,7 @@
   async function verDetalheEncomenda(o){
     const NOMES = { recebido:'Recebido', confirmado:'Confirmado', em_preparacao:'Em preparação', enviado:'Enviado', entregue:'Entregue', cancelado:'Cancelado' };
     const itens = (o.order_items||[]).map(i=>`
-      <div class="ord-item-row"><span>${i.quantity}x ${i.products?i.products.name:'Produto'}</span><span>${formatKz(i.unit_price*i.quantity)}</span></div>
+      <div class="ord-item-row"><span>${i.quantity}x ${esc(i.products?i.products.name:'Produto')}</span><span>${formatKz(i.unit_price*i.quantity)}</span></div>
     `).join('') || '<p class="empty-state">Sem itens registados.</p>';
 
     const metodo = o.payment_method === 'transferencia' ? 'Transferência bancária' : 'Multicaixa Express';
@@ -1480,7 +1728,7 @@
       const historicoEl = document.getElementById('historicoEncomenda');
       if(historico && historico.length){
         historicoEl.innerHTML = `<div class="ord-section-title">Histórico do pedido</div>` + historico.map(h=>`
-          <p style="font-size:12.5px; margin-bottom:5px;">• ${NOMES[h.status]||h.status} — ${new Date(h.changed_at).toLocaleString('pt-PT')}</p>
+          <p style="font-size:12.5px; margin-bottom:5px;">• ${esc(NOMES[h.status]||h.status)} — ${new Date(h.changed_at).toLocaleString('pt-PT')}</p>
         `).join('');
       }
     }
@@ -1500,7 +1748,7 @@
       { label:'📦 Stock baixo', value: stockBaixo }
     ];
     document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
-      <div class="kpi-card"><div class="kpi-label">${k.label}</div><div class="kpi-value">${k.value}</div></div>
+      <div class="kpi-card"><div class="kpi-label">${esc(k.label)}</div><div class="kpi-value">${k.value}</div></div>
     `).join('');
 
     const ultimas = cacheEncomendas.slice(0,5);
@@ -1509,7 +1757,7 @@
     if(!ultimas.length){ tbody.innerHTML += `<tr><td colspan="4" class="empty-state">Ainda não há encomendas.</td></tr>`; return; }
     ultimas.forEach(o=>{
       const nomesEstado = { recebido:'Recebido', confirmado:'Confirmado', em_preparacao:'Em preparação', enviado:'Enviado', entregue:'Entregue', cancelado:'Cancelado' };
-      tbody.innerHTML += `<tr><td>#RD${o.order_number}</td><td>${o.customers?o.customers.full_name:'—'}</td><td>${formatKz(o.total)}</td><td><span class="status-pill ${o.status}">${nomesEstado[o.status]||o.status}</span></td></tr>`;
+      tbody.innerHTML += `<tr><td>#RD${esc(o.order_number)}</td><td>${esc(o.customers?o.customers.full_name:'—')}</td><td>${formatKz(o.total)}</td><td><span class="status-pill ${esc(o.status)}">${esc(nomesEstado[o.status]||o.status)}</span></td></tr>`;
     });
   }
 
@@ -1523,7 +1771,7 @@
     tbody.innerHTML = '<tr><th>Nome</th><th>Telefone</th><th>Morada</th><th>Encomendas</th></tr>';
     if(!data || !data.length){ tbody.innerHTML += `<tr><td colspan="4" class="empty-state">Ainda não há clientes.</td></tr>`; return; }
     data.forEach(c=>{
-      tbody.innerHTML += `<tr><td>${c.full_name||'—'}</td><td>${c.phone||'—'}</td><td>${c.address||'—'}</td><td>${contagem[c.id]||0}</td></tr>`;
+      tbody.innerHTML += `<tr><td>${esc(c.full_name||'—')}</td><td>${esc(c.phone||'—')}</td><td>${esc(c.address||'—')}</td><td>${contagem[c.id]||0}</td></tr>`;
     });
   }
 
@@ -1538,11 +1786,11 @@
       const podeEditar = meuPapel === 'admin';
       const pendente = u.role === 'pendente';
       tbody.innerHTML += `<tr>
-        <td>${u.full_name} ${pendente?'<span class="status-pill preparando" style="margin-left:6px;">Pendente</span>':''}</td><td>${u.email}</td>
+        <td>${esc(u.full_name)} ${pendente?'<span class="status-pill preparando" style="margin-left:6px;">Pendente</span>':''}</td><td>${esc(u.email)}</td>
         <td>${podeEditar ? `
           <select onchange="mudarPapel('${u.id}', this.value)" style="font-size:12px; padding:4px 8px; border-radius:8px; border:1.5px solid var(--line);">
             ${papeis.map(p=>`<option value="${p}" ${p===u.role?'selected':''}>${p}</option>`).join('')}
-          </select>` : `<span class="status-pill ativo">${u.role}</span>`}
+          </select>` : `<span class="status-pill ativo">${esc(u.role)}</span>`}
         </td>
       </tr>`;
     });
@@ -1566,8 +1814,8 @@
     const podeEditar = meuPapel === 'admin';
     data.forEach(c=>{
       tbody.innerHTML += `<tr>
-        <td>${c.full_name||'—'}</td><td>${c.email||'—'}</td><td>${c.phone||'—'}</td>
-        <td>${podeEditar ? `<button onclick="promoverCliente('${c.auth_user_id}','${(c.full_name||'').replace(/'/g,"&apos;")}','${c.email||''}')" style="font-size:12px; font-weight:700; color:var(--brown-700); background:none; border:none; cursor:pointer;">Promover a colaborador</button>` : '—'}</td>
+        <td>${esc(c.full_name||'—')}</td><td>${esc(c.email||'—')}</td><td>${esc(c.phone||'—')}</td>
+        <td>${podeEditar ? `<button onclick="promoverCliente(${esc(JSON.stringify(c.auth_user_id))},${esc(JSON.stringify(c.full_name||''))},${esc(JSON.stringify(c.email||''))})" style="font-size:12px; font-weight:700; color:var(--brown-700); background:none; border:none; cursor:pointer;">Promover a colaborador</button>` : '—'}</td>
       </tr>`;
     });
   }
@@ -1670,9 +1918,9 @@
     let html = '<tr><th></th><th>Categoria</th><th></th></tr>';
     cacheCategorias.forEach(c=>{
       const thumb = c.image_url
-        ? `<img src="${c.image_url}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;">`
+        ? `<img src="${esc(c.image_url)}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;">`
         : `<div style="width:36px;height:36px;border-radius:8px;background:var(--cream-2);display:flex;align-items:center;justify-content:center;font-size:16px;">${c.emoji||'🛍️'}</div>`;
-      html += `<tr><td>${thumb}</td><td>${c.name}</td><td style="text-align:right;"><button class="btn btn-outline" style="color:var(--danger); border-color:var(--danger);" onclick="apagarCategoria('${c.id}')">Apagar</button></td></tr>`;
+      html += `<tr><td>${thumb}</td><td>${esc(c.name)}</td><td style="text-align:right;"><button class="btn btn-outline" style="color:var(--danger); border-color:var(--danger);" onclick="apagarCategoria('${c.id}')">Apagar</button></td></tr>`;
     });
     tbody.innerHTML = html;
   }

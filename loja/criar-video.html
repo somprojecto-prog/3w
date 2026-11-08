@@ -9,6 +9,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
+<script src="../assets/conduta.js"></script>
 <link rel="stylesheet" href="../assets/theme-black-gold.css">
 <style>
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -71,6 +72,7 @@
     const { data:{ session } } = await sb.auth.getSession();
     if(!session){ location.href = 'conta.html?next=' + encodeURIComponent('criar-video.html'); return; }
     ME = session.user.id;
+    Conduta.iniciar(sb);
     const r = await sb.from('customers').select('*').eq('auth_user_id', ME).maybeSingle();
     MYC = r.data;
     if(!MYC || !MYC.username){
@@ -175,11 +177,16 @@
         caption: $('fCap').value.trim() || null, product_id: prod || null
       }).select().single();
       if(r.error) throw r.error;
+      if(r.data && r.data.hidden){
+        $('wrap').innerHTML = `<div class="done"><div class="big">🕵️</div><h2>Vídeo em análise</h2><p>A legenda tem termos que a nossa equipa precisa de confirmar, ou viola as regras. Se violar, recebes um aviso na conta.</p><a class="g" href="regras.html">Ler as regras</a><a class="o" href="perfil.html">Ver o meu perfil</a></div>`;
+        return;
+      }
       $('wrap').innerHTML = `<div class="done"><div class="big">🎬</div><h2>Vídeo publicado!</h2><p>Já aparece no teu perfil e na página de vídeos.</p>
         <a class="g" href="videos.html?v=${encodeURIComponent(r.data.id)}">Ver nos vídeos</a><a class="o" href="perfil.html">Ver no meu perfil</a><a class="o" href="criar-video.html">Criar outro</a></div>`;
     }catch(e){
       console.error(e);
       const t = String(e && e.message || e);
+      if(/CONTA_SUSPENSA|LIMITE:/.test(t)){ erro(Conduta.msg(e)); b.disabled = false; return; }
       erro(/relation|videos|schema|column/i.test(t) && !/storage|bucket|object/i.test(t) ? 'Os vídeos ainda não estão ativos: corre o ficheiro supabase/videos.sql no Supabase.' : /row-level|policy|permission/i.test(t) ? 'Sem permissão para publicar. Verifica se corriste o marketplace.sql e o videos.sql.' : 'Não foi possível publicar. Tenta outra vez.');
       b.disabled = false;
     }

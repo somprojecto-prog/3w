@@ -2,6 +2,8 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>3W Store — Acesso ao Painel</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -84,6 +86,8 @@
     btn.textContent = 'Indisponível';
   }
 
+  try{ const av = sessionStorage.getItem('mgr_aviso'); if(av){ sessionStorage.removeItem('mgr_aviso'); msg.className = 'msg'; msg.textContent = av; } }catch(_){}
+
   // Se já houver sessão ativa, vai direto ao dashboard
   (async ()=>{
     if(!supabase) return;
@@ -106,6 +110,14 @@
     msg.textContent = '';
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
+
+    // Proteção contra tentativas de adivinhar a palavra-passe: 5 falhas = 5 minutos de espera
+    let falhas = {}; try{ falhas = JSON.parse(localStorage.getItem('mgr_falhas') || '{}'); }catch(_){}
+    if(falhas.ate && Date.now() < falhas.ate){
+      msg.className = 'msg error';
+      msg.textContent = 'Demasiadas tentativas. Tenta outra vez dentro de ' + Math.ceil((falhas.ate - Date.now()) / 60000) + ' min.';
+      return;
+    }
 
     if(!supabase){
       msg.className = 'msg error';
@@ -134,8 +146,15 @@
       btn.textContent = btnTextoOriginal;
       msg.className = 'msg error';
       msg.textContent = 'Email ou palavra-passe incorretos.';
+      try{
+        const f = JSON.parse(localStorage.getItem('mgr_falhas') || '{}');
+        f.n = (f.n || 0) + 1;
+        if(f.n >= 5){ f.ate = Date.now() + 5 * 60 * 1000; f.n = 0; msg.textContent = 'Demasiadas tentativas. Tenta outra vez dentro de 5 min.'; }
+        localStorage.setItem('mgr_falhas', JSON.stringify(f));
+      }catch(_){}
       return;
     }
+    try{ localStorage.removeItem('mgr_falhas'); }catch(_){}
 
     // Confirma que o utilizador tem um perfil com função admin ou gestor
     let profile;

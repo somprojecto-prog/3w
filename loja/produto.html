@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
+<script src="../assets/conduta.js"></script>
 <style>
   :root{
     --bg:#000000; --bg-2:#0D0D0D; --surface:#161616;
@@ -259,7 +260,7 @@
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
   let supabase = null;
-  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e){}
+  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); Conduta.iniciar(supabase); }catch(e){}
 
   const params = new URLSearchParams(window.location.search);
   const productId = params.get('id');
@@ -343,7 +344,14 @@
         const av = p.seller_avatar && /^https?:\/\//i.test(p.seller_avatar) ? `<img src="${e(p.seller_avatar)}" alt="">` : e(String(nome).trim().charAt(0).toUpperCase() || '?');
         box.innerHTML = `<div class="sb-av">${av}</div><div class="sb-t"><small>Vendido por</small><b>@${e(p.seller_username)}</b></div>
           <a class="sb-a" href="perfil.html?u=${encodeURIComponent(p.seller_username)}">Ver perfil</a>
-          <a class="sb-a" href="mensagens.html?com=${encodeURIComponent(p.seller_id)}">Mensagem</a>`;
+          <a class="sb-a" href="mensagens.html?com=${encodeURIComponent(p.seller_id)}">Mensagem</a>
+          <a class="sb-a" href="#" style="color:#ff9a9a;border-color:#4a2222" onclick="Conduta.denunciar(supabase,{type:'product',id:'${e(String(p.id))}',titulo:'produto'});return false">Denunciar</a>`;
+        if(!document.getElementById('pSafe')){
+          const w = document.createElement('div'); w.id = 'pSafe';
+          w.style.cssText = 'margin:12px 0;padding:12px 14px;border:1px solid #3a2f12;background:#14110a;border-radius:12px;font-size:13px;line-height:1.5;color:#d8d1bd';
+          w.innerHTML = '<b style="color:#F1D77A">Compra segura:</b> paga sempre pela loja. Nunca envies dinheiro, códigos ou dados do cartão fora da 3W Store, mesmo que o vendedor peça. <a href="regras.html" style="color:#F1D77A">Ver regras</a>';
+          box.insertAdjacentElement('afterend', w);
+        }
       } else {
         box.innerHTML = `<div class="sb-av" style="background:#000;box-shadow:0 0 0 1.5px var(--gold-dim)"><img src="../assets/logo-small.png" alt=""></div><div class="sb-t"><small>Vendido por</small><b>3W Store</b></div>`;
       }
@@ -464,11 +472,19 @@
     await carregarSessao();
     renderFormAvaliacao();
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('product_reviews')
-      .select('id, rating, comment, created_at, customer_id, customers(full_name)')
+      .select('id, rating, comment, created_at, customer_id, hidden, customers(full_name)')
       .eq('product_id', produtoAtual.id)
       .order('created_at', { ascending:false });
+    if(error){ // coluna "hidden" ainda não existe (falta correr supabase/seguranca.sql)
+      ({ data, error } = await supabase
+        .from('product_reviews')
+        .select('id, rating, comment, created_at, customer_id, customers(full_name)')
+        .eq('product_id', produtoAtual.id)
+        .order('created_at', { ascending:false }));
+    }
+    if(!error && data) data = data.filter(r => !r.hidden);
 
     const list = document.getElementById('reviewsList');
     if(error || !data || data.length === 0){
@@ -483,8 +499,9 @@
     list.innerHTML = data.map(r => `
       <div class="review-card">
         <div class="review-stars">${RD.renderStars(r.rating)}</div>
-        ${r.comment ? `<p class="review-text">${r.comment}</p>` : ''}
-        <div class="review-name">${(r.customers && r.customers.full_name) || 'Cliente'} · ${new Date(r.created_at).toLocaleDateString('pt-PT')}</div>
+        ${r.comment ? `<p class="review-text">${RD.escHTML(r.comment)}</p>` : ''}
+        <div class="review-name">${RD.escHTML((r.customers && r.customers.full_name) || 'Cliente')} · ${new Date(r.created_at).toLocaleDateString('pt-PT')}
+          ${currentCustomer && r.customer_id !== currentCustomer.id ? `· <a href="#" style="color:#8f8a7c" onclick="Conduta.denunciar(supabase,{type:'review',id:'${RD.escHTML(String(r.id))}',titulo:'comentário'});return false">Denunciar</a>` : ''}</div>
       </div>`).join('');
   }
 
@@ -523,7 +540,12 @@
       comment
     }, { onConflict: 'product_id,customer_id' }).select('id');
 
-    if(error){ RD.showToast('Erro ao publicar: ' + error.message); return; }
+    if(error){ RD.showToast(/CONTA_SUSPENSA|LIMITE:/.test(error.message || '') ? Conduta.msg(error) : 'Erro ao publicar: ' + error.message); return; }
+    try{ // se o comentário violou as regras, o servidor esconde-o e dá um aviso
+      const rid0 = linhasRev && linhasRev[0] && linhasRev[0].id;
+      const chk = rid0 ? await supabase.from('product_reviews').select('hidden').eq('id', rid0).maybeSingle() : null;
+      if(chk && chk.data && chk.data.hidden){ RD.showToast('O teu comentário foi removido por violar as regras da comunidade.'); carregarAvaliacoes(); return; }
+    }catch(e){}
 
     // avisa o painel (uma vez por avaliação)
     try{

@@ -9,6 +9,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
+<script src="../assets/conduta.js"></script>
 <link rel="stylesheet" href="../assets/theme-black-gold.css">
 <style>
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -69,6 +70,7 @@
     const { data:{ session } } = await sb.auth.getSession();
     if(!session){ location.href = 'conta.html?next=' + encodeURIComponent('vender.html'); return; }
     ME = session.user.id;
+    Conduta.iniciar(sb);
     const r = await sb.from('customers').select('*').eq('auth_user_id', ME).maybeSingle();
     MYC = r.data;
     if(!MYC || !MYC.username){
@@ -95,6 +97,11 @@
         </div>
         <div class="field"><label>Categoria</label><select id="fCat"><option value="">Sem categoria</option>${cats.map(c=>`<option value="${RD.escHTML(c.id)}">${RD.escHTML(c.name)}</option>`).join('')}</select></div>
         <div class="field"><label>Descrição</label><textarea id="fDesc" maxlength="1000" placeholder="Estado, medidas, cor, onde levantar…"></textarea></div>
+      </div>
+      <div class="card" style="border-color:var(--gold-dim)">
+        <h2>Regras de venda</h2>
+        <p class="hint" style="text-align:left;margin:0 0 10px;line-height:1.5">É <b>proibido</b> vender drogas, armas, documentos ou dinheiro falsos, produtos roubados, réplicas como originais, conteúdo sexual ou qualquer coisa ilegal. Nunca peças pagamento fora da loja. Os teus primeiros produtos são verificados pela nossa equipa. Quem não cumprir recebe aviso, suspensão e, ao terceiro aviso, é banido.</p>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;cursor:pointer"><input type="checkbox" id="fRegras" style="margin-top:3px;width:18px;height:18px;accent-color:#D4AF37"> <span>Li e aceito as <a href="regras.html" target="_blank" style="color:var(--gold-light)">Regras da comunidade</a> e confirmo que este produto é verdadeiro, legal e meu para vender.</span></label>
       </div>
       <button class="go" id="btnPub" onclick="publicar()">Publicar produto</button>
       <div class="msg" id="msg"></div>`;
@@ -150,7 +157,14 @@
     if(!FOTOS.length) return erro('Adiciona pelo menos uma foto.');
     if(nome.length < 3) return erro('Escreve o nome do produto.');
     if(!(preco > 0)) return erro('Indica o preço em Kz.');
+    if(!$('fRegras').checked) return erro('Aceita as regras da comunidade para publicar.');
     const b = $('btnPub'); b.disabled = true; $('msg').className = 'msg'; 
+    // avaliação antes de enviar: produtos proibidos nem chegam a ser publicados
+    const tri = await Conduta.triagem(sb, nome + ' ' + $('fDesc').value);
+    if(tri && tri.verdict === 'block'){
+      b.disabled = false;
+      return erro('Este produto não é permitido na 3W Store (' + (tri.category === 'golpe' ? 'suspeita de burla' : tri.category === 'sexual' ? 'conteúdo sexual' : 'conteúdo proibido') + '). Lê as regras da comunidade.');
+    }
     try{
       const urls = [];
       for(let i=0;i<FOTOS.length;i++){
@@ -173,11 +187,21 @@
       };
       const r = await sb.from('products').insert(payload).select().single();
       if(r.error) throw r.error;
-      $('wrap').innerHTML = `<div class="done"><div class="big">🎉</div><h2>Produto publicado!</h2><p>Já aparece no teu perfil e na página inicial.</p>
-        <a class="g" href="perfil.html">Ver no meu perfil</a><a class="o" href="index.html">Ver na loja</a><a class="o" href="vender.html">Publicar outro</a></div>`;
+      const st = r.data && r.data.moderation_status;
+      if(st === 'pending'){
+        $('wrap').innerHTML = `<div class="done"><div class="big">🕵️</div><h2>Produto em análise</h2><p>A nossa equipa vai verificar o teu produto antes de ele aparecer na loja. Costuma demorar pouco. Vais receber um aviso quando for aprovado.</p>
+          <a class="g" href="perfil.html">Ver no meu perfil</a><a class="o" href="vender.html">Publicar outro</a></div>`;
+      } else if(st === 'rejected'){
+        $('wrap').innerHTML = `<div class="done"><div class="big">🚫</div><h2>Produto recusado</h2><p>${Conduta.esc(r.data.moderation_note || 'Este produto não cumpre as regras da comunidade.')} Recebeste um aviso na tua conta.</p>
+          <a class="g" href="regras.html">Ler as regras</a><a class="o" href="perfil.html">Ir para o perfil</a></div>`;
+      } else {
+        $('wrap').innerHTML = `<div class="done"><div class="big">🎉</div><h2>Produto publicado!</h2><p>Já aparece no teu perfil e na página inicial.</p>
+          <a class="g" href="perfil.html">Ver no meu perfil</a><a class="o" href="index.html">Ver na loja</a><a class="o" href="vender.html">Publicar outro</a></div>`;
+      }
     }catch(e){
       console.error(e);
       const t = String(e && e.message || e);
+      if(/CONTA_SUSPENSA|LIMITE:|PRECO_INVALIDO/.test(t)){ erro(Conduta.msg(e)); b.disabled = false; return; }
       erro(/seller_id|column|schema/i.test(t) ? 'O mercado ainda não está ativo: corre o ficheiro supabase/marketplace.sql no Supabase.' : /row-level|policy|permission/i.test(t) ? 'Sem permissão para publicar. Verifica se corriste o marketplace.sql.' : 'Não foi possível publicar. Tenta outra vez.');
       b.disabled = false;
     }

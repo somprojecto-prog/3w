@@ -9,6 +9,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
+<script src="../assets/conduta.js"></script>
 <style>
   :root{
     --bg:#000000; --bg-2:#0D0D0D; --surface:#161616;
@@ -216,7 +217,7 @@
         <div class="field" id="fPass2"><label>Confirmar palavra-passe</label>
           <div class="pw-wrap"><input type="password" id="suPassword2" placeholder="Repete a palavra-passe" autocomplete="new-password"><button type="button" class="pw-eye" onclick="verPass('suPassword2',this)">Mostrar</button></div>
           <div class="erro-txt">As palavras-passe não coincidem.</div></div>
-        <label class="check-row"><input type="checkbox" id="suTerms"><span>Li e aceito os <a href="termos.html" target="_blank">Termos</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</span></label>
+        <label class="check-row"><input type="checkbox" id="suTerms"><span>Li e aceito os <a href="termos.html" target="_blank">Termos</a>, a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e as <a href="regras.html" target="_blank">Regras da comunidade</a> (sem produtos ilegais, burlas ou ofensas — quem não cumprir é banido).</span></label>
         <button class="btn btn-gold" id="signupBtn" onclick="fazerRegisto()">Criar conta</button>
         <div class="auth-msg" id="signupMsg"></div>
         <p class="auth-terms">🔔 Ao criar conta vamos pedir permissão para te enviar notificações (mensagens e estado das encomendas).</p>
@@ -407,7 +408,7 @@
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
   let supabase = null;
-  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e){}
+  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); Conduta.iniciar(supabase); }catch(e){}
 
   let currentCustomer = null;
 
@@ -456,7 +457,7 @@
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     btn.disabled = false; btn.textContent = 'Entrar';
 
-    if(error){ msg.className='auth-msg error'; msg.textContent='Email ou palavra-passe incorretos.'; return; }
+    if(error){ msg.className='auth-msg error'; msg.textContent = /banned/i.test(error.message || '') ? 'Esta conta foi banida por violar as regras da comunidade. Se foi engano, fala connosco em Contactos.' : 'Email ou palavra-passe incorretos.'; return; }
     msg.className='auth-msg ok'; msg.textContent='Sessão iniciada!';
     setTimeout(verificarSessao, 400);
   }
@@ -509,7 +510,7 @@
     marcarErro('fNome', !okNome); marcarErro('fEmail', !okEmail); marcarErro('fTel', !okTel);
     marcarErro('fPass', !okPass); marcarErro('fPass2', !okPass2);
     if(!(okNome && okUser && okEmail && okTel && okPass && okPass2)){ msg.className='auth-msg error'; msg.textContent='Verifica os campos assinalados.'; return; }
-    if(!aceitou){ msg.className='auth-msg error'; msg.textContent='Para criar conta tens de aceitar os Termos e a Política de Privacidade.'; return; }
+    if(!aceitou){ msg.className='auth-msg error'; msg.textContent='Para criar conta tens de aceitar os Termos, a Política de Privacidade e as Regras da comunidade.'; return; }
 
     // Pede já a permissão de notificações (tem de acontecer no toque do botão)
     const permissao = window.RDPush ? RDPush.pedirPermissao() : Promise.resolve('unsupported');
@@ -532,6 +533,7 @@
       await supabase.from('customers').insert({
         auth_user_id: data.user.id, full_name: nome, username: username, email: email, phone: telefone || null
       });
+      try{ await supabase.from('customers').update({ rules_accepted_at: new Date().toISOString() }).eq('auth_user_id', data.user.id); }catch(e){}
     }
 
     const primeiro = nome.split(' ')[0];

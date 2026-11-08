@@ -68,6 +68,22 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Dados do pedido em falta' });
     }
 
+    // SEGURANÇA: só aceita pedidos reais, feitos agora por quem está com sessão iniciada.
+    // Sem isto, qualquer pessoa podia enviar notificações falsas a toda a equipa.
+    const base = SUPABASE_URL.replace(/\/+$/, '');
+    const admin = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` };
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!token) return res.status(401).json({ error: 'Sem sessão' });
+    const rUser = await fetch(`${base}/auth/v1/user`, { headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${token}` } });
+    if (!rUser.ok) return res.status(401).json({ error: 'Sessão inválida' });
+    const user = await rUser.json();
+    const num = String(orderNumber).replace(/\D/g, '');
+    if (!num) return res.status(400).json({ error: 'Pedido inválido' });
+    const rOrd = await fetch(`${base}/rest/v1/orders?order_number=eq.${num}&select=id,created_at,customers(auth_user_id)`, { headers: admin });
+    const ord = rOrd.ok ? (await rOrd.json())[0] : null;
+    if (!ord || !ord.customers || ord.customers.auth_user_id !== user.id) return res.status(403).json({ error: 'Não autorizado' });
+    if (Date.now() - new Date(ord.created_at).getTime() > 10 * 60 * 1000) return res.status(403).json({ error: 'Pedido demasiado antigo' });
+
     try {
       webpush.setVapidDetails('mailto:contacto@roquedigital.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
       console.log('notificar-pedido: setVapidDetails OK');

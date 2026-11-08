@@ -9,6 +9,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
+<script src="../assets/conduta.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   :root{
@@ -129,7 +130,7 @@
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
   let supabase = null;
-  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e){}
+  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); Conduta.iniciar(supabase); }catch(e){}
 
   // ---------- EmailJS: envia-te um e-mail (para a tua Gmail) sempre que ----------
   // ---------- entra uma encomenda nova, mesmo sem abrires o painel.       ----------
@@ -158,15 +159,15 @@
   // telemóveis ligados ao painel manager, sempre que um pedido é
   // finalizado. Não bloqueia o fluxo da compra caso falhe.
   function notificarGestorDoPedido({ orderNumber, nome, telefone, cidade, morada, itens, total, metodoPagamento }){
-    fetch('/api/notificar-pedido', {
+    supabase.auth.getSession().then(({ data:{ session } }) => fetch('/api/notificar-pedido', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (session ? session.access_token : '') },
       body: JSON.stringify({
         orderNumber, nome, telefone,
         morada: `${cidade || ''}${cidade && morada ? ' — ' : ''}${morada || ''}`,
         itens, total, metodoPagamento
       })
-    }).catch(err => console.warn('Não foi possível notificar o gestor sobre o pedido.', err));
+    })).catch(err => console.warn('Não foi possível notificar o gestor sobre o pedido.', err));
   }
 
   let metodoPagamento = 'Multicaixa Express';
@@ -363,7 +364,10 @@
           const items = cart
             .filter(i => !idsDemo.includes(String(i.id)))
             .map(i => ({ order_id: order.id, product_id: i.id, quantity: i.qty, unit_price: i.price }));
-          if(items.length) await supabase.from('order_items').insert(items);
+          if(items.length){
+            const ri = await supabase.from('order_items').insert(items);
+            if(ri.error){ RD.showToast(Conduta.msg(ri.error)); console.warn('Itens da encomenda recusados', ri.error); }
+          }
         }
       }catch(e){ console.log('Pedido guardado apenas localmente (Supabase indisponível ou tabela incompleta).', e); }
     }

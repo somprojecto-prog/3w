@@ -6,6 +6,7 @@
 <title>Mensagens — 3W Store</title>
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
+<script src="../assets/conduta.js"></script>
 <style>
   :root{
     --bg:#000; --bg-2:#0D0D0D; --surface:#161616; --gold:#D4AF37; --gold-light:#F1D77A;
@@ -94,7 +95,8 @@
 
 <!-- CONVERSA -->
 <section class="view" id="vChat">
-  <div class="bar"><button class="back" id="btnBack" aria-label="Voltar">←</button><div class="av" id="chatAv" style="width:36px;height:36px;font-size:15px"></div><h1 id="chatNome"></h1></div>
+  <div class="bar"><button class="back" id="btnBack" aria-label="Voltar">←</button><div class="av" id="chatAv" style="width:36px;height:36px;font-size:15px"></div><h1 id="chatNome"></h1><button class="back" id="btnRep" aria-label="Denunciar" title="Denunciar" style="margin-left:auto;font-size:18px">⚑</button></div>
+  <div class="wrap" style="padding-top:8px;padding-bottom:0"><div style="padding:9px 12px;border:1px solid #3a2f12;background:#14110a;border-radius:12px;font-size:12.5px;line-height:1.45;color:#d8d1bd"><b style="color:#F1D77A">Segurança:</b> paga sempre pela loja e nunca partilhes códigos, IBAN ou dados do cartão aqui. Mensagens com ameaças, ofensas ou golpes são bloqueadas e levam a aviso ou banimento.</div></div>
   <div class="msgs wrap" id="msgs"></div>
   <div class="comp wrap">
     <button class="ib" id="btnFile" aria-label="Enviar foto ou vídeo">📎</button>
@@ -119,7 +121,7 @@
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
   let sb = null;
-  try{ sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e){}
+  try{ sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); Conduta.iniciar(sb); }catch(e){}
 
   const $ = id => document.getElementById(id);
   let ME = null;            // id do utilizador
@@ -140,7 +142,7 @@
     if(x.toDateString()===o.toDateString()) return 'Ontem';
     return x.toLocaleDateString('pt-PT');
   }
-  function aviso(t){ const e=$('toast2'); e.textContent=t; e.style.display='block'; clearTimeout(aviso._t); aviso._t=setTimeout(()=>e.style.display='none',2200); }
+  function aviso(t, ms){ const e=$('toast2'); e.textContent=t; e.style.display='block'; clearTimeout(aviso._t); aviso._t=setTimeout(()=>e.style.display='none',ms||2200); }
   function safeUrl(u){ return /^https?:\/\//i.test(u||'') ? u : ''; }
 
   async function nomes(ids){
@@ -266,6 +268,7 @@
     carregarConversas();
   }
   $('btnBack').addEventListener('click', fecharConversa);
+  $('btnRep').addEventListener('click', ()=>{ if(CUR) Conduta.denunciar(sb, { type:'user', id:CUR.id, titulo:($('chatNome').textContent || 'utilizador') }); });
 
   async function enviar(campos){
     if(!CUR) return false;
@@ -275,7 +278,10 @@
         .insert(Object.assign({ sender_id: ME, receiver_id: CUR.id }, resto)).select().single();
       const limite = new Promise((_,rej)=>setTimeout(()=>rej(new Error('tempo')), 15000));
       const { data, error } = await Promise.race([req, limite]);
-      if(error || !data){ aviso('Não foi possível enviar'); return false; }
+      if(error || !data){
+        if(error && /MENSAGEM_BLOQUEADA|CONTA_SUSPENSA|LIMITE:/.test(error.message || '')) aviso(Conduta.msg(error), 5200); else aviso('Não foi possível enviar');
+        return false;
+      }
       desenhar(data, true);
       notificar(data.id);
       return true;

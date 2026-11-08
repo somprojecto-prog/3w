@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
+<script src="../assets/conduta.js"></script>
 <style>
   /* ============ Perfil da loja — cartão de vendedor (modo escuro, preto e dourado) ============ */
   :root{
@@ -226,6 +227,8 @@
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  Conduta.iniciar(sb);
+  const FLAG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>';
   const $ = id => document.getElementById(id);
   const esc = t => RD.escHTML(t);
 
@@ -449,7 +452,7 @@
         <div class="thumb">
           ${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="ph">📦</div>`}
           ${kind ? `<span class="kind">${kind}</span>` : ''}
-          ${IS_ME && p.active === false ? `<span class="paused">Pausado</span>` : ''}
+          ${IS_ME && (p.moderation_status === 'pending' || p.moderation_status === 'rejected' || p.active === false) ? `<span class="paused">${p.moderation_status === 'pending' ? 'Em análise' : p.moderation_status === 'rejected' ? 'Recusado' : 'Pausado'}</span>` : ''}
           <span class="views">${IC.eye}${fmtN(p.views)}</span>
         </div>
         <div class="meta"><div class="nm">${esc(p.name)}</div><div class="pr">${Number(p.price).toLocaleString('pt-PT')} Kz</div></div>
@@ -478,6 +481,7 @@
       abrirFolha(`
         <button class="item" onclick="partilharPerfil()">${IC.share.replace('width="26" height="26"','width="24" height="24"')} Partilhar perfil</button>
         <button class="item" onclick="copiarLink()">${IC.link} Copiar link do perfil</button>
+        <button class="item danger" onclick="fecharFolhas();Conduta.denunciar(sb,{type:'user',id:P.user_id,titulo:'@'+P.username})">${FLAG} Denunciar perfil</button>
         <button class="item" onclick="fecharFolhas()">${IC.x.replace('width="28" height="28"','width="24" height="24"')} Fechar</button>`);
     }
   }
@@ -780,12 +784,14 @@
         <div class="pp">${Number(p.price).toLocaleString('pt-PT')} Kz</div>
         <div class="pn2">${esc(p.name)}</div>
         ${p.description ? `<div class="pd">${esc(p.description)}</div>` : ''}
-        <div class="pv">${IC.eye.replace('width="17" height="17"','width="14" height="14"')} <span id="pvN" style="vertical-align:3px">${fmtN(p.views)}</span> visualizações${p.active===false?' · <b>Pausado</b>':''}</div>
+        <div class="pv">${IC.eye.replace('width="17" height="17"','width="14" height="14"')} <span id="pvN" style="vertical-align:3px">${fmtN(p.views)}</span> visualizações${p.moderation_status==='pending'?' · <b>Em análise</b>':p.moderation_status==='rejected'?' · <b>Recusado</b>':p.active===false?' · <b>Pausado</b>':''}</div>
+        ${meu && p.moderation_note ? `<div class="pd" style="color:#ffb4b4;margin-top:8px">${esc(p.moderation_note)}</div>` : ''}
       </div>
       <div class="acts">
         <button class="act" id="aFav" onclick="postFav()" aria-label="Favorito">${fav ? IC.heartOn : IC.heart}<span>Guardar</span></button>
         ${meu || !p.seller_id ? '' : `<button class="act" onclick="falarComVendedor('${esc(p.seller_id)}')" aria-label="Mensagem">${IC.send}<span>Mensagem</span></button>`}
         <button class="act" onclick="postPartilhar()" aria-label="Partilhar">${IC.share}<span>Partilhar</span></button>
+        ${meu ? '' : `<button class="act" onclick="Conduta.denunciar(sb,{type:'product',id:'${esc(String(p.id))}',titulo:'produto'})" aria-label="Denunciar">${FLAG}<span>Denunciar</span></button>`}
       </div>
       <div class="pbtns">
         <button class="btn blue" onclick="postCarrinho()">${IC.cart.replace('width="24" height="24"','width="20" height="20"')} Adicionar ao carrinho</button>
