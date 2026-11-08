@@ -102,6 +102,10 @@
   .cell .views{ position:absolute; left:8px; bottom:8px; display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; padding:3px 8px; border-radius:8px; background:rgba(0,0,0,.62); }
   .cell .kind{ position:absolute; right:8px; top:8px; filter:drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
   .cell .paused{ position:absolute; left:8px; top:8px; background:rgba(0,0,0,.7); padding:3px 8px; border-radius:8px; font-size:11px; font-weight:700; }
+  .cell .thumb video{ width:100%; height:100%; object-fit:cover; display:block; background:#000; }
+  .pubbar{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:48px; margin-top:16px; border-radius:14px; font-size:15px; font-weight:800; color:#000;
+           background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#B8932A); }
+  .pubbar:active{ filter:brightness(.92); }
   @media (min-width:700px){ .grid{ grid-template-columns:repeat(3,1fr); } }
   .empty{ padding:54px 28px; text-align:center; color:var(--ig-mut); }
   .empty .ring{ width:62px; height:62px; margin:0 auto 14px; border:2px solid var(--gold); border-radius:50%; display:grid; place-items:center; color:var(--gold-light); }
@@ -266,7 +270,7 @@
 
   // ---------- estado ----------
   let ME = null, MYC = null, P = null, IS_ME = false, FOLLOWING = false;
-  let POSTS = [], TAB = 0, LIST = [], FR = [];
+  let POSTS = [], VIDS = [], TAB = 0, LIST = [], FR = [];
 
   function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
   const okUrl = u => u && /^https?:\/\//i.test(u);
@@ -300,12 +304,19 @@
       const f = await sb.from('follows').select('follower_id').eq('follower_id', ME).eq('following_id', P.user_id).maybeSingle();
       FOLLOWING = !!f.data;
     }
-    await carregarPosts();
+    await carregarPosts(); await carregarVideos();
     render();
     RD.updateBadges();
     if(IS_ME) verPontoVermelho();
   }
 
+  async function carregarVideos(){
+    VIDS = [];
+    try{
+      const r = await sb.from('videos').select('*').eq('user_id', P.user_id).order('created_at', { ascending:false });
+      if(!r.error) VIDS = (r.data || []).map(v=>({ ...v, _vid:true }));
+    }catch(e){}
+  }
   async function carregarPosts(){
     let q = sb.from('products').select('*').eq('seller_id', P.user_id).order('created_at', { ascending:false });
     if(!IS_ME) q = q.eq('active', true);
@@ -332,7 +343,6 @@
       <button class="ico" onclick="abrirMenu()" aria-label="Mais">${S('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',{w:24})}</button>`;
 
     const botoes = IS_ME ? `
-      <a class="btn blue wide" href="vender.html">${IC.plus.replace('width="28" height="28"','width="20" height="20"')} Publicar produto</a>
       <button class="btn" onclick="abrirEditar()">Editar perfil</button>
       <button class="btn" onclick="partilharPerfil()">Partilhar perfil</button>`
     : `
@@ -397,11 +407,11 @@
     if(n === 0){
       items = POSTS;
       vazio = IS_ME
-        ? { t:'Partilha o teu primeiro produto', p:'Os produtos que publicares aparecem aqui e na página inicial da loja.', a:'<a class="blue" href="vender.html">Publicar o primeiro produto</a>' }
+        ? { t:'Partilha o teu primeiro produto', p:'Os produtos que publicares aparecem aqui e na página inicial da loja.' }
         : { t:'Ainda sem publicações', p:'Este vendedor ainda não publicou produtos.' };
     } else if(n === 1){
-      items = POSTS.filter(p=>p.video_url);
-      vazio = { t:'Vídeos', p: IS_ME ? 'Os produtos com vídeo aparecem aqui. Podes juntar um vídeo ao publicar.' : 'Ainda sem vídeos.' };
+      items = VIDS.concat(POSTS.filter(p=>p.video_url)).sort((a,b)=> new Date(b.created_at) - new Date(a.created_at));
+      vazio = { t: IS_ME ? 'Publica o teu primeiro vídeo' : 'Vídeos', p: IS_ME ? 'Os teus vídeos aparecem aqui e na página de vídeos. Não precisas de ter um produto.' : 'Ainda sem vídeos.' };
     } else {
       if(IS_ME){ items = RD.getFavs(); favs = true; }
       vazio = IS_ME
@@ -409,11 +419,13 @@
         : { t:'Favoritos privados', p:'Só a própria pessoa vê os seus favoritos.' };
     }
     LIST = items;
+    const pub = (IS_ME && n <= 1)
+      ? `<a class="pubbar" href="${n === 0 ? 'vender.html' : 'criar-video.html'}">${IC.plus.replace('width="28" height="28"','width="20" height="20"')} ${n === 0 ? 'Publicar produto' : 'Publicar vídeo'}</a>` : '';
     if(!items.length){
-      $('tabBody').innerHTML = `<div class="empty"><div class="ring">${[IC.grid,IC.reels,IC.heartTab][n].replace(/width="27" height="27"/,'width="30" height="30"')}</div><h3>${esc(vazio.t)}</h3><p>${esc(vazio.p||'')}</p>${vazio.a||''}</div>`;
+      $('tabBody').innerHTML = pub + `<div class="empty"><div class="ring">${[IC.grid,IC.reels,IC.heartTab][n].replace(/width="27" height="27"/,'width="30" height="30"')}</div><h3>${esc(vazio.t)}</h3><p>${esc(vazio.p||'')}</p>${vazio.a||''}</div>`;
       return;
     }
-    $('tabBody').innerHTML = `<div class="grid">` + items.map((p,i)=>{
+    $('tabBody').innerHTML = pub + `<div class="grid">` + items.map((p,i)=>{
       if(favs){
         const im = p.image || p.image_url;
         return `<a class="cell" href="produto.html?id=${encodeURIComponent(p.id)}">
@@ -421,9 +433,19 @@
           <div class="meta"><div class="nm">${esc(p.name)}</div><div class="pr">${Number(p.price).toLocaleString('pt-PT')} Kz</div></div>
         </a>`;
       }
+      if(p._vid){
+        return `<button class="cell" onclick="abrirItem(${i})">
+          <div class="thumb">
+            ${p.poster_url ? `<img src="${esc(p.poster_url)}" alt="" loading="lazy">` : `<video src="${esc(p.video_url)}#t=0.5" preload="metadata" muted playsinline></video>`}
+            <span class="kind">${IC.play}</span>
+            <span class="views">${IC.eye}${fmtN(p.views)}</span>
+          </div>
+          <div class="meta"><div class="nm">${esc(p.caption || 'Vídeo')}</div><div class="pr" style="color:var(--ig-mut);font-weight:600;font-size:13px">Vídeo</div></div>
+        </button>`;
+      }
       const im = imagensDe(p)[0];
       const kind = p.video_url ? IC.play : (imagensDe(p).length > 1 ? IC.multi : '');
-      return `<button class="cell" onclick="abrirPost(${i})">
+      return `<button class="cell" onclick="abrirItem(${i})">
         <div class="thumb">
           ${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="ph">📦</div>`}
           ${kind ? `<span class="kind">${kind}</span>` : ''}
@@ -689,6 +711,54 @@
              seller_id:p.seller_id, seller_name:p.seller_name, seller_username:p.seller_username, seller_avatar:p.seller_avatar };
   }
   let CUR = null;
+  function abrirItem(i){ const p = LIST[i]; if(p && p._vid) abrirVideo(i); else abrirPost(i); }
+  function abrirVideo(i){
+    const p = LIST[i]; if(!p) return; CUR = p;
+    const meu = ME && p.user_id === ME;
+    const vend = p.seller_username || P.username, vendNome = p.seller_name || vend, vendAv = p.seller_avatar || P.avatar_url;
+    $('post').innerHTML = `<div class="post-in">
+      <div class="post-top">
+        <button onclick="fecharPost()" aria-label="Fechar">${IC.back}</button>
+        <a class="pa" href="perfil.html?u=${encodeURIComponent(vend)}">${avatarHTML(vendAv, vendNome)}</a>
+        <b><a href="perfil.html?u=${encodeURIComponent(vend)}">${esc(vend)}</a></b>
+        ${meu ? `<button onclick="menuVideo()" aria-label="Opções">${S('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',{w:26})}</button>` : ''}
+      </div>
+      <div class="media"><video src="${esc(p.video_url)}" ${p.poster_url ? `poster="${esc(p.poster_url)}"` : ''} controls autoplay loop playsinline style="width:100%;max-height:72vh;border-radius:18px;border:1px solid var(--ig-line);background:#000"></video></div>
+      <div class="pinfo">
+        ${p.caption ? `<div class="pn2">${esc(p.caption)}</div>` : ''}
+        <div class="pv">${IC.eye.replace('width="17" height="17"','width="14" height="14"')} <span id="pvN" style="vertical-align:3px">${fmtN(p.views)}</span> visualizações · ${new Date(p.created_at).toLocaleDateString('pt-PT')}</div>
+      </div>
+      <div class="pbtns">
+        ${p.product_id ? `<a class="btn blue" href="produto.html?id=${encodeURIComponent(p.product_id)}">Ver produto</a>` : ''}
+        <button class="btn" onclick="partilharVideo()">${IC.share.replace('width="26" height="26"','width="20" height="20"')} Partilhar</button>
+      </div></div>`;
+    $('post').classList.add('open'); $('post').scrollTop = 0; document.body.style.overflow = 'hidden';
+    if(!meu){
+      const k = 'vv_' + p.id;
+      if(!sessionStorage.getItem(k)){
+        sessionStorage.setItem(k, '1'); p.views = (Number(p.views)||0) + 1; $('pvN').textContent = fmtN(p.views);
+        sb.rpc('increment_video_views', { p_id:String(p.id) }).then(()=>{}, ()=>{});
+      }
+    }
+  }
+  async function partilharVideo(){
+    const url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'videos.html?v=' + encodeURIComponent(CUR.id);
+    if(navigator.share){ try{ await navigator.share({ title:CUR.caption || 'Vídeo', url }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+    try{ await navigator.clipboard.writeText(url); toast('Link copiado'); }catch(e){ toast(url); }
+  }
+  function menuVideo(){
+    abrirFolha(`<button class="item danger" onclick="apagarVideo()">${IC.trash} Apagar vídeo</button>`);
+  }
+  async function apagarVideo(){
+    if(!confirm('Apagar este vídeo para sempre?')) return;
+    const r = await sb.from('videos').delete().eq('id', CUR.id);
+    if(r.error){ toast('Não foi possível apagar'); return; }
+    [CUR.video_url, CUR.poster_url].filter(Boolean).forEach(u=>{
+      if(u.includes('/anuncios/')){ const path = decodeURIComponent(u.split('/anuncios/')[1].split('?')[0]); if(path.startsWith(ME + '/')) sb.storage.from('anuncios').remove([path]).catch(()=>{}); }
+    });
+    VIDS = VIDS.filter(v=>v.id !== CUR.id);
+    fecharFolhas(); fecharPost(); toast('Vídeo apagado');
+  }
   function abrirPost(i){
     const p = LIST[i]; if(!p) return; CUR = p;
     const imgs = imagensDe(p), meu = ME && p.seller_id === ME;
@@ -730,7 +800,7 @@
       }
     }
   }
-  function fecharPost(){ $('post').classList.remove('open'); document.body.style.overflow = ''; if(TAB===0||TAB===1||TAB===2) setTab(TAB); }
+  function fecharPost(){ $('post').classList.remove('open'); $('post').innerHTML = ''; document.body.style.overflow = ''; if(TAB===0||TAB===1||TAB===2) setTab(TAB); }
   function pontos(){ const s = $('slides'), d = $('dots'); if(!d) return; const i = Math.round(s.scrollLeft / s.clientWidth); [...d.children].forEach((x,k)=>x.classList.toggle('on', k===i)); }
   async function postFav(){
     if(!ME){ irLogin(); return; }

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Criar vídeo — 3W Store</title>
+<link rel="icon" type="image/png" href="../assets/logo-small.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<link rel="stylesheet" href="../assets/theme-black-gold.css">
+<style>
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{ margin:0; background:#000; color:var(--text,#F5F1E6); font-family:'Inter',system-ui,sans-serif; padding-bottom:40px; }
+  .vh{ position:sticky; top:0; z-index:10; background:#000; border-bottom:1px solid var(--gold-dim); display:flex; align-items:center; gap:12px; height:56px; padding:0 14px; padding-top:env(safe-area-inset-top); }
+  .vh a{ color:var(--text); display:grid; place-items:center; width:34px; height:34px; }
+  .vh h1{ font-family:'Fraunces',serif; font-size:19px; margin:0; font-weight:700; }
+  .wrap{ max-width:560px; margin:0 auto; padding:18px 16px; }
+  .intro{ color:var(--text-soft); font-size:14px; line-height:1.5; margin:0 0 18px; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:16px; }
+  .card h2{ margin:0 0 12px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-soft); font-family:'Inter',sans-serif; font-weight:700; }
+  .field{ margin-bottom:14px; } .field:last-child{ margin-bottom:0; }
+  .field label{ display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+  .field input,.field select,.field textarea{ width:100%; background:#0b0b0b; border:1px solid var(--line); border-radius:12px; color:var(--text); font:inherit; font-size:16px; padding:12px 13px; outline:none; }
+  .field input:focus,.field select:focus,.field textarea:focus{ border-color:var(--gold); }
+  .field textarea{ min-height:84px; resize:none; }
+  .cnt{ text-align:right; font-size:12px; color:var(--text-soft); margin-top:4px; }
+  .stage{ position:relative; width:100%; max-width:260px; margin:0 auto; aspect-ratio:9/16; border-radius:18px; overflow:hidden; background:#0b0b0b; border:1px solid var(--line); display:grid; place-items:center; }
+  .stage video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000; }
+  .stage .empty{ text-align:center; color:var(--text-soft); font-size:13.5px; padding:0 18px; line-height:1.45; }
+  .stage .rm{ position:absolute; top:8px; right:8px; z-index:2; width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,.75); color:#fff; border:0; font-size:17px; line-height:1; cursor:pointer; }
+  .pick{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .pick button{ display:flex; align-items:center; justify-content:center; gap:8px; height:46px; border-radius:12px; border:1px solid var(--gold-dim); background:#141414; color:var(--gold-light); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .hint{ font-size:12.5px; color:var(--text-soft); margin-top:10px; line-height:1.4; text-align:center; }
+  .go{ width:100%; padding:15px; border-radius:14px; border:0; font:inherit; font-weight:800; font-size:16px; color:#000; cursor:pointer;
+       background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#B8932A); }
+  .go:disabled{ opacity:.55; cursor:default; }
+  .msg{ margin-top:12px; font-size:14px; text-align:center; min-height:20px; }
+  .msg.err{ color:#ff7a7a; } .msg.ok{ color:#7ee2a0; }
+  .done{ text-align:center; padding:40px 10px; }
+  .done .big{ font-size:54px; }
+  .done h2{ font-family:'Fraunces',serif; font-size:24px; margin:10px 0 6px; text-transform:none; letter-spacing:0; color:var(--text); }
+  .done p{ color:var(--text-soft); margin:0 0 18px; }
+  .done a{ display:block; margin:0 auto 10px; max-width:320px; padding:14px; border-radius:14px; font-weight:800; text-decoration:none; }
+  .done a.g{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; }
+  .done a.o{ border:1px solid var(--gold-dim); color:var(--gold-light); }
+</style>
+</head>
+<body>
+<div class="vh">
+  <a href="javascript:history.length>1?history.back():location.href='videos.html'" aria-label="Voltar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></a>
+  <h1>Criar vídeo</h1>
+</div>
+
+<div class="wrap" id="wrap"><p class="intro">A carregar…</p></div>
+
+<script>
+  const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const $ = id => document.getElementById(id);
+  const esc = t => RD.escHTML(t);
+  const MAX_MB = 50, MAX_SEG = 90;
+  let ME = null, MYC = null, VIDEO = null; // VIDEO: { file, url, dur }
+
+  const IC_REC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  const IC_GAL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>';
+
+  async function init(){
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session){ location.href = 'conta.html?next=' + encodeURIComponent('criar-video.html'); return; }
+    ME = session.user.id;
+    const r = await sb.from('customers').select('*').eq('auth_user_id', ME).maybeSingle();
+    MYC = r.data;
+    if(!MYC || !MYC.username){
+      $('wrap').innerHTML = `<div class="card"><p class="intro" style="margin:0 0 14px">Antes de publicar vídeos, escolhe o teu <b>@</b> único — é o nome que aparece nos teus vídeos.</p><a class="go" style="display:block;text-align:center;text-decoration:none" href="conta.html?definicoes=1">Escolher o meu @</a></div>`;
+      return;
+    }
+    let prods = [];
+    try{ const p = await sb.from('products').select('id,name').eq('seller_id', ME).eq('active', true).order('created_at', { ascending:false }); prods = p.data || []; }catch(e){}
+    $('wrap').innerHTML = `
+      <p class="intro">Cria um vídeo curto para o teu perfil <b>@${esc(MYC.username)}</b>. Aparece na página de vídeos para toda a gente ver — não precisas de ter um produto.</p>
+      <div class="card">
+        <h2>Vídeo</h2>
+        <div class="stage" id="stage"></div>
+        <div class="pick">
+          <button type="button" onclick="$('inRec').click()">${IC_REC} Gravar</button>
+          <button type="button" onclick="$('inGal').click()">${IC_GAL} Galeria</button>
+        </div>
+        <input type="file" id="inRec" accept="video/*" capture="environment" hidden>
+        <input type="file" id="inGal" accept="video/*" hidden>
+        <p class="hint">Até ${MAX_SEG} segundos e ${MAX_MB} MB. Vertical fica melhor.</p>
+      </div>
+      <div class="card">
+        <h2>Detalhes</h2>
+        <div class="field"><label>Legenda</label><textarea id="fCap" maxlength="150" placeholder="Escreve algo sobre o vídeo…" oninput="$('capCnt').textContent=this.value.length+'/150'"></textarea><div class="cnt" id="capCnt">0/150</div></div>
+        ${prods.length ? `<div class="field"><label>Ligar a um produto meu (opcional)</label><select id="fProd"><option value="">Sem produto</option>${prods.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>` : ''}
+      </div>
+      <button class="go" id="btnPub" onclick="publicar()">Publicar vídeo</button>
+      <div class="msg" id="msg"></div>`;
+    ['inRec','inGal'].forEach(id=> $(id).addEventListener('change', e=>{ escolher(e.target.files[0]); e.target.value=''; }));
+    desenhar();
+  }
+
+  function desenhar(){
+    $('stage').innerHTML = VIDEO
+      ? `<video src="${VIDEO.url}" controls muted loop playsinline autoplay></video><button class="rm" onclick="tirar()" aria-label="Remover">×</button>`
+      : `<div class="empty">Grava um vídeo agora ou escolhe um da galeria</div>`;
+  }
+  function erro(t){ const m=$('msg'); m.className='msg err'; m.textContent=t; }
+  function tirar(){ if(VIDEO) URL.revokeObjectURL(VIDEO.url); VIDEO = null; desenhar(); }
+
+  function escolher(f){
+    if(!f) return;
+    if(!f.type.startsWith('video/')){ erro('Escolhe um ficheiro de vídeo.'); return; }
+    if(f.size > MAX_MB * 1024 * 1024){ erro(`O vídeo é grande demais (máx. ${MAX_MB} MB).`); return; }
+    const url = URL.createObjectURL(f), v = document.createElement('video');
+    v.preload = 'metadata';
+    v.onloadedmetadata = ()=>{
+      const dur = v.duration || 0;
+      if(dur > MAX_SEG + 0.5){ URL.revokeObjectURL(url); erro(`O vídeo tem mais de ${MAX_SEG} segundos.`); return; }
+      if(VIDEO) URL.revokeObjectURL(VIDEO.url);
+      VIDEO = { file:f, url, dur }; $('msg').textContent = ''; desenhar();
+    };
+    v.onerror = ()=>{ // formato que o navegador não lê para pré-visualizar: aceita na mesma
+      if(VIDEO) URL.revokeObjectURL(VIDEO.url);
+      VIDEO = { file:f, url, dur:0 }; desenhar();
+    };
+    v.src = url;
+  }
+
+  // Tira uma imagem do vídeo para servir de capa (se o navegador deixar)
+  function capa(url, dur){
+    return new Promise(res=>{
+      const v = document.createElement('video'); let feito = false;
+      const fim = b => { if(!feito){ feito = true; res(b); } };
+      setTimeout(()=>fim(null), 5000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onloadeddata = ()=>{ try{ v.currentTime = Math.min(0.6, (v.duration || dur || 1) / 2); }catch(e){ fim(null); } };
+      v.onseeked = ()=>{
+        try{
+          const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight, 1)), cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(v.videoWidth * k)); cv.height = Math.max(1, Math.round(v.videoHeight * k));
+          cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+          cv.toBlob(b=> fim(b), 'image/jpeg', 0.8);
+        }catch(e){ fim(null); }
+      };
+      v.onerror = ()=> fim(null);
+      v.src = url;
+    });
+  }
+  async function enviar(blob, ext, tipo){
+    const nome = `${ME}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+    const up = await sb.storage.from('anuncios').upload(nome, blob, { contentType:tipo, cacheControl:'31536000', upsert:false });
+    if(up.error) throw up.error;
+    return sb.storage.from('anuncios').getPublicUrl(nome).data.publicUrl;
+  }
+
+  async function publicar(){
+    if(!VIDEO) return erro('Escolhe ou grava um vídeo primeiro.');
+    const b = $('btnPub'); b.disabled = true; $('msg').className = 'msg';
+    try{
+      $('msg').textContent = 'A preparar a capa…';
+      const cb = await capa(VIDEO.url, VIDEO.dur);
+      let posterUrl = null;
+      if(cb){ try{ posterUrl = await enviar(cb, 'jpg', 'image/jpeg'); }catch(e){} }
+      $('msg').textContent = 'A enviar o vídeo…';
+      const ext = (VIDEO.file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g,'') || 'mp4';
+      const videoUrl = await enviar(VIDEO.file, ext, VIDEO.file.type || 'video/mp4');
+      $('msg').textContent = 'A publicar…';
+      const prod = $('fProd') ? $('fProd').value : '';
+      const r = await sb.from('videos').insert({
+        user_id: ME, video_url: videoUrl, poster_url: posterUrl,
+        caption: $('fCap').value.trim() || null, product_id: prod || null
+      }).select().single();
+      if(r.error) throw r.error;
+      $('wrap').innerHTML = `<div class="done"><div class="big">🎬</div><h2>Vídeo publicado!</h2><p>Já aparece no teu perfil e na página de vídeos.</p>
+        <a class="g" href="videos.html?v=${encodeURIComponent(r.data.id)}">Ver nos vídeos</a><a class="o" href="perfil.html">Ver no meu perfil</a><a class="o" href="criar-video.html">Criar outro</a></div>`;
+    }catch(e){
+      console.error(e);
+      const t = String(e && e.message || e);
+      erro(/relation|videos|schema|column/i.test(t) && !/storage|bucket|object/i.test(t) ? 'Os vídeos ainda não estão ativos: corre o ficheiro supabase/videos.sql no Supabase.' : /row-level|policy|permission/i.test(t) ? 'Sem permissão para publicar. Verifica se corriste o marketplace.sql e o videos.sql.' : 'Não foi possível publicar. Tenta outra vez.');
+      b.disabled = false;
+    }
+  }
+  init();
+</script>
+</body>
+</html>

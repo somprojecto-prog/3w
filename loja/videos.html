@@ -18,31 +18,31 @@
   [hidden]{ display:none !important; }
 
   .vtop{ position:fixed; top:0; left:0; right:0; z-index:30; display:flex; align-items:center; justify-content:space-between;
-         padding:calc(12px + env(safe-area-inset-top)) 16px 12px; background:#000; border-bottom:1px solid var(--gold-dim); }
+         padding:calc(12px + env(safe-area-inset-top)) 16px 10px; background:linear-gradient(to bottom, rgba(0,0,0,.65), transparent); pointer-events:none; }
   .vtop h1{ margin:0; font-family:'Fraunces',serif; font-size:22px; }
-  .vtop .sell{ padding:9px 14px; border-radius:12px; font-size:13px; font-weight:800; color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold)); }
+  .vtop a, .vtop button{ pointer-events:auto; }
+  .vtop .sell{ padding:8px 14px; border-radius:12px; font-size:13px; font-weight:800; color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold)); }
 
-  /* montra de vídeos — lista de cartões com a informação por baixo */
-  .feed{ height:100%; overflow-y:auto; overscroll-behavior:contain; padding:calc(76px + env(safe-area-inset-top)) 14px calc(100px + env(safe-area-inset-bottom)); }
-  .reel{ position:relative; max-width:520px; margin:0 auto 18px; background:#0D0D0D; border:1px solid var(--line); border-radius:20px; overflow:hidden; }
-  .reel video{ display:block; width:100%; aspect-ratio:4/5; object-fit:cover; background:#000; }
-  .shade{ display:none; }
-  .info{ padding:14px 16px 2px; }
+  .feed{ height:100%; overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; overscroll-behavior:contain; }
+  .feed::-webkit-scrollbar{ display:none; }
+  .reel{ position:relative; height:100vh; height:100dvh; scroll-snap-align:start; scroll-snap-stop:always; background:#000; overflow:hidden; }
+  .reel video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000; }
+  .shade{ position:absolute; left:0; right:0; bottom:0; height:62%; background:linear-gradient(to top, rgba(0,0,0,.92) 8%, rgba(0,0,0,.45) 55%, transparent); pointer-events:none; }
+  .info{ position:absolute; left:0; right:78px; bottom:calc(86px + env(safe-area-inset-bottom)); padding:0 16px; z-index:5; }
   .seller{ display:inline-flex; align-items:center; gap:9px; margin-bottom:10px; max-width:100%; }
-  .seller i{ width:34px; height:34px; border-radius:10px; overflow:hidden; display:grid; place-items:center; font-style:normal; font-weight:800; color:#000;
-             background:linear-gradient(135deg,var(--gold-light),var(--gold)); box-shadow:0 0 0 1px var(--gold-dim); flex:0 0 auto; }
+  .seller i{ width:34px; height:34px; border-radius:50%; overflow:hidden; display:grid; place-items:center; font-style:normal; font-weight:800; color:#000;
+             background:linear-gradient(135deg,var(--gold-light),var(--gold)); box-shadow:0 0 0 2px var(--gold-dim); flex:0 0 auto; }
   .seller i img{ width:100%; height:100%; object-fit:cover; }
-  .seller b{ font-size:14px; color:var(--soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .pname{ font-family:'Fraunces',serif; font-size:20px; font-weight:700; line-height:1.25; }
-  .pprice{ margin-top:4px; font-size:20px; font-weight:800; color:var(--gold-light); }
-  .pdesc{ margin-top:6px; font-size:14px; line-height:1.45; color:#cfc9b8; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-  .rail{ display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px 16px; }
-  .rail button, .rail a{ display:inline-flex; align-items:center; gap:7px; height:40px; padding:0 13px; border-radius:12px; border:1px solid var(--gold-dim); background:#141414; font-size:13px; font-weight:600; }
-  .rail .c{ display:grid; place-items:center; width:auto; height:auto; background:transparent; border:0; }
-  .rail .c svg{ width:19px; height:19px; }
-  .rail .c.on{ color:#ff3040; }
-  .rail .buy{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; border-color:transparent; font-weight:800; }
-  .vol{ position:fixed; bottom:calc(92px + env(safe-area-inset-bottom)); right:16px; z-index:7; width:44px; height:44px; border-radius:14px; background:#141414; border:1px solid var(--gold-dim); display:grid; place-items:center; }
+  .seller b{ font-size:15px; text-shadow:0 1px 4px rgba(0,0,0,.7); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pname{ font-size:17px; font-weight:700; line-height:1.25; text-shadow:0 1px 4px rgba(0,0,0,.7); }
+  .pprice{ margin-top:4px; font-size:20px; font-weight:800; color:var(--gold-light); text-shadow:0 1px 4px rgba(0,0,0,.7); }
+  .pdesc{ margin-top:6px; font-size:13.5px; line-height:1.4; color:#e6e1d2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+  .rail{ position:absolute; right:10px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:6; display:flex; flex-direction:column; align-items:center; gap:18px; }
+  .rail button, .rail a{ display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11.5px; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.8); }
+  .rail .c{ width:46px; height:46px; border-radius:50%; background:rgba(20,20,20,.62); backdrop-filter:blur(6px); border:1px solid var(--gold-dim); display:grid; place-items:center; }
+  .rail .c.on{ background:rgba(255,48,64,.2); border-color:#ff3040; }
+  .rail .c.gold{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; border-color:transparent; }
+  .vol{ position:absolute; top:calc(64px + env(safe-area-inset-top)); right:14px; z-index:7; width:38px; height:38px; border-radius:50%; background:rgba(0,0,0,.5); display:grid; place-items:center; }
   .center{ height:100%; display:grid; place-items:center; text-align:center; padding:40px 28px; color:var(--soft); line-height:1.5; }
   .center h2{ font-family:'Fraunces',serif; color:var(--txt); font-size:24px; margin:0 0 8px; }
   .center a.go{ display:inline-block; margin-top:16px; padding:13px 22px; border-radius:14px; font-weight:800; color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold)); }
@@ -55,10 +55,17 @@
   .bottom-nav a svg{ flex-shrink:0; }
   .bottom-nav a.active{ color:var(--gold-light); }
   .bottom-nav a .nav-badge{ position:absolute; top:0; right:22%; background:var(--gold); color:#000; font-size:9px; font-weight:800; width:15px; height:15px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  @media (min-width:700px){ .reel video{ left:50%; width:min(100%,460px); transform:translateX(-50%); } .shade{ left:50%; width:min(100%,460px); transform:translateX(-50%); } .info{ left:calc(50% - 230px); right:auto; width:380px; } .rail{ right:calc(50% - 226px); } }
+
+  .rail .rav{ width:50px; height:50px; border-radius:50%; overflow:hidden; border:2px solid var(--gold); display:grid; place-items:center; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; font-weight:800; font-size:19px; text-shadow:none; margin-bottom:2px; }
+  .rail .rav img{ width:100%; height:100%; object-fit:cover; }
+  .rail em{ font-style:normal; }
+  .seller{ gap:0; }
+  .pcap{ font-size:15.5px; line-height:1.4; text-shadow:0 1px 4px rgba(0,0,0,.7); display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; }
 </style>
 </head>
 <body>
-<header class="vtop"><h1>Vídeos</h1><a class="sell" href="vender.html">+ Vender</a></header>
+<header class="vtop"><h1>Vídeos</h1><a class="sell" href="criar-video.html">+ Criar vídeo</a></header>
 <div class="feed" id="feed"><div class="center">A carregar…</div></div>
 <button class="vol" id="vol" aria-label="Som" onclick="alternarSom()" hidden></button>
 <div class="toast" id="toast"></div>
@@ -91,7 +98,7 @@
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id), esc = t => RD.escHTML(t);
-  let ITEMS = [], SOM = false, ME = null;
+  let ITEMS = [], SOM = false, ME = null; const LIKED = new Set();
   const IC = {
     heart: on => `<svg width="24" height="24" viewBox="0 0 24 24" fill="${on?'#ff3040':'none'}" stroke="${on?'#ff3040':'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></svg>`,
     cart:  `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"/><circle cx="9.5" cy="20.5" r="1.5"/><circle cx="17.5" cy="20.5" r="1.5"/></svg>`,
@@ -105,44 +112,86 @@
   const produtoRD = p => ({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover, category:'',
     rating:null, seller_id:p.seller_id, seller_name:p.seller_name, seller_username:p.seller_username, seller_avatar:p.seller_avatar });
 
+  const Q = new URLSearchParams(location.search);
+  const fmtN = n => { n = Number(n)||0; return n >= 10000 ? (n/1000).toFixed(n>=100000?0:1).replace('.0','') + ' mil' : n.toLocaleString('pt-PT'); };
+  function irLogin(){ location.href = 'conta.html?next=' + encodeURIComponent('videos.html' + location.search); }
+
   async function init(){
     try{ const { data:{ session } } = await sb.auth.getSession(); ME = session ? session.user.id : null; }catch(e){}
-    const r = await sb.from('products').select('*').eq('active', true).not('video_url', 'is', null).order('created_at', { ascending:false }).range(0, 29);
-    if(r.error){
-      $('feed').innerHTML = `<div class="center"><div><h2>Vídeos ainda não ativos</h2>Corre o ficheiro <b>supabase/marketplace.sql</b> no Supabase.</div></div>`; return;
+    // vídeos criados à parte (a tabela pode ainda não existir)
+    let vids = [];
+    try{
+      const rv = await sb.from('videos').select('*').order('created_at', { ascending:false }).range(0, 29);
+      if(!rv.error) vids = rv.data || [];
+    }catch(e){}
+    // vídeos de produtos (como antes)
+    const rp = await sb.from('products').select('*').eq('active', true).not('video_url', 'is', null).order('created_at', { ascending:false }).range(0, 29);
+    if(rp.error && !vids.length){
+      $('feed').innerHTML = `<div class="center"><div><h2>Vídeos ainda não ativos</h2>Corre os ficheiros <b>supabase/marketplace.sql</b> e <b>supabase/videos.sql</b> no Supabase.</div></div>`; return;
     }
-    ITEMS = r.data || [];
+    const prods = rp.error ? [] : (rp.data || []);
+    ITEMS = vids.map(v=>({ kind:'v', id:v.id, video:v.video_url, poster:v.poster_url, text:v.caption || '', productId:v.product_id,
+        sellerId:v.user_id, sellerUser:v.seller_username, sellerName:v.seller_name, sellerAvatar:v.seller_avatar, likes:Number(v.likes)||0, created:v.created_at }))
+      .concat(prods.map(p=>({ kind:'p', id:p.id, video:p.video_url, poster:p.image_url, text:p.name, price:p.price, desc:p.description, raw:p,
+        sellerId:p.seller_id, sellerUser:p.seller_username, sellerName:p.seller_name, sellerAvatar:p.seller_avatar, created:p.created_at })))
+      .sort((a,b)=> new Date(b.created) - new Date(a.created));
     if(!ITEMS.length){
-      $('feed').innerHTML = `<div class="center"><div><h2>Ainda sem vídeos</h2>Os produtos publicados com vídeo aparecem aqui.<br><a class="go" href="vender.html">Publicar o primeiro vídeo</a></div></div>`; return;
+      $('feed').innerHTML = `<div class="center"><div><h2>Ainda sem vídeos</h2>Os vídeos que as pessoas criarem aparecem aqui.<br><a class="go" href="criar-video.html">Criar o primeiro vídeo</a></div></div>`; return;
     }
-    $('feed').innerHTML = ITEMS.map((p,i)=>{
-      const nome = p.seller_name || p.seller_username, loja = !(p.seller_id && p.seller_username);
-      const av = loja ? `<img src="../assets/logo-small.png" alt="">` : (p.seller_avatar && /^https?:\/\//i.test(p.seller_avatar) ? `<img src="${esc(p.seller_avatar)}" alt="">` : esc(String(nome||'?').trim().charAt(0).toUpperCase()));
-      const dono = loja ? `<span class="seller"><i>${av}</i><b>3W Store</b></span>` : `<a class="seller" href="perfil.html?u=${encodeURIComponent(p.seller_username)}"><i>${av}</i><b>@${esc(p.seller_username)}</b></a>`;
-      return `<section class="reel" data-i="${i}">
-        <video src="${esc(p.video_url)}" ${p.image_url?`poster="${esc(p.image_url)}"`:''} loop muted playsinline preload="metadata" onclick="alternarSom()"></video>
-        <div class="info">${dono}<div class="pname">${esc(p.name)}</div><div class="pprice">${Number(p.price).toLocaleString('pt-PT')} Kz</div>${p.description?`<div class="pdesc">${esc(p.description)}</div>`:''}</div>
-        <div class="rail">
-          <button onclick="fav(${i},this)" aria-label="Favorito"><span class="c ${RD.isFavorite(p.id)?'on':''}">${IC.heart(RD.isFavorite(p.id))}</span>Guardar</button>
-          <button class="buy" onclick="carrinho(${i})" aria-label="Carrinho"><span class="c gold">${IC.cart}</span>Comprar</button>
-          ${p.seller_id && p.seller_id!==ME ? `<a href="mensagens.html?com=${encodeURIComponent(p.seller_id)}" aria-label="Mensagem"><span class="c">${IC.msg}</span>Falar</a>` : ''}
+    if(ME && vids.length){
+      try{ const l = await sb.from('video_likes').select('video_id').eq('user_id', ME).in('video_id', vids.map(v=>v.id)); (l.data || []).forEach(x=>LIKED.add(x.video_id)); }catch(e){}
+    }
+    $('feed').innerHTML = ITEMS.map((it,i)=>{
+      const nome = it.sellerName || it.sellerUser, loja = !(it.sellerId && it.sellerUser);
+      const av = loja ? `<img src="../assets/logo-small.png" alt="">` : (it.sellerAvatar && /^https?:\/\//i.test(it.sellerAvatar) ? `<img src="${esc(it.sellerAvatar)}" alt="">` : esc(String(nome||'?').trim().charAt(0).toUpperCase()));
+      const dono = loja ? `<span class="seller"><b>3W Store</b></span>` : `<a class="seller" href="perfil.html?u=${encodeURIComponent(it.sellerUser)}"><b>@${esc(it.sellerUser)}</b></a>`;
+      const rav = loja ? `<span class="rav">${av}</span>` : `<a class="rav" href="perfil.html?u=${encodeURIComponent(it.sellerUser)}" aria-label="Perfil">${av}</a>`;
+      const falar = it.sellerId && it.sellerId!==ME ? `<a href="mensagens.html?com=${encodeURIComponent(it.sellerId)}" aria-label="Mensagem"><span class="c">${IC.msg}</span>Falar</a>` : '';
+      let rail, info;
+      if(it.kind === 'v'){
+        const on = LIKED.has(it.id);
+        rail = `${rav}
+          <button onclick="gosto(${i},this)" aria-label="Gosto"><span class="c ${on?'on':''}">${IC.heart(on)}</span><em>${fmtN(it.likes)}</em></button>
+          ${falar}
           <button onclick="partilhar(${i})" aria-label="Partilhar"><span class="c">${IC.share}</span>Partilhar</button>
-          <a href="produto.html?id=${encodeURIComponent(p.id)}" aria-label="Ver produto"><span class="c">${IC.open}</span>Ver produto</a>
-        </div></section>`;
+          ${it.productId ? `<a href="produto.html?id=${encodeURIComponent(it.productId)}" aria-label="Ver produto"><span class="c gold">${IC.cart}</span>Produto</a>` : ''}`;
+        info = `${dono}${it.text ? `<div class="pcap">${esc(it.text)}</div>` : ''}`;
+      } else {
+        const fav = RD.isFavorite(it.id);
+        rail = `${rav}
+          <button onclick="fav(${i},this)" aria-label="Favorito"><span class="c ${fav?'on':''}">${IC.heart(fav)}</span>Guardar</button>
+          <button onclick="carrinho(${i})" aria-label="Carrinho"><span class="c gold">${IC.cart}</span>Comprar</button>
+          ${falar}
+          <button onclick="partilhar(${i})" aria-label="Partilhar"><span class="c">${IC.share}</span>Partilhar</button>
+          <a href="produto.html?id=${encodeURIComponent(it.id)}" aria-label="Ver produto"><span class="c">${IC.open}</span>Ver</a>`;
+        info = `${dono}<div class="pname">${esc(it.text)}</div><div class="pprice">${Number(it.price).toLocaleString('pt-PT')} Kz</div>${it.desc?`<div class="pdesc">${esc(it.desc)}</div>`:''}`;
+      }
+      return `<section class="reel" data-i="${i}">
+        <video src="${esc(it.video)}" ${it.poster?`poster="${esc(it.poster)}"`:''} loop muted playsinline preload="metadata" onclick="alternarSom()"></video>
+        <div class="shade"></div>
+        <div class="info">${info}</div>
+        <div class="rail">${rail}</div></section>`;
     }).join('');
     $('vol').hidden = false; $('vol').innerHTML = IC.off;
     const vistos = new Set();
     const io = new IntersectionObserver(es=>{
       es.forEach(e=>{
-        const v = e.target;
+        const v = e.target.querySelector('video');
         if(e.isIntersecting && e.intersectionRatio >= .6){
-          document.querySelectorAll('.reel video').forEach(o=>{ if(o!==v) o.pause(); }); v.muted = !SOM; v.play().catch(()=>{});
-          const p = ITEMS[Number(e.target.closest('.reel').dataset.i)];
-          if(p && !vistos.has(p.id) && p.seller_id !== ME){ vistos.add(p.id); sb.rpc('increment_product_views', { p_id:String(p.id) }).then(()=>{}, ()=>{}); }
+          v.muted = !SOM; v.play().catch(()=>{});
+          const it = ITEMS[Number(e.target.dataset.i)], k = it.kind + it.id;
+          if(it && !vistos.has(k) && it.sellerId !== ME){
+            vistos.add(k);
+            if(it.kind === 'v') sb.rpc('increment_video_views', { p_id:String(it.id) }).then(()=>{}, ()=>{});
+            else sb.rpc('increment_product_views', { p_id:String(it.id) }).then(()=>{}, ()=>{});
+          }
         } else { v.pause(); }
       });
     }, { root:$('feed'), threshold:[0, .6, 1] });
-    document.querySelectorAll('.reel video').forEach(v=>io.observe(v));
+    document.querySelectorAll('.reel').forEach(r=>io.observe(r));
+    // abrir directamente num vídeo (link partilhado)
+    const alvo = Q.get('v');
+    if(alvo){ const k = ITEMS.findIndex(x=>x.kind==='v' && String(x.id)===alvo); if(k > 0) $('feed').children[k].scrollIntoView(); }
     RD.updateBadges();
   }
   function alternarSom(){
@@ -150,21 +199,36 @@
     document.querySelectorAll('.reel video').forEach(v=>{ v.muted = !SOM; });
     const ativo = [...document.querySelectorAll('.reel video')].find(v=>!v.paused); if(ativo) ativo.play().catch(()=>{});
   }
+  async function gosto(i, el){
+    if(!ME){ irLogin(); return; }
+    const it = ITEMS[i], on = !LIKED.has(it.id);
+    // actualiza já no ecrã e confirma no servidor
+    if(on){ LIKED.add(it.id); it.likes++; } else { LIKED.delete(it.id); it.likes = Math.max(0, it.likes - 1); }
+    const c = el.querySelector('.c'); c.classList.toggle('on', on); c.innerHTML = IC.heart(on); el.querySelector('em').textContent = fmtN(it.likes);
+    const r = on ? await sb.from('video_likes').insert({ video_id:it.id, user_id:ME })
+                 : await sb.from('video_likes').delete().eq('video_id', it.id).eq('user_id', ME);
+    if(r.error && !/duplicate|23505/.test(r.error.message + (r.error.code || ''))){
+      if(on){ LIKED.delete(it.id); it.likes = Math.max(0, it.likes - 1); } else { LIKED.add(it.id); it.likes++; }
+      c.classList.toggle('on', !on); c.innerHTML = IC.heart(!on); el.querySelector('em').textContent = fmtN(it.likes);
+      toast('Não foi possível guardar o gosto');
+    }
+  }
   async function fav(i, el){
-    const p = ITEMS[i], ok = await RD.requireAccount(sb, { type:'toggle-fav', product:produtoRD(p) });
+    const p = ITEMS[i].raw, ok = await RD.requireAccount(sb, { type:'toggle-fav', product:produtoRD(p) });
     if(!ok) return;
     const on = RD.toggleFavorite(produtoRD(p));
     const c = el.querySelector('.c'); c.classList.toggle('on', on); c.innerHTML = IC.heart(on);
     toast(on ? 'Adicionado aos favoritos' : 'Removido dos favoritos');
   }
   async function carrinho(i){
-    const p = ITEMS[i], ok = await RD.requireAccount(sb, { type:'add-to-cart', product:produtoRD(p) });
+    const p = ITEMS[i].raw, ok = await RD.requireAccount(sb, { type:'add-to-cart', product:produtoRD(p) });
     if(!ok) return;
     RD.addToCart(produtoRD(p), 1); toast('Adicionado ao carrinho');
   }
   async function partilhar(i){
-    const p = ITEMS[i], url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'produto.html?id=' + encodeURIComponent(p.id);
-    if(navigator.share){ try{ await navigator.share({ title:p.name, url }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+    const it = ITEMS[i], base = location.origin + location.pathname.replace(/[^/]*$/, '');
+    const url = it.kind === 'v' ? base + 'videos.html?v=' + encodeURIComponent(it.id) : base + 'produto.html?id=' + encodeURIComponent(it.id);
+    if(navigator.share){ try{ await navigator.share({ title:it.text || 'Vídeo', url }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
     try{ await navigator.clipboard.writeText(url); toast('Link copiado'); }catch(e){ toast(url); }
   }
   init();
