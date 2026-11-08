@@ -192,30 +192,30 @@ main.page > .info-card{ max-width:760px; }
 ::selection{ background:var(--gold); color:#000; }
 
 /* ===========================================================
-   CABEÇALHO DO TELEMÓVEL (< 1024px) — estilo YouTube
-   Logótipo + nome à esquerda, ícones (carrinho, pesquisa, conta)
-   à direita, barra baixa e sem linha dourada. O computador não muda.
+   CABEÇALHO DO TELEMÓVEL (< 1024px) — estilo próprio da loja
+   Logótipo em quadrado arredondado + nome em Fraunces à esquerda,
+   ícones à direita, com linha dourada por baixo. O computador não muda.
    =========================================================== */
 .mob-actions{ display:none; }
 @media (max-width:1023px){
-  .client-header{ padding:0 8px 0 14px; border-bottom:none; box-shadow:none; background:#0F0F0F; }
+  .client-header{ padding:0 8px 0 14px; border-bottom:1px solid var(--gold-dim); box-shadow:none; background:#000; }
   .client-header .header-row, .client-header .header-top{ height:56px; gap:2px; max-width:none; align-items:center; }
   .client-header .brand{ flex:1; min-width:0; gap:8px; }
-  .client-header .brand .logo-circle, .client-header .brand .logo-box{ width:30px; height:30px; border-radius:50%; box-shadow:none; }
+  .client-header .brand .logo-circle, .client-header .brand .logo-box{ width:32px; height:32px; border-radius:9px; box-shadow:0 0 0 1px var(--gold-dim); }
   .client-header .brand-tag, .client-header .brand-name span{ display:none; }
-  .client-header .brand-name{ font-family:'Inter',sans-serif; font-weight:800; font-size:20px; letter-spacing:-.045em; line-height:1; }
+  .client-header .brand-name{ font-family:'Fraunces','Georgia',serif; font-weight:700; font-size:21px; letter-spacing:.2px; line-height:1; }
 
   /* Ícones à direita */
   .mob-actions{ display:flex; align-items:center; gap:0; flex-shrink:0; }
-  .mob-btn{ position:relative; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--text); background:transparent; -webkit-tap-highlight-color:transparent; transition:background .15s; }
+  .mob-btn{ position:relative; width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:var(--text); background:transparent; -webkit-tap-highlight-color:transparent; transition:background .15s; }
   .mob-btn:active{ background:rgba(255,255,255,.12); }
   .mob-btn svg{ width:24px; height:24px; }
   .mob-badge{ position:absolute; top:3px; left:23px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:var(--gold); color:#000; font-size:11px; font-weight:800; font-style:normal; line-height:1; display:flex; align-items:center; justify-content:center; border:2px solid #0F0F0F; box-sizing:content-box; }
 
-  /* Botão "Entrar" / conta: discreto, como o círculo de perfil do YouTube */
+  /* Botão "Entrar" / conta: discreto, em quadrado arredondado */
   .client-header .header-user{ height:34px; min-width:0; padding:0 12px; margin-left:6px; font-size:13px; box-shadow:none; background:transparent; color:var(--gold-light); border:1px solid var(--gold-dim); }
   .client-header .header-user:hover{ transform:none; filter:none; }
-  .client-header .header-user.is-logged-in{ width:34px; height:34px; padding:0; background:var(--gold); color:#000; border:none; }
+  .client-header .header-user.is-logged-in{ width:34px; height:34px; padding:0; border-radius:10px; background:var(--gold); color:#000; border:none; }
   .client-header .header-user.is-logged-in svg{ width:17px; height:17px; }
   /* Páginas com ícone de conta já pronto não precisam do botão de conta repetido */
   .client-header .back-link{ font-size:13px; }

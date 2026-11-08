@@ -73,9 +73,9 @@ Isto configura-se no painel do Supabase, não no código:
 ## Importante — separação Cliente / Gestor
 O painel de gestor **não tem nenhum link a partir da loja do cliente**. É uma pasta e um conjunto de páginas totalmente separadas, protegidas por login (Supabase Auth). Só quem tiver conta com função `admin` ou `gestor` consegue entrar no dashboard.
 
-## Mercado (clientes vendem) + Perfil estilo Instagram
+## Mercado (clientes vendem) + Perfil de vendedor
 - Corre `supabase/marketplace.sql` no SQL Editor do Supabase (uma vez; pode repetir sem problema).
 - `loja/vender.html` — o cliente publica um produto (até 6 fotos + vídeo opcional). Aparece no perfil dele e na secção **Da comunidade** da página inicial.
-- `loja/perfil.html` — perfil igual ao do Instagram: `perfil.html` (o meu) ou `perfil.html?u=@utilizador` (de outra pessoa). Tem nota de 24 h, banners (links), seguidores/a seguir, grelha 3 colunas com visualizações, separadores Publicações / Vídeos / Republicações / Marcado.
+- `loja/perfil.html` — perfil de vendedor da loja: `perfil.html` (o meu) ou `perfil.html?u=@utilizador` (de outra pessoa). Tem nota de 24 h, banners (links), seguidores/a seguir, grelha 3 colunas com visualizações, separadores Publicações / Vídeos / Republicações / Marcado.
 - Cada cartão de produto mostra o vendedor por baixo (foto + @). Produtos da loja mostram "3W Store".
 - O Admin/Gestor continua a poder pausar ou apagar qualquer produto no painel (separador Produtos).
