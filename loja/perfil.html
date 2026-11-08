@@ -190,9 +190,9 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     Produtos
   </a>
-  <a href="favoritos.html">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.6-10-9.3C.4 8 2.3 4 6.3 4c2 0 3.6 1.2 5.7 3.6C14.1 5.2 15.7 4 17.7 4c4 0 5.9 4 4.3 7.7-2.5 4.7-10 9.3-10 9.3z"/></svg>
-    Favoritos<span class="nav-badge" data-fav-badge style="display:none;">0</span>
+  <a href="videos.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l3 5.5M15 3l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5z" fill="currentColor"/></svg>
+    Vídeos
   </a>
   <a href="index.html#pesquisar">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -248,9 +248,12 @@
     clock:   S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', {w:21}),
   };
 
+  IC.heartTab = IC.heart.replace('width="28" height="28"','width="27" height="27"');
+  IC.usersTab = IC.users.replace('width="22" height="22"','width="27" height="27"');
+
   // ---------- estado ----------
   let ME = null, MYC = null, P = null, IS_ME = false, FOLLOWING = false;
-  let POSTS = [], REPOSTS = [], TAB = 0, LIST = [], MYREPOSTS = new Set(), FR = [];
+  let POSTS = [], TAB = 0, LIST = [], FR = [];
 
   function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
   const okUrl = u => u && /^https?:\/\//i.test(u);
@@ -284,10 +287,6 @@
       const f = await sb.from('follows').select('follower_id').eq('follower_id', ME).eq('following_id', P.user_id).maybeSingle();
       FOLLOWING = !!f.data;
     }
-    if(ME){
-      const rp = await sb.from('product_reposts').select('product_id').eq('user_id', ME);
-      MYREPOSTS = new Set((rp.data||[]).map(x=>String(x.product_id)));
-    }
     await carregarPosts();
     render();
     RD.updateBadges();
@@ -298,13 +297,6 @@
     let q = sb.from('products').select('*').eq('seller_id', P.user_id).order('created_at', { ascending:false });
     if(!IS_ME) q = q.eq('active', true);
     const r = await q; POSTS = r.data || [];
-    const rr = await sb.from('product_reposts').select('product_id, created_at').eq('user_id', P.user_id).order('created_at', { ascending:false });
-    const ids = (rr.data||[]).map(x=>x.product_id);
-    if(ids.length){
-      const pr = await sb.from('products').select('*').in('id', ids).eq('active', true);
-      const mp = {}; (pr.data||[]).forEach(p=> mp[String(p.id)] = p);
-      REPOSTS = ids.map(id=>mp[String(id)]).filter(Boolean);
-    } else REPOSTS = [];
   }
 
   function verPontoVermelho(){ const h = pedidosN() === 0; ['redDot','chipDot'].forEach(i=>{ const d = $(i); if(d) d.hidden = h; }); }
@@ -317,16 +309,10 @@
       ? `<div class="note-wrap"><div class="note" onclick="abrirNota()">${note ? esc(note) : 'Nota…'}</div></div>`
       : (note ? `<div class="note-wrap"><div class="note" style="cursor:default">${esc(note)}</div></div>` : '');
     const plus = IS_ME ? `<button class="av-plus" onclick="$('fotoIn').click()" aria-label="Alterar foto">${S('<path d="M12 5v14M5 12h14"/>',{w:16, sw:3.2})}</button>` : '';
-    const nAm = IS_ME ? amigosN() : (Number(P.friends)||0);
-    const chip = IS_ME
-      ? `<button class="chip friends" id="chipAmigos" onclick="abrirAmigos()">${IC.users}<span class="lbl"><b id="chipN">${nAm}</b> ${nAm===1?'amigo':'amigos'}</span><span class="dot" id="chipDot" ${pedidosN()?'':'hidden'} style="width:8px;height:8px;border-radius:50%;background:var(--ig-red)"></span></button>`
-      : `<div class="chip friends" id="chipAmigos">${IC.users}<span class="lbl"><b id="chipN">${nAm}</b> ${nAm===1?'amigo':'amigos'}</span></div>`;
-    const chips = chip;
-
     const topBar = IS_ME ? `
       <a class="ico" href="vender.html" aria-label="Publicar produto">${IC.plus}</a>
       <button class="uname" onclick="abrirMenu()"><span class="t">${esc(P.username)}</span>${IC.chevron}<span class="dot" id="redDot" hidden></span></button>
-      <a class="ico" href="mensagens.html" aria-label="Mensagens">${IC.threads}</a>
+      <a class="ico" href="mensagens.html" aria-label="Mensagens">${IC.send}</a>
       <button class="ico" onclick="abrirMenu()" aria-label="Menu">${IC.menu}</button>`
     : `
       <button class="ico" onclick="history.length>1?history.back():location.href='index.html'" aria-label="Voltar">${IC.back}</button>
@@ -357,13 +343,12 @@
         </div>
         ${P.category_label ? `<div class="cat">${esc(P.category_label)}</div>` : ''}
         ${P.bio ? `<div class="bio" style="${P.category_label?'':'margin-top:14px'}">${esc(P.bio)}</div>` : ''}
-        <div class="chips">${chips}</div>
         <div class="btns">${botoes}</div>
         <div class="tabs">
           <button class="tab" data-t="0" onclick="setTab(0)" aria-label="Publicações">${IC.grid}</button>
           <button class="tab" data-t="1" onclick="setTab(1)" aria-label="Vídeos">${IC.reels}</button>
-          <button class="tab" data-t="2" onclick="setTab(2)" aria-label="Republicações">${IC.repost}</button>
-          <button class="tab" data-t="3" onclick="setTab(3)" aria-label="Marcado">${IC.tagged}</button>
+          <button class="tab" data-t="2" onclick="setTab(2)" aria-label="Favoritos">${IC.heartTab}</button>
+          <button class="tab" data-t="3" onclick="setTab(3)" aria-label="Amigos">${IC.usersTab}</button>
         </div>
       </section>
       <div id="tabBody"></div>`;
@@ -376,10 +361,25 @@
     return a;
   }
 
+  async function tabAmigos(){
+    const box = $('tabBody');
+    if(!IS_ME){
+      const n = Number(P.friends)||0;
+      box.innerHTML = `<div class="empty"><div class="ring">${IC.usersTab}</div><h3>${n} ${n===1?'amigo':'amigos'}</h3><p>A lista de amigos é privada.</p></div>`;
+      return;
+    }
+    box.innerHTML = `<div style="padding:14px 16px">
+      <div class="field" style="margin-bottom:6px"><label>Procurar pessoas</label>
+        <input type="search" id="amQ" placeholder="Nome ou @utilizador (3+ letras)" autocomplete="off" autocapitalize="none" oninput="procurarPessoas()"></div>
+      <div id="amRes"></div><div id="amBox"><div class="center-msg" style="padding:30px">A carregar…</div></div></div>`;
+    await carregarFR(); await desenharAmigos();
+  }
+
   function setTab(n){
     TAB = n;
     document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('on', Number(t.dataset.t) === n));
-    let items = [], vazio = null;
+    if(n === 3){ LIST = []; tabAmigos(); return; }
+    let items = [], vazio = null, favs = false;
     if(n === 0){
       items = POSTS;
       vazio = IS_ME
@@ -388,18 +388,26 @@
     } else if(n === 1){
       items = POSTS.filter(p=>p.video_url);
       vazio = { t:'Vídeos', p: IS_ME ? 'Os produtos com vídeo aparecem aqui. Podes juntar um vídeo ao publicar.' : 'Ainda sem vídeos.' };
-    } else if(n === 2){
-      items = REPOSTS;
-      vazio = { t:'Republicações', p: IS_ME ? 'Os produtos que republicares de outros vendedores aparecem aqui.' : 'Ainda sem republicações.' };
     } else {
-      vazio = { t:'Fotos e vídeos em que apareces', p: IS_ME ? 'Quando alguém te marcar num produto, aparece aqui.' : 'Ainda sem marcações.' };
+      if(IS_ME){ items = RD.getFavs(); favs = true; }
+      vazio = IS_ME
+        ? { t:'Ainda sem favoritos', p:'Toca no ♡ de um produto para o guardares aqui.', a:'<a class="blue" href="secao.html?slug=todos">Ver produtos</a>' }
+        : { t:'Favoritos privados', p:'Só a própria pessoa vê os seus favoritos.' };
     }
     LIST = items;
     if(!items.length){
-      $('tabBody').innerHTML = `<div class="empty"><div class="ring">${[IC.grid,IC.reels,IC.repost,IC.tagged][n].replace(/width="27" height="27"/,'width="30" height="30"')}</div><h3>${esc(vazio.t)}</h3><p>${esc(vazio.p||'')}</p>${vazio.a||''}</div>`;
+      $('tabBody').innerHTML = `<div class="empty"><div class="ring">${[IC.grid,IC.reels,IC.heartTab][n].replace(/width="27" height="27"/,'width="30" height="30"')}</div><h3>${esc(vazio.t)}</h3><p>${esc(vazio.p||'')}</p>${vazio.a||''}</div>`;
       return;
     }
     $('tabBody').innerHTML = `<div class="grid">` + items.map((p,i)=>{
+      if(favs){
+        const im = p.image || p.image_url;
+        return `<a class="cell" href="produto.html?id=${encodeURIComponent(p.id)}">
+          ${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="ph">📦</div>`}
+          <span class="price">${Number(p.price).toLocaleString('pt-PT')} Kz</span>
+          <span class="views" style="font-size:13px;max-width:92%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(p.name)}</span>
+        </a>`;
+      }
       const im = imagensDe(p)[0];
       const kind = p.video_url ? IC.play : (imagensDe(p).length > 1 ? IC.multi : '');
       return `<button class="cell" onclick="abrirPost(${i})">
@@ -566,12 +574,9 @@
     verPontoVermelho();
   }
 
-  async function abrirAmigos(){
-    abrirFolha(`<h3>Amigos</h3>
-      <div class="field" style="margin-bottom:6px"><label>Procurar pessoas</label>
-        <input type="search" id="amQ" placeholder="Nome ou @utilizador (3+ letras)" autocomplete="off" autocapitalize="none" oninput="procurarPessoas()"></div>
-      <div id="amRes"></div><div id="amBox"><div class="center-msg" style="padding:30px">A carregar…</div></div>`);
-    await carregarFR(); await desenharAmigos();
+  function abrirAmigos(){
+    fecharFolhas(); setTab(3);
+    const t = document.querySelector('.tabs'); if(t) window.scrollTo({ top: t.offsetTop - 56, behavior:'smooth' });
   }
   async function desenharAmigos(){
     const box = $('amBox'); if(!box) return;
@@ -647,7 +652,7 @@
     } else { toast('Pedido já enviado — a aguardar resposta'); return; }
     await carregarFR();
     $('btnAmigo').innerHTML = iconeAmizade();
-    const n = Number(P.friends)||0; $('chipN').textContent = n; $('chipN').nextSibling.textContent = n===1 ? ' amigo' : ' amigos';
+    if(TAB === 3) setTab(3);
   }
 
   // ---------- encomendas ----------
@@ -675,7 +680,7 @@
     const slides = (p.video_url ? [`<video src="${esc(p.video_url)}" controls playsinline preload="metadata"></video>`] : [])
       .concat(imgs.map(u=>`<img src="${esc(u)}" alt="${esc(p.name)}">`));
     if(!slides.length) slides.push('<div class="ph">📦</div>');
-    const fav = RD.isFavorite(p.id), rep = MYREPOSTS.has(String(p.id));
+    const fav = RD.isFavorite(p.id);
     const vend = p.seller_username || P.username, vendNome = p.seller_name || vend, vendAv = p.seller_avatar || P.avatar_url;
     $('post').innerHTML = `<div class="post-in">
       <div class="post-top">
@@ -688,7 +693,6 @@
       ${slides.length > 1 ? `<div class="dots" id="dots">${slides.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>` : ''}
       <div class="acts">
         <button id="aFav" onclick="postFav()" aria-label="Favorito">${fav ? IC.heartOn : IC.heart}</button>
-        ${meu ? '' : `<button id="aRep" onclick="postRepost()" aria-label="Republicar" style="${rep?'color:#4ade80':''}">${IC.repost}</button>`}
         ${meu || !p.seller_id ? '' : `<button onclick="falarComVendedor('${esc(p.seller_id)}')" aria-label="Mensagem">${IC.send}</button>`}
         <span class="sp"></span>
         <button onclick="postPartilhar()" aria-label="Partilhar">${IC.share}</button>
@@ -719,17 +723,6 @@
     const on = RD.toggleFavorite(produtoRD(CUR)); $('aFav').innerHTML = on ? IC.heartOn : IC.heart; toast(on ? 'Adicionado aos favoritos' : 'Removido dos favoritos');
   }
   async function postCarrinho(){ if(!ME){ irLogin(); return; } RD.addToCart(produtoRD(CUR), 1); toast('Adicionado ao carrinho'); }
-  async function postRepost(){
-    if(!ME){ irLogin(); return; }
-    const id = String(CUR.id), on = MYREPOSTS.has(id);
-    const r = on ? await sb.from('product_reposts').delete().eq('user_id', ME).eq('product_id', CUR.id)
-                 : await sb.from('product_reposts').insert({ user_id:ME, product_id:CUR.id });
-    if(r.error){ toast('Não foi possível republicar'); return; }
-    on ? MYREPOSTS.delete(id) : MYREPOSTS.add(id);
-    $('aRep').style.color = on ? '' : '#4ade80'; toast(on ? 'Republicação removida' : 'Republicado no teu perfil');
-    if(IS_ME){ const rr = await sb.from('product_reposts').select('product_id').eq('user_id', ME); const ids=(rr.data||[]).map(x=>x.product_id);
-      if(ids.length){ const pr = await sb.from('products').select('*').in('id', ids).eq('active', true); const mp={}; (pr.data||[]).forEach(p=>mp[String(p.id)]=p); REPOSTS = ids.map(i=>mp[String(i)]).filter(Boolean); } else REPOSTS=[]; }
-  }
   function falarComVendedor(id){ if(!ME){ irLogin(); return; } location.href = 'mensagens.html?com=' + id; }
   async function postPartilhar(){
     const url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'produto.html?id=' + encodeURIComponent(CUR.id);

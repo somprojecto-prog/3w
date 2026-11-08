@@ -1,7 +1,7 @@
 /* ===========================================================
    3W STORE — Menu do computador
    Em ecrãs grandes (>= 1024px) mostra no cabeçalho o menu
-   Início · Carrinho · Produtos · Favoritos · Pesquisar
+   Início · Carrinho · Produtos · Vídeos · Pesquisar
    (no telemóvel continua a barra inferior). Incluído em todas as páginas da loja.
    =========================================================== */
 (function(){
@@ -9,6 +9,7 @@
     home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V9.5"/>',
     cart:'<path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"/><circle cx="9.5" cy="20.5" r="1.5"/><circle cx="17.5" cy="20.5" r="1.5"/>',
     grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    play:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l3 5.5M15 3l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5z" fill="currentColor"/>',
     heart:'<path d="M12 21s-7.5-4.6-10-9.3C.4 8 2.3 4 6.3 4c2 0 3.6 1.2 5.7 3.6C14.1 5.2 15.7 4 17.7 4c4 0 5.9 4 4.3 7.7-2.5 4.7-10 9.3-10 9.3z"/>',
     search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
     msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
@@ -24,7 +25,7 @@
     function ativo(k){
       if(k==='home') return pagina==='index.html' || pagina==='';
       if(k==='cart') return pagina==='carrinho.html';
-      if(k==='fav')  return pagina==='favoritos.html';
+      if(k==='vid')  return pagina==='videos.html';
       if(k==='msg')  return pagina==='mensagens.html';
       if(k==='prod') return pagina==='secao.html' && slug==='todos';
       return false;
@@ -33,7 +34,7 @@
       {k:'home', t:'Início',    h:'index.html',                ic:'home'},
       {k:'cart', t:'Carrinho',  h:'carrinho.html',             ic:'cart',  badge:'data-cart-badge'},
       {k:'prod', t:'Produtos',  h:'secao.html?slug=todos',     ic:'grid'},
-      {k:'fav',  t:'Favoritos', h:'favoritos.html',            ic:'heart', badge:'data-fav-badge'},
+      {k:'vid',  t:'Vídeos',    h:'videos.html',               ic:'play'},
       {k:'msg',  t:'Mensagens', h:'mensagens.html',            ic:'msg',   badge:'data-msg-badge'},
       {k:'busca',t:'Pesquisar', h:'index.html#pesquisar',      ic:'search'}
     ];
