@@ -227,7 +227,7 @@
     eye:     S('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', {w:17, sw:2.3}),
     heart:   S('<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/>', {w:28}),
     heartOn: S('<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/>', {w:28, fill:'#ff3040', stroke:'#ff3040'}),
-    send:    S('<path d="M21 4 3 11l7 2.5L12.5 21z"/><path d="m10 13.5 5-5"/>', {w:27}),
+    send:    S('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', {w:24, sw:1.8}),
     share:   S('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>', {w:26}),
     multi:   S('<rect x="8" y="3" width="13" height="13" rx="2.5"/><path d="M4 8v9a3 3 0 0 0 3 3h9"/>', {w:20, sw:2.2}),
     play:    S('<path d="M7 4.5v15l13-7.5z"/>', {w:20, fill:'#fff', stroke:'#fff'}),
@@ -428,7 +428,7 @@
     if(IS_ME){
       const pn = pedidosN();
       abrirFolha(`
-        <button class="item" onclick="location.href='mensagens.html'">${IC.send.replace('width="27" height="27"','width="24" height="24"')} Mensagens</button>
+        <button class="item" onclick="location.href='mensagens.html'">${IC.send} Mensagens</button>
         <button class="item" onclick="abrirAmigos()">${IC.users.replace('width="22" height="22"','width="24" height="24"')} Amigos${pn?`<span class="bd">${pn}</span>`:''}</button>
         <button class="item" onclick="abrirEncomendas()">${IC.box} Encomendas</button>
         <button class="item" onclick="location.href='favoritos.html'">${IC.heartS} Favoritos</button>
