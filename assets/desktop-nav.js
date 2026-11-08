@@ -26,6 +26,7 @@
       if(k==='home') return pagina==='index.html' || pagina==='';
       if(k==='cart') return pagina==='carrinho.html';
       if(k==='vid')  return pagina==='videos.html';
+      if(k==='busca') return pagina==='pesquisar.html';
       if(k==='msg')  return pagina==='mensagens.html';
       if(k==='prod') return pagina==='secao.html' && slug==='todos';
       return false;
@@ -36,7 +37,7 @@
       {k:'prod', t:'Produtos',  h:'secao.html?slug=todos',     ic:'grid'},
       {k:'vid',  t:'Vídeos',    h:'videos.html',               ic:'play'},
       {k:'msg',  t:'Mensagens', h:'mensagens.html',            ic:'msg',   badge:'data-msg-badge'},
-      {k:'busca',t:'Pesquisar', h:'index.html#pesquisar',      ic:'search'}
+      {k:'busca',t:'Pesquisar', h:'pesquisar.html',            ic:'search'}
     ];
     var nav = document.createElement('nav');
     nav.className = 'desk-nav';
@@ -44,10 +45,6 @@
     nav.innerHTML = itens.map(function(i){
       return '<a href="'+i.h+'" data-k="'+i.k+'"'+(ativo(i.k)?' class="active" aria-current="page"':'')+'>'+svg(i.ic)+'<span>'+i.t+'</span>'+(i.badge?'<em class="desk-badge" '+i.badge+' style="display:none">0</em>':'')+'</a>';
     }).join('');
-    // Pesquisar: se a página já tem a janela de pesquisa, abre-a; senão vai à página inicial
-    nav.querySelector('[data-k="busca"]').addEventListener('click', function(e){
-      if(typeof window.abrirPesquisa === 'function'){ window.abrirPesquisa(e); }
-    });
     var user = alvo.querySelector('.header-user');
     if(user){ alvo.insertBefore(nav, user); } else { alvo.appendChild(nav); }
     document.body.classList.add('has-desk-nav');
@@ -90,12 +87,8 @@
     construir();
     construirMobile();
     emblemaMensagens();
-    // Vindo de outra página com #pesquisar → abre a pesquisa
-    window.addEventListener('load', function(){
-      if(location.hash === '#pesquisar' && typeof window.abrirPesquisa === 'function'){
-        try{ window.abrirPesquisa({ preventDefault:function(){} }); }catch(e){}
-      }
-    });
+    // Links antigos com #pesquisar levam à nova página de pesquisa
+    if(location.hash === '#pesquisar'){ location.replace('pesquisar.html'); }
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

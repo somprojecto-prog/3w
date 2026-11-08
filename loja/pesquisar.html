@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Pesquisar — 3W Store</title>
+<link rel="icon" type="image/png" href="../assets/logo-small.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<style>
+  :root{ --gold:#D4AF37; --gold-light:#F1D77A; --gold-dim:rgba(212,175,55,.28); --txt:#F5F1E6; --text-soft:#A9A394; --soft:#A9A394; --line:#2B2616; --surface:#141414; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; background:#000; color:var(--txt); font-family:'Inter',system-ui,sans-serif; }
+  body{ min-height:100vh; padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+  a{ color:inherit; text-decoration:none; } button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+  [hidden]{ display:none !important; } svg{ display:block; }
+  .wrap{ max-width:935px; margin:0 auto; }
+
+  /* topo: barra de pesquisa */
+  .sh{ position:sticky; top:0; z-index:30; background:#000; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; }
+  .srow{ display:flex; align-items:center; gap:12px; max-width:935px; margin:0 auto; }
+  .srow .ic{ width:40px; height:40px; display:grid; place-items:center; flex:0 0 auto; }
+  .pill{ flex:1; min-width:0; height:48px; display:flex; align-items:center; gap:10px; padding:0 14px; border-radius:999px; background:var(--surface); border:1px solid var(--gold-dim); color:var(--gold-light); }
+  .pill:focus-within{ border-color:var(--gold); }
+  .pill input{ flex:1; min-width:0; background:none; border:0; outline:none; color:var(--txt); font:inherit; font-size:16.5px; }
+  .pill input::placeholder{ color:var(--text-soft); }
+  .pill input::-webkit-search-cancel-button{ display:none; }
+  .pill .clr{ width:22px; height:22px; border-radius:50%; background:#2a2616; color:var(--txt); display:grid; place-items:center; flex:0 0 auto; }
+  .chips{ display:flex; gap:9px; overflow-x:auto; scrollbar-width:none; padding:12px 0 2px; max-width:935px; margin:0 auto; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{ flex:0 0 auto; height:42px; padding:0 18px; border-radius:999px; border:1px solid var(--gold-dim); background:transparent; font-size:15px; font-weight:600; white-space:nowrap; color:var(--txt); }
+  .chip.on{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; border-color:transparent; font-weight:800; }
+
+  /* grelha estilo explorar */
+  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; max-width:935px; margin:6px auto 0; }
+  .cell{ position:relative; aspect-ratio:3/4; background:#101010; overflow:hidden; display:block; }
+  .cell img,.cell video{ width:100%; height:100%; object-fit:cover; display:block; background:#101010; }
+  .cell .ph{ width:100%; height:100%; display:grid; place-items:center; font-size:34px; }
+  .cell .views{ position:absolute; left:8px; bottom:8px; display:flex; align-items:center; gap:5px; font-size:15px; font-weight:700; text-shadow:0 1px 4px rgba(0,0,0,.8); }
+  .cell .kind{ position:absolute; right:8px; top:8px; filter:drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+  .cell .price{ position:absolute; left:6px; top:7px; background:rgba(0,0,0,.66); backdrop-filter:blur(4px); padding:3px 7px; border-radius:8px; font-size:11.5px; font-weight:700; }
+  .empty{ padding:70px 28px; text-align:center; color:var(--text-soft); line-height:1.5; }
+  .empty h3{ margin:0 0 6px; color:var(--txt); font-family:'Fraunces',serif; font-size:22px; }
+
+  /* modo pesquisa */
+  .sec{ padding:8px 16px 0; max-width:935px; margin:0 auto; }
+  .sec-h{ display:flex; align-items:center; justify-content:space-between; margin:14px 0 6px; }
+  .sec-h h3{ margin:0; font-family:'Fraunces',serif; font-size:21px; font-weight:700; }
+  .sec-h h3 small{ font-family:'Inter',sans-serif; font-size:13px; color:var(--text-soft); font-weight:600; margin-left:6px; }
+  .sec-h button, .sec-h a{ color:var(--gold-light); font-weight:700; font-size:15px; }
+  .row{ display:flex; align-items:center; gap:14px; padding:9px 0; cursor:pointer; }
+  .row .av{ width:56px; height:56px; border-radius:50%; overflow:hidden; flex:0 0 auto; display:grid; place-items:center; font-weight:800; font-size:20px; color:#000;
+            background:linear-gradient(135deg,var(--gold-light),var(--gold)); box-shadow:0 0 0 2px var(--gold-dim); }
+  .row .av img{ width:100%; height:100%; object-fit:cover; }
+  .row .av.clock{ background:var(--surface); color:var(--txt); box-shadow:0 0 0 1px var(--line); }
+  .row .tx{ flex:1; min-width:0; line-height:1.3; }
+  .row .tx b{ display:block; font-size:17px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row .tx span{ display:block; font-size:14.5px; color:var(--text-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row .x{ width:34px; height:34px; display:grid; place-items:center; color:var(--text-soft); flex:0 0 auto; }
+  .fbtn{ flex:0 0 auto; min-width:104px; height:40px; padding:0 16px; border-radius:12px; font-weight:800; font-size:15px; background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#B8932A); color:#000; }
+  .fbtn.on{ background:var(--surface); color:var(--txt); border:1px solid var(--gold-dim); font-weight:700; }
+  .more{ display:block; width:100%; margin:6px 0 4px; height:44px; border-radius:12px; border:1px solid var(--gold-dim); background:var(--surface); color:var(--gold-light); font-weight:800; font-size:15px; }
+
+  /* cartões de produto (iguais aos da loja) */
+  .pgrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .pc{ background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; cursor:pointer; }
+  .pc-img{ aspect-ratio:1/1; background:#1A1A1A; display:flex; align-items:center; justify-content:center; font-size:36px; overflow:hidden; }
+  .pc-img img{ width:100%; height:100%; object-fit:cover; }
+  .pc-b{ padding:11px 12px 12px; display:flex; flex-direction:column; gap:5px; flex:1; }
+  .pc-n{ font-size:13px; font-weight:700; color:#fff; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pc-d{ font-size:11px; color:var(--text-soft); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .pc-p{ font-weight:800; font-size:14px; color:var(--gold-light); margin-top:auto; padding-top:2px; }
+  .pc-add{ width:100%; padding:9px; border-radius:9px; background:var(--gold); color:#000; font-weight:800; font-size:12px; }
+  .prod-seller{ display:flex; align-items:center; gap:7px; min-width:0; margin-top:9px; padding-top:8px; border-top:1px solid rgba(255,255,255,.10); color:var(--text-soft); font-size:11.5px; line-height:1; }
+  .prod-seller .ps-av{ flex:0 0 auto; width:20px; height:20px; border-radius:50%; overflow:hidden; display:grid; place-items:center; font-style:normal; font-size:10px; font-weight:800; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; box-shadow:0 0 0 1.5px rgba(212,175,55,.45); }
+  .prod-seller .ps-av img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .prod-seller .ps-name{ font-weight:600; color:inherit; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prod-seller.is-store .ps-av{ background:#000; box-shadow:0 0 0 1.5px var(--gold-dim); }
+
+  .toast{ position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(16px); background:var(--gold); color:#000; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:700; z-index:300; opacity:0; pointer-events:none; transition:.2s; max-width:88vw; text-align:center; }
+  .toast.on{ opacity:1; transform:translateX(-50%); }
+
+  /* barra de baixo — igual à da loja */
+  .bottom-nav{ position:fixed; bottom:0; left:0; right:0; z-index:200; background:#000; border-top:1px solid var(--gold-dim); border-radius:22px 22px 0 0; box-shadow:0 -6px 20px rgba(0,0,0,0.35); display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .bottom-nav a{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px; border-radius:14px; color:var(--text-soft); font-size:10.5px; font-weight:600; transition:.15s; position:relative; }
+  .bottom-nav a svg{ flex-shrink:0; }
+  .bottom-nav a.active{ color:var(--gold-light); }
+  .bottom-nav a .nav-badge{ position:absolute; top:0; right:22%; background:var(--gold); color:#000; font-size:9px; font-weight:800; width:15px; height:15px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+<header class="sh">
+  <div class="srow">
+    <button class="ic" id="btnBack" aria-label="Voltar" onclick="sairBusca()" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></button>
+    <label class="pill">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="Pesquisar na 3W" autocomplete="off" autocapitalize="none" enterkeyhint="search">
+      <button class="clr" id="btnClr" aria-label="Limpar" hidden onclick="limparQ(event)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </label>
+    <a class="ic" id="btnBm" href="favoritos.html" aria-label="Favoritos"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></a>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main id="explore"><div class="grid" id="grid"></div></main>
+<main id="busca" hidden></main>
+<div class="toast" id="toast"></div>
+
+<nav class="bottom-nav">
+  <a href="index.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V9.5"/></svg>
+    Início
+  </a>
+  <a href="carrinho.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"/><circle cx="9.5" cy="20.5" r="1.5"/><circle cx="17.5" cy="20.5" r="1.5"/></svg>
+    Carrinho<span class="nav-badge" data-cart-badge style="display:none;">0</span>
+  </a>
+  <a href="secao.html?slug=todos">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Produtos
+  </a>
+  <a href="videos.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l3 5.5M15 3l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5z" fill="currentColor"/></svg>
+    Vídeos
+  </a>
+  <a href="pesquisar.html" class="active">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    Pesquisar
+  </a>
+</nav>
+
+<script>
+  const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const $ = id => document.getElementById(id), esc = t => RD.escHTML(t), enc = encodeURIComponent;
+  const RKEY = 'rd_search_recent';
+  let ME = null, ALL = [], MAP = {}, VIDS = [], CATS = [], EXPLORE = [], CHIP = 'todos';
+  let SEARCH = false, FOLLOWING = new Set(), SUG = [], SUG_ALL = false, REC_ALL = false, PEOPLE = [], PEOPLE_ALL = false, _tok = 0, _td = null;
+
+  const IC = {
+    eye:   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    play:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    clock: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    x:     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>'
+  };
+  const fmtN = n => { n = Number(n)||0; return n>=1e6 ? (n/1e6).toFixed(1).replace('.0','')+' M' : n>=1e4 ? Math.round(n/1e3)+' mil' : n>=1e3 ? (n/1e3).toFixed(1).replace('.0','')+' mil' : String(n); };
+  function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2000); }
+
+  // texto sem acentos/maiúsculas + pequena tolerância a erros de escrita
+  const norm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  function lev(a,b){ const m=a.length,n=b.length; if(Math.abs(m-n)>1) return 2; const d=Array.from({length:m+1},(_,i)=>[i]); for(let j=1;j<=n;j++) d[0][j]=j;
+    for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+  function pontuar(p, q, toks){
+    const nome = norm(p.name), hay = norm([p.name,p.brand,p.category,p.description,p.seller_username,p.seller_name].join(' ')), words = hay.split(' ');
+    const ok = toks.every(t => hay.includes(t) || (t.length>=4 && words.some(w => lev(w,t)<=1)));
+    if(!ok) return -1;
+    if(nome.startsWith(q)) return 0;
+    if(nome.includes(q)) return 1;
+    if(toks.every(t=>nome.includes(t))) return 2;
+    return 3;
+  }
+
+  // ---------- recentes ----------
+  const recentes = () => { try{ return JSON.parse(localStorage.getItem(RKEY)||'[]'); }catch(e){ return []; } };
+  const gravarRec = l => { try{ localStorage.setItem(RKEY, JSON.stringify(l.slice(0,20))); }catch(e){} };
+  function guardarRecente(it){
+    const l = recentes().filter(x=> !(x.k===it.k && (x.k==='q' ? x.t===it.t : x.u===it.u)));
+    l.unshift(it); gravarRec(l);
+  }
+
+  // ---------- arranque ----------
+  async function init(){
+    try{ const { data:{ session } } = await sb.auth.getSession(); ME = session ? session.user.id : null; }catch(e){}
+    const [rp, rv, rc] = await Promise.all([
+      sb.from('products').select('*').eq('active', true).order('created_at', { ascending:false }).limit(1000),
+      sb.from('videos').select('*').order('created_at', { ascending:false }).limit(60).then(r=>r, ()=>({ error:true })),
+      sb.from('categories').select('id,name').order('name').then(r=>r, ()=>({ error:true }))
+    ]);
+    ALL = rp.data || []; ALL.forEach(p=>{ MAP[p.id] = p; });
+    VIDS = (rv && !rv.error && rv.data) || [];
+    CATS = (rc && !rc.error && rc.data) || [];
+    construirExplorar(); desenharChips(); desenharGrelha();
+    if(ME){ try{ const f = await sb.from('follows').select('following_id').eq('follower_id', ME); (f.data||[]).forEach(x=>FOLLOWING.add(x.following_id)); }catch(e){} }
+    const q0 = new URLSearchParams(location.search).get('q');
+    if(q0){ $('q').value = q0; entrarBusca(); }
+    RD.updateBadges();
+  }
+
+  // ---------- explorar (vídeos a encher a página) ----------
+  function construirExplorar(){
+    const vv = VIDS.map(v=>({ kind:'v', id:v.id, video:v.video_url, poster:v.poster_url, views:v.views, productId:v.product_id, cat:(MAP[v.product_id]||{}).category_id, created:v.created_at }));
+    const pv = ALL.filter(p=>p.video_url).map(p=>({ kind:'p', id:p.id, video:p.video_url, poster:p.image_url, views:p.views, price:p.price, cat:p.category_id, created:p.created_at }));
+    const videos = vv.concat(pv).sort((a,b)=> (Number(b.views)||0)-(Number(a.views)||0) || new Date(b.created)-new Date(a.created));
+    const imgs = ALL.filter(p=>!p.video_url && (p.image_url || (Array.isArray(p.images) && p.images[0])))
+      .sort((a,b)=> (Number(b.views)||0)-(Number(a.views)||0) || new Date(b.created_at)-new Date(a.created_at))
+      .map(p=>({ kind:'i', id:p.id, poster:p.image_url || p.images[0], views:p.views, price:p.price, cat:p.category_id }));
+    EXPLORE = videos.concat(imgs);   // primeiro os vídeos; os produtos só completam a página
+  }
+  function desenharChips(){
+    const l = [{ id:'todos', n:'Para ti' }, { id:'videos', n:'Vídeos' }].concat(CATS.map(c=>({ id:'c'+c.id, n:c.name })));
+    $('chips').innerHTML = l.map(c=>`<button class="chip ${c.id===CHIP?'on':''}" onclick="escolherChip('${esc(c.id)}')">${esc(c.n)}</button>`).join('');
+  }
+  function escolherChip(id){ CHIP = id; desenharChips(); desenharGrelha(); window.scrollTo({ top:0 }); }
+  function desenharGrelha(){
+    let l = EXPLORE;
+    if(CHIP === 'videos') l = l.filter(x=>x.kind !== 'i');
+    else if(CHIP.startsWith('c')) l = l.filter(x=>'c'+x.cat === CHIP);
+    l = l.slice(0, 60);
+    if(!l.length){ $('grid').innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>Nada por aqui</h3>Ainda não há ${CHIP==='videos'?'vídeos':'produtos'} nesta secção.</div>`; return; }
+    $('grid').innerHTML = l.map(x=>{
+      const href = x.kind === 'v' ? `videos.html?v=${enc(x.id)}` : x.kind === 'p' ? `videos.html?p=${enc(x.id)}` : `produto.html?id=${enc(x.id)}`;
+      const media = x.poster ? `<img src="${esc(x.poster)}" alt="" loading="lazy">` : (x.video ? `<video src="${esc(x.video)}#t=0.1" muted playsinline preload="metadata"></video>` : `<div class="ph">📦</div>`);
+      const views = x.views != null ? `<span class="views">${IC.eye}${fmtN(x.views)}</span>` : '';
+      return `<a class="cell" href="${href}">${media}${x.video ? `<span class="kind">${IC.play}</span>` : ''}${x.price ? `<span class="price">${Number(x.price).toLocaleString('pt-PT')} Kz</span>` : ''}${views}</a>`;
+    }).join('');
+  }
+
+  // ---------- modo pesquisa ----------
+  function aplicarModo(){
+    $('explore').hidden = SEARCH; $('chips').hidden = SEARCH; $('busca').hidden = !SEARCH;
+    $('btnBack').hidden = !SEARCH; $('btnBm').hidden = SEARCH;
+    if(!SEARCH){ $('q').value = ''; $('btnClr').hidden = true; $('q').blur(); window.scrollTo({ top:0 }); }
+  }
+  function entrarBusca(){
+    if(SEARCH) return; SEARCH = true; history.pushState({ s:1 }, ''); aplicarModo(); renderBusca();
+    if(!SUG.length) carregarSugeridos();
+  }
+  function sairBusca(){ if(!SEARCH) return; if(history.state && history.state.s) history.back(); else { SEARCH = false; aplicarModo(); } }
+  window.addEventListener('popstate', ()=>{ if(SEARCH){ SEARCH = false; aplicarModo(); } });
+  function limparQ(e){ e.preventDefault(); $('q').value = ''; $('btnClr').hidden = true; renderBusca(); $('q').focus(); }
+
+  const q = $('q');
+  q.addEventListener('focus', entrarBusca);
+  q.addEventListener('click', entrarBusca);
+  q.addEventListener('input', ()=>{ $('btnClr').hidden = !q.value; renderBusca(); });
+  q.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const t=q.value.trim(); if(t){ guardarRecente({ k:'q', t }); q.blur(); } } });
+
+  function avatar(u, nome){ return u && /^https?:\/\//i.test(u) ? `<img src="${esc(u)}" alt="">` : esc(String(nome||'?').trim().charAt(0).toUpperCase()||'?'); }
+  function linhaPessoa(p, extra){
+    const eu = p.user_id === ME;
+    const btn = eu ? '' : `<button class="fbtn ${FOLLOWING.has(p.user_id)?'on':''}" data-u="${esc(p.user_id)}" onclick="event.stopPropagation();seguir('${esc(p.user_id)}')">${FOLLOWING.has(p.user_id)?'A seguir':'Seguir'}</button>`;
+    return `<div class="row" onclick="irPerfil('${esc(p.username)}','${esc(p.full_name||'')}','${esc(p.avatar_url||'')}')">
+      <div class="av">${avatar(p.avatar_url, p.full_name||p.username)}</div>
+      <div class="tx"><b>${esc(p.username)}</b><span>${esc(extra || p.full_name || '')}</span></div>${btn}${p._x||''}</div>`;
+  }
+  function irPerfil(u, n, a){ guardarRecente({ k:'p', u, n, a }); location.href = 'perfil.html?u=' + enc(u); }
+
+  async function carregarSugeridos(){
+    try{ const r = await sb.rpc('suggested_people', { lim:8 }); if(!r.error) SUG = r.data || []; }catch(e){}
+    if(SEARCH && !q.value.trim()) renderBusca();
+  }
+  function renderBusca(){
+    const t = q.value.trim();
+    clearTimeout(_td);
+    if(!t){ _tok++; return desenharVazio(); }
+    desenharResultados(t);
+  }
+  function desenharVazio(){
+    const rec = recentes(), recV = REC_ALL ? rec : rec.slice(0,5), sug = SUG_ALL ? SUG : SUG.slice(0,4);
+    let h = '';
+    if(rec.length){
+      h += `<div class="sec"><div class="sec-h"><h3>Recentes</h3>${rec.length>5 || REC_ALL ? `<button onclick="${REC_ALL?'limparRec()':'verRec()'}">${REC_ALL?'Limpar tudo':'Ver tudo'}</button>`:''}</div>` +
+        recV.map((x,i)=> x.k==='q'
+          ? `<div class="row" onclick="usarRecente(${i})"><div class="av clock">${IC.clock}</div><div class="tx"><b>${esc(x.t)}</b></div><button class="x" onclick="event.stopPropagation();tirarRec(${i})" aria-label="Remover">${IC.x}</button></div>`
+          : `<div class="row" onclick="irPerfil('${esc(x.u)}','${esc(x.n||'')}','${esc(x.a||'')}')"><div class="av">${avatar(x.a, x.n||x.u)}</div><div class="tx"><b>${esc(x.u)}</b><span>${esc(x.n||'')}</span></div><button class="x" onclick="event.stopPropagation();tirarRec(${i})" aria-label="Remover">${IC.x}</button></div>`).join('') + `</div>`;
+    }
+    if(sug.length){
+      h += `<div class="sec"><div class="sec-h"><h3>Sugeridos para ti</h3>${SUG.length>4 && !SUG_ALL ? `<button onclick="SUG_ALL=true;desenharVazio()">Ver tudo</button>`:''}</div>` +
+        sug.map(p=> linhaPessoa(Object.assign({}, p, { _x:`<button class="x" onclick="event.stopPropagation();tirarSug('${esc(p.user_id)}')" aria-label="Dispensar">${IC.x}</button>` }), 'Sugerido para ti')).join('') + `</div>`;
+    }
+    if(!h) h = `<div class="empty"><h3>Pesquisa na 3W</h3>Procura produtos e pessoas pelo nome.</div>`;
+    $('busca').innerHTML = h;
+  }
+  function verRec(){ REC_ALL = true; desenharVazio(); }
+  function limparRec(){ gravarRec([]); REC_ALL = false; desenharVazio(); }
+  function tirarRec(i){ const l = recentes(); l.splice(i,1); gravarRec(l); desenharVazio(); }
+  function usarRecente(i){ const x = recentes()[i]; if(!x) return; q.value = x.t; $('btnClr').hidden = false; renderBusca(); }
+  function tirarSug(id){ SUG = SUG.filter(p=>p.user_id !== id); desenharVazio(); }
+
+  function cartaoProduto(p){
+    const im = p.image_url || (Array.isArray(p.images) && p.images[0]);
+    return `<div class="pc" onclick="abrirProd(event,'${esc(p.id)}')">
+      <div class="pc-img">${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">` : '📦'}</div>
+      <div class="pc-b"><div class="pc-n">${esc(p.name)}</div>${p.description ? `<div class="pc-d">${esc(p.description)}</div>` : ''}
+        <div class="pc-p">${Number(p.price).toLocaleString('pt-PT')} Kz</div>
+        <button type="button" class="pc-add" onclick="event.stopPropagation();carrinho('${esc(p.id)}')">+ Carrinho</button>
+        ${RD.sellerRowHTML(p)}</div></div>`;
+  }
+  function abrirProd(e, id){ if(e.target.closest('.prod-seller')) return; guardarRecente({ k:'q', t:q.value.trim() }); location.href = 'produto.html?id=' + enc(id); }
+
+  function desenharResultados(t){
+    const my = ++_tok, nq = norm(t), toks = nq.split(' ').filter(Boolean);
+    const prods = ALL.map(p=>({ p, s:pontuar(p, nq, toks) })).filter(x=>x.s>=0)
+      .sort((a,b)=> a.s-b.s || (Number(b.p.views)||0)-(Number(a.p.views)||0)).map(x=>x.p);
+    const blocoProd = prods.length
+      ? `<div class="sec"><div class="sec-h"><h3>Produtos<small>${prods.length}</small></h3></div><div class="pgrid">${prods.map(cartaoProduto).join('')}</div></div>` : '';
+    const pessoasHTML = () => {
+      if(!PEOPLE.length) return '';
+      const l = PEOPLE_ALL ? PEOPLE : PEOPLE.slice(0,3);
+      return `<div class="sec"><div class="sec-h"><h3>Pessoas</h3></div>${l.map(p=>linhaPessoa(p, p.full_name)).join('')}${PEOPLE.length>3 ? `<button class="more" onclick="PEOPLE_ALL=!PEOPLE_ALL;redesenharPessoas()">${PEOPLE_ALL?'Ver menos':'Ver mais'}</button>` : ''}</div>`;
+    };
+    window.redesenharPessoas = () => { const b = $('resPessoas'); if(b) b.innerHTML = pessoasHTML(); };
+    PEOPLE_ALL = false;
+    $('busca').innerHTML = `<div id="resPessoas">${pessoasHTML()}</div><div id="resProds">${blocoProd}</div><div id="resVazio"></div>`;
+    // pessoas (pequena espera enquanto escreve)
+    _td = setTimeout(async ()=>{
+      let l = [];
+      try{ const r = await sb.rpc('search_people', { q:t, lim:20 }); if(!r.error) l = r.data || []; }catch(e){}
+      if(my !== _tok) return;
+      PEOPLE = l; redesenharPessoas();
+      if(!PEOPLE.length && !prods.length) $('resVazio').innerHTML = `<div class="empty"><h3>Sem resultados</h3>Não encontrámos nada para “${esc(t)}”.<br>Tenta outra palavra.</div>`;
+      else $('resVazio').innerHTML = '';
+    }, 250);
+  }
+
+  async function seguir(uid){
+    if(!ME){ location.href = 'conta.html?next=' + enc('pesquisar.html'); return; }
+    const on = FOLLOWING.has(uid);
+    const r = on ? await sb.from('follows').delete().eq('follower_id', ME).eq('following_id', uid)
+                 : await sb.from('follows').insert({ follower_id:ME, following_id:uid });
+    if(r.error){ toast('Não foi possível concluir'); return; }
+    on ? FOLLOWING.delete(uid) : FOLLOWING.add(uid);
+    document.querySelectorAll(`.fbtn[data-u="${uid}"]`).forEach(b=>{ b.textContent = on ? 'Seguir' : 'A seguir'; b.classList.toggle('on', !on); });
+  }
+
+  const produtoRD = p => ({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover, category:p.category||'',
+    rating:null, seller_id:p.seller_id, seller_name:p.seller_name, seller_username:p.seller_username, seller_avatar:p.seller_avatar });
+  async function carrinho(id){
+    const p = MAP[id]; if(!p) return;
+    const ok = await RD.requireAccount(sb, { type:'add-to-cart', product:produtoRD(p) }); if(!ok) return;
+    RD.addToCart(produtoRD(p), 1); toast('Adicionado ao carrinho');
+  }
+  init();
+</script>
+</body>
+</html>
