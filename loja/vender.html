@@ -72,7 +72,7 @@
     const r = await sb.from('customers').select('*').eq('auth_user_id', ME).maybeSingle();
     MYC = r.data;
     if(!MYC || !MYC.username){
-      $('wrap').innerHTML = `<div class="card"><p class="intro" style="margin:0 0 14px">Antes de vender, escolhe o teu <b>@</b> único — é o nome que aparece por baixo dos teus produtos.</p><a class="go" style="display:block;text-align:center;text-decoration:none" href="conta.html">Escolher o meu @</a></div>`;
+      $('wrap').innerHTML = `<div class="card"><p class="intro" style="margin:0 0 14px">Antes de vender, escolhe o teu <b>@</b> único — é o nome que aparece por baixo dos teus produtos.</p><a class="go" style="display:block;text-align:center;text-decoration:none" href="conta.html?definicoes=1">Escolher o meu @</a></div>`;
       return;
     }
     let cats = [];

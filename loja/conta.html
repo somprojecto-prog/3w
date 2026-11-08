@@ -169,7 +169,7 @@
 <body>
 
 <header class="top-header">
-  <a href="index.html" class="back">←</a>
+  <a href="perfil.html" class="back">←</a>
   <h1>A minha conta</h1>
 </header>
 
@@ -654,6 +654,9 @@
 
     if(next){
       window.location.href = next;
+    } else if(!params.get('definicoes')){
+      // O perfil substitui a conta: só ficamos aqui se vierem das definições
+      window.location.replace('perfil.html');
     }
   }
 
