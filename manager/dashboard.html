@@ -1664,7 +1664,7 @@
     let lista = cacheEncomendas.filter(o=>{
       if(estado && o.status !== estado) return false;
       if(termo){
-        const alvo = `${esc(o.customers?o.customers.full_name:'')} ${esc(o.order_number)}`.toLowerCase();
+        const alvo = `${esc(o.customers?o.customers.full_name:'')} ${esc(o.order_number)} ${esc(o.seller_username||'')}`.toLowerCase();
         if(!alvo.includes(termo)) return false;
       }
       return true;
@@ -1676,7 +1676,7 @@
     lista.forEach(o=>{
       tbody.innerHTML += `<tr>
         <td>#RD${esc(o.order_number)}</td>
-        <td>${esc(o.customers ? o.customers.full_name : '—')}</td>
+        <td>${esc(o.customers ? o.customers.full_name : '—')}<div style="font-size:11.5px;opacity:.7;margin-top:2px">${o.seller_id ? 'Vendedor: @' + esc(o.seller_username || '—') : '3W Oficial'}${o.delivery_mode === 'encontro' ? ' · encontro' : ''}</div></td>
         <td>${new Date(o.created_at).toLocaleDateString('pt-PT')}</td>
         <td>${formatKz(o.total)}</td>
         <td><select onchange="mudarEstadoEncomenda('${o.id}', this.value)" style="font-size:12px; padding:4px 8px; border-radius:8px; border:1.5px solid var(--line);">

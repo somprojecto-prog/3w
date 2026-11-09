@@ -1,4 +1,4 @@
-// mercado/sw-mercado.js — recebe as notificações de mensagens do mercado.
+// loja/sw-mercado.js — recebe as notificações de mensagens do mercado.
 // No iPhone (iOS 16.4+) o site tem de estar adicionado ao ecrã principal.
 
 self.addEventListener('install', () => self.skipWaiting());

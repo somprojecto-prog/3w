@@ -355,6 +355,14 @@
           <a class="sb-a" href="perfil.html?u=${encodeURIComponent(p.seller_username)}">Ver perfil</a>
           <a class="sb-a" href="mensagens.html?com=${encodeURIComponent(p.seller_id)}">Mensagem</a>
           <a class="sb-a" href="#" style="color:#ff9a9a;border-color:#4a2222" onclick="Conduta.denunciar(supabase,{type:'product',id:'${e(String(p.id))}',titulo:'produto'});return false">Denunciar</a>`;
+        if(!document.getElementById('pEntrega')){
+          const d = document.createElement('div'); d.id = 'pEntrega';
+          d.style.cssText = 'margin:12px 0 0;padding:12px 14px;border:1px solid var(--line,#2B2616);background:var(--surface,#161616);border-radius:12px;font-size:13.5px;line-height:1.5';
+          d.innerHTML = p.delivers === true
+            ? `🚚 <b>Entrega:</b> ${Number(p.delivery_fee) > 0 ? RD.formatKz(Number(p.delivery_fee)) : 'grátis'} <span style="color:var(--text-soft,#A9A394)">· ou combinas um encontro com o vendedor</span>`
+            : `🤝 <b>Sem entrega</b> <span style="color:var(--text-soft,#A9A394)">· depois da compra conversas com @${e(p.seller_username)} para combinarem onde se encontram</span>`;
+          box.insertAdjacentElement('afterend', d);
+        }
         if(!document.getElementById('pSafe')){
           const w = document.createElement('div'); w.id = 'pSafe';
           w.style.cssText = 'margin:12px 0;padding:12px 14px;border:1px solid #3a2f12;background:#14110a;border-radius:12px;font-size:13px;line-height:1.5;color:#d8d1bd';
@@ -376,6 +384,7 @@
         box.insertAdjacentHTML('beforeend', `<a class="sb-a" href="perfil.html">O meu perfil</a>
           <a class="sb-a" href="#" style="color:#ff9a9a;border-color:#4a2222" onclick="apagarEsteProduto();return false">🗑️ Apagar produto</a>`);
         const safe = document.getElementById('pSafe'); if(safe) safe.remove();
+        const bc = document.getElementById('addCartBtn'); if(bc){ bc.disabled = true; bc.textContent = 'É o teu produto'; }
       }catch(err){}
     })();
 

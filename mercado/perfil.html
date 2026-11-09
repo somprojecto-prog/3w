@@ -488,6 +488,7 @@
         <button class="item" onclick="location.href='mensagens.html'">${IC.send} Mensagens</button>
         <button class="item" onclick="abrirAmigos()">${IC.users.replace('width="22" height="22"','width="24" height="24"')} Amigos${pn?`<span class="bd">${pn}</span>`:''}</button>
         <button class="item" onclick="abrirEncomendas()">${IC.box} Encomendas</button>
+        <button class="item" onclick="abrirVendas()">${IC.bag} Vendas e clientes</button>
         <button class="item" onclick="location.href='favoritos.html'">${IC.heartS} Favoritos</button>
         <button class="item" onclick="location.href='carrinho.html'">${IC.cart} Carrinho</button>
         <button class="item" onclick="location.href='vender.html'">${IC.bag} Vender um produto</button>
@@ -722,8 +723,61 @@
     const d = r.data || [];
     $('ordBox').innerHTML = (r.error || !d.length) ? vazio : d.map(o=>`
       <div class="order"><b>Pedido #RD${esc(o.order_number)}</b>
-        <div class="m">${new Date(o.created_at).toLocaleDateString('pt-PT')} · ${RD.formatKz(o.total)}</div>
-        <span class="pill">${esc(RD.statusLabel(o.status))}</span></div>`).join('');
+        <div class="m">${new Date(o.created_at).toLocaleDateString('pt-PT')} · ${RD.formatKz(o.total)} · ${o.seller_id ? 'Vendedor @' + esc(o.seller_username || '—') : '3W Oficial'}${o.delivery_mode === 'encontro' ? ' · 🤝 Encontro' : ''}</div>
+        <span class="pill">${esc(RD.statusLabel(o.status))}</span>
+        ${o.seller_id ? `<div style="display:flex;gap:8px;margin-top:10px">
+          <a class="btn" style="flex:1;text-align:center" href="mensagens.html?com=${encodeURIComponent(o.seller_id)}">💬 Conversar</a>
+          ${o.seller_username ? `<a class="btn" style="flex:1;text-align:center" href="perfil.html?u=${encodeURIComponent(o.seller_username)}">Ver vendedor</a>` : ''}</div>` : ''}</div>`).join('');
+  }
+
+  // ---------- vendas: quem comprou os meus produtos (os meus clientes) ----------
+  let VENDAS = [];
+  async function abrirVendas(){
+    abrirFolha(`<h3>Vendas e clientes</h3><div id="venBox"><div class="center-msg" style="padding:30px">A carregar…</div></div>`);
+    const vazio = '<div class="center-msg" style="padding:30px"><div style="font-size:34px">🛍️</div>Ainda não vendeste nada.<br>Quando alguém comprar um produto teu, aparece aqui com o perfil do cliente.<br><br><a href="vender.html">Vender um produto</a></div>';
+    if(!ME){ $('venBox').innerHTML = vazio; return; }
+    const r = await sb.from('orders').select('*, order_items(quantity, unit_price, products(name))').eq('seller_id', ME).order('created_at', { ascending:false });
+    if(r.error){
+      $('venBox').innerHTML = /seller_id|column/i.test(r.error.message || '')
+        ? '<div class="center-msg" style="padding:30px">As vendas ainda não estão ativas.<br>Corre o ficheiro <b>supabase/vendas-e-entregas.sql</b> no Supabase.</div>' : vazio;
+      return;
+    }
+    VENDAS = r.data || [];
+    if(!VENDAS.length){ $('venBox').innerHTML = vazio; return; }
+    const ids = [...new Set(VENDAS.map(o=>o.buyer_id).filter(Boolean))];
+    let pessoas = {};
+    if(ids.length){ try{ const n = await sb.rpc('chat_user_names', { ids }); (n.data || []).forEach(u=> pessoas[u.user_id] = u); }catch(e){} }
+    const clientes = ids.length;
+    const ESTADOS = ['recebido','confirmado','em_preparacao','enviado','entregue','cancelado'];
+    $('venBox').innerHTML = `<div class="m" style="text-align:center;color:var(--ig-mut);font-size:13px;margin:-4px 0 10px">${VENDAS.length} venda${VENDAS.length>1?'s':''} · ${clientes} cliente${clientes===1?'':'s'}</div>` +
+      VENDAS.map((o,idx)=>{
+        const u = pessoas[o.buyer_id] || {};
+        const nome = u.full_name || o.buyer_name || 'Cliente';
+        const itens = (o.order_items || []).map(i=>`${esc(i.products ? i.products.name : 'Produto')} × ${esc(i.quantity)}`).join(', ');
+        return `<div class="order">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;background:var(--ig-btn-2);font-weight:800">${avatarHTML(u.avatar_url, nome)}</div>
+            <div style="min-width:0;flex:1"><b style="margin:0">${esc(nome)}</b><div class="m" style="margin:0">Cliente${u.username ? ' · @' + esc(u.username) : ''}</div></div>
+          </div>
+          <div style="font-size:14px"><b style="display:inline;font-size:14px">Pedido #RD${esc(o.order_number)}</b> · ${RD.formatKz(o.total)}</div>
+          <div class="m">${itens || '—'}<br>${new Date(o.created_at).toLocaleDateString('pt-PT')} · ${esc(o.payment_method || '')}<br>
+            ${o.delivery_mode === 'encontro' ? '🤝 Encontro a combinar' + (o.delivery_address ? ' · ' + esc(String(o.delivery_address).split(' — ')[0]) : '') : '🚚 Entrega · ' + esc(o.delivery_address || '')}
+            ${o.buyer_phone ? '<br>📞 ' + esc(o.buyer_phone) : ''}
+            ${o.payment_proof_url ? `<br><a href="${esc(o.payment_proof_url)}" target="_blank" style="color:var(--gold-light)">Ver comprovativo</a>` : ''}</div>
+          <select onchange="mudarEstadoVenda(${idx}, this.value)" style="width:100%;margin:4px 0 8px;padding:9px 10px;border-radius:10px;background:var(--ig-btn-2);color:var(--ig-txt,#fff);border:1px solid var(--gold-dim);font:inherit;font-size:14px">
+            ${ESTADOS.map(s=>`<option value="${s}" ${s===o.status?'selected':''} ${s==='recebido'?'disabled':''}>${esc(RD.statusLabel(s))}</option>`).join('')}
+          </select>
+          <div style="display:flex;gap:8px">
+            ${o.buyer_id ? `<a class="btn" style="flex:1;text-align:center" href="mensagens.html?com=${encodeURIComponent(o.buyer_id)}">💬 Conversar</a>` : ''}
+            ${u.username ? `<a class="btn" style="flex:1;text-align:center" href="perfil.html?u=${encodeURIComponent(u.username)}">Ver perfil</a>` : ''}
+          </div></div>`;
+      }).join('');
+  }
+  async function mudarEstadoVenda(idx, status){
+    const o = VENDAS[idx]; if(!o) return;
+    const r = await sb.rpc('vendedor_estado_encomenda', { p_order:o.id, p_status:status });
+    if(r.error){ toast('Não foi possível mudar o estado'); return; }
+    o.status = status; toast('Estado atualizado: ' + RD.statusLabel(status));
   }
 
   // ---------- visualizador de publicação ----------

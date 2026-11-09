@@ -100,6 +100,18 @@
         <div class="field"><label>Descrição</label><textarea id="fDesc" maxlength="1000" placeholder="Estado, medidas, cor, onde levantar…"></textarea></div>
       </div>
       <div class="card">
+        <h2>Entrega</h2>
+        <label style="display:flex;gap:10px;align-items:flex-start;padding:4px 0 12px;cursor:pointer">
+          <input type="radio" name="fEntrega" value="sim" checked onchange="mudarEntrega()" style="margin-top:3px;width:18px;height:18px;accent-color:#D4AF37">
+          <span style="font-size:14px;line-height:1.4"><b>Eu entrego</b><br><span style="color:var(--text-soft);font-size:12.5px">Levas o produto até ao comprador e cobras a taxa abaixo.</span></span>
+        </label>
+        <div class="field" id="boxTaxa" style="margin-left:28px"><label>Taxa de entrega (Kz)</label><input id="fTaxa" type="number" inputmode="numeric" min="0" placeholder="ex: 1500 (0 = entrega grátis)"></div>
+        <label style="display:flex;gap:10px;align-items:flex-start;padding:12px 0 0;border-top:1px solid var(--line);cursor:pointer">
+          <input type="radio" name="fEntrega" value="nao" onchange="mudarEntrega()" style="margin-top:3px;width:18px;height:18px;accent-color:#D4AF37">
+          <span style="font-size:14px;line-height:1.4"><b>Não faço entregas</b><br><span style="color:var(--text-soft);font-size:12.5px">Depois da compra, conversas com o comprador no 3W para combinarem onde se encontram.</span></span>
+        </label>
+      </div>
+      <div class="card">
         <h2>Como queres ser pago</h2>
         ${PMS.length ? `<p class="hint" style="text-align:left;margin:0 0 10px">Escolhe as formas de pagamento que aceitas para este produto.</p>` + PMS.map(m=>`
           <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer">
@@ -141,6 +153,8 @@
   }
   function tirarVideo(){ URL.revokeObjectURL(VIDEO.url); VIDEO = null; desenharMedia(); }
   function erro(t){ const m=$('msg'); m.className='msg err'; m.textContent=t; }
+  function entrega(){ const r = document.querySelector('input[name="fEntrega"]:checked'); return !r || r.value === 'sim'; }
+  function mudarEntrega(){ $('boxTaxa').style.display = entrega() ? '' : 'none'; }
 
   // Reduz a foto (máx. 1400 px) antes de enviar — poupa dados e carrega mais depressa
   function reduzir(file, max=1400){
@@ -167,6 +181,8 @@
     if(!FOTOS.length) return erro('Adiciona pelo menos uma foto.');
     if(nome.length < 3) return erro('Escreve o nome do produto.');
     if(!(preco > 0)) return erro('Indica o preço em Kz.');
+    const entrego = entrega(), taxaTxt = $('fTaxa').value.trim(), taxa = Number(taxaTxt);
+    if(entrego && (taxaTxt === '' || !(taxa >= 0))) return erro('Indica a taxa de entrega (escreve 0 se a entrega for grátis).');
     const pmIds = [...document.querySelectorAll('.fPm:checked')].map(x=>x.value);
     if(!PMS.length) return erro('Adiciona uma forma de pagamento nas Definições antes de publicar.');
     if(!pmIds.length) return erro('Escolhe pelo menos uma forma de pagamento.');
@@ -197,6 +213,7 @@
         category_id: $('fCat').value || null,
         images: urls, image_url: urls[0], image_url_hover: urls[1] || null,
         video_url: videoUrl, active: true, seller_id: ME,
+        delivers: entrego, delivery_fee: entrego ? Math.round(taxa) : 0,
         payout_methods: PMS.filter(m=>pmIds.includes(m.id)).map(m=>({ id:m.id, type:m.type, name:m.name, instructions:m.instructions, proof_mode:m.proof_mode }))
       };
       const r = await sb.from('products').insert(payload).select().single();
@@ -216,7 +233,7 @@
       console.error(e);
       const t = String(e && e.message || e);
       if(/CONTA_SUSPENSA|LIMITE:|PRECO_INVALIDO/.test(t)){ erro(Conduta.msg(e)); b.disabled = false; return; }
-      erro(/payout_methods/i.test(t) ? 'Falta ativar as formas de pagamento: corre o ficheiro supabase/definicoes.sql no Supabase.' : /seller_id|column|schema/i.test(t) ? 'O mercado ainda não está ativo: corre o ficheiro supabase/marketplace.sql no Supabase.' : /row-level|policy|permission/i.test(t) ? 'Sem permissão para publicar. Verifica se corriste o marketplace.sql.' : 'Não foi possível publicar. Tenta outra vez.');
+      erro(/delivers|delivery_fee/i.test(t) ? 'Falta ativar as entregas: corre o ficheiro supabase/vendas-e-entregas.sql no Supabase.' : /payout_methods/i.test(t) ? 'Falta ativar as formas de pagamento: corre o ficheiro supabase/definicoes.sql no Supabase.' : /seller_id|column|schema/i.test(t) ? 'O mercado ainda não está ativo: corre o ficheiro supabase/marketplace.sql no Supabase.' : /row-level|policy|permission/i.test(t) ? 'Sem permissão para publicar. Verifica se corriste o marketplace.sql.' : 'Não foi possível publicar. Tenta outra vez.');
       b.disabled = false;
     }
   }
