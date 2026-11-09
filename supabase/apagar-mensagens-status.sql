@@ -136,11 +136,22 @@ $$;
 revoke all on function public.sao_amigos(uuid, uuid) from public, anon;
 grant execute on function public.sao_amigos(uuid, uuid) to authenticated;
 
+-- Segue? (só quem segue vê o status)
+create or replace function public.segue(quem uuid, alvo uuid)
+returns boolean language sql stable security definer set search_path = public
+as $$
+  select exists (select 1 from public.follows f where f.follower_id = quem and f.following_id = alvo)
+$$;
+revoke all on function public.segue(uuid, uuid) from public, anon;
+grant execute on function public.segue(uuid, uuid) to authenticated;
+
 drop policy if exists "status visiveis 24h" on public.statuses;
 create policy "status visiveis 24h" on public.statuses
   for select to authenticated
   using (user_id = auth.uid()
-         or (expires_at > now() and (audience = 'todos' or public.sao_amigos(user_id, auth.uid()))));
+         or (expires_at > now()
+             and public.segue(auth.uid(), user_id)
+             and (audience = 'todos' or public.sao_amigos(user_id, auth.uid()))));
 
 drop policy if exists "publicar o meu status" on public.statuses;
 create policy "publicar o meu status" on public.statuses
@@ -189,7 +200,9 @@ create policy "gostar do status" on public.status_views
 
 drop policy if exists "registar que vi" on public.status_views;
 create policy "registar que vi" on public.status_views
-  for insert to authenticated with check (viewer_id = auth.uid());
+  for insert to authenticated
+  with check (viewer_id = auth.uid()
+              and exists (select 1 from public.statuses s where s.id = status_id));
 
 drop policy if exists "ver quem viu" on public.status_views;
 create policy "ver quem viu" on public.status_views

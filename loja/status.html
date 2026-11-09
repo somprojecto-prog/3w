@@ -249,7 +249,7 @@
   function fontCss(k){ return `var(--f-${FONTS.includes(k)?k:'serif'})`; }
   function primeiro(n){ return String(n||'').split(' ')[0]; }
   function audiencia(){ return localStorage.getItem('st_aud') === 'amigos' ? 'amigos' : 'todos'; }
-  function audTexto(a){ return a === 'amigos' ? 'Só amigos' : 'Todos'; }
+  function audTexto(a){ return a === 'amigos' ? 'Só amigos' : 'Seguidores'; }
 
   async function nomes(ids){
     const falta = [...new Set(ids)].filter(i=>i && !(i in nameCache));
@@ -304,8 +304,8 @@
     if(novos.length) h += `<div class="sec-t">Atualizações recentes</div>` + novos.map(g=>linha(g)).join('');
     if(vistos.length) h += `<div class="sec-t">Atualizações vistas</div>` + vistos.map(g=>linha(g)).join('');
     if(sil.length) h += `<div class="sec-t">Atualizações silenciadas <button id="togSil">${verSilenciados?'Ocultar':'Mostrar'} (${sil.length})</button></div>` + (verSilenciados ? sil.map(g=>linha(g,'muted')).join('') : '');
-    if(!outros.length) h += `<div class="empty"><b>Ainda não há atualizações</b>Quando amigos, vendedores e parceiros publicarem um status, aparece aqui.</div>`;
-    h += `<div class="note">🔒 Os status desaparecem ao fim de 24 horas. ${audiencia()==='amigos' ? 'Os teus são vistos só pelos teus amigos.' : 'Os teus são vistos por todos na 3W Store.'}</div>`;
+    if(!outros.length) h += `<div class="empty"><b>Ainda não há atualizações</b>Só vês o status de quem segues. Segue amigos, vendedores e parceiros para veres as atualizações deles.<br><br><a class="btn-gold" href="pesquisar.html">Encontrar pessoas</a></div>`;
+    h += `<div class="note">🔒 Os status desaparecem ao fim de 24 horas. Só vês o status de quem segues. ${audiencia()==='amigos' ? 'Os teus são vistos só pelos amigos que te seguem.' : 'Os teus são vistos só por quem te segue.'}</div>`;
     $('main').innerHTML = h;
     $('rowMeu').onclick = e=>{ if(e.target.closest('#meuMais')){ osMeusStatus(); return; } if(meu) verUtilizador(ME, 0); else abrirCompositor('text'); };
     const tg = $('togSil'); if(tg) tg.onclick = ()=>{ verSilenciados = !verSilenciados; desenhar(); };
@@ -341,8 +341,8 @@
   function privacidade(){
     const a = audiencia();
     folha(`<h2>Privacidade do status</h2><div class="sub">Quem pode ver as minhas atualizações de status. Mudar isto não afeta os status já publicados.</div><div class="sl">
-      <button class="mi" onclick="definirAud('todos')"><span class="radio ${a==='todos'?'on':''}"></span><span>Todos na 3W Store<br><small style="color:var(--text-soft);font-size:12.5px">Clientes, vendedores e parceiros</small></span></button>
-      <button class="mi" onclick="definirAud('amigos')"><span class="radio ${a==='amigos'?'on':''}"></span><span>Só os meus amigos<br><small style="color:var(--text-soft);font-size:12.5px">Pessoas que aceitaste como amigo</small></span></button>
+      <button class="mi" onclick="definirAud('todos')"><span class="radio ${a==='todos'?'on':''}"></span><span>Os meus seguidores<br><small style="color:var(--text-soft);font-size:12.5px">Só as pessoas que te seguem</small></span></button>
+      <button class="mi" onclick="definirAud('amigos')"><span class="radio ${a==='amigos'?'on':''}"></span><span>Só os meus amigos<br><small style="color:var(--text-soft);font-size:12.5px">Amigos que também te seguem</small></span></button>
     </div><button class="btn-ghost" onclick="fecharFolha()">Concluído</button>`);
   }
   function definirAud(a){ localStorage.setItem('st_aud', a); if($('composer').classList.contains('on')){ fecharFolha(); desenharAud(); } else { privacidade(); desenhar(); } }
@@ -753,7 +753,7 @@
     if(!sb){ $('main').innerHTML = '<div class="empty">Sem ligação ao servidor.</div>'; return; }
     const { data:{ session } } = await sb.auth.getSession();
     if(!session){
-      $('main').innerHTML = `<div class="empty" style="padding-top:60px"><b>Vê o status de toda a gente</b>Entra na tua conta para ver o que amigos, vendedores e parceiros estão a partilhar — e publica o teu.<br><br><a class="btn-gold" href="conta.html?next=${encodeURIComponent('status.html' + location.search)}">Entrar ou criar conta</a></div>`;
+      $('main').innerHTML = `<div class="empty" style="padding-top:60px"><b>Vê o status de quem segues</b>Entra na tua conta para ver o que as pessoas que segues estão a partilhar — e publica o teu para os teus seguidores.<br><br><a class="btn-gold" href="conta.html?next=${encodeURIComponent('status.html' + location.search)}">Entrar ou criar conta</a></div>`;
       return;
     }
     ME = session.user.id;

@@ -83,6 +83,8 @@ O painel de gestor **não tem nenhum link a partir da loja do cliente**. É uma 
 ## Apagar, Mensagens novas e Status (24 h)
 Corre **uma vez** `supabase/apagar-mensagens-status.sql` no SQL Editor do Supabase (pode repetir sem problema).
 
+Depois corre também `supabase/corrigir-autoria-e-status.sql`: o autor de um vídeo/produto deixa de mudar quando outra pessoa o vê, os vídeos já trocados voltam ao verdadeiro autor, e o Status passa a ser visto só por quem te segue.
+
 - **Apagar** — cada pessoa apaga o que é seu:
   - Mensagens: toca (ou mantém premido) numa mensagem → *Apagar para mim* (qualquer pessoa) ou *Apagar para todos* (só quem enviou). No ⋯ de uma conversa também dá para *Apagar conversa* (só para ti).
   - Produtos: no perfil, na página do produto (botão *Apagar produto* só aparece ao dono) e no feed de vídeos. Se o produto já tiver encomendas, é retirado da loja mas fica no histórico.
