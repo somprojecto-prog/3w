@@ -854,11 +854,9 @@
   }
   async function apagarPost(){
     if(!confirm('Apagar este produto para sempre?')) return;
-    const r = await sb.from('products').delete().eq('id', CUR.id);
-    if(r.error){ toast('Não foi possível apagar'); return; }
-    imagensDe(CUR).concat(CUR.video_url ? [CUR.video_url] : []).forEach(u=>{
-      if(u.includes('/anuncios/')){ const path = decodeURIComponent(u.split('/anuncios/')[1].split('?')[0]); if(path.startsWith(ME + '/')) sb.storage.from('anuncios').remove([path]).catch(()=>{}); }
-    });
+    let res;
+    try{ res = await RD.apagarProduto(sb, CUR, ME); }catch(e){ toast(Conduta.msg(e)); return; }
+    if(res === 'paused'){ CUR.active = false; if(P.posts > 0) P.posts--; $('stPosts').textContent = fmtN(P.posts); fecharFolhas(); fecharPost(); toast('Produto retirado da loja (tinha encomendas, fica no histórico)'); return; }
     POSTS = POSTS.filter(p=>p.id !== CUR.id); if(CUR.active !== false) P.posts--; $('stPosts').textContent = fmtN(P.posts);
     fecharFolhas(); fecharPost(); toast('Produto apagado');
   }

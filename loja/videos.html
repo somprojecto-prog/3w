@@ -538,6 +538,7 @@
             <button class="mitem" onclick="alternarComentarios(${i})"><span class="em">💬</span> Comentários<small>${it.commentsOn?'Ligados':'Desligados'}</small></button>
             <button class="mitem danger" onclick="apagarVideo(${i})"><span class="em">🗑️</span> Apagar vídeo</button>`;
     }
+    if(meu && it.kind === 'p') h += `<button class="mitem danger" onclick="apagarProdutoFeed(${i})"><span class="em">🗑️</span> Apagar produto</button>`;
     if(!meu) h += `<button class="mitem danger" onclick="reportar(${i})"><span class="em">🚩</span> Denunciar</button>`;
     menuFolha(h);
   }
@@ -556,6 +557,12 @@
     const reel = $('feed').children[i], rail = reel.querySelector('.rail'); const btn = rail.querySelector('.cc'); 
     if(!novo && btn) btn.closest('button').remove();
     if(novo && !btn){ const b = document.createElement('button'); b.setAttribute('onclick', `abrirComentarios(${i})`); b.innerHTML = `<span class="c">${IC.msg}</span><em class="cc">${fmtN(it.comments)}</em>`; rail.querySelector('.lk').after(b); }
+  }
+  async function apagarProdutoFeed(i){
+    const it = ITEMS[i]; if(!it || !confirm('Apagar este produto para sempre?')) return;
+    let res; try{ res = await RD.apagarProduto(sb, it.raw || { id:it.id }, ME); }catch(e){ toast(Conduta.msg(e)); return; }
+    fecharFolhas(); const reel = $('feed').children[i]; if(reel){ const v = reel.querySelector('video'); if(v) v.pause(); reel.style.display = 'none'; const nx = $('feed').children[i+1]; if(nx) nx.scrollIntoView(); }
+    toast(res === 'paused' ? 'Produto retirado da loja' : 'Produto apagado');
   }
   async function apagarVideo(i){
     const it = ITEMS[i]; if(!confirm('Apagar este vídeo para sempre?')) return;

@@ -309,6 +309,16 @@
     return { id:p.id, name:p.name, brand:p.brand, price:Number(p.price), image:p.image_url, imageHover:p.image_url_hover, category:p.category || '' };
   }
 
+  async function apagarEsteProduto(){
+    if(!produtoAtual || !confirm('Apagar este produto para sempre?')) return;
+    const { data:{ session } } = await supabase.auth.getSession(); if(!session) return;
+    try{
+      const res = await RD.apagarProduto(supabase, produtoAtual, session.user.id);
+      RD.showToast(res === 'paused' ? 'Produto retirado da loja (tinha encomendas, fica no histórico)' : 'Produto apagado', 2600);
+      setTimeout(()=>{ location.href = 'perfil.html'; }, 1200);
+    }catch(e){ RD.showToast(Conduta.msg(e), 4000); }
+  }
+
   async function carregarProduto(){
     if(!supabase || !productId){ mostrarNaoEncontrado(); return; }
 
@@ -355,6 +365,19 @@
       } else {
         box.innerHTML = `<div class="sb-av" style="background:#000;box-shadow:0 0 0 1.5px var(--gold-dim)"><img src="../assets/logo-small.png" alt=""></div><div class="sb-t"><small>Vendido por</small><b>3W Store</b></div>`;
       }
+    })();
+    // Dono do produto: pode apagá-lo aqui mesmo
+    (async function(){
+      const box = document.getElementById('pSeller'); if(!box || !p.seller_id) return;
+      try{
+        const { data:{ session } } = await supabase.auth.getSession();
+        if(!session || session.user.id !== p.seller_id) return;
+        const e = RD.escHTML;
+        box.querySelectorAll('.sb-a').forEach(a=>a.remove());
+        box.insertAdjacentHTML('beforeend', `<a class="sb-a" href="perfil.html">O meu perfil</a>
+          <a class="sb-a" href="#" style="color:#ff9a9a;border-color:#4a2222" onclick="apagarEsteProduto();return false">🗑️ Apagar produto</a>`);
+        const safe = document.getElementById('pSafe'); if(safe) safe.remove();
+      }catch(err){}
     })();
 
     if(p.promo_price){

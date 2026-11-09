@@ -81,6 +81,27 @@ const RD = {
 
   formatKz(n){ return Number(n).toLocaleString('pt-PT') + ' Kz'; },
 
+  // ---------- Apagar um produto meu ----------
+  // Devolve 'deleted' (apagado), 'paused' (já tinha encomendas: fica fora da loja mas guardado no histórico) ou lança erro.
+  async apagarProduto(sb, p, me){
+    const r = await sb.from('products').delete().eq('id', p.id).eq('seller_id', me).select('id');
+    if(!r.error && r.data && r.data.length){
+      const urls = [].concat(Array.isArray(p.images) ? p.images : [], [p.image_url, p.image_url_hover, p.video_url]).filter(Boolean);
+      urls.forEach(u=>{
+        const m = String(u).match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+?)(\?|$)/);
+        if(m){ const path = decodeURIComponent(m[2]); if(path.startsWith(me + '/')) sb.storage.from(m[1]).remove([path]).catch(()=>{}); }
+      });
+      this.removeFromCart && this.removeFromCart(p.id);
+      return 'deleted';
+    }
+    // Produto com encomendas antigas não pode ser apagado da base de dados → retira-o da loja
+    if(r.error && (r.error.code === '23503' || /foreign key/i.test(r.error.message || ''))){
+      const u = await sb.from('products').update({ active:false }).eq('id', p.id).eq('seller_id', me);
+      if(!u.error) return 'paused';
+    }
+    throw (r.error || new Error('SEM_PERMISSAO: Sem permissão para apagar este produto. Se és o dono, corre o ficheiro supabase/apagar-mensagens-status.sql no Supabase.'));
+  },
+
   // ---------- Vendedor (mercado) ----------
   escHTML(t){ return String(t==null?'':t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
   // Linha pequena "foto + @vendedor" que aparece por baixo de cada cartão.

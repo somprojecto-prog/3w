@@ -49,8 +49,7 @@
   .social-row{ display:flex; justify-content:center; gap:12px; margin:14px 0 18px; }
   .footer-eyebrow{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-soft); opacity:.7; }
 
-  /* ---------- WhatsApp flutuante + Navegação inferior ---------- */
-  .whatsapp-float{ position:fixed; right:16px; bottom:calc(78px + env(safe-area-inset-bottom)); z-index:150; width:52px; height:52px; border-radius:50%; background:#25D366; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(0,0,0,0.45); }
+  /* ---------- Navegação inferior ---------- */
   .bottom-nav{ position:fixed; bottom:0; left:0; right:0; z-index:200; background:rgba(0,0,0,0.97); backdrop-filter:blur(8px); border-top:1.5px solid var(--gold); display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
   .bottom-nav a{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px; border-radius:10px; color:var(--text-soft); font-size:10.5px; font-weight:600; transition:.15s; position:relative; }
   .bottom-nav a svg{ flex-shrink:0; }
@@ -277,9 +276,12 @@
   <p class="footer-copy" id="footer-copy">© 2026 3W Store — Todos os direitos reservados.</p>
 </footer>
 
-<a href="https://wa.me/244900000000" target="_blank" rel="noopener" class="whatsapp-float js-whatsapp-float" aria-label="Fala connosco no WhatsApp">
-  <svg width="27" height="27" viewBox="0 0 24 24" fill="#fff"><path d="M12.004 2.003c-5.523 0-10 4.477-10 10 0 1.766.464 3.484 1.345 4.997l-1.42 5.19 5.318-1.394a9.958 9.958 0 0 0 4.757 1.207h.004c5.522 0 9.999-4.477 9.999-10 0-2.67-1.04-5.182-2.929-7.07a9.935 9.935 0 0 0-7.074-2.93zm0 18.19h-.003a8.164 8.164 0 0 1-4.166-1.14l-.299-.177-3.155.827.842-3.075-.194-.316a8.147 8.147 0 0 1-1.253-4.309c.001-4.508 3.671-8.176 8.184-8.176a8.13 8.13 0 0 1 5.786 2.398 8.126 8.126 0 0 1 2.394 5.79c-.002 4.51-3.672 8.178-8.136 8.178z"/><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+<a href="status.html" class="status-float" aria-label="Ver status de amigos e vendedores">
+  <span class="sf-ring"><span class="sf-in"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 0 1 9 9"/><path d="M21 12a9 9 0 0 1-9 9" stroke-dasharray="2.6 3"/><path d="M12 21a9 9 0 0 1-9-9" stroke-dasharray="2.6 3"/><path d="M3 12a9 9 0 0 1 9-9" stroke-dasharray="2.6 3"/><circle cx="12" cy="12" r="3.7" fill="currentColor" stroke="none"/></svg></span></span>
+  <span class="sf-badge" hidden>0</span>
+  <span class="sf-label">Status</span>
 </a>
+<script src="../assets/status-float.js" defer></script>
 
 <nav class="bottom-nav">
   <a href="index.html">

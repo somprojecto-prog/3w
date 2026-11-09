@@ -79,3 +79,15 @@ O painel de gestor **não tem nenhum link a partir da loja do cliente**. É uma 
 - `loja/perfil.html` — perfil de vendedor da loja: `perfil.html` (o meu) ou `perfil.html?u=@utilizador` (de outra pessoa). Tem nota de 24 h, banners (links), seguidores/a seguir, grelha 3 colunas com visualizações, separadores Publicações / Vídeos / Republicações / Marcado.
 - Cada cartão de produto mostra o vendedor por baixo (foto + @). Produtos da loja mostram "3W Store".
 - O Admin/Gestor continua a poder pausar ou apagar qualquer produto no painel (separador Produtos).
+
+## Apagar, Mensagens novas e Status (24 h)
+Corre **uma vez** `supabase/apagar-mensagens-status.sql` no SQL Editor do Supabase (pode repetir sem problema).
+
+- **Apagar** — cada pessoa apaga o que é seu:
+  - Mensagens: toca (ou mantém premido) numa mensagem → *Apagar para mim* (qualquer pessoa) ou *Apagar para todos* (só quem enviou). No ⋯ de uma conversa também dá para *Apagar conversa* (só para ti).
+  - Produtos: no perfil, na página do produto (botão *Apagar produto* só aparece ao dono) e no feed de vídeos. Se o produto já tiver encomendas, é retirado da loja mas fica no histórico.
+  - Vídeos: no perfil e no feed de vídeos (menu ⋯).
+  - Status: abre o teu status → ⋯ → *Apagar status*.
+- **Mensagens** (`loja/mensagens.html`) — novo design para clientes, parceiros, fornecedores e amigos: faixa de status no topo, filtros (Não lidas, Amigos, Parcerias, Clientes, Fornecedores), etiquetas por conversa, ✓/✓✓ de leitura, botão **+** para partilhar foto/vídeo, *os meus produtos*, favoritos ou uma **proposta de parceria**.
+- **Status** (`loja/status.html`) — substitui o botão do WhatsApp e funciona quase igual ao do WhatsApp: anel dividido por cada atualização, *Atualizações recentes / vistas / silenciadas*, status de texto com 10 cores e 5 letras, emojis, privacidade (*Todos* ou *Só amigos*), tocar para avançar, manter premido para pausar, deslizar para baixo para fechar e para cima para responder, reações rápidas, ❤️ gosto (também com duplo toque), *Visto por* com gostos, e *Os meus status* com visualizações e apagar.
+   Cada pessoa publica texto, foto, vídeo (até 60 s) ou um dos seus produtos; desaparece ao fim de 24 h. Quem vê pode responder (vai para as Mensagens) e o dono vê quem viu.
