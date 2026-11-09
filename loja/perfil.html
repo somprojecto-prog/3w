@@ -392,6 +392,15 @@
     const box = $('tabBody');
     if(!IS_ME){
       const n = Number(P.friends)||0;
+      const ex = await extrasPerfil();
+      if(ex && ex.friends_public && Array.isArray(ex.friends)){
+        box.innerHTML = ex.friends.length ? `<div style="padding:14px 16px"><div class="sub">Amigos · ${ex.friends.length}</div>` + ex.friends.map(f=>`
+          <a href="perfil.html?u=${encodeURIComponent(f.username||'')}" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,#222)">
+            <span style="width:44px;height:44px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#F1D77A,#D4AF37);color:#000;font-weight:800;flex-shrink:0">${avatarHTML(f.avatar_url, f.full_name)}</span>
+            <span style="min-width:0"><b style="display:block">${esc(f.full_name||'Cliente')}</b><span style="color:var(--gold-light,#F1D77A);font-size:13px">${f.username?'@'+esc(f.username):''}</span></span></a>`).join('') + '</div>'
+          : `<div class="empty"><div class="ring">${IC.usersTab}</div><h3>0 amigos</h3><p>Ainda sem amigos.</p></div>`;
+        return;
+      }
       box.innerHTML = `<div class="empty"><div class="ring">${IC.usersTab}</div><h3>${n} ${n===1?'amigo':'amigos'}</h3><p>A lista de amigos é privada.</p></div>`;
       return;
     }
@@ -402,7 +411,14 @@
     await carregarFR(); await desenharAmigos();
   }
 
-  function setTab(n){
+  let EXTRAS = null;
+  async function extrasPerfil(){
+    if(EXTRAS || !P || !P.user_id) return EXTRAS;
+    try{ const r = await sb.rpc('profile_extras', { p_user:P.user_id }); if(!r.error) EXTRAS = r.data; }catch(e){}
+    return EXTRAS;
+  }
+  async function setTab(n){
+    if(n === 2 && !IS_ME) await extrasPerfil();
     TAB = n;
     document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('on', Number(t.dataset.t) === n));
     if(n === 3){ LIST = []; tabAmigos(); return; }
@@ -417,9 +433,10 @@
       vazio = { t: IS_ME ? 'Publica o teu primeiro vídeo' : 'Vídeos', p: IS_ME ? 'Os teus vídeos aparecem aqui e na página de vídeos. Não precisas de ter um produto.' : 'Ainda sem vídeos.' };
     } else {
       if(IS_ME){ items = RD.getFavs(); favs = true; }
+      else if(EXTRAS && EXTRAS.favorites_public){ items = Array.isArray(EXTRAS.favorites) ? EXTRAS.favorites : []; favs = true; }
       vazio = IS_ME
         ? { t:'Ainda sem favoritos', p:'Toca no ♡ de um produto para o guardares aqui.', a:'<a class="blue" href="secao.html?slug=todos">Ver produtos</a>' }
-        : { t:'Favoritos privados', p:'Só a própria pessoa vê os seus favoritos.' };
+        : (EXTRAS && EXTRAS.favorites_public ? { t:'Ainda sem favoritos', p:'Esta pessoa ainda não guardou produtos.' } : { t:'Favoritos privados', p:'Só a própria pessoa vê os seus favoritos.' });
     }
     LIST = items;
     const pub = (IS_ME && n <= 1)

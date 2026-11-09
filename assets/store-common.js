@@ -41,7 +41,23 @@ const RD = {
 
   // ---------- Favoritos ----------
   getFavs(){ try{ return JSON.parse(localStorage.getItem(this.FAV_KEY)) || []; }catch(e){ return []; } },
-  saveFavs(favs){ localStorage.setItem(this.FAV_KEY, JSON.stringify(favs)); this.updateBadges(); },
+  saveFavs(favs){ localStorage.setItem(this.FAV_KEY, JSON.stringify(favs)); this.updateBadges(); this.syncPublicFavs(); },
+  // Se a pessoa escolheu "Favoritos públicos" nas Definições, guarda uma cópia
+  // (só id, nome, preço e foto) para os outros a verem no perfil.
+  _client(){
+    try{ if(typeof sb !== 'undefined' && sb && sb.from && sb.auth) return sb; }catch(e){}
+    try{ if(typeof supabase !== 'undefined' && supabase && supabase.from && supabase.auth) return supabase; }catch(e){}
+    return null;
+  },
+  async syncPublicFavs(force){
+    if(!force && localStorage.getItem('rd_favs_public') !== '1') return;
+    const c = this._client(); if(!c) return;
+    try{
+      const { data:{ session } } = await c.auth.getSession(); if(!session) return;
+      const lista = this.getFavs().slice(-60).map(p=>({ id:p.id, name:p.name, price:p.price, image:p.image || p.image_url || null }));
+      await c.from('customers').update({ public_favorites: lista }).eq('auth_user_id', session.user.id);
+    }catch(e){}
+  },
   isFavorite(id){ return this.getFavs().some(i=>i.id===id); },
   toggleFavorite(product){
     let favs = this.getFavs();

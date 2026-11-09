@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A minha conta — 3W Store</title>
+<title>Definições — 3W Store</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
@@ -30,9 +30,43 @@
   .btn-gold:hover{ background:var(--brown); }
   .btn[disabled]{ opacity:.55; cursor:not-allowed; }
 
-  .btn-google{ background:#fff; color:#1F1F1F; border:1.5px solid var(--line); font-weight:700; }
-  .btn-google:hover{ background:#f4f4f4; }
-  .btn-google svg{ flex-shrink:0; }
+  .btn-google{ position:relative; background:#fff; color:#1F1F1F; border:none; font-weight:700; font-size:15.5px; padding:16px 22px; border-radius:14px; box-shadow:0 0 0 1.5px rgba(212,175,55,.55), 0 8px 24px rgba(212,175,55,.18); transition:transform .15s, box-shadow .2s; }
+  .btn-google:hover{ background:#fafafa; box-shadow:0 0 0 2px var(--gold), 0 10px 28px rgba(212,175,55,.28); }
+  .btn-google:active{ transform:scale(.98); }
+  .btn-google svg{ flex-shrink:0; width:22px; height:22px; }
+  .btn-google .gbadge{ position:absolute; top:-9px; right:12px; background:var(--gold); color:#000; font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; padding:3px 8px; border-radius:99px; }
+  .btn-google.loading{ opacity:.8; pointer-events:none; }
+  .btn-google .spin{ width:18px; height:18px; border:2.5px solid #ddd; border-top-color:#4285F4; border-radius:50%; animation:gspin .7s linear infinite; }
+  @keyframes gspin{ to{ transform:rotate(360deg); } }
+  .g-perks{ display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--text-soft); }
+  .g-perks span{ white-space:nowrap; }
+  /* ---------- Escolher @ obrigatório ---------- */
+  .onb{ position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.88); display:none; align-items:center; justify-content:center; padding:18px; }
+  .onb.on{ display:flex; }
+  .onb-card{ width:100%; max-width:420px; background:var(--surface); border:1.5px solid var(--gold); border-radius:20px; padding:26px 22px; }
+  .onb-card h2{ font-size:21px; margin-bottom:6px; }
+  .onb-card p{ font-size:13px; color:var(--text-soft); line-height:1.5; margin-bottom:16px; }
+  .sugs{ display:flex; gap:8px; flex-wrap:wrap; margin:-4px 0 14px; }
+  .sugs button{ background:var(--bg-2); border:1px solid var(--line); color:var(--gold-light); font-size:12px; font-weight:700; padding:6px 10px; border-radius:99px; }
+  /* ---------- Pagamentos & privacidade ---------- */
+  .field select, .field textarea{ width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line); background:var(--bg-2); color:var(--text); font-size:14px; font-family:inherit; }
+  .field select:focus, .field textarea:focus{ outline:none; border-color:var(--gold); }
+  .pm-row{ display:flex; gap:12px; align-items:flex-start; padding:14px; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; margin-bottom:10px; }
+  .pm-row.off{ opacity:.55; }
+  .pm-row .ic{ font-size:22px; flex-shrink:0; }
+  .pm-row .tx{ flex:1; min-width:0; }
+  .pm-row .tx b{ font-size:14px; display:block; }
+  .pm-row .tx small{ display:block; font-size:12px; color:var(--text-soft); margin-top:3px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .pm-row .acts{ display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
+  .pill{ display:inline-block; font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:99px; cursor:pointer; margin-top:6px; }
+  .pill.on{ background:rgba(46,158,91,.18); color:#6FCB94; } .pill.off{ background:rgba(192,85,59,.18); color:#E08668; }
+  .toggle-row{ display:flex; align-items:center; gap:14px; padding:14px 0; border-top:1px solid var(--line); }
+  .toggle-row:first-of-type{ border-top:none; }
+  .toggle-row .tx{ flex:1; font-size:13.5px; font-weight:700; }
+  .toggle-row .tx small{ display:block; font-weight:500; font-size:12px; color:var(--text-soft); margin-top:3px; }
+  .seg{ display:flex; background:var(--bg-2); border:1px solid var(--line); border-radius:10px; padding:3px; flex-shrink:0; }
+  .seg button{ background:none; color:var(--text-soft); font-size:12px; font-weight:700; padding:7px 11px; border-radius:8px; }
+  .seg button.on{ background:var(--brown-light); color:var(--text); box-shadow:inset 0 0 0 1px var(--gold); }
 
   .auth-divider{ display:flex; align-items:center; gap:12px; margin:20px 0; font-size:11.5px; color:var(--text-soft); text-transform:uppercase; letter-spacing:.06em; }
   .auth-divider::before, .auth-divider::after{ content:''; flex:1; height:1px; background:var(--line); }
@@ -171,7 +205,7 @@
 
 <header class="top-header">
   <a href="perfil.html" class="back">←</a>
-  <h1>A minha conta</h1>
+  <h1>Definições</h1>
 </header>
 
 <main>
@@ -183,9 +217,11 @@
       <p style="font-size:12.5px; color:var(--text-soft); margin-bottom:20px;">Entra ou cria uma conta para comprar, guardar favoritos e avaliar produtos.</p>
 
       <button class="btn btn-google" id="googleBtn" onclick="entrarComGoogle()">
-        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.85.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.98v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.98A9 9 0 0 0 0 9c0 1.45.35 2.83.98 4.05l2.99-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58C13.46.89 11.42 0 9 0A9 9 0 0 0 .98 4.95l2.99 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
-        Continuar com Google
+        <svg id="googleIc" width="22" height="22" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.85.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.98v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.98A9 9 0 0 0 0 9c0 1.45.35 2.83.98 4.05l2.99-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58C13.46.89 11.42 0 9 0A9 9 0 0 0 .98 4.95l2.99 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
+        <span id="googleTxt">Continuar com Google</span>
+        <span class="gbadge">Mais rápido</span>
       </button>
+      <div class="g-perks"><span>⚡ 1 toque</span><span>🔒 Sem palavra-passe</span><span>✅ Conta verificada</span></div>
 
       <div class="auth-divider"><span>ou com email</span></div>
 
@@ -233,6 +269,8 @@
       <div class="p-tab" data-tab="amigos" onclick="mudarAbaPerfil('amigos')"><span class="ic">👥</span>Amigos</div>
       <div class="p-tab" data-tab="encomendas" onclick="mudarAbaPerfil('encomendas')"><span class="ic">📦</span>Encomendas</div>
       <div class="p-tab" data-tab="favoritos" onclick="mudarAbaPerfil('favoritos')"><span class="ic">❤️</span>Favoritos</div>
+      <div class="p-tab" data-tab="pagamentos" onclick="mudarAbaPerfil('pagamentos')"><span class="ic">💳</span>Pagamentos</div>
+      <div class="p-tab" data-tab="privacidade" onclick="mudarAbaPerfil('privacidade')"><span class="ic">👁️</span>Privacidade</div>
       <div class="p-tab" data-tab="seguranca" onclick="mudarAbaPerfil('seguranca')"><span class="ic">🔐</span>Segurança</div>
       <div class="p-tab logout" onclick="terminarSessao()"><span class="ic">🚪</span>Sair</div>
     </div>
@@ -354,6 +392,49 @@
       <div id="favsList"></div>
     </div>
 
+    <!-- ===== PAGAMENTOS (como queres receber) ===== -->
+    <div class="p-panel" id="panel-pagamentos">
+      <h2 style="font-size:19px; margin-bottom:6px;">Formas de pagamento</h2>
+      <p style="font-size:12.8px; color:var(--text-soft); margin-bottom:16px; line-height:1.5;">Escolhe como queres <b>receber</b> quando venderes. Ao publicar um produto podes escolher quais destas aceitas para esse produto.</p>
+      <div class="card-sec gold">
+        <input type="hidden" id="pmEditId">
+        <div class="field"><label>Tipo</label>
+          <select id="pmTipo" onchange="pmTipoMudou()">
+            <option value="multicaixa">📱 Multicaixa Express</option>
+            <option value="transferencia">🏦 Transferência bancária</option>
+            <option value="entrega">💵 Pagamento na entrega</option>
+            <option value="outro">✳️ Outro</option>
+          </select></div>
+        <div class="field"><label>Nome</label><input type="text" id="pmNome" placeholder="Ex: Multicaixa Express"></div>
+        <div class="field"><label id="pmInstrLbl">Instruções mostradas ao comprador</label><textarea id="pmInstr" rows="2" placeholder="Ex: Envia para o número 9XX XXX XXX"></textarea></div>
+        <div class="field"><label>Comprovativo de pagamento</label>
+          <select id="pmProof">
+            <option value="none">Não pede comprovativo</option>
+            <option value="optional">Pede comprovativo (opcional)</option>
+            <option value="required">Pede comprovativo (obrigatório)</option>
+          </select></div>
+        <button class="btn btn-gold" id="pmBtn" onclick="guardarPagamento()">+ Adicionar forma de pagamento</button>
+        <button class="btn" id="pmCancel" style="display:none; margin-top:8px; background:none; color:var(--text-soft); border:1.5px solid var(--line);" onclick="cancelarPagamento()">Cancelar edição</button>
+        <div class="auth-msg" id="pmMsg"></div>
+      </div>
+      <div class="sec-title">As minhas formas de pagamento</div>
+      <div id="pmLista"></div>
+    </div>
+
+    <!-- ===== PRIVACIDADE ===== -->
+    <div class="p-panel" id="panel-privacidade">
+      <h2 style="font-size:19px; margin-bottom:6px;">Privacidade</h2>
+      <p style="font-size:12.8px; color:var(--text-soft); margin-bottom:16px; line-height:1.5;">Escolhe o que os outros podem ver no teu perfil.</p>
+      <div class="card-sec">
+        <div class="toggle-row"><div class="tx">❤️ Favoritos<small id="pvFavTxt">—</small></div>
+          <div class="seg" data-k="favorites_public"><button data-v="1" onclick="mudarPriv('favorites_public', true)">Público</button><button data-v="0" onclick="mudarPriv('favorites_public', false)">Privado</button></div></div>
+        <div class="toggle-row"><div class="tx">👥 Amigos<small id="pvAmTxt">—</small></div>
+          <div class="seg" data-k="friends_public"><button data-v="1" onclick="mudarPriv('friends_public', true)">Público</button><button data-v="0" onclick="mudarPriv('friends_public', false)">Privado</button></div></div>
+        <div class="auth-msg" id="pvMsg"></div>
+      </div>
+      <div class="card-sec"><p>O teu email, telefone e morada <b>nunca</b> são mostrados, seja qual for a escolha.</p></div>
+    </div>
+
     <!-- ===== SEGURANÇA ===== -->
     <div class="p-panel" id="panel-seguranca">
       <h2 style="font-size:19px; margin-bottom:16px;">Segurança e privacidade</h2>
@@ -404,6 +485,19 @@
 
 </main>
 
+<!-- Escolher o @ (obrigatório para todos, incluindo quem entra com Google) -->
+<div class="onb" id="onb">
+  <div class="onb-card">
+    <h2>Escolhe o teu @</h2>
+    <p>Todas as contas na 3W têm um <b>@ único</b>. É assim que os teus amigos te encontram e é o nome do teu perfil.</p>
+    <div class="field"><div class="at-wrap"><span class="at">@</span><input type="text" id="onbUser" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" oninput="onbVerificar()"></div>
+      <div class="lock-note" id="onbNote">3 a 20 caracteres: letras minúsculas, números, _ ou .</div></div>
+    <div class="sugs" id="onbSugs"></div>
+    <button class="btn btn-gold" id="onbBtn" onclick="onbGuardar()" disabled>Continuar</button>
+    <div class="auth-msg" id="onbMsg"></div>
+  </div>
+</div>
+
 <script>
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
@@ -427,19 +521,24 @@
     if(tab === 'favoritos') carregarFavoritos();
     if(tab === 'amigos') carregarAmigos();
     if(tab === 'seguranca') desenharSeguranca();
+    if(tab === 'pagamentos') desenharPagamentos();
+    if(tab === 'privacidade') desenharPrivacidade();
     window.scrollTo(0,0);
   }
 
   async function entrarComGoogle(){
     if(!supabase) return;
     const btn = document.getElementById('googleBtn');
-    btn.disabled = true;
+    btn.disabled = true; btn.classList.add('loading');
+    document.getElementById('googleIc').outerHTML = '<span class="spin" id="googleIc"></span>';
+    document.getElementById('googleTxt').textContent = 'A abrir o Google…';
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.href }
+      options: { redirectTo: window.location.href, queryParams: { prompt: 'select_account' } }
     });
     if(error){
-      btn.disabled = false;
+      btn.disabled = false; btn.classList.remove('loading');
+      document.getElementById('googleTxt').textContent = 'Continuar com Google';
       RD.showToast('Não foi possível abrir o Google: ' + error.message);
     }
     // Em caso de sucesso o browser é redirecionado para o Google — o resto
@@ -637,7 +736,9 @@
       customer = novo;
     }
     currentCustomer = customer;
+    if(customer) localStorage.setItem('rd_favs_public', customer.favorites_public ? '1' : '0');
     mostrarPerfil();
+    if(currentCustomer && !currentCustomer.username){ abrirEscolherArroba(session.user); return; }
     await retomarAcaoPendente();
   }
 
@@ -678,7 +779,7 @@
     desenharInicio();
     carregarContadores();
     const h = (location.hash || '').replace('#','');
-    if(['inicio','perfil','amigos','encomendas','favoritos','seguranca'].includes(h)) mudarAbaPerfil(h);
+    if(['inicio','perfil','amigos','encomendas','favoritos','pagamentos','privacidade','seguranca'].includes(h)) mudarAbaPerfil(h);
   }
 
   /* ---------- helpers ---------- */
@@ -799,7 +900,7 @@
   /* ---------- Início: cartão, segurança e contadores ---------- */
   function desenharInicio(){
     const c = currentCustomer || {};
-    $('heroNome').textContent = c.full_name || 'A minha conta';
+    $('heroNome').textContent = c.full_name || 'Definições';
     $('heroUser').textContent = c.username ? '@' + c.username : '';
     $('heroSub').textContent = c.created_at ? 'Cliente 3W desde ' + new Date(c.created_at).toLocaleDateString('pt-PT', { month:'long', year:'numeric' }) : '';
     $('alertUsername').style.display = c.username ? 'none' : 'block';
@@ -1002,6 +1103,155 @@
         <div class="prod-body"><div class="prod-name">${p.name}</div><div class="prod-price">${RD.formatKz(p.price)}</div></div>
       </div>
     `).join('')}</div>`;
+  }
+
+  /* ---------- @ obrigatório (inclui contas Google) ---------- */
+  let onbOk = false, tOnb = null;
+  function baseArroba(user){
+    const meta = (user && user.user_metadata) || {};
+    const nome = (meta.full_name || meta.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const doEmail = ((user && user.email) || '').split('@')[0];
+    const partes = nome.toLowerCase().split(/\s+/).filter(Boolean);
+    const cand = [];
+    if(partes.length >= 2){ cand.push(partes[0] + '_' + partes[partes.length-1]); cand.push(partes[0] + '.' + partes[partes.length-1]); }
+    if(partes.length) cand.push(partes[0]);
+    if(doEmail) cand.push(doEmail);
+    return [...new Set(cand.map(limparUser).filter(v=>v.length>=3))];
+  }
+  async function livre(v){
+    try{ const { data, error } = await supabase.rpc('username_disponivel', { u: v }); return error ? null : !!data; }catch(e){ return null; }
+  }
+  async function abrirEscolherArroba(user){
+    $('onb').classList.add('on');
+    let bases = baseArroba(user); if(!bases.length) bases = ['cliente'];
+    const sugs = [];
+    for(const b of bases){ if(sugs.length >= 3) break; if(await livre(b)) sugs.push(b); }
+    for(let i=0; sugs.length < 3 && i < 6; i++){
+      const v = limparUser(bases[0].slice(0,15) + (Math.floor(Math.random()*900)+100));
+      if(!sugs.includes(v) && await livre(v)) sugs.push(v);
+    }
+    $('onbSugs').innerHTML = sugs.map(v=>`<button type="button" onclick="onbUsar('${v}')">@${v}</button>`).join('');
+    if(sugs[0]) onbUsar(sugs[0]);
+  }
+  function onbUsar(v){ $('onbUser').value = v; onbVerificar(); }
+  function onbVerificar(){
+    const el = $('onbUser'), nota = $('onbNote');
+    el.value = limparUser(el.value); const v = el.value;
+    onbOk = false; $('onbBtn').disabled = true; clearTimeout(tOnb);
+    if(v.length < 3){ nota.className = 'lock-note'; nota.textContent = '3 a 20 caracteres: letras minúsculas, números, _ ou .'; return; }
+    nota.className = 'lock-note'; nota.textContent = 'A verificar…';
+    tOnb = setTimeout(async ()=>{
+      const ok = await livre(v);
+      if($('onbUser').value !== v) return;
+      onbOk = ok !== false;
+      $('onbBtn').disabled = !onbOk;
+      nota.className = 'lock-note ' + (onbOk ? 'ok' : 'no');
+      nota.textContent = onbOk ? '✅ @' + v + ' está disponível.' : '❌ Esse @ já está a ser usado.';
+    }, 300);
+  }
+  async function onbGuardar(){
+    const v = limparUser($('onbUser').value), msg = $('onbMsg'), btn = $('onbBtn');
+    if(!onbOk || !/^[a-z0-9_.]{3,20}$/.test(v)) return;
+    btn.disabled = true; btn.textContent = 'A guardar…';
+    const { error } = await supabase.from('customers').update({ username: v, rules_accepted_at: currentCustomer.rules_accepted_at || new Date().toISOString() }).eq('id', currentCustomer.id);
+    btn.textContent = 'Continuar';
+    if(error){
+      const t = (error.message||'') + ' ' + (error.details||'');
+      msg.className = 'auth-msg error';
+      msg.textContent = /duplicate|unique/.test(t) ? 'Esse @ já está a ser usado. Escolhe outro.' : /RESERVADO/.test(t) ? 'Esse @ está reservado. Escolhe outro.' : 'Não foi possível guardar. Tenta outra vez.';
+      btn.disabled = false; return;
+    }
+    currentCustomer.username = v;
+    $('onb').classList.remove('on');
+    atualizarIdentidadeUI(); desenharInicio();
+    await retomarAcaoPendente();
+  }
+
+  /* ---------- Formas de pagamento (como o vendedor quer receber) ---------- */
+  const PM_TIPOS = {
+    multicaixa:    { ic:'📱', nome:'Multicaixa Express',     lbl:'Número de telefone Multicaixa Express', ph:'Ex: Envia para o número 9XX XXX XXX' },
+    transferencia: { ic:'🏦', nome:'Transferência bancária', lbl:'IBAN e nome do titular',                  ph:'Ex: IBAN AO06 0000 0000 0000 0000 0 — Nome do titular' },
+    entrega:       { ic:'💵', nome:'Pagamento na entrega',   lbl:'Instruções mostradas ao comprador',       ph:'Ex: Pagas em dinheiro ou TPA quando receberes o produto.' },
+    outro:         { ic:'✳️', nome:'',                       lbl:'Instruções mostradas ao comprador',       ph:'Explica como o comprador te deve pagar.' }
+  };
+  function pmLista(){ return Array.isArray(currentCustomer && currentCustomer.payout_methods) ? currentCustomer.payout_methods : []; }
+  function pmTipoMudou(){
+    const t = PM_TIPOS[$('pmTipo').value];
+    const nomeAtual = $('pmNome').value.trim();
+    if(!nomeAtual || Object.values(PM_TIPOS).some(x=>x.nome === nomeAtual)) $('pmNome').value = t.nome;
+    $('pmInstrLbl').textContent = t.lbl; $('pmInstr').placeholder = t.ph;
+    if($('pmTipo').value === 'transferencia' && $('pmProof').value === 'none') $('pmProof').value = 'required';
+  }
+  function desenharPagamentos(){
+    if(!$('pmEditId').value && !$('pmNome').value) pmTipoMudou();
+    const l = pmLista();
+    $('pmLista').innerHTML = l.length ? l.map(m=>`
+      <div class="pm-row ${m.active===false?'off':''}"><span class="ic">${(PM_TIPOS[m.type]||PM_TIPOS.outro).ic}</span>
+        <div class="tx"><b>${escH(m.name)}</b><small>${escH(m.instructions||'')}</small>
+          <small>Comprovativo: ${m.proof_mode==='required'?'obrigatório':m.proof_mode==='optional'?'opcional':'não pede'}</small>
+          <span class="pill ${m.active===false?'off':'on'}" onclick="pmAtivo('${m.id}')">${m.active===false?'Inativo':'Ativo'}</span></div>
+        <div class="acts"><button class="mini" onclick="pmEditar('${m.id}')">Editar</button><button class="mini ghost" onclick="pmApagar('${m.id}')">Apagar</button></div>
+      </div>`).join('')
+      : '<div class="empty" style="padding:24px 10px;"><div class="ic">💳</div>Ainda não adicionaste nenhuma forma de pagamento.<br>Adiciona pelo menos uma antes de vender.</div>';
+  }
+  async function pmGravar(lista, texto){
+    const msg = $('pmMsg');
+    const { error } = await supabase.from('customers').update({ payout_methods: lista }).eq('id', currentCustomer.id);
+    if(error){ msg.className='auth-msg error'; msg.textContent = /payout_methods|column/i.test(error.message) ? 'Falta ativar esta função: corre o ficheiro supabase/definicoes.sql no Supabase.' : 'Erro: ' + error.message; return false; }
+    currentCustomer.payout_methods = lista; desenharPagamentos();
+    if(texto){ msg.className='auth-msg ok'; msg.textContent = texto; setTimeout(()=>{ msg.className='auth-msg'; }, 2500); }
+    return true;
+  }
+  async function guardarPagamento(){
+    const msg = $('pmMsg');
+    const nome = $('pmNome').value.trim(), instr = $('pmInstr').value.trim();
+    if(!nome){ msg.className='auth-msg error'; msg.textContent='Escreve o nome da forma de pagamento.'; return; }
+    if($('pmTipo').value !== 'entrega' && instr.length < 5){ msg.className='auth-msg error'; msg.textContent='Escreve os dados para o comprador te pagar.'; return; }
+    const id = $('pmEditId').value;
+    const item = { type:$('pmTipo').value, name:nome, instructions:instr, proof_mode:$('pmProof').value };
+    let lista = pmLista().slice();
+    if(id) lista = lista.map(m=> m.id === id ? { ...m, ...item } : m);
+    else lista.push({ id:'pm_' + Date.now().toString(36), active:true, ...item });
+    if(await pmGravar(lista, id ? 'Alterações guardadas!' : 'Forma de pagamento adicionada!')) cancelarPagamento();
+  }
+  function pmEditar(id){
+    const m = pmLista().find(x=>x.id===id); if(!m) return;
+    $('pmEditId').value = m.id; $('pmTipo').value = m.type || 'outro';
+    $('pmNome').value = m.name || ''; $('pmInstr').value = m.instructions || ''; $('pmProof').value = m.proof_mode || 'none';
+    const t = PM_TIPOS[m.type] || PM_TIPOS.outro; $('pmInstrLbl').textContent = t.lbl;
+    $('pmBtn').textContent = 'Guardar alterações'; $('pmCancel').style.display = 'flex';
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+  function cancelarPagamento(){
+    $('pmEditId').value = ''; $('pmNome').value = ''; $('pmInstr').value = ''; $('pmProof').value = 'none';
+    $('pmBtn').textContent = '+ Adicionar forma de pagamento'; $('pmCancel').style.display = 'none';
+    pmTipoMudou();
+  }
+  function pmAtivo(id){ pmGravar(pmLista().map(m=> m.id === id ? { ...m, active: m.active === false } : m)); }
+  function pmApagar(id){ if(confirm('Apagar esta forma de pagamento?')) pmGravar(pmLista().filter(m=>m.id!==id), 'Forma de pagamento apagada.'); }
+
+  /* ---------- Privacidade: favoritos e amigos ---------- */
+  function desenharPrivacidade(){
+    const c = currentCustomer || {};
+    document.querySelectorAll('.seg').forEach(g=>{
+      const v = !!c[g.dataset.k];
+      g.querySelectorAll('button').forEach(b=> b.classList.toggle('on', (b.dataset.v === '1') === v));
+    });
+    $('pvFavTxt').textContent = c.favorites_public ? 'Qualquer pessoa vê os teus favoritos no teu perfil.' : 'Só tu vês os teus favoritos.';
+    $('pvAmTxt').textContent = c.friends_public ? 'Qualquer pessoa vê a tua lista de amigos.' : 'Os outros só veem quantos amigos tens.';
+  }
+  async function mudarPriv(campo, valor){
+    const msg = $('pvMsg');
+    const { error } = await supabase.from('customers').update({ [campo]: valor }).eq('id', currentCustomer.id);
+    if(error){ msg.className='auth-msg error'; msg.textContent = /column/i.test(error.message) ? 'Falta ativar esta função: corre o ficheiro supabase/definicoes.sql no Supabase.' : 'Erro: ' + error.message; return; }
+    currentCustomer[campo] = valor;
+    if(campo === 'favorites_public'){
+      localStorage.setItem('rd_favs_public', valor ? '1' : '0');
+      if(valor) await RD.syncPublicFavs(true);
+      else await supabase.from('customers').update({ public_favorites: [] }).eq('id', currentCustomer.id);
+    }
+    desenharPrivacidade();
+    msg.className='auth-msg ok'; msg.textContent='Guardado!'; setTimeout(()=>{ msg.className='auth-msg'; }, 1800);
   }
 
   verificarSessao();
