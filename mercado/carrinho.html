@@ -433,10 +433,15 @@
       const proofInput = document.getElementById('ckProof');
       if(metodoProofMode !== 'none' && proofInput.files[0]){
         const file = proofInput.files[0];
-        const nomeFicheiro = `comprovativos/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${(file.name.split('.').pop()||'jpg')}`;
-        const { error: upErr } = await supabase.storage.from('imagens').upload(nomeFicheiro, file);
-        if(!upErr) proofUrl = supabase.storage.from('imagens').getPublicUrl(nomeFicheiro).data.publicUrl;
-        else if(metodoProofMode === 'required'){ falhou('Não foi possível enviar o comprovativo. Verifica a ligação e tenta novamente.'); return; }
+        // Guardado na pasta do próprio comprador (a pasta "imagens" é só da equipa 3W)
+        const ext = ((file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg');
+        const nomeFicheiro = `${ME}/comprovativos/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+        const { error: upErr } = await supabase.storage.from('anuncios').upload(nomeFicheiro, file, { contentType: file.type || 'image/jpeg', upsert:false });
+        if(!upErr) proofUrl = supabase.storage.from('anuncios').getPublicUrl(nomeFicheiro).data.publicUrl;
+        else {
+          console.error('comprovativo', upErr);
+          if(metodoProofMode === 'required'){ falhou(/size|large|grande/i.test(upErr.message||'') ? 'O comprovativo é grande demais. Envia uma foto ou captura de ecrã mais pequena.' : 'Não foi possível enviar o comprovativo. Verifica a ligação e tenta novamente.'); return; }
+        }
       }
 
       // A encomenda (uma por vendedor)
