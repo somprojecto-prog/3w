@@ -2,193 +2,497 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
 <title>Criar vídeo — 3W Store</title>
 <link rel="icon" type="image/png" href="../assets/logo-small.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
 <script src="../assets/conduta.js"></script>
-<link rel="stylesheet" href="../assets/theme-black-gold.css">
 <style>
+  :root{ --gold:#D4AF37; --gold-light:#F1D77A; --gold-dim:rgba(212,175,55,.28); --txt:#F5F1E6; --soft:#A9A394; --line:#2B2616; --surface:#141414; --rec:#fe2c55; --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px); }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body{ margin:0; background:#000; color:var(--text,#F5F1E6); font-family:'Inter',system-ui,sans-serif; padding-bottom:40px; }
-  .vh{ position:sticky; top:0; z-index:10; background:#000; border-bottom:1px solid var(--gold-dim); display:flex; align-items:center; gap:12px; height:56px; padding:0 14px; padding-top:env(safe-area-inset-top); }
-  .vh a{ color:var(--text); display:grid; place-items:center; width:34px; height:34px; }
-  .vh h1{ font-family:'Fraunces',serif; font-size:19px; margin:0; font-weight:700; }
-  .wrap{ max-width:560px; margin:0 auto; padding:18px 16px; }
-  .intro{ color:var(--text-soft); font-size:14px; line-height:1.5; margin:0 0 18px; }
-  .card{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:16px; }
-  .card h2{ margin:0 0 12px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-soft); font-family:'Inter',sans-serif; font-weight:700; }
-  .field{ margin-bottom:14px; } .field:last-child{ margin-bottom:0; }
-  .field label{ display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
-  .field input,.field select,.field textarea{ width:100%; background:#0b0b0b; border:1px solid var(--line); border-radius:12px; color:var(--text); font:inherit; font-size:16px; padding:12px 13px; outline:none; }
-  .field input:focus,.field select:focus,.field textarea:focus{ border-color:var(--gold); }
-  .field textarea{ min-height:84px; resize:none; }
-  .cnt{ text-align:right; font-size:12px; color:var(--text-soft); margin-top:4px; }
-  .stage{ position:relative; width:100%; max-width:260px; margin:0 auto; aspect-ratio:9/16; border-radius:18px; overflow:hidden; background:#0b0b0b; border:1px solid var(--line); display:grid; place-items:center; }
-  .stage video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000; }
-  .stage .empty{ text-align:center; color:var(--text-soft); font-size:13.5px; padding:0 18px; line-height:1.45; }
-  .stage .rm{ position:absolute; top:8px; right:8px; z-index:2; width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,.75); color:#fff; border:0; font-size:17px; line-height:1; cursor:pointer; }
-  .pick{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
-  .pick button{ display:flex; align-items:center; justify-content:center; gap:8px; height:46px; border-radius:12px; border:1px solid var(--gold-dim); background:#141414; color:var(--gold-light); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
-  .hint{ font-size:12.5px; color:var(--text-soft); margin-top:10px; line-height:1.4; text-align:center; }
-  .go{ width:100%; padding:15px; border-radius:14px; border:0; font:inherit; font-weight:800; font-size:16px; color:#000; cursor:pointer;
-       background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#B8932A); }
-  .go:disabled{ opacity:.55; cursor:default; }
-  .msg{ margin-top:12px; font-size:14px; text-align:center; min-height:20px; }
-  .msg.err{ color:#ff7a7a; } .msg.ok{ color:#7ee2a0; }
-  .done{ text-align:center; padding:40px 10px; }
-  .done .big{ font-size:54px; }
-  .done h2{ font-family:'Fraunces',serif; font-size:24px; margin:10px 0 6px; text-transform:none; letter-spacing:0; color:var(--text); }
-  .done p{ color:var(--text-soft); margin:0 0 18px; }
-  .done a{ display:block; margin:0 auto 10px; max-width:320px; padding:14px; border-radius:14px; font-weight:800; text-decoration:none; }
-  .done a.g{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; }
-  .done a.o{ border:1px solid var(--gold-dim); color:var(--gold-light); }
+  html,body{ margin:0; height:100%; background:#000; color:#fff; font-family:'Inter',system-ui,sans-serif; overflow:hidden; overscroll-behavior:none; }
+  button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; } a{ color:inherit; text-decoration:none; }
+  [hidden]{ display:none !important; } svg{ display:block; }
+  .scr{ position:fixed; inset:0; background:#000; }
+  .scroll{ overflow-y:auto; -webkit-overflow-scrolling:touch; }
+
+  /* ===== CÂMARA (copiada do TikTok) ===== */
+  #pv{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#111; }
+  .grid3{ position:absolute; inset:0; pointer-events:none; background:
+      linear-gradient(to right, transparent calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
+      linear-gradient(to bottom, transparent calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
+  .shadeT{ position:absolute; left:0; right:0; top:0; height:150px; background:linear-gradient(to bottom, rgba(0,0,0,.55), transparent); pointer-events:none; }
+  .shadeB{ position:absolute; left:0; right:0; bottom:0; height:260px; background:linear-gradient(to top, rgba(0,0,0,.7), transparent); pointer-events:none; }
+  .segbar{ position:absolute; left:10px; right:10px; top:calc(10px + var(--sat)); height:4px; border-radius:2px; background:rgba(255,255,255,.35); overflow:hidden; }
+  .segbar i{ position:absolute; left:0; top:0; bottom:0; width:0; background:var(--rec); }
+  .segbar b{ position:absolute; top:0; bottom:0; width:2px; background:#fff; }
+  .topbar{ position:absolute; left:0; right:0; top:calc(22px + var(--sat)); display:flex; align-items:center; justify-content:space-between; padding:0 12px; }
+  .topbar .x{ width:42px; height:42px; display:grid; place-items:center; filter:drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+  .pillinfo{ padding:9px 16px; border-radius:999px; background:rgba(0,0,0,.4); backdrop-filter:blur(6px); font-size:14px; font-weight:700; letter-spacing:.2px; }
+  .pillinfo.rec{ background:rgba(254,44,85,.9); }
+  .tools{ position:absolute; right:10px; top:calc(80px + var(--sat)); display:flex; flex-direction:column; gap:20px; align-items:center; }
+  .tool{ display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11.5px; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,.8); width:56px; }
+  .tool svg{ filter:drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+  .tool.on{ color:var(--gold-light); }
+  .tool .tv{ position:absolute; font-size:11px; font-weight:800; margin-top:6px; }
+  .tool .ic{ position:relative; display:grid; place-items:center; width:30px; height:30px; }
+  .bottomwrap{ position:absolute; left:0; right:0; bottom:0; padding-bottom:calc(10px + var(--sab)); }
+  .recrow{ display:flex; align-items:center; justify-content:center; gap:0; height:112px; position:relative; }
+  .side{ position:absolute; top:50%; transform:translateY(-50%); width:90px; display:flex; flex-direction:column; align-items:center; gap:5px; font-size:12px; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.8); }
+  .side.l{ left:calc(50% - 150px); } .side.r{ left:calc(50% + 60px); }
+  .upl{ width:38px; height:38px; border-radius:9px; border:2px solid #fff; background:rgba(255,255,255,.15); display:grid; place-items:center; }
+  .okb{ width:50px; height:50px; border-radius:50%; background:var(--rec); display:grid; place-items:center; box-shadow:0 2px 10px rgba(254,44,85,.5); }
+  .rst{ width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.22); backdrop-filter:blur(6px); display:grid; place-items:center; }
+  #recBtn{ position:relative; width:86px; height:86px; border-radius:50%; border:5px solid rgba(255,255,255,.95); display:grid; place-items:center; transition:transform .15s; }
+  #recBtn i{ display:block; width:62px; height:62px; border-radius:50%; background:var(--rec); transition:all .18s; }
+  #recBtn.go{ transform:scale(1.12); border-color:rgba(254,44,85,.55); }
+  #recBtn.go i{ width:34px; height:34px; border-radius:9px; }
+  .modes{ display:flex; justify-content:center; gap:22px; height:42px; align-items:center; font-size:14.5px; font-weight:700; }
+  .modes button{ color:rgba(255,255,255,.68); position:relative; padding:8px 2px; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+  .modes button.on{ color:#fff; }
+  .modes button.on::after{ content:""; position:absolute; left:50%; bottom:-2px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:#fff; }
+  .modes.lock button{ opacity:.35; pointer-events:none; } .modes.lock button.on{ opacity:1; }
+  .count{ position:absolute; inset:0; display:grid; place-items:center; font-size:140px; font-weight:800; text-shadow:0 4px 24px rgba(0,0,0,.6); background:rgba(0,0,0,.25); }
+  .hintq{ position:absolute; left:20px; right:20px; bottom:calc(172px + var(--sab)); text-align:center; font-size:12.5px; color:rgba(255,255,255,.8); text-shadow:0 1px 3px rgba(0,0,0,.8); }
+
+  /* ecrãs de erro/alternativa */
+  .center{ height:100%; display:grid; place-content:center; justify-items:center; gap:14px; text-align:center; padding:30px; color:var(--soft); line-height:1.5; }
+  .center h2{ font-family:'Fraunces',serif; color:#fff; font-size:24px; margin:0; }
+  .gbtn{ min-width:240px; padding:14px 20px; border-radius:14px; font-weight:800; font-size:16px; color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#B8932A); }
+  .obtn{ min-width:240px; padding:13px 20px; border-radius:14px; font-weight:700; font-size:15px; border:1px solid var(--gold-dim); color:var(--gold-light); background:var(--surface); }
+
+  /* ===== PUBLICAR (copiado do TikTok) ===== */
+  .rhead{ position:sticky; top:0; z-index:5; background:#000; display:flex; align-items:center; justify-content:center; height:54px; padding-top:var(--sat); border-bottom:1px solid var(--line); font-weight:700; font-size:17px; }
+  .rhead button{ position:absolute; left:8px; top:calc(var(--sat) + 5px); width:44px; height:44px; display:grid; place-items:center; }
+  .rbody{ max-width:560px; margin:0 auto; padding:14px 16px calc(120px + var(--sab)); }
+  .toprow{ display:flex; gap:12px; align-items:flex-start; }
+  .capbox{ flex:1; min-width:0; }
+  .capbox textarea{ width:100%; height:130px; background:transparent; border:0; outline:none; color:#fff; font:inherit; font-size:16px; line-height:1.45; resize:none; padding:2px 0; }
+  .capbox textarea::placeholder{ color:#7d7a6f; }
+  .capbtns{ display:flex; gap:8px; align-items:center; }
+  .capbtns button{ padding:7px 12px; border-radius:8px; background:#1a1a1a; font-size:13.5px; font-weight:700; white-space:nowrap; }
+  .capbtns span{ margin-left:auto; font-size:12px; color:var(--soft); }
+  .thumb{ position:relative; width:104px; flex:0 0 auto; aspect-ratio:9/16; border-radius:10px; overflow:hidden; background:#111; }
+  .thumb video{ width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb span{ position:absolute; left:0; right:0; bottom:0; padding:5px 0; text-align:center; font-size:11.5px; font-weight:700; background:rgba(0,0,0,.6); }
+  .list{ margin-top:18px; border-top:1px solid var(--line); }
+  .li{ display:flex; align-items:center; gap:12px; padding:15px 2px; border-bottom:1px solid var(--line); font-size:16px; }
+  .li .em{ width:26px; text-align:center; font-size:20px; }
+  .li .lb{ flex:1; min-width:0; }
+  .li select{ background:#141414; color:#fff; border:1px solid var(--line); border-radius:10px; padding:9px 10px; font:inherit; font-size:14.5px; max-width:58%; }
+  .sw{ position:relative; width:50px; height:30px; border-radius:15px; background:#3a3a3a; transition:.2s; flex:0 0 auto; }
+  .sw::after{ content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:.2s; }
+  .sw.on{ background:var(--rec); } .sw.on::after{ left:23px; }
+  .info{ margin-top:14px; padding:12px 14px; border-radius:12px; background:#101010; border:1px solid var(--line); font-size:13px; color:var(--soft); line-height:1.5; }
+  .rfoot{ position:fixed; left:0; right:0; bottom:0; z-index:6; display:flex; gap:10px; padding:10px 16px calc(10px + var(--sab)); background:#000; border-top:1px solid var(--line); max-width:none; }
+  .rfoot > *{ height:50px; border-radius:12px; font-weight:800; font-size:16px; }
+  .rfoot .back{ flex:0 0 120px; background:#1a1a1a; color:#fff; font-weight:700; }
+  .rfoot .pub{ flex:1; color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#B8932A); }
+  .rfoot .pub:disabled{ opacity:.5; }
+  .msg{ margin-top:12px; font-size:14px; text-align:center; min-height:20px; color:#ff7a7a; }
+
+  /* capa */
+  #scrCover{ z-index:20; display:flex; flex-direction:column; }
+  #scrCover .cv{ flex:1; min-height:0; display:grid; place-items:center; padding:12px; }
+  #scrCover video{ max-width:100%; max-height:100%; aspect-ratio:9/16; border-radius:14px; object-fit:cover; background:#111; }
+  #scrCover .ctl{ padding:12px 22px calc(16px + var(--sab)); }
+  #scrCover input[type=range]{ width:100%; accent-color:var(--gold); height:34px; }
+  #scrCover .t{ text-align:center; color:var(--soft); font-size:13px; margin-bottom:6px; }
+
+  /* envio */
+  #scrUp{ z-index:30; background:rgba(0,0,0,.9); display:grid; place-content:center; justify-items:center; gap:16px; text-align:center; padding:30px; }
+  .bar{ width:min(320px,80vw); height:8px; border-radius:4px; background:#2a2a2a; overflow:hidden; } .bar i{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold-light),var(--gold)); transition:width .15s; }
+  .done h2{ font-family:'Fraunces',serif; font-size:26px; margin:6px 0; } .done p{ color:var(--soft); margin:0 0 18px; }
+  .done a{ display:block; margin:0 auto 10px; max-width:320px; padding:14px; border-radius:14px; font-weight:800; }
+  .done a.g{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; } .done a.o{ border:1px solid var(--gold-dim); color:var(--gold-light); }
+  .toast{ position:fixed; left:50%; bottom:calc(200px + var(--sab)); transform:translateX(-50%) translateY(16px); background:rgba(30,30,30,.95); border:1px solid var(--gold-dim); color:#fff; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; z-index:99; opacity:0; pointer-events:none; transition:.2s; max-width:88vw; text-align:center; }
+  .toast.on{ opacity:1; transform:translateX(-50%); }
+  @media (min-width:700px){ #pv{ left:50%; width:min(100%,430px); transform:translateX(-50%); } }
 </style>
 </head>
 <body>
-<div class="vh">
-  <a href="javascript:history.length>1?history.back():location.href='videos.html'" aria-label="Voltar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></a>
-  <h1>Criar vídeo</h1>
+<div class="scr" id="scrLoad"><div class="center">A carregar…</div></div>
+
+<!-- ===== câmara ===== -->
+<div class="scr" id="scrCam" hidden>
+  <video id="pv" autoplay muted playsinline></video>
+  <div class="grid3" id="grid3" hidden></div>
+  <div class="shadeT"></div><div class="shadeB"></div>
+  <div class="segbar" id="segbar"><i id="segfill"></i></div>
+  <div class="topbar">
+    <button class="x" onclick="fechar()" aria-label="Fechar"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <div class="pillinfo" id="pillinfo">Até 60 s</div>
+    <div style="width:42px"></div>
+  </div>
+  <div class="tools" id="tools">
+    <button class="tool" id="tFlip" onclick="virarCamara()"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3.5L15 5H9L7.5 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z" opacity="0"/><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg></span>Virar</button>
+    <button class="tool" id="tFlash" onclick="alternarFlash()" hidden><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>Flash</button>
+    <button class="tool" id="tTimer" onclick="alternarTemporizador()"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/></svg><span class="tv" id="tTv"></span></span>Tempo</button>
+    <button class="tool" id="tGrid" onclick="alternarGrelha()"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>Grelha</button>
+  </div>
+  <div class="hintq" id="hintq">Toca no botão vermelho para gravar · toca outra vez para pausar</div>
+  <div class="bottomwrap">
+    <div class="recrow">
+      <div class="side l" id="sideL" hidden><button class="rst" onclick="recomecar()" aria-label="Recomeçar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>Recomeçar</div>
+      <button id="recBtn" onclick="alternarGravacao()" aria-label="Gravar"><i></i></button>
+      <div class="side r" id="sideR1"><button class="upl" onclick="$('inGal').click()" aria-label="Carregar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></button>Carregar</div>
+      <div class="side r" id="sideR2" hidden><button class="okb" onclick="concluirGravacao()" aria-label="Concluir"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></button>Concluir</div>
+    </div>
+    <div class="modes" id="modes"></div>
+  </div>
+  <div class="count" id="count" hidden>3</div>
 </div>
 
-<div class="wrap" id="wrap"><p class="intro">A carregar…</p></div>
+<!-- ===== alternativa (sem câmara no navegador) ===== -->
+<div class="scr" id="scrFb" hidden>
+  <div class="center">
+    <h2 id="fbT">Criar vídeo</h2><div id="fbP"></div>
+    <button class="gbtn" onclick="$('inRec').click()">🎥 Gravar com a câmara do telemóvel</button>
+    <button class="obtn" onclick="$('inGal').click()">🖼️ Escolher da galeria</button>
+    <button class="obtn" id="fbRetry" onclick="abrirCamera()" hidden>Tentar a câmara outra vez</button>
+    <a href="videos.html" style="color:var(--soft);margin-top:6px">Voltar aos vídeos</a>
+  </div>
+</div>
+
+<!-- ===== publicar ===== -->
+<div class="scr scroll" id="scrRev" hidden>
+  <div class="rhead"><button onclick="voltarDaRevisao()" aria-label="Voltar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></button>Publicar</div>
+  <div class="rbody" id="rbody"></div>
+  <div class="rfoot"><button class="back" onclick="voltarDaRevisao()">Voltar</button><button class="pub" id="btnPub" onclick="publicar()">Publicar</button></div>
+</div>
+
+<!-- ===== escolher capa ===== -->
+<div class="scr" id="scrCover" hidden>
+  <div class="rhead" style="position:relative"><button onclick="fecharCapa(false)" aria-label="Fechar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>Escolher capa</div>
+  <div class="cv"><video id="cvVid" muted playsinline></video></div>
+  <div class="ctl"><div class="t" id="cvT">0:00</div><input type="range" id="cvR" min="0" max="1" step="0.05" value="0"><button class="gbtn" style="width:100%;margin-top:8px" onclick="fecharCapa(true)">Guardar capa</button></div>
+</div>
+
+<!-- ===== a enviar ===== -->
+<div class="scr" id="scrUp" hidden>
+  <div style="font-size:42px">⬆️</div><div id="upT" style="font-weight:700;font-size:18px">A enviar o vídeo…</div>
+  <div class="bar"><i id="upBar"></i></div><div id="upP" style="color:var(--soft);font-size:14px">0%</div>
+  <button class="obtn" style="min-width:160px" onclick="cancelarEnvio()">Cancelar</button>
+</div>
+<div class="scr done" id="scrDone" hidden></div>
+
+<input type="file" id="inRec" accept="video/*" capture="environment" hidden>
+<input type="file" id="inGal" accept="video/*,.mp4,.mov,.webm,.m4v" hidden>
+<div class="toast" id="toast"></div>
 
 <script>
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const $ = id => document.getElementById(id);
-  const esc = t => RD.escHTML(t);
-  const MAX_MB = 50, MAX_SEG = 90;
-  let ME = null, MYC = null, VIDEO = null; // VIDEO: { file, url, dur }
+  const $ = id => document.getElementById(id), esc = t => RD.escHTML(t), enc = encodeURIComponent;
 
-  const IC_REC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-  const IC_GAL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>';
+  // ---------- LIMITES (mudar só aqui) ----------
+  const DURACAO_MAX = 600;      // 10 minutos
+  const LIMITE_MB   = 50;       // tem de ser igual ao limite do Supabase (plano grátis = 50). No plano Pro podes subir (ex.: 500) e mudar também no supabase/videos.sql
+  const MODOS = [{ s:15, l:'15 s' }, { s:60, l:'60 s' }, { s:180, l:'3 min' }, { s:600, l:'10 min' }];
 
+  let ME = null, MYC = null, PRODS = [];
+  let stream = null, rec = null, chunks = [], bytes = 0, mime = '', facing = 'user';
+  let MAXSEG = 60, elapsed = 0, t0 = 0, tick = null, marcas = [], iniciado = false, contagem = false, tempoCont = 0, torch = false;
+  let VIDEO = null;                       // { blob|file, url, dur, tipo, ext }
+  let CAPA = 0, xhrAtivo = null, cancelado = false, publicado = false;
+
+  const fmtT = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+  function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2600); }
+  function mostrar(id){ ['scrLoad','scrCam','scrFb','scrRev','scrCover','scrUp','scrDone'].forEach(x=>{ $(x).hidden = x !== id; }); }
+
+  // ---------- arranque ----------
   async function init(){
     const { data:{ session } } = await sb.auth.getSession();
-    if(!session){ location.href = 'conta.html?next=' + encodeURIComponent('criar-video.html'); return; }
+    if(!session){ location.href = 'conta.html?next=' + enc('criar-video.html'); return; }
     ME = session.user.id;
     Conduta.iniciar(sb);
-    const r = await sb.from('customers').select('*').eq('auth_user_id', ME).maybeSingle();
-    MYC = r.data;
+    const r = await sb.from('customers').select('*').eq('auth_user_id', ME).maybeSingle(); MYC = r.data;
     if(!MYC || !MYC.username){
-      $('wrap').innerHTML = `<div class="card"><p class="intro" style="margin:0 0 14px">Antes de publicar vídeos, escolhe o teu <b>@</b> único — é o nome que aparece nos teus vídeos.</p><a class="go" style="display:block;text-align:center;text-decoration:none" href="conta.html?definicoes=1">Escolher o meu @</a></div>`;
-      return;
+      $('scrLoad').innerHTML = `<div class="center"><h2>Escolhe o teu @</h2><div>Antes de publicar vídeos precisas de um <b>@</b> único — é o nome que aparece nos teus vídeos.</div><a class="gbtn" href="conta.html?definicoes=1">Escolher o meu @</a></div>`; return;
     }
-    let prods = [];
-    try{ const p = await sb.from('products').select('id,name').eq('seller_id', ME).eq('active', true).order('created_at', { ascending:false }); prods = p.data || []; }catch(e){}
-    $('wrap').innerHTML = `
-      <p class="intro">Cria um vídeo curto para o teu perfil <b>@${esc(MYC.username)}</b>. Aparece na página de vídeos para toda a gente ver — não precisas de ter um produto.</p>
-      <div class="card">
-        <h2>Vídeo</h2>
-        <div class="stage" id="stage"></div>
-        <div class="pick">
-          <button type="button" onclick="$('inRec').click()">${IC_REC} Gravar</button>
-          <button type="button" onclick="$('inGal').click()">${IC_GAL} Galeria</button>
-        </div>
-        <input type="file" id="inRec" accept="video/*" capture="environment" hidden>
-        <input type="file" id="inGal" accept="video/*" hidden>
-        <p class="hint">Até ${MAX_SEG} segundos e ${MAX_MB} MB. Vertical fica melhor.</p>
-      </div>
-      <div class="card">
-        <h2>Detalhes</h2>
-        <div class="field"><label>Legenda</label><textarea id="fCap" maxlength="150" placeholder="Escreve algo sobre o vídeo…" oninput="$('capCnt').textContent=this.value.length+'/150'"></textarea><div class="cnt" id="capCnt">0/150</div></div>
-        ${prods.length ? `<div class="field"><label>Ligar a um produto meu (opcional)</label><select id="fProd"><option value="">Sem produto</option>${prods.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>` : ''}
-      </div>
-      <button class="go" id="btnPub" onclick="publicar()">Publicar vídeo</button>
-      <div class="msg" id="msg"></div>`;
-    ['inRec','inGal'].forEach(id=> $(id).addEventListener('change', e=>{ escolher(e.target.files[0]); e.target.value=''; }));
-    desenhar();
+    try{ const p = await sb.from('products').select('id,name').eq('seller_id', ME).eq('active', true).order('created_at', { ascending:false }); PRODS = p.data || []; }catch(e){}
+    desenharModos();
+    $('inRec').addEventListener('change', e=>{ escolherFicheiro(e.target.files[0]); e.target.value=''; });
+    $('inGal').addEventListener('change', e=>{ escolherFicheiro(e.target.files[0]); e.target.value=''; });
+    abrirCamera();
   }
 
-  function desenhar(){
-    $('stage').innerHTML = VIDEO
-      ? `<video src="${VIDEO.url}" controls muted loop playsinline autoplay></video><button class="rm" onclick="tirar()" aria-label="Remover">×</button>`
-      : `<div class="empty">Grava um vídeo agora ou escolhe um da galeria</div>`;
+  // ---------- câmara ----------
+  function mostrarAlternativa(titulo, texto, retry){
+    pararCamera(); $('fbT').textContent = titulo; $('fbP').textContent = texto; $('fbRetry').hidden = !retry; mostrar('scrFb');
   }
-  function erro(t){ const m=$('msg'); m.className='msg err'; m.textContent=t; }
-  function tirar(){ if(VIDEO) URL.revokeObjectURL(VIDEO.url); VIDEO = null; desenhar(); }
+  async function abrirCamera(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+      mostrarAlternativa('Criar vídeo', 'Este navegador não deixa gravar dentro da página. Usa a câmara do telemóvel ou escolhe um vídeo da galeria.', false); return;
+    }
+    try{
+      pararCamera();
+      stream = await navigator.mediaDevices.getUserMedia({
+        video:{ facingMode:{ ideal:facing }, width:{ ideal:1080 }, height:{ ideal:1920 }, frameRate:{ ideal:30 } },
+        audio:{ echoCancellation:true, noiseSuppression:true }
+      });
+    }catch(e){
+      const n = (e && e.name) || '';
+      mostrarAlternativa('Precisamos da câmara',
+        n === 'NotAllowedError' || n === 'SecurityError' ? 'Permite o acesso à câmara e ao microfone nas definições do navegador para gravares aqui.' :
+        n === 'NotFoundError' ? 'Não encontrámos câmara ou microfone neste dispositivo.' : 'Não foi possível abrir a câmara.', true); return;
+    }
+    const pv = $('pv'); pv.srcObject = stream; pv.style.transform = facing === 'user' ? 'scaleX(-1)' : 'none';
+    const vt = stream.getVideoTracks()[0], caps = (vt && vt.getCapabilities) ? vt.getCapabilities() : {};
+    $('tFlash').hidden = !caps.torch; torch = false; $('tFlash').classList.remove('on');
+    mostrar('scrCam'); atualizarUI();
+    pv.play().catch(()=>{});
+  }
+  function pararCamera(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; } }
+  async function virarCamara(){
+    if(iniciado){ toast('Vira a câmara antes de começares a gravar'); return; }
+    facing = facing === 'user' ? 'environment' : 'user'; await abrirCamera();
+  }
+  async function alternarFlash(){
+    const vt = stream && stream.getVideoTracks()[0]; if(!vt) return;
+    try{ torch = !torch; await vt.applyConstraints({ advanced:[{ torch }] }); $('tFlash').classList.toggle('on', torch); }catch(e){ torch = false; toast('Este flash não está disponível'); }
+  }
+  function alternarTemporizador(){ tempoCont = tempoCont === 0 ? 3 : tempoCont === 3 ? 10 : 0; $('tTv').textContent = tempoCont ? tempoCont : ''; $('tTimer').classList.toggle('on', !!tempoCont); toast(tempoCont ? `Contagem de ${tempoCont} s antes de gravar` : 'Sem contagem'); }
+  function alternarGrelha(){ const g = $('grid3'); g.hidden = !g.hidden; $('tGrid').classList.toggle('on', !g.hidden); }
 
-  function escolher(f){
-    if(!f) return;
-    if(!f.type.startsWith('video/')){ erro('Escolhe um ficheiro de vídeo.'); return; }
-    if(f.size > MAX_MB * 1024 * 1024){ erro(`O vídeo é grande demais (máx. ${MAX_MB} MB).`); return; }
-    const url = URL.createObjectURL(f), v = document.createElement('video');
-    v.preload = 'metadata';
-    v.onloadedmetadata = ()=>{
-      const dur = v.duration || 0;
-      if(dur > MAX_SEG + 0.5){ URL.revokeObjectURL(url); erro(`O vídeo tem mais de ${MAX_SEG} segundos.`); return; }
-      if(VIDEO) URL.revokeObjectURL(VIDEO.url);
-      VIDEO = { file:f, url, dur }; $('msg').textContent = ''; desenhar();
-    };
-    v.onerror = ()=>{ // formato que o navegador não lê para pré-visualizar: aceita na mesma
-      if(VIDEO) URL.revokeObjectURL(VIDEO.url);
-      VIDEO = { file:f, url, dur:0 }; desenhar();
-    };
-    v.src = url;
+  function desenharModos(){
+    $('modes').innerHTML = MODOS.map(m=>`<button class="${m.s===MAXSEG?'on':''}" onclick="escolherModo(${m.s})">${m.l}</button>`).join('');
+  }
+  function escolherModo(s){ if(iniciado) return; MAXSEG = s; desenharModos(); atualizarUI(); }
+  function bitrate(){ const alvo = (LIMITE_MB * 1024 * 1024 * 8 * 0.85) / MAXSEG - 64000; return Math.floor(Math.min(3500000, Math.max(350000, alvo))); }
+  function escolherMime(){
+    const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    return c.find(t => { try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } }) || '';
   }
 
-  // Tira uma imagem do vídeo para servir de capa (se o navegador deixar)
-  function capa(url, dur){
+  function atualizarUI(){
+    const gravando = rec && rec.state === 'recording', tem = iniciado;
+    $('recBtn').classList.toggle('go', !!gravando);
+    $('sideL').hidden = !tem || !!gravando; $('sideR1').hidden = tem; $('sideR2').hidden = !tem || !!gravando;
+    $('modes').classList.toggle('lock', tem); $('hintq').hidden = tem; $('tools').style.opacity = gravando ? .0 : 1; $('tools').style.pointerEvents = gravando ? 'none' : '';
+    const p = $('pillinfo'); p.classList.toggle('rec', !!gravando);
+    p.textContent = tem ? fmtT(elapsed) + ' / ' + fmtT(MAXSEG) : 'Até ' + ({ 15:'15 segundos', 60:'60 segundos', 180:'3 minutos', 600:'10 minutos' })[MAXSEG];
+    $('segfill').style.width = Math.min(100, elapsed / MAXSEG * 100) + '%';
+    $('segbar').querySelectorAll('b').forEach(b=>b.remove());
+    marcas.forEach(m=>{ const b = document.createElement('b'); b.style.left = Math.min(99.5, m / MAXSEG * 100) + '%'; $('segbar').appendChild(b); });
+  }
+
+  async function alternarGravacao(){
+    if(contagem) return;
+    if(!stream){ abrirCamera(); return; }
+    if(!rec){
+      if(tempoCont){ await fazerContagem(tempoCont); if(!stream) return; }
+      iniciarGravacao(); return;
+    }
+    if(rec.state === 'recording'){ rec.pause(); acumular(); marcas.push(elapsed); atualizarUI(); }
+    else if(rec.state === 'paused'){ if(tempoCont){ await fazerContagem(tempoCont); if(!rec || rec.state !== 'paused') return; } rec.resume(); t0 = performance.now(); atualizarUI(); }
+  }
+  function fazerContagem(n){
     return new Promise(res=>{
-      const v = document.createElement('video'); let feito = false;
-      const fim = b => { if(!feito){ feito = true; res(b); } };
-      setTimeout(()=>fim(null), 5000);
-      v.muted = true; v.playsInline = true; v.preload = 'auto';
-      v.onloadeddata = ()=>{ try{ v.currentTime = Math.min(0.6, (v.duration || dur || 1) / 2); }catch(e){ fim(null); } };
-      v.onseeked = ()=>{
-        try{
-          const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight, 1)), cv = document.createElement('canvas');
-          cv.width = Math.max(1, Math.round(v.videoWidth * k)); cv.height = Math.max(1, Math.round(v.videoHeight * k));
-          cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
-          cv.toBlob(b=> fim(b), 'image/jpeg', 0.8);
-        }catch(e){ fim(null); }
-      };
-      v.onerror = ()=> fim(null);
-      v.src = url;
+      contagem = true; const c = $('count'); c.hidden = false; let k = n;
+      const passo = ()=>{ if(k <= 0){ c.hidden = true; contagem = false; res(); return; } c.textContent = k; k--; setTimeout(passo, 1000); };
+      passo();
     });
   }
-  async function enviar(blob, ext, tipo){
-    const nome = `${ME}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
-    const up = await sb.storage.from('anuncios').upload(nome, blob, { contentType:tipo, cacheControl:'31536000', upsert:false });
-    if(up.error) throw up.error;
-    return sb.storage.from('anuncios').getPublicUrl(nome).data.publicUrl;
+  function iniciarGravacao(){
+    mime = escolherMime(); chunks = []; bytes = 0; elapsed = 0; marcas = [];
+    try{ rec = new MediaRecorder(stream, Object.assign({ videoBitsPerSecond:bitrate(), audioBitsPerSecond:64000 }, mime ? { mimeType:mime } : {})); }
+    catch(e){ try{ rec = new MediaRecorder(stream); }catch(e2){ mostrarAlternativa('Gravar aqui não é possível', 'Usa a câmara do telemóvel ou escolhe da galeria.', false); return; } }
+    rec.ondataavailable = e=>{ if(e.data && e.data.size){ chunks.push(e.data); bytes += e.data.size; } };
+    rec.onstop = aoParar; rec.onerror = ()=>{ toast('Erro na gravação'); };
+    rec.start(1000); iniciado = true; t0 = performance.now();
+    tick = setInterval(()=>{
+      if(!rec || rec.state !== 'recording') return;
+      const total = elapsed + (performance.now() - t0) / 1000;
+      const el = $('pillinfo'); el.textContent = fmtT(total) + ' / ' + fmtT(MAXSEG); $('segfill').style.width = Math.min(100, total / MAXSEG * 100) + '%';
+      if(total >= MAXSEG - 0.05){ toast('Chegaste ao tempo máximo'); concluirGravacao(); }
+      else if(bytes >= LIMITE_MB * 1024 * 1024 * 0.95){ toast('Chegaste ao limite de tamanho'); concluirGravacao(); }
+    }, 100);
+    atualizarUI();
+  }
+  function acumular(){ elapsed += (performance.now() - t0) / 1000; }
+  function concluirGravacao(){
+    if(!rec) return;
+    if(rec.state === 'recording') acumular();
+    clearInterval(tick); tick = null;
+    if(elapsed < 1){ toast('Grava pelo menos 1 segundo'); rec.onstop = null; try{ rec.state !== 'inactive' && rec.stop(); }catch(e){} rec = null; iniciado = false; chunks = []; elapsed = 0; marcas = []; atualizarUI(); return; }
+    try{ if(rec.state !== 'inactive') rec.stop(); }catch(e){}
+  }
+  function aoParar(){
+    const tipoBase = ((rec && rec.mimeType) || mime || 'video/webm').split(';')[0];
+    const blob = new Blob(chunks, { type:tipoBase }), dur = Math.min(DURACAO_MAX, Math.max(1, Math.round(elapsed)));
+    rec = null; iniciado = false; chunks = []; marcas = []; pararCamera();
+    if(!blob.size){ toast('A gravação saiu vazia. Tenta outra vez.'); abrirCamera(); return; }
+    definirVideo({ blob, tipo:tipoBase, ext: tipoBase.includes('mp4') ? 'mp4' : 'webm', dur, origem:'cam' });
+  }
+  function recomecar(){
+    if(!confirm('Apagar a gravação e recomeçar?')) return;
+    clearInterval(tick); tick = null;
+    if(rec){ rec.onstop = null; try{ rec.state !== 'inactive' && rec.stop(); }catch(e){} }
+    rec = null; iniciado = false; chunks = []; bytes = 0; elapsed = 0; marcas = []; atualizarUI();
+  }
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden && rec && rec.state === 'recording'){ rec.pause(); acumular(); marcas.push(elapsed); atualizarUI(); } });
+
+  function fechar(){
+    if(iniciado && !confirm('Sair e perder a gravação?')) return;
+    clearInterval(tick); if(rec){ rec.onstop = null; try{ rec.stop(); }catch(e){} } pararCamera(); publicado = true;
+    history.length > 1 ? history.back() : location.href = 'videos.html';
+  }
+  window.addEventListener('beforeunload', e=>{ if((iniciado || VIDEO) && !publicado){ e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- ficheiro da galeria / câmara do telemóvel ----------
+  const EXT_TIPO = { mp4:'video/mp4', m4v:'video/x-m4v', mov:'video/quicktime', webm:'video/webm' };
+  function escolherFicheiro(f){
+    if(!f) return;
+    const ext = (f.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const tipo = (f.type && EXT_TIPO[ext] ? EXT_TIPO[ext] : (f.type || EXT_TIPO[ext] || '')).split(';')[0];
+    if(!tipo.startsWith('video/') || !Object.values(EXT_TIPO).includes(tipo)){ toast('Formato não suportado. Usa MP4, MOV ou WebM.'); return; }
+    if(f.size > LIMITE_MB * 1024 * 1024){
+      mostrarErroTamanho(f.size); return;
+    }
+    const url = URL.createObjectURL(f), v = document.createElement('video'); v.preload = 'metadata'; let feito = false;
+    const ok = dur => { if(feito) return; feito = true;
+      if(dur > DURACAO_MAX + 0.5){ URL.revokeObjectURL(url); toast(`O vídeo tem ${fmtT(dur)} — o máximo são 10 minutos.`); return; }
+      URL.revokeObjectURL(url); definirVideo({ blob:f, tipo, ext: EXT_TIPO[ext] ? ext : (tipo.split('/')[1] || 'mp4'), dur:Math.round(dur) || 0, origem:'galeria' }); };
+    v.onloadedmetadata = ()=> ok(isFinite(v.duration) ? v.duration : 0);
+    v.onerror = ()=>{ if(!feito){ feito = true; URL.revokeObjectURL(url); toast('Não conseguimos ler este vídeo. Tenta outro ficheiro.'); } };
+    v.src = url;
+  }
+  function mostrarErroTamanho(b){
+    const mb = (b / 1048576).toFixed(0);
+    toast(`O vídeo tem ${mb} MB e o limite é ${LIMITE_MB} MB. Grava dentro da app (ajusta a qualidade sozinha) ou escolhe um mais curto.`);
   }
 
+  // ---------- publicar ----------
+  function definirVideo(v){
+    pararCamera();
+    if(VIDEO) URL.revokeObjectURL(VIDEO.url);
+    VIDEO = Object.assign({}, v); VIDEO.url = URL.createObjectURL(v.blob); CAPA = 0; desenharRevisao(); mostrar('scrRev');
+  }
+  // vídeos gravados no navegador (WebM) chegam sem duração: isto corrige-a para se poder avançar/recuar
+  function corrigirDuracao(v){ if(v.duration === Infinity){ v.currentTime = 1e101; v.addEventListener('timeupdate', function f(){ v.removeEventListener('timeupdate', f); v.currentTime = 0; }); } }
+
+  function desenharRevisao(){
+    $('rbody').innerHTML = `
+      <div class="toprow">
+        <div class="capbox"><textarea id="fCap" maxlength="300" placeholder="Descreve o teu vídeo… usa #hashtags e @menções" oninput="$('capN').textContent=this.value.length+'/300'"></textarea>
+          <div class="capbtns"><button onclick="inserir('#')"># Hashtags</button><button onclick="inserir('@')">@ Mencionar</button><span id="capN">0/300</span></div></div>
+        <button class="thumb" onclick="abrirCapa()" aria-label="Escolher capa"><video id="thV" src="${VIDEO.url}" muted playsinline preload="metadata"></video><span>Escolher capa</span></button>
+      </div>
+      <div class="list">
+        ${PRODS.length ? `<div class="li"><span class="em">🔗</span><span class="lb">Ligar a um produto meu</span><select id="fProd"><option value="">Nenhum</option>${PRODS.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>` : ''}
+        <div class="li"><span class="em">👁️</span><span class="lb">Quem pode ver este vídeo</span><select id="fVis"><option value="public">Todos</option><option value="followers">Seguidores</option><option value="private">Só eu</option></select></div>
+        <div class="li" onclick="alternarCom()"><span class="em">💬</span><span class="lb">Permitir comentários</span><span class="sw on" id="swCom"></span></div>
+      </div>
+      <div class="info">🎬 ${fmtT(VIDEO.dur)} · ${(VIDEO.blob.size/1048576).toFixed(1)} MB · ${VIDEO.origem === 'cam' ? 'gravado na app' : 'da galeria'}<br>Ao publicares, aceitas que o vídeo seja visto por quem escolheres acima. Conteúdo impróprio pode ser denunciado e removido.</div>
+      <div class="msg" id="msg"></div>`;
+    const t = $('thV'); t.addEventListener('loadedmetadata', ()=>{ corrigirDuracao(t); try{ t.currentTime = Math.min(CAPA, 0.1) || 0.1; }catch(e){} });
+  }
+  function inserir(c){ const t = $('fCap'); t.focus(); const i = t.selectionStart || t.value.length; t.value = t.value.slice(0,i) + c + t.value.slice(t.selectionEnd || i); t.selectionStart = t.selectionEnd = i + 1; $('capN').textContent = t.value.length + '/300'; }
+  function alternarCom(){ $('swCom').classList.toggle('on'); }
+  function voltarDaRevisao(){
+    if(!confirm('Voltar? O vídeo gravado vai ser descartado.')) return;
+    if(VIDEO){ URL.revokeObjectURL(VIDEO.url); VIDEO = null; } iniciado = false; elapsed = 0; marcas = []; abrirCamera();
+  }
+
+  // capa
+  function abrirCapa(){
+    const v = $('cvVid'), r = $('cvR'); v.src = VIDEO.url; mostrar('scrCover'); $('scrRev').hidden = false; $('scrCover').hidden = false;
+    v.onloadedmetadata = ()=>{ corrigirDuracao(v); const d = isFinite(v.duration) ? v.duration : VIDEO.dur; r.max = d || 1; r.value = CAPA; v.currentTime = CAPA; $('cvT').textContent = fmtT(CAPA); };
+    r.oninput = ()=>{ CAPA = Number(r.value); try{ v.currentTime = CAPA; }catch(e){} $('cvT').textContent = fmtT(CAPA); };
+  }
+  function fecharCapa(guardar){
+    $('scrCover').hidden = true; $('scrRev').hidden = false; $('cvVid').removeAttribute('src');
+    if(!guardar) return; const t = $('thV'); if(t){ try{ t.currentTime = CAPA || 0.1; }catch(e){} }
+  }
+
+  // imagem de capa a partir do vídeo
+  function gerarCapa(url, tempo, dur){
+    return new Promise(res=>{
+      const v = document.createElement('video'); let feito = false; const fim = b => { if(!feito){ feito = true; res(b); } };
+      setTimeout(()=>fim(null), 8000); v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onloadeddata = ()=>{ corrigirDuracao(v); setTimeout(()=>{ try{ v.currentTime = Math.min(tempo || 0.3, (isFinite(v.duration) ? v.duration : dur) - 0.05 || 0.3); }catch(e){ fim(null); } }, 80); };
+      v.onseeked = ()=>{
+        try{ const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight, 1)), cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(v.videoWidth * k)); cv.height = Math.max(1, Math.round(v.videoHeight * k));
+          cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); cv.toBlob(b=>fim(b), 'image/jpeg', 0.82); }catch(e){ fim(null); }
+      };
+      v.onerror = ()=>fim(null); v.src = url;
+    });
+  }
+
+  // envio com barra de progresso (e novas tentativas se a rede falhar)
+  async function enviarXHR(path, blob, tipo, onProg){
+    for(let tent = 0; tent < 3; tent++){
+      const { data:{ session } } = await sb.auth.getSession();
+      if(!session) throw new Error('A tua sessão terminou. Entra outra vez.');
+      try{
+        await new Promise((res, rej)=>{
+          const x = new XMLHttpRequest(); xhrAtivo = x;
+          x.open('POST', `${SUPABASE_URL}/storage/v1/object/videos/${path}`);
+          x.setRequestHeader('Authorization', 'Bearer ' + session.access_token); x.setRequestHeader('apikey', SUPABASE_ANON_KEY);
+          x.setRequestHeader('Content-Type', tipo); x.setRequestHeader('x-upsert', 'false'); x.setRequestHeader('cache-control', 'max-age=31536000');
+          x.upload.onprogress = e=>{ if(e.lengthComputable) onProg(e.loaded / e.total); };
+          x.onload = ()=>{ if(x.status >= 200 && x.status < 300) res(); else { let m = ''; try{ m = JSON.parse(x.responseText).message || ''; }catch(e){} const er = new Error(m || ('Erro ' + x.status)); er.http = x.status; rej(er); } };
+          x.onerror = ()=>{ const er = new Error('Falha de rede ao enviar.'); er.rede = true; rej(er); };
+          x.onabort = ()=>{ const er = new Error('cancelado'); er.cancelado = true; rej(er); };
+          x.send(blob);
+        });
+        return;
+      }catch(e){ if(e.cancelado || !e.rede || tent === 2) throw e; $('upT').textContent = 'Ligação instável… a tentar outra vez'; await new Promise(r=>setTimeout(r, 1500)); }
+    }
+  }
+  function cancelarEnvio(){ cancelado = true; if(xhrAtivo) try{ xhrAtivo.abort(); }catch(e){} }
+  function limparCap(t){ return String(t || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u202A-\u202E]/g, '').trim().slice(0, 300); }
+
   async function publicar(){
-    if(!VIDEO) return erro('Escolhe ou grava um vídeo primeiro.');
-    const b = $('btnPub'); b.disabled = true; $('msg').className = 'msg';
+    if(!VIDEO) return;
+    const b = $('btnPub'); b.disabled = true; $('msg').textContent = ''; cancelado = false;
+    const base = `${ME}/${crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)}`;
+    const feitos = [];
     try{
-      $('msg').textContent = 'A preparar a capa…';
-      const cb = await capa(VIDEO.url, VIDEO.dur);
-      let posterUrl = null;
-      if(cb){ try{ posterUrl = await enviar(cb, 'jpg', 'image/jpeg'); }catch(e){} }
-      $('msg').textContent = 'A enviar o vídeo…';
-      const ext = (VIDEO.file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g,'') || 'mp4';
-      const videoUrl = await enviar(VIDEO.file, ext, VIDEO.file.type || 'video/mp4');
-      $('msg').textContent = 'A publicar…';
-      const prod = $('fProd') ? $('fProd').value : '';
+      mostrar('scrUp'); $('upT').textContent = 'A preparar a capa…'; $('upBar').style.width = '0%'; $('upP').textContent = '0%';
+      const cb = await gerarCapa(VIDEO.url, CAPA, VIDEO.dur); let posterUrl = null;
+      if(cb && !cancelado){ try{ await enviarXHR(base + '.jpg', cb, 'image/jpeg', ()=>{}); feitos.push(base + '.jpg'); posterUrl = sb.storage.from('videos').getPublicUrl(base + '.jpg').data.publicUrl; }catch(e){ if(e.cancelado) throw e; } }
+      $('upT').textContent = 'A enviar o vídeo…';
+      const caminho = base + '.' + VIDEO.ext;
+      await enviarXHR(caminho, VIDEO.blob, VIDEO.tipo, p=>{ const n = Math.round(p * 100); $('upBar').style.width = n + '%'; $('upP').textContent = n + '%  ·  ' + (VIDEO.blob.size * p / 1048576).toFixed(1) + ' / ' + (VIDEO.blob.size / 1048576).toFixed(1) + ' MB'; });
+      feitos.push(caminho);
+      if(cancelado) throw Object.assign(new Error('cancelado'), { cancelado:true });
+      $('upT').textContent = 'A publicar…';
+      const videoUrl = sb.storage.from('videos').getPublicUrl(caminho).data.publicUrl;
       const r = await sb.from('videos').insert({
-        user_id: ME, video_url: videoUrl, poster_url: posterUrl,
-        caption: $('fCap').value.trim() || null, product_id: prod || null
+        user_id: ME, video_url: videoUrl, poster_url: posterUrl, caption: limparCap($('fCap').value) || null,
+        product_id: ($('fProd') && $('fProd').value) || null, duration: Math.min(DURACAO_MAX, VIDEO.dur || 0) || null,
+        visibility: $('fVis').value, comments_enabled: $('swCom').classList.contains('on')
       }).select().single();
       if(r.error) throw r.error;
+      publicado = true;
+      mostrar('scrDone');
       if(r.data && r.data.hidden){
-        $('wrap').innerHTML = `<div class="done"><div class="big">🕵️</div><h2>Vídeo em análise</h2><p>A legenda tem termos que a nossa equipa precisa de confirmar, ou viola as regras. Se violar, recebes um aviso na conta.</p><a class="g" href="regras.html">Ler as regras</a><a class="o" href="perfil.html">Ver o meu perfil</a></div>`;
+        $('scrDone').innerHTML = `<div class="center done"><div style="font-size:56px">🕵️</div><h2>Vídeo em análise</h2><p>A legenda tem termos que a nossa equipa precisa de confirmar, ou viola as regras. Se violar, recebes um aviso na conta.</p><a class="g" href="regras.html">Ler as regras</a><a class="o" href="perfil.html">Ver o meu perfil</a></div>`;
         return;
       }
-      $('wrap').innerHTML = `<div class="done"><div class="big">🎬</div><h2>Vídeo publicado!</h2><p>Já aparece no teu perfil e na página de vídeos.</p>
-        <a class="g" href="videos.html?v=${encodeURIComponent(r.data.id)}">Ver nos vídeos</a><a class="o" href="perfil.html">Ver no meu perfil</a><a class="o" href="criar-video.html">Criar outro</a></div>`;
+      $('scrDone').innerHTML = `<div class="center done"><div style="font-size:56px">🎬</div><h2>Vídeo publicado!</h2><p>${$('fVis').value === 'private' ? 'Guardado só para ti.' : 'Já aparece no teu perfil e na página de vídeos.'}</p>
+        <a class="g" href="videos.html?v=${enc(r.data.id)}">Ver nos vídeos</a><a class="o" href="perfil.html">Ver no meu perfil</a><a class="o" href="criar-video.html">Criar outro</a></div>`;
     }catch(e){
       console.error(e);
-      const t = String(e && e.message || e);
-      if(/CONTA_SUSPENSA|LIMITE:/.test(t)){ erro(Conduta.msg(e)); b.disabled = false; return; }
-      erro(/relation|videos|schema|column/i.test(t) && !/storage|bucket|object/i.test(t) ? 'Os vídeos ainda não estão ativos: corre o ficheiro supabase/videos.sql no Supabase.' : /row-level|policy|permission/i.test(t) ? 'Sem permissão para publicar. Verifica se corriste o marketplace.sql e o videos.sql.' : 'Não foi possível publicar. Tenta outra vez.');
-      b.disabled = false;
+      if(feitos.length) sb.storage.from('videos').remove(feitos).catch(()=>{});
+      mostrar('scrRev'); b.disabled = false;
+      const t = String((e && e.message) || e);
+      if(e && e.cancelado) { $('msg').textContent = 'Envio cancelado.'; return; }
+      if(/CONTA_SUSPENSA|LIMITE:|MENSAGEM_BLOQUEADA/.test(t)){ $('msg').textContent = Conduta.msg(e); return; }
+      $('msg').textContent =
+        /relation|schema|column|bucket not found|does not exist/i.test(t) ? 'Os vídeos ainda não estão ativos: corre o ficheiro supabase/videos.sql no Supabase.' :
+        /exceeded|too large|payload|413|maximum/i.test(t) ? `O vídeo é maior do que o limite de ${LIMITE_MB} MB do servidor.` :
+        /mime|not supported|415/i.test(t) ? 'Este formato de vídeo não é aceite. Usa MP4 ou WebM.' :
+        /row-level|policy|permission|unauthori[sz]ed|403|401/i.test(t) ? 'Sem permissão para publicar. Confirma que corriste o videos.sql e que a sessão está iniciada.' :
+        /limite de publica/i.test(t) ? t : /terminou|sess/i.test(t) ? t : 'Não foi possível publicar: ' + t;
     }
   }
   init();

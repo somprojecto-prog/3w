@@ -750,6 +750,7 @@
         <div class="pv">${IC.eye.replace('width="17" height="17"','width="14" height="14"')} <span id="pvN" style="vertical-align:3px">${fmtN(p.views)}</span> visualizações · ${new Date(p.created_at).toLocaleDateString('pt-PT')}</div>
       </div>
       <div class="pbtns">
+        ${p.comments_enabled === false ? '' : `<a class="btn" href="videos.html?v=${encodeURIComponent(p.id)}&c=1">💬 Comentários</a>`}
         ${p.product_id ? `<a class="btn blue" href="produto.html?id=${encodeURIComponent(p.product_id)}">Ver produto</a>` : ''}
         <button class="btn" onclick="partilharVideo()">${IC.share.replace('width="26" height="26"','width="20" height="20"')} Partilhar</button>
       </div></div>`;
@@ -775,7 +776,8 @@
     const r = await sb.from('videos').delete().eq('id', CUR.id);
     if(r.error){ toast('Não foi possível apagar'); return; }
     [CUR.video_url, CUR.poster_url].filter(Boolean).forEach(u=>{
-      if(u.includes('/anuncios/')){ const path = decodeURIComponent(u.split('/anuncios/')[1].split('?')[0]); if(path.startsWith(ME + '/')) sb.storage.from('anuncios').remove([path]).catch(()=>{}); }
+      const m = String(u).match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+?)(\?|$)/);
+      if(m){ const path = decodeURIComponent(m[2]); if(path.startsWith(ME + '/')) sb.storage.from(m[1]).remove([path]).catch(()=>{}); }
     });
     VIDS = VIDS.filter(v=>v.id !== CUR.id);
     fecharFolhas(); fecharPost(); toast('Vídeo apagado');
