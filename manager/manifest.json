@@ -1,7 +1,7 @@
 {
-  "name": "3W Store — Gestor",
+  "name": "3W — Gestor",
   "short_name": "3W Gestor",
-  "description": "Painel de gestão da loja 3W Store",
+  "description": "Painel de gestão do mercado 3W",
   "start_url": "/manager/dashboard.html",
   "scope": "/manager/",
   "display": "standalone",

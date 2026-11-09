@@ -165,7 +165,7 @@ export default async function handler(req, res) {
         ...ICONES.estado, tipo: 'estado',
         title: titulo,
         body: `A tua encomenda #RD${ped.order_number} ${fim}`,
-        tag: `pedido-${id}`, url: '/loja/conta.html'
+        tag: `pedido-${id}`, url: '/mercado/conta.html'
       });
       return res.status(200).json({ ok: true, ...r });
     }

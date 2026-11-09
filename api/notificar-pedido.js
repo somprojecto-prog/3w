@@ -3,7 +3,7 @@
 // Serverless Function (Vercel) que envia uma notificação push (com som de
 // dinheiro, tocado do lado do navegador) para TODOS os telemóveis que
 // ativaram as notificações no painel manager — sempre que um pedido é
-// finalizado no site (chamada feita a partir de loja/carrinho.html).
+// finalizado no site (chamada feita a partir de mercado/carrinho.html).
 //
 // Usa Web Push (protocolo standard, grátis, sem servidor externo) através
 // da biblioteca "web-push". As subscrições de cada telemóvel ficam

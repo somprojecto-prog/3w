@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vender um produto — 3W</title>
+<link rel="icon" type="image/png" href="../assets/logo-small.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<script src="../assets/conduta.js"></script>
+<link rel="stylesheet" href="../assets/theme-black-gold.css">
+<style>
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{ margin:0; background:#000; color:var(--text,#F5F1E6); font-family:'Inter',system-ui,sans-serif; padding-bottom:40px; }
+  .vh{ position:sticky; top:0; z-index:10; background:#000; border-bottom:1px solid var(--gold-dim); display:flex; align-items:center; gap:12px; height:56px; padding:0 14px; padding-top:env(safe-area-inset-top); }
+  .vh a{ color:var(--text); display:grid; place-items:center; width:34px; height:34px; }
+  .vh h1{ font-family:'Fraunces',serif; font-size:19px; margin:0; font-weight:700; }
+  .wrap{ max-width:560px; margin:0 auto; padding:18px 16px; }
+  .intro{ color:var(--text-soft); font-size:14px; line-height:1.5; margin:0 0 18px; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:16px; }
+  .card h2{ margin:0 0 12px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-soft); font-family:'Inter',sans-serif; font-weight:700; }
+  .field{ margin-bottom:14px; } .field:last-child{ margin-bottom:0; }
+  .field label{ display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+  .field label em{ color:var(--gold-light); font-style:normal; }
+  .field input,.field select,.field textarea{ width:100%; background:#0b0b0b; border:1px solid var(--line); border-radius:12px; color:var(--text); font:inherit; font-size:16px; padding:12px 13px; outline:none; }
+  .field input:focus,.field select:focus,.field textarea:focus{ border-color:var(--gold); }
+  .field textarea{ min-height:110px; resize:vertical; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .pics{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .pic{ position:relative; aspect-ratio:3/4; border-radius:12px; overflow:hidden; background:#0b0b0b; border:1px solid var(--line); }
+  .pic img,.pic video{ width:100%; height:100%; object-fit:cover; display:block; }
+  .pic .rm{ position:absolute; top:5px; right:5px; width:26px; height:26px; border-radius:50%; background:rgba(0,0,0,.75); color:#fff; border:0; font-size:15px; line-height:1; cursor:pointer; }
+  .pic .cover{ position:absolute; left:5px; bottom:5px; background:var(--gold); color:#000; font-size:10px; font-weight:800; padding:3px 7px; border-radius:7px; }
+  .add{ aspect-ratio:3/4; border-radius:12px; border:1.5px dashed var(--gold-dim); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--gold-light); font-size:12.5px; font-weight:600; background:transparent; cursor:pointer; }
+  .add svg{ opacity:.9; }
+  .hint{ font-size:12.5px; color:var(--text-soft); margin-top:8px; line-height:1.4; }
+  .go{ width:100%; padding:15px; border-radius:14px; border:0; font:inherit; font-weight:800; font-size:16px; color:#000; cursor:pointer;
+       background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#B8932A); }
+  .go:disabled{ opacity:.55; cursor:default; }
+  .msg{ margin-top:12px; font-size:14px; text-align:center; min-height:20px; }
+  .msg.err{ color:#ff7a7a; } .msg.ok{ color:#7ee2a0; }
+  .done{ text-align:center; padding:40px 10px; }
+  .done .big{ font-size:54px; }
+  .done h2{ font-family:'Fraunces',serif; font-size:24px; margin:10px 0 6px; text-transform:none; letter-spacing:0; color:var(--text); }
+  .done p{ color:var(--text-soft); margin:0 0 18px; }
+  .done a{ display:block; margin:0 auto 10px; max-width:320px; padding:14px; border-radius:14px; font-weight:800; text-decoration:none; }
+  .done a.g{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; }
+  .done a.o{ border:1px solid var(--gold-dim); color:var(--gold-light); }
+</style>
+</head>
+<body>
+<div class="vh">
+  <a href="javascript:history.length>1?history.back():location.href='index.html'" aria-label="Voltar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></a>
+  <h1>Vender um produto</h1>
+</div>
+
+<div class="wrap" id="wrap"><p class="intro">A carregar…</p></div>
+
+<script>
+  const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const $ = id => document.getElementById(id);
+  const MAX_FOTOS = 6, MAX_VIDEO_MB = 50;
+  let PMS = [], ME = null, MYC = null, FOTOS = [], VIDEO = null; // FOTOS: [{file, url}]
+
+  async function init(){
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session){ location.href = 'conta.html?next=' + encodeURIComponent('vender.html'); return; }
+    ME = session.user.id;
+    Conduta.iniciar(sb);
+    const r = await sb.from('customers').select('*').eq('auth_user_id', ME).maybeSingle();
+    MYC = r.data;
+    if(!MYC || !MYC.username){
+      $('wrap').innerHTML = `<div class="card"><p class="intro" style="margin:0 0 14px">Antes de vender, escolhe o teu <b>@</b> único — é o nome que aparece por baixo dos teus produtos.</p><a class="go" style="display:block;text-align:center;text-decoration:none" href="conta.html?definicoes=1">Escolher o meu @</a></div>`;
+      return;
+    }
+    PMS = (Array.isArray(MYC.payout_methods) ? MYC.payout_methods : []).filter(m=>m.active!==false);
+    let cats = [];
+    try{ const c = await sb.from('categories').select('id,name').order('name'); cats = c.data || []; }catch(e){}
+    $('wrap').innerHTML = `
+      <p class="intro">Publica o teu produto grátis. Fica no teu perfil <b>@${RD.escHTML(MYC.username)}</b> e aparece na página inicial do mercado, com o teu nome por baixo.</p>
+      <div class="card">
+        <h2>Fotos e vídeo</h2>
+        <div class="pics" id="pics"></div>
+        <p class="hint">Até ${MAX_FOTOS} fotos. A primeira é a capa. Vídeo opcional (até ${MAX_VIDEO_MB} MB).</p>
+        <input type="file" id="inFotos" accept="image/*" multiple hidden>
+        <input type="file" id="inVideo" accept="video/*" hidden>
+      </div>
+      <div class="card">
+        <h2>Detalhes</h2>
+        <div class="field"><label>Nome do produto <em>*</em></label><input id="fNome" maxlength="80" placeholder="ex: Ténis Nike Air, tamanho 42"></div>
+        <div class="row2">
+          <div class="field"><label>Preço (Kz) <em>*</em></label><input id="fPreco" type="number" inputmode="numeric" min="0" placeholder="15000"></div>
+          <div class="field"><label>Quantidade</label><input id="fStock" type="number" inputmode="numeric" min="1" value="1"></div>
+        </div>
+        <div class="field"><label>Categoria</label><select id="fCat"><option value="">Sem categoria</option>${cats.map(c=>`<option value="${RD.escHTML(c.id)}">${RD.escHTML(c.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>Descrição</label><textarea id="fDesc" maxlength="1000" placeholder="Estado, medidas, cor, onde levantar…"></textarea></div>
+      </div>
+      <div class="card">
+        <h2>Como queres ser pago</h2>
+        ${PMS.length ? `<p class="hint" style="text-align:left;margin:0 0 10px">Escolhe as formas de pagamento que aceitas para este produto.</p>` + PMS.map(m=>`
+          <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer">
+            <input type="checkbox" class="fPm" value="${RD.escHTML(m.id)}" checked style="margin-top:3px;width:18px;height:18px;accent-color:#D4AF37">
+            <span style="font-size:14px;line-height:1.4"><b>${RD.escHTML(m.name)}</b><br><span style="color:var(--text-soft,#A9A394);font-size:12.5px">${RD.escHTML(m.instructions||'')}</span></span>
+          </label>`).join('') + `<a href="conta.html?definicoes=1#pagamentos" style="display:inline-block;margin-top:8px;color:var(--gold-light);font-size:13px;font-weight:700">+ Gerir formas de pagamento</a>`
+        : `<p class="hint" style="text-align:left;margin:0 0 12px;line-height:1.5">Ainda não tens formas de pagamento. Adiciona pelo menos uma (Multicaixa Express, transferência, na entrega…) para os compradores saberem como te pagar.</p><a class="go" style="display:block;text-align:center;text-decoration:none" href="conta.html?definicoes=1#pagamentos">Adicionar forma de pagamento</a>`}
+      </div>
+      <div class="card" style="border-color:var(--gold-dim)">
+        <h2>Regras de venda</h2>
+        <p class="hint" style="text-align:left;margin:0 0 10px;line-height:1.5">É <b>proibido</b> vender drogas, armas, documentos ou dinheiro falsos, produtos roubados, réplicas como originais, conteúdo sexual ou qualquer coisa ilegal. Nunca peças pagamento fora do 3W. Os teus primeiros produtos são verificados pela nossa equipa. Quem não cumprir recebe aviso, suspensão e, ao terceiro aviso, é banido.</p>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;cursor:pointer"><input type="checkbox" id="fRegras" style="margin-top:3px;width:18px;height:18px;accent-color:#D4AF37"> <span>Li e aceito as <a href="regras.html" target="_blank" style="color:var(--gold-light)">Regras da comunidade</a> e confirmo que este produto é verdadeiro, legal e meu para vender.</span></label>
+      </div>
+      <button class="go" id="btnPub" onclick="publicar()">Publicar produto</button>
+      <div class="msg" id="msg"></div>`;
+    $('inFotos').addEventListener('change', e=>{ addFotos([...e.target.files]); e.target.value=''; });
+    $('inVideo').addEventListener('change', e=>{ addVideo(e.target.files[0]); e.target.value=''; });
+    desenharMedia();
+  }
+
+  const IC_CAM = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  const IC_VID = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>';
+  function desenharMedia(){
+    let h = FOTOS.map((f,i)=>`<div class="pic"><img src="${f.url}" alt="">${i===0?'<span class="cover">CAPA</span>':''}<button class="rm" onclick="tirarFoto(${i})" aria-label="Remover">×</button></div>`).join('');
+    if(VIDEO) h += `<div class="pic"><video src="${VIDEO.url}" muted playsinline></video><span class="cover">VÍDEO</span><button class="rm" onclick="tirarVideo()" aria-label="Remover">×</button></div>`;
+    if(FOTOS.length < MAX_FOTOS) h += `<button type="button" class="add" onclick="$('inFotos').click()">${IC_CAM}Foto</button>`;
+    if(!VIDEO) h += `<button type="button" class="add" onclick="$('inVideo').click()">${IC_VID}Vídeo</button>`;
+    $('pics').innerHTML = h;
+  }
+  function addFotos(files){
+    files.filter(f=>f.type.startsWith('image/')).slice(0, MAX_FOTOS - FOTOS.length).forEach(f=> FOTOS.push({ file:f, url:URL.createObjectURL(f) }));
+    desenharMedia();
+  }
+  function tirarFoto(i){ URL.revokeObjectURL(FOTOS[i].url); FOTOS.splice(i,1); desenharMedia(); }
+  function addVideo(f){
+    if(!f) return;
+    if(f.size > MAX_VIDEO_MB * 1024 * 1024){ erro(`O vídeo é grande demais (máx. ${MAX_VIDEO_MB} MB).`); return; }
+    VIDEO = { file:f, url:URL.createObjectURL(f) }; desenharMedia();
+  }
+  function tirarVideo(){ URL.revokeObjectURL(VIDEO.url); VIDEO = null; desenharMedia(); }
+  function erro(t){ const m=$('msg'); m.className='msg err'; m.textContent=t; }
+
+  // Reduz a foto (máx. 1400 px) antes de enviar — poupa dados e carrega mais depressa
+  function reduzir(file, max=1400){
+    return new Promise((res, rej)=>{
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = ()=>{
+        const k = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); cv.toBlob(b=> b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.84);
+      };
+      img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error('img')); }; img.src = url;
+    });
+  }
+  async function enviar(blob, ext, tipo){
+    const nome = `${ME}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+    const up = await sb.storage.from('anuncios').upload(nome, blob, { contentType:tipo, cacheControl:'31536000', upsert:false });
+    if(up.error) throw up.error;
+    return sb.storage.from('anuncios').getPublicUrl(nome).data.publicUrl;
+  }
+
+  async function publicar(){
+    const nome = $('fNome').value.trim(), preco = Number($('fPreco').value);
+    if(!FOTOS.length) return erro('Adiciona pelo menos uma foto.');
+    if(nome.length < 3) return erro('Escreve o nome do produto.');
+    if(!(preco > 0)) return erro('Indica o preço em Kz.');
+    const pmIds = [...document.querySelectorAll('.fPm:checked')].map(x=>x.value);
+    if(!PMS.length) return erro('Adiciona uma forma de pagamento nas Definições antes de publicar.');
+    if(!pmIds.length) return erro('Escolhe pelo menos uma forma de pagamento.');
+    if(!$('fRegras').checked) return erro('Aceita as regras da comunidade para publicar.');
+    const b = $('btnPub'); b.disabled = true; $('msg').className = 'msg'; 
+    // avaliação antes de enviar: produtos proibidos nem chegam a ser publicados
+    const tri = await Conduta.triagem(sb, nome + ' ' + $('fDesc').value);
+    if(tri && tri.verdict === 'block'){
+      b.disabled = false;
+      return erro('Este produto não é permitido no 3W (' + (tri.category === 'golpe' ? 'suspeita de burla' : tri.category === 'sexual' ? 'conteúdo sexual' : 'conteúdo proibido') + '). Lê as regras da comunidade.');
+    }
+    try{
+      const urls = [];
+      for(let i=0;i<FOTOS.length;i++){
+        $('msg').textContent = `A enviar fotos (${i+1}/${FOTOS.length})…`;
+        urls.push(await enviar(await reduzir(FOTOS[i].file), 'jpg', 'image/jpeg'));
+      }
+      let videoUrl = null;
+      if(VIDEO){
+        $('msg').textContent = 'A enviar o vídeo…';
+        const ext = (VIDEO.file.name.split('.').pop() || 'mp4').toLowerCase();
+        videoUrl = await enviar(VIDEO.file, ext, VIDEO.file.type || 'video/mp4');
+      }
+      $('msg').textContent = 'A publicar…';
+      const payload = {
+        name: nome, price: preco, stock: Math.max(1, Number($('fStock').value) || 1),
+        description: $('fDesc').value.trim() || null,
+        category_id: $('fCat').value || null,
+        images: urls, image_url: urls[0], image_url_hover: urls[1] || null,
+        video_url: videoUrl, active: true, seller_id: ME,
+        payout_methods: PMS.filter(m=>pmIds.includes(m.id)).map(m=>({ id:m.id, type:m.type, name:m.name, instructions:m.instructions, proof_mode:m.proof_mode }))
+      };
+      const r = await sb.from('products').insert(payload).select().single();
+      if(r.error) throw r.error;
+      const st = r.data && r.data.moderation_status;
+      if(st === 'pending'){
+        $('wrap').innerHTML = `<div class="done"><div class="big">🕵️</div><h2>Produto em análise</h2><p>A nossa equipa vai verificar o teu produto antes de ele aparecer no mercado. Costuma demorar pouco. Vais receber um aviso quando for aprovado.</p>
+          <a class="g" href="perfil.html">Ver no meu perfil</a><a class="o" href="vender.html">Publicar outro</a></div>`;
+      } else if(st === 'rejected'){
+        $('wrap').innerHTML = `<div class="done"><div class="big">🚫</div><h2>Produto recusado</h2><p>${Conduta.esc(r.data.moderation_note || 'Este produto não cumpre as regras da comunidade.')} Recebeste um aviso na tua conta.</p>
+          <a class="g" href="regras.html">Ler as regras</a><a class="o" href="perfil.html">Ir para o perfil</a></div>`;
+      } else {
+        $('wrap').innerHTML = `<div class="done"><div class="big">🎉</div><h2>Produto publicado!</h2><p>Já aparece no teu perfil e na página inicial.</p>
+          <a class="g" href="perfil.html">Ver no meu perfil</a><a class="o" href="index.html">Ver no mercado</a><a class="o" href="vender.html">Publicar outro</a></div>`;
+      }
+    }catch(e){
+      console.error(e);
+      const t = String(e && e.message || e);
+      if(/CONTA_SUSPENSA|LIMITE:|PRECO_INVALIDO/.test(t)){ erro(Conduta.msg(e)); b.disabled = false; return; }
+      erro(/payout_methods/i.test(t) ? 'Falta ativar as formas de pagamento: corre o ficheiro supabase/definicoes.sql no Supabase.' : /seller_id|column|schema/i.test(t) ? 'O mercado ainda não está ativo: corre o ficheiro supabase/marketplace.sql no Supabase.' : /row-level|policy|permission/i.test(t) ? 'Sem permissão para publicar. Verifica se corriste o marketplace.sql.' : 'Não foi possível publicar. Tenta outra vez.');
+      b.disabled = false;
+    }
+  }
+  init();
+</script>
+<script src="../assets/desktop-nav.js"></script>
+</body>
+</html>

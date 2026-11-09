@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Categoria — 3W</title>
+<link rel="icon" type="image/png" href="../assets/logo-small.png">
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<style>
+  :root{ --bg:#000000; --bg-2:#0D0D0D; --surface:#161616; --brown:#0D0D0D; --brown-light:#2B2616; --brown-deep:#000000; --gold:#D4AF37; --gold-light:#F1D77A; --text:#F5F1E6; --text-soft:#A9A394; --line:#2B2616; --shadow:0 14px 34px -14px rgba(0,0,0,0.6); }
+  *{box-sizing:border-box;margin:0;padding:0;} body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(70px + env(safe-area-inset-bottom));}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;} a{color:inherit;text-decoration:none;} button{font-family:inherit;cursor:pointer;border:none;}
+
+  /* ===================== RD:BASE:HEADER-FOOTER-NAV (CSS) ===================== */
+  /* ---------- Ecrã de carregamento ---------- */
+  #loading-overlay{ position:fixed; inset:0; z-index:9999; background:var(--brown-deep); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; transition:opacity .45s ease, visibility .45s ease;
+    animation: forcarEsconderCarregamento 0.01s linear 6s forwards;
+  }
+  @keyframes forcarEsconderCarregamento{ to{ opacity:0; visibility:hidden; pointer-events:none; } }
+  #loading-overlay.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loading-logo-wrap{ width:96px; height:96px; border-radius:50%; overflow:hidden; border:3px solid var(--gold); }
+  .loading-logo-wrap img{ width:100%; height:100%; object-fit:cover; animation:loading-bounce 1.15s ease-in-out infinite; }
+  #loading-overlay p{ color:var(--text-soft); font-size:12px; letter-spacing:.14em; text-transform:uppercase; animation:loading-fade 1.4s ease-in-out infinite; }
+  @keyframes loading-bounce{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-12px); } }
+  @keyframes loading-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+
+  /* ---------- Toast ---------- */
+  .toast{ position:fixed; bottom:86px; left:50%; transform:translate(-50%,20px); background:var(--gold); color:var(--text); font-weight:700; font-size:13px; padding:11px 20px; border-radius:999px; box-shadow:0 10px 24px rgba(0,0,0,.4); opacity:0; transition:all .3s ease; pointer-events:none; z-index:400; }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+  /* ---------- Cabeçalho ---------- */
+  .client-header{ background:var(--brown-deep); border-bottom:1.5px solid var(--gold); position:sticky; top:0; z-index:100; padding:16px 22px; }
+  .header-row{ max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+  .brand{ display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
+  .brand .logo-circle{ width:48px; height:48px; border-radius:50%; overflow:hidden; border:2px solid var(--gold); flex-shrink:0; background:var(--surface); }
+  .brand .logo-circle img{ width:100%; height:100%; object-fit:cover; }
+  .brand-text{ min-width:0; }
+  .brand-name{ font-family:'Fraunces',serif; font-weight:700; font-size:20px; color:var(--text); line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand-tag{ font-family:'Inter',sans-serif; font-weight:700; font-size:11px; letter-spacing:0.12em; color:var(--gold); margin-top:2px; text-transform:uppercase; }
+  .header-user{ min-width:42px; height:38px; padding:0 14px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:6px; color:var(--text); font-size:13.5px; font-weight:700; flex-shrink:0; transition:.2s; border:1.5px solid var(--gold); }
+  .header-user:hover{ background:var(--surface); }
+  .header-user.is-logged-in{ width:42px; height:42px; padding:0; border-radius:50%; font-size:19px; border:none; }
+
+  /* ---------- Rodapé ---------- */
+  footer.store-footer{ background:var(--brown-deep); color:var(--text-soft); padding:40px 22px 30px; border-top:1.5px solid var(--gold); text-align:center; }
+  .trust-row{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; font-size:12px; color:var(--text-soft); margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid var(--line); max-width:900px; margin-left:auto; margin-right:auto; }
+  .trust-row span{ display:inline-flex; align-items:center; gap:6px; }
+  .social-row{ display:flex; justify-content:center; gap:12px; margin:14px 0 18px; }
+  .footer-eyebrow{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-soft); opacity:.7; }
+
+  /* ---------- Navegação inferior ---------- */
+  .bottom-nav{ position:fixed; bottom:0; left:0; right:0; z-index:200; background:rgba(0,0,0,0.97); backdrop-filter:blur(8px); border-top:1.5px solid var(--gold); display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .bottom-nav a{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px; border-radius:10px; color:var(--text-soft); font-size:10.5px; font-weight:600; transition:.15s; position:relative; }
+  .bottom-nav a svg{ flex-shrink:0; }
+  .bottom-nav a.active{ color:var(--gold-light); }
+  .bottom-nav a .nav-badge{ position:absolute; top:0; right:22%; background:var(--gold); color:var(--text); font-size:9px; font-weight:800; width:15px; height:15px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+
+  /* ---------- Link "Voltar ao mercado" ---------- */
+  .back-link{ display:inline-flex; align-items:center; gap:6px; color:var(--text-soft); font-size:13px; font-weight:600; margin-bottom:18px; transition:color .15s; }
+  .back-link:hover{ color:var(--gold-light); }
+
+  /* ===================== RD:CONTA1:CSS ===================== */
+  /* ---------- Hero da categoria ---------- */
+  .cat-hero{
+    position:relative; height:240px; border-radius:18px; overflow:hidden;
+    margin-bottom:28px; background:var(--bg-2);
+  }
+  .cat-hero-img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    opacity:0; transition:opacity .4s ease;
+  }
+  .cat-hero-img.is-loaded{ opacity:1; }
+  .cat-hero-overlay{
+    position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.92) 10%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.15) 100%);
+  }
+  .cat-hero-content{ position:absolute; left:0; right:0; bottom:0; padding:20px 22px; }
+  .cat-hero-content h1{ font-size:26px; color:#fff; margin-bottom:4px; }
+  .cat-hero-content p{ font-size:13px; color:var(--text-soft); }
+  @media (min-width:900px){ .cat-hero{ height:320px; } .cat-hero-content h1{ font-size:34px; } }
+
+
+  .prod-card{ flex:0 0 auto; width:190px; height:250px; scroll-snap-align:center; border-radius:16px; overflow:hidden; position:relative; background:var(--bg-2); will-change:transform, opacity; transition:box-shadow .2s, transform .2s; }
+  .prod-card:hover{ box-shadow:var(--shadow); transform:translateY(-2px); }
+  .prod-img{ position:absolute; inset:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:42px; overflow:hidden; }
+  .prod-img-main, .prod-img-hover{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .35s ease; }
+  .prod-img-hover{ opacity:0; }
+  .prod-img:hover .prod-img-hover{ opacity:1; }
+  .prod-img:hover .prod-img-main{ opacity:0; }
+  .prod-tag{ position:absolute; top:9px; left:9px; background:rgba(0,0,0,0.65); color:var(--gold-light); font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; transition:.2s; z-index:2; }
+  .prod-body{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:34px 12px 12px; background:linear-gradient(to top, rgba(0,0,0,0.94) 15%, rgba(0,0,0,0.55) 60%, transparent 100%); }
+  .prod-name{ font-size:13.5px; font-weight:700; margin-bottom:3px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prod-brand{ font-size:11px; color:rgba(255,255,255,0.65); margin-bottom:8px; }
+  .prod-price-row{ display:flex; align-items:center; justify-content:space-between; }
+  .prod-price{ font-weight:700; font-size:14px; color:var(--gold-light); }
+  .prod-add{ width:29px; height:29px; border-radius:50%; background:var(--gold); color:var(--brown-deep); font-size:15px; font-weight:800; display:flex; align-items:center; justify-content:center; transition:.2s; flex-shrink:0; border:none; }
+  .prod-add:hover{ background:var(--gold-light); transform:scale(1.08); }
+  .empty-state{ padding:30px 10px; text-align:center; color:var(--text-soft); font-size:13px; }
+
+  /* ===================== RD:CONTA2:CSS ===================== */
+  /* .novidades-wrap é grid (não flex) para o botão "Ver mais" ter, como
+     contentor de posicionamento, a secção inteira — só assim o
+     position:sticky tem margem para colar durante o scroll de cada grade. */
+  .novidades-wrap{
+    position:relative;
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:start;
+    column-gap:12px;
+    margin-bottom:40px;
+  }
+  .novidades-wrap .novidades-title{ grid-column:1; font-size:21px; margin-bottom:16px; }
+
+  .novidades-grid{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .novidades-grid .prod-card{ width:100%; height:250px; }
+  .novidades-grid .prod-card.novidade-hidden{ display:none; }
+  .novidades-grid .prod-card.novidade-enter{ opacity:0; transform:translateY(18px); transition:opacity .45s ease, transform .45s ease; }
+  .novidades-grid .prod-card.novidade-enter.novidade-enter-active{ opacity:1; transform:translateY(0); }
+
+  .btn-ver-mais{
+    grid-column:2; grid-row:1;
+    padding:9px 20px; font-size:13px; white-space:nowrap;
+    position:sticky; top:88px; z-index:4;
+    transition:opacity .25s ease;
+  }
+  .btn-ver-mais.is-hidden{ opacity:0; pointer-events:none; }
+
+  @media (max-width:640px){
+    .novidades-grid{ grid-template-columns:repeat(2, 1fr); gap:10px; }
+    .novidades-grid .prod-card{ height:210px; }
+    .btn-ver-mais{ padding:8px 14px; font-size:12px; }
+  }
+
+  /* ===================== RD:CONTA3:CSS ===================== */
+  /* NOTA DE INTEGRAÇÃO: removi daqui ".carousel-wrap{ margin-bottom:40px; }" e
+     ".empty-state{ color:var(--text-soft); padding:24px 0; }" — ambos
+     duplicavam (com valores diferentes) regras já definidas em RD:CONTA1:CSS. */
+  .carousel-arrows{ display:flex; gap:8px; }
+
+  .carousel-track--flat{
+    display:flex;
+    gap:14px;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+    scroll-behavior:smooth;
+    padding-bottom:6px;
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+  }
+  .carousel-track--flat::-webkit-scrollbar{ display:none; }
+  .carousel-track--flat > *{
+    flex:0 0 190px;
+    scroll-snap-align:start;
+  }
+
+  .carousel-wrap.no-arrows .carousel-arrows{ display:none; }
+
+  main.store{ max-width:1200px; margin:0 auto; padding:26px 22px 50px; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease; } .reveal.in-view{ opacity:1; transform:translateY(0); }
+</style>
+<meta name="theme-color" content="#000000">
+<style>html{background:#000000;color-scheme:dark}</style>
+
+<style>
+  /* Grelha de produtos da categoria + recomendações */
+  .produtos-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  @media (min-width:700px){ .produtos-grid{ grid-template-columns:repeat(4,1fr); } }
+
+  .prod-card.grid-card{ width:auto; height:auto; flex:none; background:var(--surface); border:1px solid var(--line); display:flex; flex-direction:column; }
+  .prod-card.grid-card:hover{ transform:translateY(-3px); }
+  .grid-card .g-img{ position:relative; aspect-ratio:1/1; background:#1A1A1A; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .grid-card .g-img img{ width:100%; height:100%; object-fit:cover; }
+  .grid-card .g-cat{ position:absolute; top:9px; left:9px; background:rgba(0,0,0,0.75); color:var(--gold-light); font-size:9px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .grid-card .g-fav{ position:absolute; top:8px; right:8px; width:25px; height:25px; border-radius:50%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; z-index:2; }
+  .grid-card .g-body{ padding:11px 12px 12px; display:flex; flex-direction:column; gap:5px; flex:1; }
+  .grid-card .g-name{ font-size:13px; font-weight:700; color:#fff; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grid-card .g-desc{ font-size:11px; color:var(--text-soft); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:0; }
+  .grid-card .g-price{ font-weight:800; font-size:14px; color:var(--gold-light); margin-top:auto; padding-top:2px; }
+  .grid-card .g-addbtn{ width:100%; padding:9px; border-radius:9px; background:var(--gold); color:var(--brown-deep); font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:6px; border:none; transition:.2s; }
+  .grid-card .g-addbtn:hover{ background:var(--gold-light); transform:translateY(-1px); }
+  .prod-card.grid-card{ position:relative; overflow:hidden; border-radius:16px; }
+  .cat-reco-grid{ display:flex; gap:12px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:none; -ms-overflow-style:none; }
+  .cat-reco-grid::-webkit-scrollbar{ display:none; }
+  .cat-reco-grid .cat-card{ flex:0 0 150px; position:relative; display:block; min-height:110px; padding:0; background:var(--surface); background-size:cover; background-position:center; overflow:hidden; border-radius:16px; }
+  .cat-reco-grid .cat-card::after{ content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); }
+  .cat-reco-grid .cat-card-name{ position:absolute; left:0; right:0; bottom:10px; z-index:1; font-size:12.5px; font-weight:700; color:#fff; text-align:center; }
+  .cat-reco-grid .cat-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+  .produtos-section{ margin-bottom:36px; }
+  .produtos-section .section-head h2{ font-size:22px; }
+</style>
+<link rel="stylesheet" href="../assets/theme-black-gold.css">
+<script src="../assets/logo-sync.js"></script>
+<script src="../assets/desktop-nav.js"></script>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="loading-logo-wrap"><img src="../assets/logo.png" alt="3W"></div>
+  <p>A carregar…</p>
+</div>
+
+<header class="client-header">
+  <div class="header-row">
+    <div class="brand">
+      <div class="logo-circle"><img src="../assets/logo.png" alt="3W"></div>
+      <div class="brand-text">
+        <div class="brand-name js-site-name">3W</div>
+        <div class="brand-tag js-site-slogan">Mercado &amp; Entretenimento</div>
+      </div>
+    </div>
+    <a href="perfil.html" class="header-user" id="headerAccountLink">Entrar</a>
+  </div>
+</header>
+
+<main class="store">
+  <a href="index.html" class="back-link">← Voltar ao mercado</a>
+
+  <!-- ===================== RD:CONTA1:HTML (Hero + Carrossel côncavo) ===================== -->
+  <section class="cat-hero reveal">
+    <img id="catHeroImg" class="cat-hero-img" src="" alt="" onload="this.classList.add('is-loaded')">
+    <div class="cat-hero-overlay"></div>
+    <div class="cat-hero-content">
+      <h1 id="catTitle">Categoria</h1>
+      <p id="catCount">A carregar produtos…</p>
+    </div>
+  </section>
+
+  <section class="produtos-section reveal" id="catProdutosSection">
+    <div class="section-head"><h2 id="catProdutosTitulo">Produtos</h2></div>
+    <div class="produtos-grid" id="catProdutosGrid"></div>
+    <p class="empty-state" id="catProdutosVazio" style="display:none;">Ainda não há produtos nesta categoria.</p>
+  </section>
+
+  <section class="produtos-section reveal" id="recoCatSection" style="display:none;">
+    <div class="section-head"><h2>Recomendações de categorias</h2></div>
+    <div class="cat-reco-grid" id="recoCatGrid"></div>
+  </section>
+
+  <section class="produtos-section reveal" id="recoProdSection" style="display:none;">
+    <div class="section-head"><h2>Produtos de outras categorias</h2></div>
+    <div class="produtos-grid" id="recoProdGrid"></div>
+  </section>
+</main>
+
+<footer class="store-footer">
+  <div class="trust-row">
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Compra segura</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg> Entrega disponível</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Atendimento pelo WhatsApp</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M4 9h11a5 5 0 0 1 5 5v1"></path></svg> Política de troca</span>
+  </div>
+  <div class="footer-links">
+    <a href="sobre.html">Sobre nós</a>
+    <a href="contactos.html">Contactos</a>
+    <a href="entregas.html">Entregas</a>
+    <a href="trocas.html">Trocas e devoluções</a>
+    <a href="privacidade.html">Privacidade</a>
+    <a href="termos.html">Termos</a>
+    <a href="regras.html">Regras da comunidade</a>
+  </div>
+  <p class="footer-eyebrow">Redes sociais</p>
+  <div class="social-row">
+    <a href="https://instagram.com/" target="_blank" rel="noopener" class="social-icon js-social-instagram" aria-label="Instagram">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+    </a>
+    <a href="https://facebook.com/" target="_blank" rel="noopener" class="social-icon js-social-facebook" aria-label="Facebook">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+    </a>
+    <a href="https://wa.me/244900000000" target="_blank" rel="noopener" class="social-icon js-social-whatsapp" aria-label="WhatsApp">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.004 2.003c-5.523 0-10 4.477-10 10 0 1.766.464 3.484 1.345 4.997l-1.42 5.19 5.318-1.394a9.958 9.958 0 0 0 4.757 1.207h.004c5.522 0 9.999-4.477 9.999-10 0-2.67-1.04-5.182-2.929-7.07a9.935 9.935 0 0 0-7.074-2.93zm0 18.19h-.003a8.164 8.164 0 0 1-4.166-1.14l-.299-.177-3.155.827.842-3.075-.194-.316a8.147 8.147 0 0 1-1.253-4.309c.001-4.508 3.671-8.176 8.184-8.176a8.13 8.13 0 0 1 5.786 2.398 8.126 8.126 0 0 1 2.394 5.79c-.002 4.51-3.672 8.178-8.136 8.178z"/><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+    </a>
+  </div>
+  <p class="footer-copy" id="footer-copy">© 2026 3W — Todos os direitos reservados.</p>
+</footer>
+
+<a href="status.html" class="status-float" aria-label="Ver status de amigos e vendedores">
+  <span class="sf-ring"><span class="sf-in"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 0 1 9 9"/><path d="M21 12a9 9 0 0 1-9 9" stroke-dasharray="2.6 3"/><path d="M12 21a9 9 0 0 1-9-9" stroke-dasharray="2.6 3"/><path d="M3 12a9 9 0 0 1 9-9" stroke-dasharray="2.6 3"/><circle cx="12" cy="12" r="3.7" fill="currentColor" stroke="none"/></svg></span></span>
+  <span class="sf-badge" hidden>0</span>
+  <span class="sf-label">Status</span>
+</a>
+<script src="../assets/status-float.js" defer></script>
+
+<nav class="bottom-nav">
+  <a href="index.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V9.5"/></svg>
+    Início
+  </a>
+  <a href="carrinho.html" style="position:relative;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"/><circle cx="9.5" cy="20.5" r="1.5"/><circle cx="17.5" cy="20.5" r="1.5"/></svg>
+    Carrinho<span class="nav-badge" data-cart-badge style="display:none;">0</span>
+  </a>
+  <a href="videos.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l3 5.5M15 3l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5z" fill="currentColor"/></svg>
+    Vídeos
+  </a>
+  <a href="pesquisar.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    Pesquisar
+  </a>
+</nav>
+
+<script>
+  window.addEventListener('load', ()=> document.getElementById('loading-overlay')?.classList.add('hide'));
+  const revealObserver = new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in-view')),{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+  const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const params = new URLSearchParams(window.location.search);
+  const CATEGORIA_ID = params.get('id');
+  const CATEGORIA_NOME = params.get('nome');
+
+  // ===================== RD:CONTA4:JS =====================
+  async function atualizarLinkConta(){
+    const link = document.getElementById('headerAccountLink');
+    if(!link || !supabase) return;
+    const logado = await RD.isLoggedIn(supabase);
+    if(logado){ link.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'; link.classList.add('is-logged-in'); }
+    else { link.textContent = 'Entrar'; link.classList.remove('is-logged-in'); }
+  }
+
+  async function carregarCategoria(){
+    RD.applySiteSettings(supabase);
+    atualizarLinkConta();
+
+    if(!CATEGORIA_ID){
+      document.getElementById('catTitle').textContent = CATEGORIA_NOME || 'Categoria';
+      document.getElementById('catCount').textContent = 'Categoria não encontrada.';
+      return;
+    }
+
+    // NOTA DE INTEGRAÇÃO (QA): estas duas consultas não tinham try/catch —
+    // uma falha do Supabase aqui abortava a função inteira e as 4 chamadas
+    // seguintes (Destaques/Grades/Coleções) nunca chegavam a correr, mesmo
+    // não havendo ecrã em branco. Envolvido em try/catch para que uma falha
+    // aqui só afete o título/contagem, nunca a cascata de carregamento.
+    try{
+      const { data: categoria } = await supabase.from('categories').select('*').eq('id', CATEGORIA_ID).single();
+
+      document.getElementById('catTitle').textContent = categoria?.name || CATEGORIA_NOME || 'Categoria';
+      document.title = `${categoria?.name || CATEGORIA_NOME || 'Categoria'} — 3W`;
+      if(categoria?.image_url) document.getElementById('catHeroImg').src = categoria.image_url;
+
+      const { count } = await supabase.from('products').select('id', { count:'exact', head:true }).eq('category_id', CATEGORIA_ID).eq('active', true);
+      document.getElementById('catCount').textContent = `${count || 0} produtos`;
+    }catch(e){
+      console.log('Não foi possível carregar título/contagem da categoria.', e);
+      document.getElementById('catTitle').textContent = CATEGORIA_NOME || 'Categoria';
+      document.getElementById('catCount').textContent = '';
+    }
+
+    carregarProdutosDaCategoria(CATEGORIA_ID);
+    carregarRecomendacoes(CATEGORIA_ID);
+  }
+  // ===================== Produtos e recomendações =====================
+  window.__rdProducts = window.__rdProducts || [];
+  function registar(lista){
+    lista.forEach(p=>{ if(!window.__rdProducts.some(x=>x.id===p.id)) window.__rdProducts.push(p); });
+  }
+  function esc(s){
+    return String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function imgProduto(p){
+    const src = p.image_url || p.image;
+    return src ? `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">` : '📦';
+  }
+  function cardProduto(p, nomeCategoria){
+    const fav = (window.RD && RD.isFavorite && RD.isFavorite(p.id)) ? '❤️' : '♡';
+    return `
+      <div class="prod-card grid-card" data-id="${esc(p.id)}">
+        <div class="g-img">
+          ${imgProduto(p)}
+          ${nomeCategoria ? `<span class="g-cat">${esc(nomeCategoria)}</span>` : ''}
+          <div class="prod-fav g-fav" onclick="toggleFav(this)">${fav}</div>
+        </div>
+        <div class="g-body">
+          <div class="g-name">${esc(p.name)}</div>
+          ${p.description ? `<div class="g-desc">${esc(p.description)}</div>` : ''}
+          <div class="g-price">${Number(p.price).toLocaleString('pt-PT')} Kz</div>
+          <button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button>
+          ${window.RD && RD.sellerRowHTML ? RD.sellerRowHTML(p) : ''}
+        </div>
+      </div>`;
+  }
+
+  async function toggleFav(el){
+    const card = el.closest('.prod-card');
+    const id = card ? card.dataset.id : null;
+    const product = id ? window.__rdProducts.find(p=>String(p.id)===String(id)) : null;
+    if(!product) return;
+    const ok = await RD.requireAccount(supabase, { type:'toggle-fav', product });
+    if(!ok) return;
+    const isFav = RD.toggleFavorite(product);
+    el.textContent = isFav ? '❤️' : '♡';
+    RD.showToast(isFav ? 'Adicionado aos favoritos' : 'Removido dos favoritos');
+  }
+
+  async function addToCartFromCard(el){
+    const card = el.closest('.prod-card');
+    const id = card ? card.dataset.id : null;
+    const product = id ? window.__rdProducts.find(p=>String(p.id)===String(id)) : null;
+    if(!product) return;
+    const ok = await RD.requireAccount(supabase, { type:'add-to-cart', product });
+    if(!ok) return;
+    RD.addToCart(product, 1);
+    RD.showToast('Adicionado ao carrinho');
+  }
+
+  // Só os produtos que pertencem a esta categoria.
+  async function carregarProdutosDaCategoria(categoriaId){
+    const grid = document.getElementById('catProdutosGrid');
+    const vazio = document.getElementById('catProdutosVazio');
+    try{
+      const { data, error } = await supabase
+        .from('products').select('*')
+        .eq('active', true).eq('category_id', categoriaId)
+        .order('created_at', { ascending:false });
+      if(error || !data || !data.length){ vazio.style.display = 'block'; return; }
+      registar(data);
+      grid.innerHTML = data.map(p => cardProduto(p)).join('');
+    }catch(e){
+      console.log('Não foi possível carregar os produtos desta categoria.', e);
+      vazio.style.display = 'block';
+    }
+  }
+
+  // Outras categorias que existem + produtos dessas categorias.
+  async function carregarRecomendacoes(categoriaId){
+    let categorias = [];
+    try{
+      const { data } = await supabase.from('categories').select('*');
+      categorias = (data || []).filter(c => String(c.id) !== String(categoriaId) && c.active !== false);
+    }catch(e){ console.log('Não foi possível carregar as categorias.', e); }
+
+    if(categorias.length){
+      document.getElementById('recoCatGrid').innerHTML = categorias.map(c => {
+        const bg = c.image_url ? ` style="background-image:url('${esc(c.image_url)}')"` : '';
+        return `<a href="categoria.html?id=${encodeURIComponent(c.id)}&nome=${encodeURIComponent(c.name || '')}" class="cat-card"${bg}>
+          <span class="cat-card-name">${esc(c.name)}</span></a>`;
+      }).join('');
+      document.getElementById('recoCatSection').style.display = '';
+    }
+
+    try{
+      const idsOutras = categorias.map(c => c.id);
+      if(!idsOutras.length) return;
+      const { data, error } = await supabase
+        .from('products').select('*')
+        .eq('active', true).in('category_id', idsOutras)
+        .order('created_at', { ascending:false }).limit(40);
+      if(error || !data || !data.length) return;
+      const lista = data.slice().sort(()=>Math.random() - 0.5).slice(0, 8);
+      registar(lista);
+      const nomes = {}; categorias.forEach(c => nomes[c.id] = c.name);
+      document.getElementById('recoProdGrid').innerHTML = lista.map(p => cardProduto(p, nomes[p.category_id])).join('');
+      document.getElementById('recoProdSection').style.display = '';
+    }catch(e){ console.log('Não foi possível carregar os produtos recomendados.', e); }
+  }
+
+  // ===================== Chamada final =====================
+  carregarCategoria();
+</script>
+</body>
+</html>

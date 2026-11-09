@@ -1,8 +1,15 @@
-# Roque Digital — Loja Online
+# 3W — Mercado e Entretenimento
+
+## Novidades desta versão
+- O site deixou de ser uma loja: agora é o **mercado 3W** (o 3W é o intermediário entre quem compra e quem vende) e um espaço de entretenimento para amigos e famílias.
+- A pasta `loja/` passou a chamar-se `mercado/` (os links antigos `/loja/...` são redirecionados no `vercel.json`).
+- Painel: nova secção **Comunidade & entretenimento** (Vendedores, Vídeos, Status) — ficheiro `assets/manager-comunidade.js`.
+- Contactos: "Podem contactar-me pelo meu perfil do 3W, @som".
+- Supabase → Authentication → URL Configuration: troca `.../loja/conta.html` por `.../mercado/conta.html` nas Redirect URLs (login com Google).
 
 ## Estrutura do projeto
 ```
-/loja/index.html        → Interface do cliente (pública)
+/mercado/index.html        → Interface do cliente (pública)
 /manager/index.html     → Login do painel de gestão
 /manager/signup.html    → Criar conta (Admin ou Gestor)
 /manager/dashboard.html → Painel protegido (produtos, encomendas, stock...)
@@ -19,7 +26,7 @@
 
 ### 2. Ligar o site ao Supabase
 Abre estes 3 ficheiros e substitui `COLA_AQUI_O_TEU_PROJECT_URL` e `COLA_AQUI_A_TUA_ANON_KEY`:
-- `loja/index.html`
+- `mercado/index.html`
 - `manager/index.html`
 - `manager/signup.html`
 - `manager/dashboard.html`
@@ -29,7 +36,7 @@ Abre estes 3 ficheiros e substitui `COLA_AQUI_O_TEU_PROJECT_URL` e `COLA_AQUI_A_
 2. Envia esta pasta completa para o repositório
 3. Vai a **Settings → Pages** → escolhe a branch `main` → **Save**
 4. O teu site fica disponível em:
-   - Cliente: `https://teu-usuario.github.io/nome-repo/loja/`
+   - Cliente: `https://teu-usuario.github.io/nome-repo/mercado/`
    - Gestor: `https://teu-usuario.github.io/nome-repo/manager/`
 
 ### 4. Corrigir o registo (signup) e ativar contas de cliente
@@ -41,10 +48,10 @@ Corre por esta ordem no SQL Editor:
 Abre `manager/signup.html`, escolhe **Admin**, regista-te. Depois entra em `manager/index.html`.
 
 ## Páginas da loja
-- `loja/index.html` — página inicial
-- `loja/carrinho.html` — carrinho e checkout (nome, telefone, morada, método de pagamento)
-- `loja/favoritos.html` — produtos guardados com ♡
-- `loja/conta.html` — login/registo do cliente + perfil, encomendas e favoritos
+- `mercado/index.html` — página inicial
+- `mercado/carrinho.html` — carrinho e checkout (nome, telefone, morada, método de pagamento)
+- `mercado/favoritos.html` — produtos guardados com ♡
+- `mercado/conta.html` — login/registo do cliente + perfil, encomendas e favoritos
 
 O carrinho e os favoritos usam `localStorage` (guardados no aparelho); a conta do cliente usa o Supabase Auth, tal como o painel do gestor, mas sem nenhuma sobreposição de permissões — um cliente nunca ganha acesso ao painel de gestão.
 
@@ -55,19 +62,19 @@ A biblioteca do Supabase (`assets/supabase.js`) está guardada dentro do própri
 - Corre `supabase/customer-accounts-and-reviews.sql` no SQL Editor do Supabase (cria/garante `customers`, `orders` e a nova tabela `product_reviews`, com RLS)
 - Adicionar ao carrinho, guardar nos favoritos e avaliar um produto agora **exigem sessão iniciada**; se a pessoa não tiver conta, é enviada para `conta.html`, e a ação (ex: "adicionar ao carrinho") conclui-se sozinha assim que ela entra
 - Qualquer cliente com conta pode comentar e avaliar (1–5 estrelas) um produto uma vez; pode editar a sua própria avaliação depois. Só o Admin ou o Gestor (painel `manager/`) pode apagar a avaliação de outra pessoa — o próprio cliente também pode apagar a sua
-- `loja/produto.html` deixou de usar produtos de exemplo fixos: agora lê o produto real do Supabase pelo `?id=` (o mesmo `id` usado nos cartões da loja) e mostra "Produto não encontrado" se o id não existir
+- `mercado/produto.html` deixou de usar produtos de exemplo fixos: agora lê o produto real do Supabase pelo `?id=` (o mesmo `id` usado nos cartões da loja) e mostra "Produto não encontrado" se o id não existir
 - Os cartões de produto na página inicial agora abrem `produto.html?id=...` ao serem tocados (fora do ♡ e do +)
 
 ### Ativar "Continuar com Google"
 Isto configura-se no painel do Supabase, não no código:
 1. Na Google Cloud Console, cria um **OAuth Client ID** (tipo "Web application") e adiciona como *Authorized redirect URI*: `https://ijbkwdtooypmgngtuwpy.supabase.co/auth/v1/callback`
 2. No Supabase: **Authentication → Providers → Google** → ativa e cola o Client ID e o Client Secret
-3. Em **Authentication → URL Configuration**, adiciona o URL do teu site (`https://<utilizador>.github.io/Roque-digital-/loja/conta.html`) a **Redirect URLs**, para o Supabase aceitar devolver a pessoa para lá depois do login com Google
+3. Em **Authentication → URL Configuration**, adiciona o URL do teu site (`https://<utilizador>.github.io/Roque-digital-/mercado/conta.html`) a **Redirect URLs**, para o Supabase aceitar devolver a pessoa para lá depois do login com Google
 
 ## Categorias clicáveis e barras da home editáveis
 - Corre `supabase/home-sections-and-categories.sql` no SQL Editor (cria `home_sections` e `home_section_products`, com RLS)
-- Tocar numa categoria na página inicial agora abre `loja/categoria.html?id=...`, com todos os produtos dessa categoria
-- Cada uma das 3 barras da home (Destaques, Mais vendidos, Novidades) tem "Ver tudo →" a abrir `loja/secao.html?slug=...` com a lista completa
+- Tocar numa categoria na página inicial agora abre `mercado/categoria.html?id=...`, com todos os produtos dessa categoria
+- Cada uma das 3 barras da home (Destaques, Mais vendidos, Novidades) tem "Ver tudo →" a abrir `mercado/secao.html?slug=...` com a lista completa
 - No painel de gestão, novo separador **Início**: dá para mudar o nome de cada barra e escolher à mão quais produtos aparecem nela (adicionar/remover). Sem produtos escolhidos, a barra continua a preencher-se sozinha como antes
 
 ## Importante — separação Cliente / Gestor
@@ -75,8 +82,8 @@ O painel de gestor **não tem nenhum link a partir da loja do cliente**. É uma 
 
 ## Mercado (clientes vendem) + Perfil de vendedor
 - Corre `supabase/marketplace.sql` no SQL Editor do Supabase (uma vez; pode repetir sem problema).
-- `loja/vender.html` — o cliente publica um produto (até 6 fotos + vídeo opcional). Aparece no perfil dele e na secção **Da comunidade** da página inicial.
-- `loja/perfil.html` — perfil de vendedor da loja: `perfil.html` (o meu) ou `perfil.html?u=@utilizador` (de outra pessoa). Tem nota de 24 h, banners (links), seguidores/a seguir, grelha 3 colunas com visualizações, separadores Publicações / Vídeos / Republicações / Marcado.
+- `mercado/vender.html` — o cliente publica um produto (até 6 fotos + vídeo opcional). Aparece no perfil dele e na secção **Da comunidade** da página inicial.
+- `mercado/perfil.html` — perfil de vendedor da loja: `perfil.html` (o meu) ou `perfil.html?u=@utilizador` (de outra pessoa). Tem nota de 24 h, banners (links), seguidores/a seguir, grelha 3 colunas com visualizações, separadores Publicações / Vídeos / Republicações / Marcado.
 - Cada cartão de produto mostra o vendedor por baixo (foto + @). Produtos da loja mostram "3W Store".
 - O Admin/Gestor continua a poder pausar ou apagar qualquer produto no painel (separador Produtos).
 
@@ -90,6 +97,6 @@ Depois corre também `supabase/corrigir-autoria-e-status.sql`: o autor de um ví
   - Produtos: no perfil, na página do produto (botão *Apagar produto* só aparece ao dono) e no feed de vídeos. Se o produto já tiver encomendas, é retirado da loja mas fica no histórico.
   - Vídeos: no perfil e no feed de vídeos (menu ⋯).
   - Status: abre o teu status → ⋯ → *Apagar status*.
-- **Mensagens** (`loja/mensagens.html`) — novo design para clientes, parceiros, fornecedores e amigos: faixa de status no topo, filtros (Não lidas, Amigos, Parcerias, Clientes, Fornecedores), etiquetas por conversa, ✓/✓✓ de leitura, botão **+** para partilhar foto/vídeo, *os meus produtos*, favoritos ou uma **proposta de parceria**.
-- **Status** (`loja/status.html`) — substitui o botão do WhatsApp e funciona quase igual ao do WhatsApp: anel dividido por cada atualização, *Atualizações recentes / vistas / silenciadas*, status de texto com 10 cores e 5 letras, emojis, privacidade (*Todos* ou *Só amigos*), tocar para avançar, manter premido para pausar, deslizar para baixo para fechar e para cima para responder, reações rápidas, ❤️ gosto (também com duplo toque), *Visto por* com gostos, e *Os meus status* com visualizações e apagar.
+- **Mensagens** (`mercado/mensagens.html`) — novo design para clientes, parceiros, fornecedores e amigos: faixa de status no topo, filtros (Não lidas, Amigos, Parcerias, Clientes, Fornecedores), etiquetas por conversa, ✓/✓✓ de leitura, botão **+** para partilhar foto/vídeo, *os meus produtos*, favoritos ou uma **proposta de parceria**.
+- **Status** (`mercado/status.html`) — substitui o botão do WhatsApp e funciona quase igual ao do WhatsApp: anel dividido por cada atualização, *Atualizações recentes / vistas / silenciadas*, status de texto com 10 cores e 5 letras, emojis, privacidade (*Todos* ou *Só amigos*), tocar para avançar, manter premido para pausar, deslizar para baixo para fechar e para cima para responder, reações rápidas, ❤️ gosto (também com duplo toque), *Visto por* com gostos, e *Os meus status* com visualizações e apagar.
    Cada pessoa publica texto, foto, vídeo (até 60 s) ou um dos seus produtos; desaparece ao fim de 24 h. Quem vê pode responder (vai para as Mensagens) e o dono vê quem viu.

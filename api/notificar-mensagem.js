@@ -87,7 +87,7 @@ export default async function handler(req, res) {
       badge: '/assets/badge-mensagem.png',
       tag: `msg-${user.id}`,
       from: user.id,
-      url: `/loja/mensagens.html?com=${user.id}`
+      url: `/mercado/mensagens.html?com=${user.id}`
     });
 
     const expirados = [];

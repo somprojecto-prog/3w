@@ -1,7 +1,7 @@
 /* ==========================================================
-   3W STORE — Módulo partilhado (carrinho, favoritos, pesquisa)
-   Usado por: loja/index.html, loja/carrinho.html,
-              loja/favoritos.html, loja/conta.html
+   3W — Módulo partilhado (carrinho, favoritos, pesquisa)
+   Usado por: mercado/index.html, mercado/carrinho.html,
+              mercado/favoritos.html, mercado/conta.html
    ========================================================== */
 
 // Catálogo de demonstração — usado quando o Supabase não tiver produtos
@@ -82,7 +82,7 @@ const RD = {
   formatKz(n){ return Number(n).toLocaleString('pt-PT') + ' Kz'; },
 
   // ---------- Apagar um produto meu ----------
-  // Devolve 'deleted' (apagado), 'paused' (já tinha encomendas: fica fora da loja mas guardado no histórico) ou lança erro.
+  // Devolve 'deleted' (apagado), 'paused' (já tinha encomendas: fica fora do mercado mas guardado no histórico) ou lança erro.
   async apagarProduto(sb, p, me){
     const r = await sb.from('products').delete().eq('id', p.id).eq('seller_id', me).select('id');
     if(!r.error && r.data && r.data.length){
@@ -94,7 +94,7 @@ const RD = {
       this.removeFromCart && this.removeFromCart(p.id);
       return 'deleted';
     }
-    // Produto com encomendas antigas não pode ser apagado da base de dados → retira-o da loja
+    // Produto com encomendas antigas não pode ser apagado da base de dados → retira-o do mercado
     if(r.error && (r.error.code === '23503' || /foreign key/i.test(r.error.message || ''))){
       const u = await sb.from('products').update({ active:false }).eq('id', p.id).eq('seller_id', me);
       if(!u.error) return 'paused';
@@ -105,7 +105,7 @@ const RD = {
   // ---------- Vendedor (mercado) ----------
   escHTML(t){ return String(t==null?'':t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
   // Linha pequena "foto + @vendedor" que aparece por baixo de cada cartão.
-  // Produtos da própria loja (sem seller_id) mostram "3W Store".
+  // Produtos da própria loja (sem seller_id) mostram "3W Oficial".
   sellerRowHTML(p){
     const e = this.escHTML.bind(this);
     if(p && p.seller_id && p.seller_username){
@@ -114,7 +114,7 @@ const RD = {
       const av = ok ? `<img src="${e(p.seller_avatar)}" alt="">` : `<span>${e(String(nome).trim().charAt(0).toUpperCase() || '?')}</span>`;
       return `<a class="prod-seller" href="perfil.html?u=${encodeURIComponent(p.seller_username)}" aria-label="Vendedor ${e(nome)}"><i class="ps-av">${av}</i><b class="ps-name">@${e(p.seller_username)}</b></a>`;
     }
-    return `<span class="prod-seller is-store"><i class="ps-av"><img src="../assets/logo-small.png" alt=""></i><b class="ps-name">3W Store</b></span>`;
+    return `<span class="prod-seller is-store"><i class="ps-av"><img src="../assets/logo-small.png" alt=""></i><b class="ps-name">3W Oficial</b></span>`;
   },
 
 
@@ -261,6 +261,18 @@ const RD = {
     try{
       const { data } = await supabaseClient.from('site_settings').select('*').eq('id',1).single();
       if(!data) return;
+      // O 3W é um mercado (não uma loja): textos antigos guardados no painel
+      // com "loja"/"store" são trocados automaticamente pela versão de mercado.
+      const semLoja = (t)=> typeof t !== 'string' ? t : t
+        .replace(/3w\s*store/gi, '3W')
+        .replace(/^loja\s*online$/i, 'Mercado & Entretenimento')
+        .replace(/\bna loja\b/gi, 'no mercado').replace(/\bda loja\b/gi, 'do mercado')
+        .replace(/\bà loja\b/gi, 'ao mercado').replace(/\bloja\b/gi, 'mercado');
+      ['nome_site','slogan','hero_titulo','hero_descricao','rodape_texto'].forEach(k=>{ if(data[k]) data[k] = semLoja(data[k]); });
+      if(data.nome_site && /^3w$/i.test(data.nome_site.trim())) data.nome_site = '3W';
+      // Textos antigos de loja no topo da página inicial → versão de mercado
+      if(/^qualidade que combina contigo\.?$/i.test((data.hero_titulo||'').trim())) data.hero_titulo = 'Compra, vende e diverte-te.';
+      if(/^encontra os melhores produtos com entrega r[aá]pida/i.test((data.hero_descricao||'').trim())) data.hero_descricao = 'O 3W é o mercado onde qualquer pessoa vende e compra com segurança — nós somos o intermediário. E é também o lugar para amigos e famílias, porque o lucro também pode vir do entretenimento.';
 
       if(data.nome_site) document.querySelectorAll('.js-site-name').forEach(el=> el.textContent = data.nome_site);
       if(data.slogan) document.querySelectorAll('.js-site-slogan').forEach(el=> el.textContent = data.slogan);
@@ -302,7 +314,7 @@ const RD = {
 
       const footerCopy = document.getElementById('footer-copy');
       if(footerCopy){
-        const nome = data.nome_site || '3W Store';
+        const nome = data.nome_site || '3W';
         const texto = data.rodape_texto || 'Todos os direitos reservados.';
         footerCopy.textContent = `© ${new Date().getFullYear()} ${nome} — ${texto}`;
       }
@@ -358,7 +370,7 @@ const RD = {
   // ---------- Categorias da página inicial ----------
   // Lê a tabela `categories` (a mesma usada no painel de gestão para os
   // produtos) e, se tiver categorias com imagem, substitui os cartões fixos
-  // da página inicial (#catGrid) pelas categorias reais da loja. Cada
+  // da página inicial (#catGrid) pelas categorias reais do mercado. Cada
   // cartão abre categoria.html com os produtos filtrados por essa categoria.
   async loadHomeCategories(supabaseClient){
     const grid = document.getElementById('catGrid');
@@ -411,7 +423,7 @@ const RD = {
     }catch(e){ return null; }
   },
 
-  // ---------- Estados da encomenda (usado na loja e no painel) ----------
+  // ---------- Estados da encomenda (usado no mercado e no painel) ----------
   ORDER_STATUSES: ['recebido','confirmado','em_preparacao','enviado','entregue','cancelado'],
   statusLabel(status){
     const nomes = {

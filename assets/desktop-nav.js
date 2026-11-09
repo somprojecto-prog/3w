@@ -1,5 +1,5 @@
 /* ===========================================================
-   3W STORE — Menu principal (incluído em todas as páginas da loja)
+   3W — Menu principal (incluído em todas as páginas do mercado)
    • Computador (>= 1024px):
        - Página inicial: menu no cabeçalho (Início · Carrinho · Produtos ...)
        - Outras páginas: barra lateral à esquerda, como no Instagram
@@ -164,7 +164,7 @@
     nav.className = 'side-nav';
     nav.setAttribute('aria-label','Menu principal');
     nav.innerHTML =
-      '<a class="sn-logo" href="index.html" aria-label="3W Store — Início"><img src="../assets/logo.png" alt=""><b>3W Store</b></a>'
+      '<a class="sn-logo" href="index.html" aria-label="3W — Início"><img src="../assets/logo.png" alt=""><b>3W</b></a>'
       + '<div class="sn-items">'
       + itens.map(function(i){
           var on = ativo(i.k);

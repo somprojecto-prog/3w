@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>3W Store — Painel de Gestão</title>
+<title>3W — Painel de Gestão</title>
 <link rel="manifest" href="/api/manifest">
 <link rel="icon" type="image/png" href="../assets/logo-small.png">
 <meta name="theme-color" content="#000000">
@@ -168,13 +168,13 @@
 <div class="mgr-shell" id="mgrShell" style="display:none;">
   <aside class="mgr-sidebar" id="mgrSidebar">
     <div class="mgr-brand">
-      <div class="logo-circle"><img src="../assets/logo.png" alt="3W Store"></div>
-      <div class="mgr-brand-text">3W Store<span>PAINEL DE GESTÃO</span></div>
+      <div class="logo-circle"><img src="../assets/logo.png" alt="3W"></div>
+      <div class="mgr-brand-text">3W<span>GESTÃO DO MERCADO</span></div>
     </div>
     <nav class="mgr-nav">
       <div class="mgr-nav-group"><a class="active" data-tab="dash" onclick="return mgrTab(event,'dash')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span> Dashboard</a></div>
       <div class="mgr-nav-group">
-        <div class="mgr-nav-label">Catálogo</div>
+        <div class="mgr-nav-label">Mercado</div>
         <a data-tab="produtos" onclick="return mgrTab(event,'produtos')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 12.6 12.6 20.6a2 2 0 0 1-2.8 0l-8-8a2 2 0 0 1 0-2.8L9.8 1.8a2 2 0 0 1 1.4-.6H18a2 2 0 0 1 2 2v6.8a2 2 0 0 1-.6 1.4Z"/><circle cx="15" cy="6" r="1.4"/></svg></span> Produtos</a>
         <a data-tab="categorias" onclick="return mgrTab(event,'categorias')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span> Categorias</a>
         <a data-tab="stock" onclick="return mgrTab(event,'stock')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span> Inventário</a>
@@ -183,16 +183,22 @@
         <a data-tab="moderacao" onclick="mgrTab(event,'moderacao'); modAba('prod'); return false;"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.2 8.3 8 9 4.8-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span> Moderação <span id="modBadgeNav" style="color:var(--gold); font-weight:700;"></span></a>
       </div>
       <div class="mgr-nav-group">
-        <div class="mgr-nav-label">Vendas</div>
+        <div class="mgr-nav-label">Transações</div>
         <a data-tab="encomendas" onclick="return mgrTab(event,'encomendas')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v19l-3-2-3 2-3-2-3 2V2Z"/><path d="M9 8h6M9 12h6"/></svg></span> Encomendas</a>
-        <a data-tab="clientes" onclick="return mgrTab(event,'clientes')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 4-5.5 7-5.5S18 16.5 19 20"/></svg></span> Clientes</a>
+        <a data-tab="clientes" onclick="return mgrTab(event,'clientes')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 4-5.5 7-5.5S18 16.5 19 20"/></svg></span> Compradores</a>
         <a data-tab="pagamentos" onclick="return mgrTab(event,'pagamentos')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span> Pagamentos</a>
       </div>
       <div class="mgr-nav-group">
-        <div class="mgr-nav-label">Conteúdo da loja</div>
+        <div class="mgr-nav-label">Conteúdo do mercado</div>
         <a data-tab="vitrine" onclick="return mgrTab(event,'vitrine')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span> Início</a>
         <a data-tab="conteudo" onclick="return mgrTab(event,'conteudo')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.8 2.8 0 0 1 4 4L7 21l-4 1 1-4Z"/></svg></span> Textos do site</a>
         <a data-tab="imagens" onclick="return mgrTab(event,'imagens')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5.5-5.5L5 21"/></svg></span> Imagens</a>
+      </div>
+      <div class="mgr-nav-group">
+        <div class="mgr-nav-label">Comunidade &amp; entretenimento</div>
+        <a data-tab="vendedores" onclick="mgrTab(event,'vendedores'); comVendedores(); return false;"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c.8-3 3.2-5 6-5s5.2 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.6.2 4.4 2 5 4.5"/></svg></span> Vendedores</a>
+        <a data-tab="videos" onclick="mgrTab(event,'videos'); comVideos(); return false;"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></span> Vídeos</a>
+        <a data-tab="status" onclick="mgrTab(event,'status'); comStatus(); return false;"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="4"/></svg></span> Status</a>
       </div>
       <div class="mgr-nav-group">
         <div class="mgr-nav-label">Sistema</div>
@@ -217,11 +223,11 @@
       <!-- ========== DASHBOARD ========== -->
       <div class="mgr-panel active" id="mgr-dash">
         <h1>Bom dia 👋</h1>
-        <p class="mgr-sub">Aqui está o que está a acontecer na tua loja.</p>
+        <p class="mgr-sub">Aqui está o que está a acontecer no teu mercado.</p>
         <div class="kpi-grid" id="kpiGrid">
-          <div class="kpi-card"><div class="kpi-label">💰 Total vendido</div><div class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">💰 Total transacionado</div><div class="kpi-value">—</div></div>
           <div class="kpi-card"><div class="kpi-label">🧾 Encomendas</div><div class="kpi-value">—</div></div>
-          <div class="kpi-card"><div class="kpi-label">👥 Clientes</div><div class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">👥 Compradores</div><div class="kpi-value">—</div></div>
           <div class="kpi-card"><div class="kpi-label">📦 Stock baixo</div><div class="kpi-value">—</div></div>
         </div>
         <div class="panel">
@@ -241,7 +247,7 @@
 
       <!-- ========== PRODUTOS ========== -->
       <div class="mgr-panel" id="mgr-produtos">
-        <h1>Produtos</h1><p class="mgr-sub">Gere o catálogo — nome, descrição, imagens, preço e stock.</p>
+        <h1>Produtos</h1><p class="mgr-sub">Todos os produtos do mercado — os teus (3W Oficial) e os dos vendedores da comunidade. Nome, descrição, imagens, preço e stock.</p>
         <div class="mgr-toolbar">
           <div class="chip active" data-filter="todos" onclick="filtrarProdutos('todos', this)">Todos</div>
           <div class="chip" data-filter="ativos" onclick="filtrarProdutos('ativos', this)">Ativos</div>
@@ -256,7 +262,7 @@
       <!-- ========== INÍCIO (combo em destaque da página inicial) ========== -->
       <div class="mgr-panel" id="mgr-vitrine">
         <h1>Página inicial</h1>
-        <p class="mgr-sub">Escolhe os dois produtos do combo em destaque (a seguir a "Produtos em destaque") e o texto que explica a escolha. Se não escolheres produtos, a loja mostra automaticamente os dois mais recentes.</p>
+        <p class="mgr-sub">Escolhe os dois produtos do combo em destaque (a seguir a "Produtos em destaque") e o texto que explica a escolha. Se não escolheres produtos, o mercado mostra automaticamente os dois mais recentes.</p>
         <div class="panel" style="max-width:480px;">
           <div class="field" style="margin-bottom:14px;">
             <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">1º produto (cartão de trás)</label>
@@ -277,7 +283,7 @@
 
       <!-- ========== CATEGORIAS ========== -->
       <div class="mgr-panel" id="mgr-categorias">
-        <h1>Categorias</h1><p class="mgr-sub">Estas categorias aparecem como cartões na página inicial da loja e no menu de produtos. Escolhe uma imagem para cada uma ou apaga as que não precisas.</p>
+        <h1>Categorias</h1><p class="mgr-sub">Estas categorias aparecem como cartões na página inicial do mercado e no menu de produtos. Escolhe uma imagem para cada uma ou apaga as que não precisas.</p>
         <div class="panel" style="max-width:480px; margin-bottom:18px;">
           <div class="field" style="margin-bottom:14px;">
             <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">Nome da categoria</label>
@@ -379,7 +385,7 @@
 
       <!-- ========== CLIENTES ========== -->
       <div class="mgr-panel" id="mgr-clientes">
-        <h1>Clientes</h1><p class="mgr-sub">Pessoas que já fizeram encomendas na loja.</p>
+        <h1>Compradores</h1><p class="mgr-sub">Compradores que já fizeram encomendas no mercado.</p>
         <div class="panel" style="padding:0; overflow-x:auto;">
           <table class="mgr-table" id="clientesTable"><tr><th>Nome</th><th>Telefone</th><th>Morada</th><th>Encomendas</th></tr></table>
         </div>
@@ -409,11 +415,41 @@
         </div>
       </div>
 
+      <!-- ========== COMUNIDADE: VENDEDORES ========== -->
+      <div class="mgr-panel" id="mgr-vendedores">
+        <h1>Vendedores</h1><p class="mgr-sub">Pessoas da comunidade que publicam produtos no mercado. O 3W é o intermediário de todas as vendas.</p>
+        <div class="kpi-grid" id="comVendKpi"></div>
+        <div class="panel" style="padding:0; overflow-x:auto;">
+          <table class="mgr-table" id="comVendTable"><tr><th>Vendedor</th><th>Produtos</th><th>Ativos</th><th>Em análise</th><th></th></tr></table>
+        </div>
+      </div>
+
+      <!-- ========== COMUNIDADE: VÍDEOS ========== -->
+      <div class="mgr-panel" id="mgr-videos">
+        <h1>Vídeos</h1><p class="mgr-sub">Todos os vídeos publicados no mercado. Podes escondê-los do feed ou apagá-los.</p>
+        <div class="mgr-toolbar">
+          <div class="chip active" data-f="todos" onclick="comVideosFiltro('todos', this)">Todos</div>
+          <div class="chip" data-f="visiveis" onclick="comVideosFiltro('visiveis', this)">Visíveis</div>
+          <div class="chip" data-f="escondidos" onclick="comVideosFiltro('escondidos', this)">Escondidos</div>
+        </div>
+        <div class="panel" style="padding:0; overflow-x:auto;">
+          <table class="mgr-table" id="comVidTable"><tr><th></th><th>Vídeo</th><th>Autor</th><th>Vistas</th><th>Gostos</th><th>Estado</th><th></th></tr></table>
+        </div>
+      </div>
+
+      <!-- ========== COMUNIDADE: STATUS ========== -->
+      <div class="mgr-panel" id="mgr-status">
+        <h1>Status (24 h)</h1><p class="mgr-sub">Status ativos de amigos, famílias e vendedores. Desaparecem sozinhos ao fim de 24 horas; aqui podes apagar os que violem as regras.</p>
+        <div class="panel" style="padding:0; overflow-x:auto;">
+          <table class="mgr-table" id="comStTable"><tr><th></th><th>Conteúdo</th><th>Autor</th><th>Publicado</th><th>Expira</th><th></th></tr></table>
+        </div>
+      </div>
+
       <!-- ========== CONTEÚDO DO SITE ========== -->
       <div class="mgr-panel" id="mgr-conteudo">
-        <h1>Conteúdo do site</h1><p class="mgr-sub">Estes textos aparecem na página inicial e no rodapé de toda a loja.</p>
+        <h1>Conteúdo do site</h1><p class="mgr-sub">Estes textos aparecem na página inicial e no rodapé de todo o mercado.</p>
         <div class="panel">
-          <div class="field-row"><label>Nome da loja</label><input id="cf-nome" type="text"></div>
+          <div class="field-row"><label>Nome do mercado</label><input id="cf-nome" type="text"></div>
           <div class="field-row"><label>Slogan</label><input id="cf-slogan" type="text"></div>
           <div class="field-row"><label>Título de destaque</label><input id="cf-hero-titulo" type="text"></div>
           <div class="field-row"><label>Descrição de destaque</label><textarea id="cf-hero-desc" rows="2"></textarea></div>
@@ -432,7 +468,7 @@
 
         <div class="panel" style="margin-top:16px;">
           <h3>Cores do site</h3>
-          <p class="mgr-sub" style="margin-bottom:14px; color:var(--text-soft);">Muda a paleta de cores usada em toda a loja (botões, destaques e fundo).</p>
+          <p class="mgr-sub" style="margin-bottom:14px; color:var(--text-soft);">Muda a paleta de cores usada em todo o mercado (botões, destaques e fundo).</p>
           <div class="field-row"><label>Cor de destaque</label><input id="cf-cor-destaque" type="color" style="height:40px; padding:4px; cursor:pointer;"></div>
           <div class="field-row"><label>Cor de destaque (clara)</label><input id="cf-cor-destaque-clara" type="color" style="height:40px; padding:4px; cursor:pointer;"></div>
           <div class="field-row"><label>Cor de fundo</label><input id="cf-cor-fundo" type="color" style="height:40px; padding:4px; cursor:pointer;"></div>
@@ -496,7 +532,7 @@
           </div>
           <div class="field">
             <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">Fotos do carrossel principal (página inicial)</label>
-            <p style="font-size:12px; color:var(--text-soft); margin-bottom:10px;">Adiciona quantas quiseres — passam automaticamente de 2,5 em 2,5 segundos na loja.</p>
+            <p style="font-size:12px; color:var(--text-soft); margin-bottom:10px;">Adiciona quantas quiseres — passam automaticamente de 2,5 em 2,5 segundos no mercado.</p>
             <div id="heroImagesGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px;"></div>
             <div class="image-upload-box" style="height:70px;" onclick="document.getElementById('hero-img-file').click()">
               <span>+ Adicionar foto</span>
@@ -514,7 +550,7 @@
           <table class="mgr-table" id="teamTable"><tr><th>Nome</th><th>Email</th><th>Função</th></tr></table>
         </div>
 
-        <h1 style="margin-top:34px;">Clientes registados</h1><p class="mgr-sub">Todas as contas criadas na loja (loja/conta.html). O Admin pode promover qualquer uma a colaborador.</p>
+        <h1 style="margin-top:34px;">Clientes registados</h1><p class="mgr-sub">Todas as contas criadas no mercado (mercado/conta.html). O Admin pode promover qualquer uma a colaborador.</p>
         <div class="panel" style="padding:0; overflow-x:auto;" id="customersAccountsPanel">
           <table class="mgr-table" id="customersAccountsTable"><tr><th>Nome</th><th>Email</th><th>Telefone</th><th></th></tr></table>
         </div>
@@ -554,7 +590,7 @@
           <input type="file" id="pf-imagem-file" accept="image/*" style="display:none;" onchange="adicionarFotoProduto(this)">
           <p class="upload-status" id="pf-imagem-status"></p>
         </div>
-        <label class="toggle-row"><input id="pf-ativo" type="checkbox" checked style="width:auto;"> Produto ativo (visível na loja)</label>
+        <label class="toggle-row"><input id="pf-ativo" type="checkbox" checked style="width:auto;"> Produto ativo (visível no mercado)</label>
         <label class="toggle-row"><input id="pf-destaque" type="checkbox" style="width:auto;"> Mostrar em "Produtos em destaque" na página inicial</label>
         <button type="submit" class="btn btn-primary" style="width:100%;">Guardar produto</button>
       </form>
@@ -843,7 +879,7 @@
     if(estado === 'rejected'){
       nota = prompt('Motivo da recusa (o vendedor vai ver isto):', 'Produto não permitido pelas regras da comunidade');
       if(nota === null) return;
-    } else if(!confirm('Aprovar este produto? Fica logo à venda na loja.')) return;
+    } else if(!confirm('Aprovar este produto? Fica logo à venda no mercado.')) return;
     const r = await supabase.rpc('moderate_product', { p_id: id, p_status: estado, p_note: nota, p_strike: !!aviso });
     if(r.error){ modErro(r.error); return; }
     showToast(estado === 'approved' ? 'Produto aprovado.' : 'Produto recusado.');
@@ -871,9 +907,9 @@
     const TIPO = { product:'Produto', video:'Vídeo', user:'Perfil', review:'Comentário', message:'Mensagem' };
     box.innerHTML = chaves.map(k=>{
       const g = grupos[k], x = g[0], motivos = [...new Set(g.map(i=>i.reason))];
-      const link = x.target_type === 'product' ? `<a href="../loja/produto.html?id=${encodeURIComponent(x.target_id)}" target="_blank" rel="noopener">abrir produto</a>`
-                 : x.target_type === 'video' ? `<a href="../loja/videos.html?v=${encodeURIComponent(x.target_id)}" target="_blank" rel="noopener">abrir vídeo</a>`
-                 : x.target_type === 'user' ? `<a href="../loja/perfil.html?u=${encodeURIComponent((nomes[k]||'').split(' ')[0].replace('@',''))}" target="_blank" rel="noopener">abrir perfil</a>` : '';
+      const link = x.target_type === 'product' ? `<a href="../mercado/produto.html?id=${encodeURIComponent(x.target_id)}" target="_blank" rel="noopener">abrir produto</a>`
+                 : x.target_type === 'video' ? `<a href="../mercado/videos.html?v=${encodeURIComponent(x.target_id)}" target="_blank" rel="noopener">abrir vídeo</a>`
+                 : x.target_type === 'user' ? `<a href="../mercado/perfil.html?u=${encodeURIComponent((nomes[k]||'').split(' ')[0].replace('@',''))}" target="_blank" rel="noopener">abrir perfil</a>` : '';
       return `<div class="panel" style="margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
           <div><span class="status-pill ${g.length >= 3 ? 'inativo' : 'preparando'}">${TIPO[x.target_type] || x.target_type}</span> <b>${g.length} denúncia${g.length>1?'s':''}</b></div>
@@ -895,7 +931,7 @@
     if(acao === 'warn' || acao === 'ban'){
       nota = prompt(acao === 'ban' ? 'Motivo do banimento (a pessoa vai ver isto):' : 'Motivo do aviso (a pessoa vai ver isto):', 'Violação das regras da comunidade');
       if(nota === null) return;
-      if(acao === 'ban' && !confirm('Banir esta conta? Os produtos e vídeos dela saem da loja e ela não consegue voltar a entrar.')) return;
+      if(acao === 'ban' && !confirm('Banir esta conta? Os produtos e vídeos dela saem do mercado e ela não consegue voltar a entrar.')) return;
     }
     const r = await supabase.rpc('resolve_report', { p_id: id, p_action: acao, p_note: nota });
     if(r.error){ modErro(r.error); return; }
@@ -932,7 +968,7 @@
     } else {
       const nota = prompt(acao === 'ban' ? 'Motivo do banimento (a pessoa vai ver isto):' : 'Motivo do aviso (a pessoa vai ver isto):', 'Violação das regras da comunidade');
       if(nota === null) return;
-      if(acao === 'ban' && !confirm('Banir esta conta? Os produtos e vídeos dela saem da loja e ela não consegue voltar a entrar.')) return;
+      if(acao === 'ban' && !confirm('Banir esta conta? Os produtos e vídeos dela saem do mercado e ela não consegue voltar a entrar.')) return;
       r = await supabase.rpc(acao === 'ban' ? 'ban_user' : 'warn_user', { p_user: uid, p_reason: nota });
     }
     if(r.error){ modErro(r.error); return; }
@@ -1050,7 +1086,7 @@
       e2 = r.error;
     }
     if(e1 || e2){ statusEl.style.color='var(--danger)'; statusEl.textContent = 'Erro ao guardar: ' + ((e1||e2).message); return; }
-    statusEl.style.color='var(--success)'; statusEl.textContent = 'Guardado! Já se aplica à loja.';
+    statusEl.style.color='var(--success)'; statusEl.textContent = 'Guardado! Já se aplica ao mercado.';
   }
 
   /* ================= UPLOAD DE IMAGENS ================= */
@@ -1742,9 +1778,9 @@
     const clientesUnicos = new Set(cacheEncomendas.map(o=>o.customer_id)).size;
 
     const kpis = [
-      { label:'💰 Total vendido', value: formatKz(totalVendido) },
+      { label:'💰 Total transacionado', value: formatKz(totalVendido) },
       { label:'🧾 Encomendas', value: cacheEncomendas.length },
-      { label:'👥 Clientes', value: clientesUnicos },
+      { label:'👥 Compradores', value: clientesUnicos },
       { label:'📦 Stock baixo', value: stockBaixo }
     ];
     document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
@@ -1881,7 +1917,7 @@
   async function guardarConteudo(){
     if(!supabase || modoDemo){ showToast('Liga o Supabase para guardar o conteúdo.'); return; }
     const payload = {
-      nome_site: document.getElementById('cf-nome').value.trim() || '3W Store',
+      nome_site: document.getElementById('cf-nome').value.trim() || '3W',
       slogan: document.getElementById('cf-slogan').value.trim(),
       hero_titulo: document.getElementById('cf-hero-titulo').value.trim(),
       hero_descricao: document.getElementById('cf-hero-desc').value.trim(),
@@ -1908,7 +1944,7 @@
     const statusEl = document.getElementById('conteudoStatus');
     if(error){ statusEl.style.color = 'var(--danger)'; statusEl.textContent = 'Erro ao guardar: ' + error.message; return; }
     statusEl.style.color = 'var(--success)';
-    statusEl.textContent = 'Guardado! As alterações já se aplicam à loja.';
+    statusEl.textContent = 'Guardado! As alterações já se aplicam ao mercado.';
   }
 
   /* ================= GESTÃO DE CATEGORIAS (página inicial) ================= */
@@ -1955,5 +1991,6 @@
   verificarSessao();
 </script>
 
+<script src="../assets/manager-comunidade.js"></script>
 </body>
 </html>

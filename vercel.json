@@ -6,9 +6,19 @@
       "permanent": false
     },
     {
-      "source": "/loja",
-      "destination": "/loja/",
+      "source": "/mercado",
+      "destination": "/mercado/",
       "permanent": false
+    },
+    {
+      "source": "/loja",
+      "destination": "/mercado/",
+      "permanent": true
+    },
+    {
+      "source": "/loja/:path*",
+      "destination": "/mercado/:path*",
+      "permanent": true
     }
   ],
   "headers": [

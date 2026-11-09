@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>3W — Mercado e Entretenimento em Angola | Compra, Vende e Diverte-te</title>
+<meta name="description" content="O 3W é o mercado onde qualquer pessoa compra e vende com segurança, com o 3W como intermediário — e um espaço de entretenimento para amigos e famílias.">
+<link rel="icon" type="image/png" href="../assets/logo-small.png">
+<link rel="apple-touch-icon" href="../assets/logo-small.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3W — Mercado e Entretenimento em Angola">
+<meta property="og:description" content="Compra, vende e diverte-te: o mercado 3W liga vendedores, compradores, amigos e famílias.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<style>
+  /* ==========================================================
+     3W — Tema Preto + Dourado (Mercado)
+  ========================================================== */
+  :root{
+    --bg:#000000;
+    --bg-2:#0D0D0D;
+    --surface:#161616;
+    --brown:#0D0D0D;
+    --brown-light:#2B2616;
+    --brown-deep:#000000;
+    --gold:#D4AF37;
+    --gold-light:#F1D77A;
+    --text:#F5F1E6;
+    --text-soft:#A9A394;
+    --line:#2B2616;
+    --radius:14px;
+    --shadow:0 14px 34px -14px rgba(0,0,0,0.6);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{ background:#000000; color-scheme:dark; min-height:100%; }
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(70px + env(safe-area-inset-bottom));
+    min-height:100%;
+  }
+  h1,h2,h3,h4{ font-family:'Fraunces',serif; color:var(--text); letter-spacing:-0.01em; font-weight:600; }
+  img{max-width:100%; display:block;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer; border:none;}
+
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 26px; border-radius:10px; font-weight:700; font-size:14.5px; transition:.2s; }
+  .btn-gold{ background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:#000000; border:1.5px solid var(--gold); box-shadow:0 10px 24px -8px rgba(212,175,55,0.5); }
+  .btn-gold:hover{ filter:brightness(1.06); transform:translateY(-1px); }
+  .btn-outline{ background:#0D0D0D; border:none; color:var(--gold-light); }
+  .btn-outline:hover{ background:var(--brown-light); color:var(--text); }
+
+  /* ---------- Ecrã de carregamento ---------- */
+  #loading-overlay{ position:fixed; inset:0; z-index:9999; background:var(--brown-deep); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; transition:opacity .45s ease, visibility .45s ease;
+    /* Rede de segurança: mesmo que o JavaScript não consiga correr (rede lenta,
+       recurso bloqueado, etc.), este ecrã desaparece sozinho ao fim de 6s. */
+    animation: forcarEsconderCarregamento 0.01s linear 6s forwards;
+  }
+  @keyframes forcarEsconderCarregamento{ to{ opacity:0; visibility:hidden; pointer-events:none; } }
+  #loading-overlay.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loading-logo-wrap{ width:96px; height:96px; border-radius:50%; overflow:hidden; border:3px solid var(--gold); }
+  .loading-logo-wrap img{ width:100%; height:100%; object-fit:cover; animation:loading-bounce 1.15s ease-in-out infinite; }
+  #loading-overlay p{ color:var(--text-soft); font-size:12px; letter-spacing:.14em; text-transform:uppercase; animation:loading-fade 1.4s ease-in-out infinite; }
+  @keyframes loading-bounce{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-12px); } }
+  @keyframes loading-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+
+  /* ---------- Toast ---------- */
+  .toast{ position:fixed; bottom:86px; left:50%; transform:translate(-50%,20px); background:var(--gold); color:var(--text); font-weight:700; font-size:13px; padding:11px 20px; border-radius:999px; box-shadow:0 10px 24px rgba(0,0,0,.4); opacity:0; transition:all .3s ease; pointer-events:none; z-index:400; }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+  /* ---------- Cabeçalho ---------- */
+  .client-header{ background:var(--brown-deep); border:none; box-shadow:0 6px 20px rgba(0,0,0,0.35); position:sticky; top:0; z-index:100; padding:16px 22px; }
+  .header-row{ max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+  .brand{ display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
+  .brand .logo-circle{ width:46px; height:46px; border-radius:50%; overflow:hidden; border:none; flex-shrink:0; background:var(--surface); box-shadow:0 3px 10px rgba(0,0,0,0.4); }
+  .brand .logo-circle img{ width:100%; height:100%; object-fit:cover; }
+  .brand-text{ min-width:0; }
+  .brand-name{ font-family:'Fraunces',serif; font-weight:700; font-size:20px; color:var(--text); line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand-tag{ font-family:'Inter',sans-serif; font-weight:700; font-size:11px; letter-spacing:0.12em; color:var(--gold); margin-top:2px; text-transform:uppercase; }
+  .header-user{ min-width:42px; height:40px; padding:0 16px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:6px; color:#000000; background:var(--gold); font-size:13.5px; font-weight:700; flex-shrink:0; transition:.2s; border:none; box-shadow:0 4px 14px -4px rgba(212,175,55,0.55); }
+  .header-user:hover{ filter:brightness(1.07); transform:translateY(-1px); }
+  .header-user.is-logged-in{ width:40px; height:40px; padding:0; border-radius:50%; font-size:18px; }
+
+  main.store{ max-width:1200px; margin:0 auto; padding:26px 22px 50px; }
+
+  /* ---------- Hero ---------- */
+  .hero{ position:relative; overflow:hidden; border-radius:24px; margin-bottom:28px; border:1px solid var(--line); min-height:460px; display:flex; align-items:flex-start; background:#0D0D0D; box-shadow:0 24px 60px -22px rgba(0,0,0,0.7); }
+  .hero-bg{ position:absolute; inset:0; z-index:0; }
+  .hero-bg img{ width:100%; height:100%; object-fit:cover; position:absolute; inset:0; opacity:0; transition:opacity 1s ease; }
+  .hero-bg img.active{ opacity:1; }
+  .hero::before{ content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(100deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.82) 32%, rgba(0,0,0,0.25) 62%, rgba(0,0,0,0.15) 100%); }
+  .hero-copy{ position:relative; z-index:2; padding:44px 40px 34px; max-width:620px; }
+  .hero-badge{ display:inline-flex; align-items:center; gap:8px; padding:7px 16px; border-radius:999px; border:1.5px solid var(--gold); color:var(--gold-light); font-weight:800; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:18px; background:rgba(212,175,55,0.08); }
+  .hero-eyebrow{ color:var(--gold-light); font-weight:700; font-size:12.5px; letter-spacing:0.14em; margin-bottom:16px; text-transform:uppercase; display:flex; align-items:center; gap:10px; }
+  .hero-eyebrow::before{ content:''; width:26px; height:2px; background:var(--gold); border-radius:2px; }
+  .hero h1{ font-size:42px; line-height:1.14; margin-bottom:16px; color:#fff; }
+  .hero h1 .accent{ color:var(--gold); }
+  .hero p{ color:var(--text-soft); font-size:15.5px; max-width:460px; margin-bottom:26px; line-height:1.65; }
+  .hero .btn-gold{ box-shadow:0 14px 28px -10px rgba(212,175,55,0.5); background:var(--brown-deep); color:#fff; border:1.5px solid var(--gold); }
+  .hero .btn-gold:hover{ background:var(--brown); }
+  .hero-dots{ display:flex; gap:6px; margin-top:26px; position:relative; z-index:2; }
+  .hero-dots span{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,0.25); transition:.25s; cursor:pointer; }
+  .hero-dots span.active{ background:var(--gold); width:20px; border-radius:4px; }
+
+  /* ---------- Cartão flutuante de produto (gira sobre a foto do hero) ---------- */
+  .hero-float-card{ position:absolute; right:20px; bottom:20px; z-index:3; width:150px; background:var(--surface); border-radius:16px; overflow:hidden; box-shadow:0 20px 40px -14px rgba(0,0,0,0.6); }
+  .hero-float-card .hf-img{ height:110px; background:var(--brown); display:flex; align-items:center; justify-content:center; font-size:34px; overflow:hidden; }
+  .hero-float-card .hf-img img{ width:100%; height:100%; object-fit:cover; }
+  .hero-float-card .hf-name{ padding:9px 10px 4px; font-size:12.5px; font-weight:700; color:var(--text); }
+  .hero-float-dots{ display:flex; justify-content:center; gap:5px; padding-bottom:10px; }
+  .hero-float-dots span{ width:5px; height:5px; border-radius:50%; background:var(--brown-light); }
+  .hero-float-dots span.active{ background:var(--gold); width:14px; border-radius:3px; transition:.2s; }
+  @media (max-width:640px){ .hero-float-card{ width:118px; right:14px; bottom:14px; } .hero-float-card .hf-img{ height:88px; } }
+
+  /* ---------- Duo de produtos em destaque (cartões sobrepostos) ---------- */
+  /* (seletores compostos com .collage-duo para garantir prioridade sobre .prod-card, que vem mais abaixo) */
+  .collage-duo{ position:relative; max-width:340px; height:330px; margin:0 auto 34px; }
+  .collage-duo .collage-card{ position:absolute; width:auto; flex:none; border-radius:20px; overflow:hidden; background:#1A1A1A; border:none; box-shadow:0 20px 40px -16px rgba(0,0,0,0.55); text-decoration:none; display:block; }
+  .collage-duo .collage-card img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .collage-duo .collage-back{ top:0; right:0; width:78%; height:74%; }
+  .collage-duo .collage-front{ bottom:0; left:0; width:58%; height:56%; z-index:2; border:3px solid var(--bg); }
+  .collage-tag{ position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.75); color:var(--gold-light); border:1px solid var(--gold); font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:4px 10px; border-radius:999px; z-index:2; }
+  .collage-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; cursor:pointer; z-index:2; }
+  .collage-add{ position:absolute; bottom:9px; right:9px; width:30px; height:30px; border-radius:50%; background:var(--gold); color:#000000; font-size:16px; font-weight:800; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2; box-shadow:0 6px 14px -4px rgba(0,0,0,0.5); }
+  .collage-info{ position:absolute; inset:auto 0 0 0; padding:20px 12px 10px; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent); color:#fff; }
+  .collage-info .name{ font-weight:700; font-size:13px; }
+  .collage-info .price{ font-size:12.5px; color:var(--gold-light); font-weight:700; }
+  @media (max-width:420px){
+    .collage-duo{ max-width:280px; height:280px; }
+  }
+
+  /* ---------- Barra de vantagens (gira automaticamente) ---------- */
+  .feature-pill{ position:relative; overflow:hidden; background:#0D0D0D; border:none; border-radius:999px; margin-bottom:36px; padding:22px 0; }
+  .feature-pill:hover .feature-track{ animation-play-state:paused; }
+  .feature-track{ display:flex; align-items:center; gap:52px; width:max-content; animation:featureMarquee 18s linear infinite; }
+  @keyframes featureMarquee{
+    0%{ transform:translateX(0); }
+    100%{ transform:translateX(-50%); }
+  }
+  .feature-item{ display:flex; align-items:center; gap:12px; padding:0 26px; white-space:nowrap; flex-shrink:0; }
+  .feature-item .fi-ic{ display:flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:50%; background:rgba(212,175,55,0.14); font-size:19px; flex-shrink:0; }
+  .feature-item h5{ font-size:14px; margin-bottom:2px; color:var(--text); font-family:'Inter',sans-serif; font-weight:700; text-align:left; }
+  .feature-item p{ font-size:11.5px; color:var(--text-soft); line-height:1.3; margin:0; text-align:left; }
+  @media (max-width:640px){
+    .feature-pill{ padding:16px 0; border-radius:24px; }
+    .feature-track{ gap:30px; animation-duration:14s; }
+    .feature-item{ padding:0 14px; }
+    .feature-item h5{ font-size:12.5px; }
+    .feature-item p{ font-size:10px; }
+  }
+
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
+  .section-eyebrow{ color:var(--gold-light); letter-spacing:.13em; text-transform:uppercase; font-size:11px; margin-bottom:4px; font-weight:700; }
+  .section-head h2{ font-size:21px; margin-bottom:0; }
+  .section-head a{ font-size:13px; font-weight:700; color:var(--gold-light); display:flex; align-items:center; gap:3px; }
+
+  /* ---------- Categorias (carrossel com setas) ---------- */
+  .cat-grid{ display:flex; gap:13px; overflow-x:auto; scroll-behavior:smooth; scroll-snap-type:x proximity; padding:4px 2px 10px; margin-bottom:36px; -ms-overflow-style:none; scrollbar-width:none; }
+  .cat-grid::-webkit-scrollbar{ display:none; }
+  .cat-card{ flex:0 0 auto; width:150px; scroll-snap-align:start; background:#0D0D0D; border:none; border-radius:16px; padding:20px 8px; text-align:center; transition:.2s; }
+  .cat-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+  .cat-card .emoji{ font-size:25px; margin-bottom:8px; }
+  .cat-card .cat-thumb{ width:44px; height:44px; border-radius:12px; object-fit:cover; margin:0 auto 8px; display:block; }
+  .cat-card .label{ font-size:12px; font-weight:700; color:var(--text-soft); }
+  /* Ajuste mínimo (não enviado pela Conta 3): cartões de categoria com imagem de fundo */
+  .cat-grid .cat-card[style*="background-image"]{
+    position:relative; display:block; min-height:110px; padding:0;
+    background-size:cover; background-position:center; overflow:hidden;
+  }
+  .cat-grid .cat-card[style*="background-image"]::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%);
+  }
+  .cat-grid .cat-card-name{
+    position:absolute; left:0; right:0; bottom:10px; z-index:1;
+    font-size:12.5px; font-weight:700; color:#fff;
+  }
+
+  /* ---------- Carrossel de produtos ---------- */
+  .carousel-wrap{ position:relative; margin-bottom:40px; }
+  .carousel-inner{ position:relative; }
+  .carousel-track{ display:flex; gap:14px; overflow-x:auto; scroll-behavior:smooth; scroll-snap-type:x proximity; padding:14px 6px 20px; -ms-overflow-style:none; scrollbar-width:none; }
+  .carousel-track::-webkit-scrollbar{ display:none; }
+  .carousel-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(2px); border:none; outline:none; color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; }
+  .carousel-arrow.left{ left:10px; } .carousel-arrow.right{ right:10px; }
+  .carousel-dots{ display:flex; justify-content:center; gap:5px; margin-top:10px; }
+  .carousel-dots .dot{ width:6px; height:6px; border-radius:50%; background:var(--line); }
+  .carousel-dots .dot.active{ background:var(--gold); width:16px; border-radius:4px; transition:.2s; }
+
+  .prod-card{ flex:0 0 auto; width:190px; height:250px; scroll-snap-align:center; border-radius:16px; overflow:hidden; position:relative; background:var(--bg-2); will-change:transform, opacity; transition:box-shadow .2s, transform .2s; }
+  .prod-card:hover{ box-shadow:var(--shadow); transform:translateY(-2px); }
+  .prod-img{ position:absolute; inset:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:42px; overflow:hidden; }
+  .prod-img-main, .prod-img-hover{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .35s ease; }
+  .prod-img-hover{ opacity:0; }
+  .prod-img:hover .prod-img-hover{ opacity:1; }
+  .prod-img:hover .prod-img-main{ opacity:0; }
+  .prod-img.show-alt .prod-img-hover{ opacity:1; }
+  .prod-img.show-alt .prod-img-main{ opacity:0; }
+  .prod-tag{ position:absolute; top:9px; left:9px; background:rgba(0,0,0,0.65); color:var(--gold-light); font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; transition:.2s; z-index:2; }
+  .prod-body{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:34px 12px 12px; background:linear-gradient(to top, rgba(0,0,0,0.94) 15%, rgba(0,0,0,0.55) 60%, transparent 100%); }
+  .prod-name{ font-size:13.5px; font-weight:700; margin-bottom:3px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prod-brand{ font-size:11px; color:rgba(255,255,255,0.65); margin-bottom:8px; }
+  .prod-price-row{ display:flex; align-items:center; justify-content:space-between; }
+  .prod-price{ font-weight:700; font-size:14px; color:var(--gold-light); }
+  .prod-add{ width:29px; height:29px; border-radius:50%; background:var(--gold); color:var(--brown-deep); font-size:15px; font-weight:800; display:flex; align-items:center; justify-content:center; transition:.2s; flex-shrink:0; border:none; }
+  .prod-add:hover{ background:var(--gold-light); transform:scale(1.08); }
+  .empty-state{ padding:30px 10px; text-align:center; color:var(--text-soft); font-size:13px; }
+
+  /* ---------- Destaques / Novidades: carrossel de cartões ---------- */
+  .destaques-viewport{
+    overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; scroll-snap-type:x proximity;
+    -ms-overflow-style:none; scrollbar-width:none;
+  }
+  .destaques-viewport::-webkit-scrollbar{ display:none; }
+  .destaques-track{ display:flex; gap:12px; padding:14px 6px 20px; overflow:visible; }
+  .destaques-track .prod-card{ flex:0 0 auto; width:190px; height:250px; scroll-snap-align:center; }
+  @media (min-width:900px){
+    .destaques-track .prod-card{ width:210px; height:270px; }
+  }
+
+  /* ---------- Produtos (grelha, fica no fundo da página) ---------- */
+  .produtos-section{ margin-bottom:40px; }
+  .produtos-head{ display:block; margin-bottom:18px; }
+  .produtos-head h2{ position:relative; padding-bottom:12px; margin-bottom:4px; }
+  .produtos-head h2::after{ content:''; position:absolute; left:0; bottom:0; width:46px; height:3px; background:var(--gold); border-radius:2px; }
+  .produtos-count{ font-size:12.5px; color:var(--text-soft); }
+
+  .produtos-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  @media (min-width:700px){ .produtos-grid{ grid-template-columns:repeat(4,1fr); } }
+
+  .prod-card.grid-card{ width:auto; height:auto; flex:none; background:var(--surface); border:1px solid var(--line); display:flex; flex-direction:column; }
+  .prod-card.grid-card:hover{ transform:translateY(-3px); }
+  .grid-card .g-img{ position:relative; aspect-ratio:1/1; background:#1A1A1A; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .grid-card .g-img img{ width:100%; height:100%; object-fit:cover; }
+  .grid-card .g-cat{ position:absolute; top:9px; left:9px; background:rgba(0,0,0,0.75); color:var(--gold-light); font-size:9px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .grid-card .g-fav{ position:absolute; top:8px; right:8px; width:25px; height:25px; border-radius:50%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; z-index:2; }
+  .grid-card .g-body{ padding:11px 12px 12px; display:flex; flex-direction:column; gap:5px; flex:1; }
+  .grid-card .g-name{ font-size:13px; font-weight:700; color:#fff; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grid-card .g-desc{ font-size:11px; color:var(--text-soft); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:0; }
+  .grid-card .g-price{ font-weight:800; font-size:14px; color:var(--gold-light); margin-top:auto; padding-top:2px; }
+  .grid-card .g-addbtn{ width:100%; padding:9px; border-radius:9px; background:var(--gold); color:var(--brown-deep); font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:6px; border:none; transition:.2s; }
+  .grid-card .g-addbtn:hover{ background:var(--gold-light); transform:translateY(-1px); }
+
+  .produtos-vermais{ display:flex; justify-content:center; margin-top:22px; }
+
+  /* ---------- Promoção ---------- */
+  .promo-banner{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:linear-gradient(120deg, rgba(212,175,55,0.12), rgba(0,0,0,0.6)), var(--surface); border:1.5px solid var(--gold); border-radius:18px; padding:28px 32px; margin-bottom:40px; }
+  .promo-icon{ width:50px; height:50px; border-radius:50%; background:rgba(212,175,55,0.14); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+  .promo-text{ flex:1; min-width:180px; }
+  .promo-text h3{ font-size:20px; margin-bottom:4px; }
+  .promo-text p{ font-size:13px; color:var(--text-soft); }
+  .promo-code{ background:rgba(0,0,0,0.35); border:1.5px dashed var(--gold); border-radius:10px; padding:10px 18px; text-align:center; color:var(--gold-light); font-weight:800; font-size:15px; letter-spacing:.05em; }
+  .promo-code span{ display:block; font-size:9.5px; color:var(--text-soft); font-weight:700; letter-spacing:.1em; margin-bottom:3px; }
+
+  /* ---------- Destaque em vídeo ---------- */
+  .highlight-section{ display:grid; grid-template-columns:1.3fr 1fr; gap:36px; align-items:center; margin-bottom:40px; }
+  .highlight-video-box{ position:relative; aspect-ratio:16/9; width:100%; overflow:hidden; border-radius:26px; background:#000; box-shadow:0 30px 70px -25px rgba(0,0,0,0.7); border:1px solid var(--line); }
+  .highlight-video-box video{ width:100%; height:100%; object-fit:cover; display:block; }
+  .highlight-video-box::after{ content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.45), transparent 45%); pointer-events:none; }
+  .highlight-sound-btn{ position:absolute; bottom:14px; right:14px; width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,0.2); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2; font-size:15px; }
+  .highlight-info h2{ font-size:32px; margin-bottom:14px; color:var(--text); }
+  .highlight-info p{ font-size:14.5px; color:var(--text-soft); line-height:1.7; margin-bottom:18px; }
+  .highlight-info .price{ font-size:19px; color:var(--gold); font-weight:800; }
+  @media (max-width:820px){
+    .highlight-section{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- Depoimentos ---------- */
+  .testimonials{ margin-bottom:40px; }
+  .testimonial-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .testimonial-card{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px; }
+  .t-stars{ font-size:13px; margin-bottom:10px; letter-spacing:1px; display:flex; gap:2px; color:var(--gold-light); }
+  .testimonial-card p{ font-size:13px; color:var(--text-soft); line-height:1.6; margin-bottom:14px; font-style:italic; }
+  .t-author{ font-size:12px; font-weight:700; color:var(--gold-light); }
+  @media (max-width:820px){
+    .testimonial-grid{ grid-template-columns:1fr; }
+  }
+
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+
+  /* Botão de som — estados SVG */
+  .highlight-sound-btn{ transition:background .2s; }
+  .highlight-sound-btn:hover{ background:rgba(0,0,0,0.75); }
+  .highlight-sound-btn .sound-icon{ display:none; }
+  .highlight-sound-btn.is-muted .icon-muted{ display:block; }
+  .highlight-sound-btn:not(.is-muted) .icon-unmuted{ display:block; }
+
+  /* Bloco de texto do Combo */
+  .combo-why{ max-width:520px; margin:0 auto 40px; text-align:center; }
+  .combo-why h3{ font-size:22px; margin-bottom:10px; }
+  .combo-why p{ color:var(--text-soft); font-size:14.5px; line-height:1.65; }
+
+  /* Rodapé — alinhar ícone SVG com o texto */
+  .trust-row span{ display:inline-flex; align-items:center; gap:6px; }
+
+  /* ---------- Rodapé ---------- */
+  footer.store-footer{ background:var(--brown-deep); color:var(--text-soft); padding:40px 22px 30px; border-top:1.5px solid var(--gold); text-align:center; }
+  .trust-row{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; font-size:12px; color:var(--text-soft); margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid var(--line); max-width:900px; margin-left:auto; margin-right:auto; }
+  .footer-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; margin-bottom:20px; font-size:12.5px; }
+  .footer-links a{ color:var(--text-soft); transition:.2s; }
+  .footer-links a:hover{ color:var(--gold-light); }
+  .social-row{ display:flex; justify-content:center; gap:12px; margin:14px 0 18px; }
+  .social-icon{ width:38px; height:38px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--text-soft); transition:.2s; }
+  .social-icon:hover{ color:var(--gold-light); border-color:var(--gold); }
+  .footer-eyebrow{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-soft); opacity:.7; }
+  .footer-copy{ font-size:12px; color:#8C8675; margin-top:4px; }
+
+  /* ---------- Botão flutuante de Status (ver assets/theme-black-gold.css) ---------- */
+
+  /* ---------- Barra de navegação inferior ---------- */
+  .bottom-nav{ position:fixed; bottom:0; left:0; right:0; z-index:200; background:var(--brown-deep); backdrop-filter:blur(8px); border:none; box-shadow:0 -6px 20px rgba(0,0,0,0.35); display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .bottom-nav a{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px; border-radius:10px; color:var(--text-soft); font-size:10.5px; font-weight:600; transition:.15s; position:relative; }
+  .bottom-nav a svg{ flex-shrink:0; }
+  .bottom-nav a.active{ color:var(--gold-light); }
+  .bottom-nav a .nav-badge{ position:absolute; top:0; right:22%; background:var(--gold); color:var(--text); font-size:9px; font-weight:800; width:15px; height:15px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+
+  /* ---------- Overlay de pesquisa ---------- */
+  .search-overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:300; display:none; padding:70px 22px; }
+  .search-overlay.open{ display:block; }
+  .search-box{ max-width:600px; margin:0 auto 20px; position:relative; }
+  .search-box input{ width:100%; padding:16px 50px 16px 20px; border-radius:14px; border:1.5px solid var(--gold); background:var(--surface); color:var(--text); font-size:16px; }
+  .search-box input:focus{ outline:none; }
+  .search-sort{ max-width:600px; margin:0 auto 14px; display:flex; align-items:center; justify-content:flex-end; gap:8px; font-size:12.5px; color:var(--text-soft); }
+  .search-sort select{ background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12.5px; }
+  .search-results{ max-width:600px; margin:0 auto; max-height:calc(100vh - 180px); overflow-y:auto; }
+  .search-results-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .search-hint{ color:var(--text-soft); font-size:12.5px; margin-bottom:12px; text-align:center; }
+  .search-hint strong{ color:var(--gold-light); }
+  .search-empty{ text-align:center; color:var(--text-soft); font-size:13.5px; padding:30px 10px; }
+  .search-close{ position:absolute; right:16px; top:50%; transform:translateY(-50%); color:var(--text-soft); font-size:20px; }
+
+  @media (max-width: 980px){
+    .hero{ min-height:520px; align-items:flex-start; }
+    .hero-copy{ padding:32px 22px 28px; max-width:100%; }
+    .hero h1{ font-size:32px; }
+  }
+</style>
+<link rel="stylesheet" href="../assets/theme-black-gold.css">
+<script src="../assets/logo-sync.js"></script>
+<script src="../assets/desktop-nav.js"></script>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="loading-logo-wrap"><img src="../assets/logo.png" alt="3W"></div>
+  <p>A carregar…</p>
+</div>
+
+<header class="client-header">
+  <div class="header-row">
+    <div class="brand">
+      <div class="logo-circle"><img src="../assets/logo.png" alt="3W"></div>
+      <div class="brand-text">
+        <div class="brand-name js-site-name">3W</div>
+        <div class="brand-tag js-site-slogan">Mercado &amp; Entretenimento</div>
+      </div>
+    </div>
+    <a href="perfil.html" class="header-user" id="headerAccountLink">Entrar</a>
+  </div>
+</header>
+
+<main class="store">
+  <section class="hero reveal">
+    <div class="hero-bg" id="heroBg"><img class="js-hero-image active" src="../assets/hero-illustration.webp" alt=""></div>
+    <div class="hero-copy">
+      <h1 class="js-hero-titulo">Compra, vende e <span class="accent">diverte-te.</span></h1>
+      <p class="js-hero-descricao">O 3W é o mercado onde qualquer pessoa vende e compra com segurança — nós somos o intermediário. E é também o lugar para amigos e famílias: vídeos, status e conversas, porque o lucro também pode vir do entretenimento.</p>
+      <a href="#produtos" class="btn btn-gold"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg> Explorar o mercado →</a>
+      <div class="hero-dots" id="heroDots"><span></span></div>
+    </div>
+  </section>
+
+  <div class="feature-pill reveal">
+    <div class="feature-track">
+      <div class="feature-item"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span><div><h5>Entrega Rápida</h5><p>Para todo o país</p></div></div>
+      <div class="feature-item"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12.5 11 15.5 16 9"></polyline></svg></span><div><h5>Intermediário Seguro</h5><p>Pagamento protegido</p></div></div>
+      <div class="feature-item"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"></rect><line x1="1" y1="9" x2="23" y2="9"></line></svg></span><div><h5>Vende Grátis</h5><p>Qualquer pessoa</p></div></div>
+      <div class="feature-item"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0 1 18 0v3"></path><path d="M21 14a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"></path><path d="M3 14a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z"></path></svg></span><div><h5>Entretenimento</h5><p>Amigos e família</p></div></div>
+      <!-- Conjunto repetido para o loop ficar contínuo, sem salto -->
+      <div class="feature-item" aria-hidden="true"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span><div><h5>Entrega Rápida</h5><p>Para todo o país</p></div></div>
+      <div class="feature-item" aria-hidden="true"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12.5 11 15.5 16 9"></polyline></svg></span><div><h5>Intermediário Seguro</h5><p>Pagamento protegido</p></div></div>
+      <div class="feature-item" aria-hidden="true"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"></rect><line x1="1" y1="9" x2="23" y2="9"></line></svg></span><div><h5>Vende Grátis</h5><p>Qualquer pessoa</p></div></div>
+      <div class="feature-item" aria-hidden="true"><span class="fi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0 1 18 0v3"></path><path d="M21 14a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"></path><path d="M3 14a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z"></path></svg></span><div><h5>Entretenimento</h5><p>Amigos e família</p></div></div>
+    </div>
+  </div>
+
+  <section class="carousel-wrap reveal">
+    <div class="section-head"><h2>Categorias</h2></div>
+    <div class="carousel-inner">
+      <button class="carousel-arrow left" onclick="scrollCarousel('catGrid', -180)">‹</button>
+      <button class="carousel-arrow right" onclick="scrollCarousel('catGrid', 180)">›</button>
+      <div class="cat-grid" id="catGrid">
+        <a href="categoria.html?id=dispositivos" class="cat-card" style="background-image:url('../assets/cat-dispositivos.jpg')">
+          <span class="cat-card-name">Dispositivos</span>
+        </a>
+        <a href="categoria.html?id=cosmeticos" class="cat-card" style="background-image:url('../assets/cat-cosmeticos.jpg')">
+          <span class="cat-card-name">Cosméticos</span>
+        </a>
+        <a href="categoria.html?id=moda" class="cat-card" style="background-image:url('../assets/cat-moda.jpg')">
+          <span class="cat-card-name">Moda</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="produtos" class="carousel-wrap reveal">
+    <div class="section-head">
+      <div><h2 id="secTitle-destaques">Destaques</h2></div>
+    </div>
+    <div class="carousel-inner">
+      <button class="carousel-arrow left" onclick="moverDestaques(-1)">‹</button>
+      <button class="carousel-arrow right" onclick="moverDestaques(1)">›</button>
+      <div class="destaques-viewport" id="destaquesViewport">
+        <div class="carousel-track destaques-track" id="destaquesTrack">
+        <div class="prod-card" data-id="iphone15pro">
+          <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">iPhone 15 Pro</div><div class="prod-brand">Apple</div>
+            <div class="prod-price-row"><span class="prod-price">850.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="perfume-elan">
+          <div class="prod-img"><span class="prod-tag">PROMOÇÃO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">Perfume Élan</div><div class="prod-brand">Lattafa</div>
+            <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="relogio-aurora">
+          <div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">Relógio Aurora</div><div class="prod-brand">Casio</div>
+            <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="airpods-pro">
+          <div class="prod-img"><span class="prod-tag">MAIS VENDIDO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">AirPods Pro</div><div class="prod-brand">Apple</div>
+            <div class="prod-price-row"><span class="prod-price">75.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        <div class="prod-card" data-id="camisa-slim">
+          <div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
+          <div class="prod-body"><div class="prod-name">Camisa Slim</div><div class="prod-brand">Zara</div>
+            <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-dots" id="destaquesDots"></div>
+  </section>
+
+  <section class="produtos-section reveal">
+    <div class="produtos-head">
+      <h2>Produtos</h2>
+      <p class="produtos-count" id="produtosCount"></p>
+    </div>
+    <div class="produtos-grid" id="produtosGrid">
+      <div class="prod-card grid-card" data-id="iphone15pro">
+        <div class="g-img">📱<span class="g-cat">Telefones</span><div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="g-body"><div class="g-name">iPhone 15 Pro</div><div class="g-desc">Ecrã Super Retina, câmara tripla e desempenho A17 Pro.</div>
+          <div class="g-price">850.000 Kz</div><button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button></div>
+      </div>
+      <div class="prod-card grid-card" data-id="perfume-elan">
+        <div class="g-img">🌸<span class="g-cat">Perfumes</span><div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="g-body"><div class="g-name">Perfume Élan</div><div class="g-desc">Fragrância intensa e duradoura, ideal para o dia a dia.</div>
+          <div class="g-price">35.000 Kz</div><button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button></div>
+      </div>
+      <div class="prod-card grid-card" data-id="relogio-aurora">
+        <div class="g-img">⌚<span class="g-cat">Relógios</span><div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="g-body"><div class="g-name">Relógio Aurora</div><div class="g-desc">Design clássico com resistência à água e bracelete em aço.</div>
+          <div class="g-price">50.000 Kz</div><button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button></div>
+      </div>
+      <div class="prod-card grid-card" data-id="airpods-pro">
+        <div class="g-img">🎧<span class="g-cat">Áudio</span><div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="g-body"><div class="g-name">AirPods Pro</div><div class="g-desc">Cancelamento de ruído ativo e som imersivo.</div>
+          <div class="g-price">75.000 Kz</div><button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button></div>
+      </div>
+      <div class="prod-card grid-card" data-id="camisa-slim">
+        <div class="g-img">👕<span class="g-cat">Moda</span><div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div></div>
+        <div class="g-body"><div class="g-name">Camisa Slim</div><div class="g-desc">Corte moderno em tecido leve e confortável.</div>
+          <div class="g-price">18.000 Kz</div><button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button></div>
+      </div>
+    </div>
+    <div class="produtos-vermais">
+      <a href="secao.html?slug=todos" class="btn btn-gold">Ver mais →</a>
+    </div>
+  </section>
+
+  <section class="produtos reveal" id="comunidade" style="display:none;">
+    <div class="produtos-head">
+      <h2>Da comunidade</h2>
+      <p class="produtos-count">Produtos publicados pelos clientes da 3W</p>
+    </div>
+    <div class="community-cta">
+      <p><b>Tens algo para vender?</b>Publica o teu produto grátis e aparece aqui na página inicial.</p>
+      <a href="vender.html" class="btn btn-gold">+ Vender</a>
+    </div>
+    <div class="produtos-grid" id="comunidadeGrid"></div>
+  </section>
+
+  <section class="testimonials reveal">
+    <div class="section-head"><h2>Depoimentos</h2></div>
+    <div class="testimonial-grid" id="testimonialGrid">
+      <div class="testimonial-card">
+        <div class="t-stars" aria-label="5 estrelas">
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+        </div>
+        <p>"Comprei um perfume..."</p>
+        <div class="t-author">— Beatriz S., Luanda</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="t-stars" aria-label="5 estrelas">
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
+        </div>
+        <p>"Entrega rápida e produto..."</p>
+        <div class="t-author">— João M., Luanda</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="highlight-section reveal">
+    <div class="highlight-video-box">
+      <video id="highlightVideo" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" autoplay loop muted playsinline></video>
+      <button class="highlight-sound-btn is-muted" id="highlightSoundBtn" onclick="alternarSomDestaque()" aria-label="Ativar som">
+        <svg class="sound-icon icon-muted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+        <svg class="sound-icon icon-unmuted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.2 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.2a9.5 9.5 0 0 1 0 13.6"></path></svg>
+      </button>
+    </div>
+    <div class="highlight-info">
+      <p class="section-eyebrow" style="margin-bottom:2px;">Destaque</p>
+      <h2 class="js-destaque-titulo">iPhone 17 Pro</h2>
+      <p class="js-destaque-descricao">Titânio, câmara profissional e o chip mais rápido já criado pela Apple. A perfeição, redesenhada.</p>
+      <div class="price js-destaque-preco">1 450 000 Kz</div>
+    </div>
+  </section>
+
+  <section class="collage-duo reveal" id="collageDuo"></section>
+  <div class="combo-why reveal">
+    <h3>Porquê este combo?</h3>
+    <p id="secDesc-duo">Selecionámos estes dois produtos porque se complementam na perfeição, tanto no estilo como na utilidade do dia a dia. Juntos, entregam mais valor e uma experiência mais completa.</p>
+  </div>
+</main>
+
+<footer class="store-footer">
+  <div class="trust-row">
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Compra segura</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg> Entrega disponível</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Atendimento pelo WhatsApp</span>
+    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M4 9h11a5 5 0 0 1 5 5v1"></path></svg> Política de troca</span>
+  </div>
+  <div class="footer-links">
+    <a href="sobre.html">Sobre nós</a>
+    <a href="contactos.html">Contactos</a>
+    <a href="entregas.html">Entregas</a>
+    <a href="trocas.html">Trocas e devoluções</a>
+    <a href="privacidade.html">Privacidade</a>
+    <a href="termos.html">Termos</a>
+    <a href="regras.html">Regras da comunidade</a>
+  </div>
+  <p class="footer-eyebrow">Redes sociais</p>
+  <div class="social-row">
+    <a href="https://instagram.com/" target="_blank" rel="noopener" class="social-icon js-social-instagram" aria-label="Instagram">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+    </a>
+    <a href="https://facebook.com/" target="_blank" rel="noopener" class="social-icon js-social-facebook" aria-label="Facebook">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+    </a>
+    <a href="https://wa.me/244900000000" target="_blank" rel="noopener" class="social-icon js-social-whatsapp" aria-label="WhatsApp">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.004 2.003c-5.523 0-10 4.477-10 10 0 1.766.464 3.484 1.345 4.997l-1.42 5.19 5.318-1.394a9.958 9.958 0 0 0 4.757 1.207h.004c5.522 0 9.999-4.477 9.999-10 0-2.67-1.04-5.182-2.929-7.07a9.935 9.935 0 0 0-7.074-2.93zm0 18.19h-.003a8.164 8.164 0 0 1-4.166-1.14l-.299-.177-3.155.827.842-3.075-.194-.316a8.147 8.147 0 0 1-1.253-4.309c.001-4.508 3.671-8.176 8.184-8.176a8.13 8.13 0 0 1 5.786 2.398 8.126 8.126 0 0 1 2.394 5.79c-.002 4.51-3.672 8.178-8.136 8.178z"/><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+    </a>
+  </div>
+  <p class="footer-copy" id="footer-copy">© 2026 3W — Todos os direitos reservados.</p>
+</footer>
+
+<a href="status.html" class="status-float" aria-label="Ver status de amigos e vendedores">
+  <span class="sf-ring"><span class="sf-in"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 0 1 9 9"/><path d="M21 12a9 9 0 0 1-9 9" stroke-dasharray="2.6 3"/><path d="M12 21a9 9 0 0 1-9-9" stroke-dasharray="2.6 3"/><path d="M3 12a9 9 0 0 1 9-9" stroke-dasharray="2.6 3"/><circle cx="12" cy="12" r="3.7" fill="currentColor" stroke="none"/></svg></span></span>
+  <span class="sf-badge" hidden>0</span>
+  <span class="sf-label">Status</span>
+</a>
+<script src="../assets/status-float.js" defer></script>
+
+<nav class="bottom-nav">
+  <a href="#" class="active" onclick="return goHome(event)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V9.5"/></svg>
+    Início
+  </a>
+  <a href="carrinho.html" style="position:relative;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"/><circle cx="9.5" cy="20.5" r="1.5"/><circle cx="17.5" cy="20.5" r="1.5"/></svg>
+    Carrinho<span class="nav-badge" data-cart-badge style="display:none;">0</span>
+  </a>
+  <a href="secao.html?slug=todos">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Produtos
+  </a>
+  <a href="videos.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l3 5.5M15 3l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5z" fill="currentColor"/></svg>
+    Vídeos
+  </a>
+  <a href="pesquisar.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    Pesquisar
+  </a>
+</nav>
+
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="O que estás à procura?" autofocus>
+    <span class="search-close" onclick="fecharPesquisa()">✕</span>
+  </div>
+  <div class="search-sort" id="searchSortWrap" style="display:none;">
+    <label for="searchSort">Ordenar por</label>
+    <select id="searchSort" onchange="reordenarPesquisa()">
+      <option value="relevancia">Relevância</option>
+      <option value="menor-preco">Menor preço</option>
+      <option value="maior-preco">Maior preço</option>
+    </select>
+  </div>
+  <div class="search-results" id="searchResults"></div>
+</div>
+
+<script>
+  /* ==========================================================
+     LIGAÇÃO AO SUPABASE
+     ========================================================== */
+  const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+
+  let supabase = null;
+  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); carregarProdutos(); RD.applySiteSettings(supabase); RD.loadHomeCategories(supabase); RD.loadTestimonials(supabase); atualizarLinkConta(); }
+  catch(e){ console.log("Supabase não ligado — a usar produtos de exemplo."); configurarDestaquesInfinito(); }
+
+  async function atualizarLinkConta(){
+    const link = document.getElementById('headerAccountLink');
+    if(!link || !supabase) return;
+    const logado = await RD.isLoggedIn(supabase);
+    if(logado){ link.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'; link.classList.add('is-logged-in'); }
+    else { link.textContent = 'Entrar'; link.classList.remove('is-logged-in'); }
+  }
+
+  // Monta o miolo de ".prod-img": se houver 2ª foto, empilha as duas para o
+  // efeito de troca ao passar o rato (desktop) ou manter pressionado (touch);
+  // caso contrário mostra só a foto principal (ou o emoji de reserva).
+  function prodImgMarkup(imgMain, imgHover, emoji){
+    if(imgMain && imgHover){
+      return `<img class="prod-img-main" src="${imgMain}"><img class="prod-img-hover" src="${imgHover}">`;
+    }
+    if(imgMain){
+      return `<img class="prod-img-main" src="${imgMain}" style="width:100%;height:100%;object-fit:cover;">`;
+    }
+    return emoji || '📦';
+  }
+
+  function montarCardProduto(p){
+    return `
+      <div class="prod-card" data-id="${p.id}">
+        <div class="prod-img">
+          ${prodImgMarkup(p.image_url, p.image_url_hover, '📦')}
+          ${p.tag ? `<span class="prod-tag">${p.tag}</span>` : ''}
+          <div class="prod-fav" onclick="toggleFav(this)">♡</div>
+        </div>
+        <div class="prod-body">
+          <div class="prod-name">${p.name}</div>
+          <div class="prod-brand">${p.brand || ''}</div>
+          <div class="prod-price-row">
+            <span class="prod-price">${Number(p.price).toLocaleString('pt-PT')} Kz</span>
+            <div class="prod-add" onclick="addToCartFromCard(this)">+</div>
+          </div>
+          ${RD.sellerRowHTML(p)}
+        </div>
+      </div>`;
+  }
+
+  // Junta os produtos carregados de qualquer carrossel a uma lista única,
+  // para que o "+" (carrinho) e o "♡" (favoritos) funcionem em todos eles,
+  // não só nos "Destaques".
+  function registarProdutos(data){
+    window.__rdProducts = window.__rdProducts || [];
+    data.forEach(p=>{
+      if(window.__rdProducts.some(x=>x.id===p.id)) return;
+      window.__rdProducts.push({
+        id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag,
+        image:p.image_url, imageHover:p.image_url_hover, category:p.category || '', rating:p.rating || null,
+        seller_id:p.seller_id, seller_name:p.seller_name, seller_username:p.seller_username, seller_avatar:p.seller_avatar
+      });
+    });
+  }
+
+  async function carregarProdutos(){
+    RD.applyHomeSectionTitles(supabase);
+
+    // "Produtos em destaque" mostra os produtos marcados como destaque na
+    // ficha do produto (campo "featured"); se nenhum estiver marcado, mostra
+    // os 10 mais recentes automaticamente.
+    let { data: destaques, error: erroDestaques } = await supabase.from('products')
+      .select('*').eq('active', true).eq('featured', true)
+      .order('created_at', { ascending:false }).range(0,9);
+    if(erroDestaques || !destaques || destaques.length === 0){
+      const r = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false }).range(0,9);
+      destaques = (!r.error && r.data) ? r.data : [];
+    }
+    if(destaques.length){
+      registarProdutos(destaques);
+      document.getElementById('destaquesTrack').innerHTML = destaques.map(montarCardProduto).join('');
+      renderDots('destaquesTrack','destaquesDots', destaques.length);
+    }
+    configurarDestaquesInfinito();
+
+    carregarGrelhaProdutos();
+    carregarComunidade();
+    carregarDuoDestaque();
+  }
+
+  // Secção "Da comunidade": últimos produtos publicados por clientes (com o
+  // vendedor por baixo de cada cartão). Fica escondida se ainda não houver nenhum.
+  async function carregarComunidade(){
+    const sec = document.getElementById('comunidade');
+    const grid = document.getElementById('comunidadeGrid');
+    if(!sec || !grid || !supabase) return;
+    try{
+      const { data, error } = await supabase.from('products').select('*')
+        .eq('active', true).not('seller_id', 'is', null)
+        .order('created_at', { ascending:false }).range(0,7);
+      if(error || !data) return;
+      sec.style.display = '';
+      if(!data.length){
+        grid.innerHTML = '<p style="grid-column:1/-1;color:var(--text-soft);font-size:13px;">Ainda ninguém publicou. Sê o primeiro!</p>';
+        return;
+      }
+      registarProdutos(data);
+      grid.innerHTML = data.map(montarCardGrelha).join('');
+    }catch(e){ console.warn('Comunidade indisponível', e); }
+  }
+
+  // Monta um cartão da grelha "Produtos" (categoria, nome, descrição, preço
+  // e botão "+ Carrinho" a toda a largura).
+  function montarCardGrelha(p){
+    return `
+      <div class="prod-card grid-card" data-id="${p.id}">
+        <div class="g-img">
+          ${prodImgMarkup(p.image_url || p.image, p.image_url_hover || p.imageHover, '📦')}
+          ${p.category ? `<span class="g-cat">${p.category}</span>` : ''}
+          <div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div>
+        </div>
+        <div class="g-body">
+          <div class="g-name">${p.name}</div>
+          ${p.description ? `<div class="g-desc">${p.description}</div>` : ''}
+          <div class="g-price">${Number(p.price).toLocaleString('pt-PT')} Kz</div>
+          <button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button>
+          ${RD.sellerRowHTML(p)}
+        </div>
+      </div>`;
+  }
+
+  // Secção "Produtos": grelha fixa com 8 produtos, colocada no fundo da
+  // página. Primeiro tenta os produtos escolhidos à mão no painel
+  // (slug "produtos"); se não houver nenhum, mostra os 8 mais recentes.
+  async function carregarGrelhaProdutos(){
+    const grid = document.getElementById('produtosGrid');
+    if(!grid) return;
+
+    const curado = await RD.getCuratedSectionProducts(supabase, 'produtos', 8);
+    let produtos = curado;
+    if(!produtos){
+      const { data, error } = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false }).range(0,7);
+      produtos = (!error && data) ? data : [];
+    }
+    if(!produtos.length){ grid.closest('.produtos-section').style.display = 'none'; return; }
+
+    registarProdutos(produtos);
+    grid.innerHTML = produtos.map(montarCardGrelha).join('');
+
+    const contagem = document.getElementById('produtosCount');
+    if(contagem){
+      const { count } = await supabase.from('products').select('*', { count:'exact', head:true }).eq('active', true);
+      contagem.textContent = count ? `${count} produtos disponíveis` : '';
+    }
+  }
+
+  // Duo de cartões sobrepostos, logo abaixo do banner principal — usa os 2
+  // primeiros produtos dos "Destaques" (ou os mais recentes, se não houver).
+  async function carregarDuoDestaque(){
+    const box = document.getElementById('collageDuo');
+    if(!box) return;
+    let produtos = null;
+    const curado = await RD.getCuratedSectionProducts(supabase, 'duo', 2);
+    if(curado && curado.length === 2){
+      produtos = curado.map(p=>({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover }));
+    }
+    if(!produtos){
+      produtos = (window.__rdProducts || []).slice(0, 2);
+      if(produtos.length < 2){
+        const { data } = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false }).limit(2);
+        if(data) produtos = data.map(p=>({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover }));
+      }
+    }
+    if(produtos.length < 2){ box.style.display = 'none'; return; }
+    const [back, front] = produtos;
+    box.innerHTML = `
+      <a href="produto.html?id=${back.id}" class="collage-card collage-back prod-card" data-id="${back.id}">
+        ${back.tag ? `<span class="collage-tag">${back.tag}</span>` : ''}
+        <div class="collage-fav" onclick="event.preventDefault(); toggleFav(this)">♡</div>
+        ${prodImgMarkup(back.image, back.imageHover, '📦')}
+        <div class="collage-info"><div class="name">${back.name}</div><div class="price">${Number(back.price).toLocaleString('pt-PT')} Kz</div></div>
+        <div class="collage-add" onclick="event.preventDefault(); addToCartFromCard(this)">+</div>
+      </a>
+      <a href="produto.html?id=${front.id}" class="collage-card collage-front prod-card" data-id="${front.id}">
+        <span class="collage-tag">${front.tag || 'NOVO'}</span>
+        <div class="collage-fav" onclick="event.preventDefault(); toggleFav(this)">♡</div>
+        ${prodImgMarkup(front.image, front.imageHover, '📦')}
+        <div class="collage-info"><div class="name">${front.name}</div><div class="price">${Number(front.price).toLocaleString('pt-PT')} Kz</div></div>
+        <div class="collage-add" onclick="event.preventDefault(); addToCartFromCard(this)">+</div>
+      </a>`;
+    iniciarTrocaDuo(box);
+  }
+
+  // De 5 em 5 segundos os dois cartões trocam de lugar (o de cima desce e o de baixo sobe).
+  let __duoTimer = null;
+  function iniciarTrocaDuo(box){
+    clearInterval(__duoTimer);
+    const medir = ()=>{
+      const cards = box.querySelectorAll('.collage-card');
+      if(cards.length < 2) return;
+      const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
+      box.style.setProperty('--dx', (cards[0].getBoundingClientRect().width + gap) + 'px');
+    };
+    medir();
+    window.addEventListener('resize', medir);
+    let pausado = false;
+    box.addEventListener('mouseenter', ()=> pausado = true);
+    box.addEventListener('mouseleave', ()=> pausado = false);
+    __duoTimer = setInterval(()=>{
+      if(pausado || document.hidden) return;
+      medir();   // mede de novo (o ecrã pode ter mudado de tamanho)
+      box.classList.toggle('trocado');
+    }, 5000);
+  }
+
+  function renderDots(trackId, dotsId, count){
+    const dots = document.getElementById(dotsId);
+    if(!dots) return;
+    dots.innerHTML = Array.from({length: Math.min(count,6)}).map((_,i)=> `<span class="dot ${i===0?'active':''}"></span>`).join('');
+  }
+
+  function scrollCarousel(id, amount){
+    const track = document.getElementById(id);
+    if(track) track.scrollBy({ left: amount, behavior: 'smooth' });
+    tocarSomDeslize(amount > 0 ? 1 : -1);
+  }
+
+  // Pequeno efeito sonoro de "movimento" ao trocar de produto nas setas ‹ ›.
+  // Gerado na hora (sem precisar de nenhum ficheiro de áudio).
+  let audioCtxDeslize = null;
+  function tocarSomDeslize(direcao){
+    try{
+      audioCtxDeslize = audioCtxDeslize || new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtxDeslize.state === 'suspended') audioCtxDeslize.resume();
+      const ctx = audioCtxDeslize;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const freqInicio = direcao > 0 ? 320 : 620;
+      const freqFim = direcao > 0 ? 620 : 320;
+      osc.frequency.setValueAtTime(freqInicio, t);
+      osc.frequency.exponentialRampToValueAtTime(freqFim, t + 0.14);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.18);
+    }catch(e){ /* som é só um extra — se falhar, ignora silenciosamente */ }
+  }
+
+  function alternarSomDestaque(){
+    const v = document.getElementById('highlightVideo');
+    const btn = document.getElementById('highlightSoundBtn');
+    if(!v) return;
+    v.muted = !v.muted;
+    btn.classList.toggle('is-muted', v.muted);
+    btn.setAttribute('aria-label', v.muted ? 'Ativar som' : 'Silenciar vídeo');
+  }
+
+  // ---------- Carrossel (Destaques/Novidades): scroll infinito nos dois sentidos + swipe ----------
+  // Técnica: clona todos os produtos uma vez antes e uma vez depois da
+  // faixa real (fica [clones][reais][clones]). O scroll acontece sempre
+  // dentro do viewport; quando o cartão centrado é um clone de uma das
+  // pontas, saltamos sem animação para o cartão real equivalente do outro
+  // lado — o suficiente para dar sensação de ciclo sem fim.
+  // O swipe/touch no mobile já funciona nativamente, porque o próprio
+  // navegador trata o overflow-x:auto do viewport como uma área arrastável.
+  function configurarCarrosselInfinito(viewportId, trackId){
+    const viewport = document.getElementById(viewportId);
+    const track = document.getElementById(trackId);
+    if(!viewport || !track) return;
+
+    // Limpa clones de uma configuração anterior (ex: produtos recarregados).
+    track.querySelectorAll('[data-rd-clone]').forEach(el => el.remove());
+
+    const originais = Array.from(track.children);
+    track.dataset.rdTotal = String(originais.length);
+    if(originais.length < 2) return; // poucos produtos — não vale a pena "ciclar"
+
+    originais.slice().reverse().forEach(card=>{
+      const antes = card.cloneNode(true);
+      antes.setAttribute('data-rd-clone', '1');
+      track.insertBefore(antes, track.firstChild);
+    });
+    originais.forEach(card=>{
+      const depois = card.cloneNode(true);
+      depois.setAttribute('data-rd-clone', '1');
+      track.appendChild(depois);
+    });
+
+    // O 1º produto real ficou na posição [originais.length] depois de
+    // inserirmos o bloco de clones "antes". Começa já centrado nele.
+    requestAnimationFrame(()=>{
+      centrarCartao(track.children[originais.length], viewport, false);
+    });
+  }
+  function configurarDestaquesInfinito(){ configurarCarrosselInfinito('destaquesViewport','destaquesTrack'); }
+
+  // Centra um cartão dentro do viewport visível, com ou sem animação.
+  function centrarCartao(card, viewport, suave){
+    if(!card || !viewport) return;
+    const alvo = card.offsetLeft - (viewport.clientWidth - card.offsetWidth) / 2;
+    viewport.scrollTo({ left: alvo, behavior: suave ? 'smooth' : 'auto' });
+  }
+
+  // Descobre o cartão mais próximo do centro do viewport neste momento.
+  function cartaoCentral(track, viewport){
+    const centro = viewport.scrollLeft + viewport.clientWidth / 2;
+    let escolhido = null, menorDist = Infinity, indice = -1;
+    Array.from(track.children).forEach((card, i)=>{
+      const centroCard = card.offsetLeft + card.offsetWidth / 2;
+      const dist = Math.abs(centroCard - centro);
+      if(dist < menorDist){ menorDist = dist; escolhido = card; indice = i; }
+    });
+    return { card: escolhido, indice };
+  }
+
+  // Usado pelas setas ‹ › — avança/recua exatamente um cartão a partir do
+  // que está atualmente centrado, com a mesma lógica de centragem suave
+  // que o swipe acaba por produzir sozinho.
+  function moverCarrossel(viewportId, trackId, direcao){
+    const viewport = document.getElementById(viewportId);
+    const track = document.getElementById(trackId);
+    if(!viewport || !track) return;
+    const { indice } = cartaoCentral(track, viewport);
+    const alvo = track.children[indice + direcao];
+    if(alvo) centrarCartao(alvo, viewport, true);
+    tocarSomDeslize(direcao);
+  }
+  function moverDestaques(direcao){ moverCarrossel('destaquesViewport','destaquesTrack', direcao); }
+
+  // Corre depois de cada scroll (setas ou swipe) assentar: se o cartão
+  // centrado for um clone de uma ponta, salta sem animação para o cartão
+  // real equivalente do lado oposto, fechando o ciclo sem salto visível.
+  function ajustarLoopCarrossel(viewportId, trackId){
+    const viewport = document.getElementById(viewportId);
+    const track = document.getElementById(trackId);
+    if(!viewport || !track) return;
+    const totalReal = parseInt(track.dataset.rdTotal || '0', 10);
+    if(!totalReal) return;
+    const { indice } = cartaoCentral(track, viewport);
+    if(indice < totalReal){
+      centrarCartao(track.children[indice + totalReal], viewport, false);
+    } else if(indice >= totalReal * 2){
+      centrarCartao(track.children[indice - totalReal], viewport, false);
+    }
+  }
+
+  function ativarLoopInfinito(viewportId, trackId){
+    const viewport = document.getElementById(viewportId);
+    if(!viewport) return;
+    let temporizador = null;
+    const ajustar = () => ajustarLoopCarrossel(viewportId, trackId);
+    const aoParar = () => { clearTimeout(temporizador); temporizador = setTimeout(ajustar, 90); };
+    // 'scrollend' (Chrome/Firefox recentes) dispara mesmo após swipe/inércia;
+    // no Safari ainda não existe, por isso há sempre o debounce por 'scroll'.
+    viewport.addEventListener('scrollend', ajustar);
+    viewport.addEventListener('scroll', aoParar);
+  }
+  ativarLoopInfinito('destaquesViewport','destaquesTrack');
+
+  async function toggleFav(el){
+    const card = el.closest('.prod-card');
+    const id = card ? card.dataset.id : null;
+    const product = id ? (DEMO_PRODUCTS.find(p=>p.id===id) || window.__rdProducts?.find(p=>p.id===id)) : null;
+    if(!product) return;
+    const ok = await RD.requireAccount(supabase, { type:'toggle-fav', product });
+    if(!ok) return;
+    const isFav = RD.toggleFavorite(product);
+    el.textContent = isFav ? '❤️' : '♡';
+    RD.showToast(isFav ? 'Adicionado aos favoritos' : 'Removido dos favoritos');
+  }
+
+  async function addToCartFromCard(el){
+    const card = el.closest('.prod-card');
+    const id = card ? card.dataset.id : null;
+    const product = id ? (DEMO_PRODUCTS.find(p=>p.id===id) || window.__rdProducts?.find(p=>p.id===id)) : null;
+    if(!product) return;
+    const ok = await RD.requireAccount(supabase, { type:'add-to-cart', product });
+    if(!ok) return;
+    RD.addToCart(product, 1);
+    RD.showToast('Adicionado ao carrinho');
+  }
+
+  // Toca num cartão de produto (fora do ♡ e do +) para abrir a ficha
+  // completa do produto.
+  document.addEventListener('click', function(e){
+    if(e.target.closest('.prod-fav, .prod-add, .prod-seller')) return;
+    const card = e.target.closest('.prod-card[data-id]');
+    if(card) window.location.href = 'produto.html?id=' + encodeURIComponent(card.dataset.id);
+  });
+
+  // Troca de foto do produto: no computador basta passar o rato por cima
+  // (CSS trata disso sozinho); no telemóvel é preciso manter o dedo
+  // pressionado — por isso usamos um temporizador aqui.
+  (function(){
+    let pressTimer = null;
+    function limparTodas(){
+      document.querySelectorAll('.prod-img.show-alt').forEach(b=> b.classList.remove('show-alt'));
+    }
+    document.addEventListener('touchstart', function(e){
+      const box = e.target.closest('.prod-img');
+      if(!box || !box.querySelector('.prod-img-hover')) return;
+      pressTimer = setTimeout(()=> box.classList.add('show-alt'), 350);
+    }, { passive:true });
+    document.addEventListener('touchend', function(){ clearTimeout(pressTimer); limparTodas(); });
+    document.addEventListener('touchcancel', function(){ clearTimeout(pressTimer); limparTodas(); });
+  })();
+
+  // Marca os corações já favoritados ao abrir a página
+  document.addEventListener('DOMContentLoaded', ()=>{
+    document.querySelectorAll('.prod-card[data-id]').forEach(card=>{
+      if(RD.isFavorite(card.dataset.id)){
+        const fav = card.querySelector('.prod-fav');
+        if(fav) fav.textContent = '❤️';
+      }
+    });
+  });
+
+  // Pesquisa inteligente: mostra resultados em tempo real; se não houver
+  // correspondência exata, sugere produtos parecidos em vez de nada.
+  function todosOsProdutos(){
+    return (window.__rdProducts && window.__rdProducts.length) ? window.__rdProducts : DEMO_PRODUCTS;
+  }
+
+  // Resultado da pesquisa: mesmo cartão em grelha da secção "Produtos"
+  function cartaoResultado(p){
+    const fav = RD.isFavorite(p.id) ? '❤️' : '♡';
+    return `
+      <div class="prod-card grid-card" data-id="${p.id}">
+        <div class="g-img">
+          ${prodImgMarkup(p.image_url || p.image, p.image_url_hover || p.imageHover, p.emoji || '📦')}
+          ${p.tag ? `<span class="g-cat">${p.tag}</span>` : ''}
+          <div class="prod-fav g-fav" onclick="toggleFav(this)">${fav}</div>
+        </div>
+        <div class="g-body">
+          <div class="g-name">${p.name}</div>
+          ${p.brand ? `<div class="g-desc">${p.brand}</div>` : ''}
+          <div class="g-price">${RD.formatKz(p.price)}</div>
+          <button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button>
+          ${RD.sellerRowHTML(p)}
+        </div>
+      </div>`;
+  }
+
+  let __ultimaPesquisa = { termo:'', exact:[], suggestions:[] };
+
+  function ordenarLista(lista){
+    const modo = document.getElementById('searchSort').value;
+    const copia = lista.slice();
+    if(modo === 'menor-preco') copia.sort((a,b)=> a.price - b.price);
+    else if(modo === 'maior-preco') copia.sort((a,b)=> b.price - a.price);
+    return copia;
+  }
+
+  function renderizarResultadosPesquisa(){
+    const resultsEl = document.getElementById('searchResults');
+    const sortWrap = document.getElementById('searchSortWrap');
+    const { termo, exact, suggestions } = __ultimaPesquisa;
+    if(!termo.trim()){ resultsEl.innerHTML = ''; sortWrap.style.display = 'none'; return; }
+
+    if(exact.length){
+      sortWrap.style.display = 'flex';
+      resultsEl.innerHTML = `<div class="search-results-grid">${ordenarLista(exact).map(cartaoResultado).join('')}</div>`;
+    } else if(suggestions.length){
+      sortWrap.style.display = 'flex';
+      resultsEl.innerHTML = `
+        <p class="search-hint">Não encontrámos <strong>"${termo}"</strong>, mas talvez gostes destes:</p>
+        <div class="search-results-grid">${ordenarLista(suggestions).map(cartaoResultado).join('')}</div>`;
+    } else {
+      sortWrap.style.display = 'none';
+      resultsEl.innerHTML = `<p class="search-empty">Sem resultados para "${termo}". Tenta outra palavra.</p>`;
+    }
+  }
+
+  function reordenarPesquisa(){ renderizarResultadosPesquisa(); }
+
+  document.getElementById('searchInput').addEventListener('input', function(e){
+    const q = e.target.value;
+    const { exact, suggestions } = RD.searchProducts(q, todosOsProdutos());
+    __ultimaPesquisa = { termo:q, exact, suggestions };
+    renderizarResultadosPesquisa();
+  });
+  function abrirPesquisa(e){ e.preventDefault(); document.getElementById('searchOverlay').classList.add('open'); document.getElementById('searchInput').focus(); return false; }
+  function fecharPesquisa(){
+    document.getElementById('searchOverlay').classList.remove('open');
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchResults').innerHTML = '';
+    document.getElementById('searchSortWrap').style.display = 'none';
+    __ultimaPesquisa = { termo:'', exact:[], suggestions:[] };
+  }
+
+  // Navegação inferior
+  function goHome(e){
+    e.preventDefault();
+    document.querySelectorAll('.bottom-nav a').forEach(a=>a.classList.remove('active'));
+    e.currentTarget.classList.add('active');
+    window.scrollTo({ top:0, behavior:'smooth' });
+    return false;
+  }
+
+  // Ecrã de carregamento
+  (function(){
+    const inicio = Date.now();
+    function esconder(){
+      const overlay = document.getElementById('loading-overlay');
+      if(!overlay || overlay.classList.contains('hide')) return;
+      const espera = Math.max(0, 500 - (Date.now() - inicio));
+      setTimeout(()=> overlay.classList.add('hide'), espera);
+    }
+    if(document.readyState === 'complete'){ esconder(); }
+    else{ window.addEventListener('load', esconder); }
+    setTimeout(esconder, 4000);
+  })();
+
+  // Cartão flutuante do hero — gira entre os produtos em destaque a cada 3s
+  (function(){
+    const img = document.getElementById('heroFloatImg');
+    const name = document.getElementById('heroFloatName');
+    const dotsBox = document.getElementById('heroFloatDots');
+    if(!img) return;
+    let indice = 0, timer = null;
+
+    function lerProdutosDestaque(){
+      return Array.from(document.querySelectorAll('#destaquesTrack .prod-card')).slice(0,4).map(card=>{
+        const imgEl = card.querySelector('.prod-img-main, .prod-img img');
+        const nomeEl = card.querySelector('.prod-name');
+        return { img: imgEl ? imgEl.src : null, emoji: (card.querySelector('.prod-img')?.textContent || '📦').trim().charAt(0), nome: nomeEl ? nomeEl.textContent : 'Produto' };
+      }).filter(p=>p.nome);
+    }
+
+    function mostrar(i){
+      const produtos = lerProdutosDestaque();
+      if(!produtos.length) return;
+      indice = i % produtos.length;
+      const p = produtos[indice];
+      img.innerHTML = p.img ? `<img src="${p.img}" alt="">` : p.emoji;
+      name.textContent = p.nome;
+      dotsBox.innerHTML = produtos.map((_,idx)=> `<span class="${idx===indice?'active':''}"></span>`).join('');
+    }
+
+    function iniciar(){
+      const produtos = lerProdutosDestaque();
+      if(!produtos.length){ setTimeout(iniciar, 400); return; }
+      mostrar(0);
+      clearInterval(timer);
+      timer = setInterval(()=> mostrar(indice + 1), 3000);
+    }
+    iniciar();
+  })();
+
+  // Animação ao aparecer no ecrã
+  const revealObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){ entry.target.classList.add('in-view'); revealObserver.unobserve(entry.target); }
+    });
+  }, { threshold:0.12 });
+  document.querySelectorAll('.reveal').forEach(el=> revealObserver.observe(el));
+
+  // Barra de vantagens: roda ao deslizar (swipe) ou tocar — sem temporizador
+  (function(){
+    const bar = document.getElementById('featureBar');
+    const slides = document.querySelectorAll('#featureBar .feature-slide');
+    const dots = document.querySelectorAll('#featureDots .dot');
+    if(!bar || !slides.length) return;
+    let atual = 0;
+
+    window.irParaSlide = function(idx){
+      slides[atual].classList.remove('active');
+      dots[atual]?.classList.remove('active');
+      atual = (idx + slides.length) % slides.length;
+      slides[atual].classList.add('active');
+      dots[atual]?.classList.add('active');
+    };
+
+    // Toque na barra avança para o slide seguinte
+    bar.addEventListener('click', ()=> window.irParaSlide(atual + 1));
+
+    // Deslizar (swipe) para a esquerda/direita
+    let startX = 0;
+    bar.addEventListener('touchstart', e=>{ startX = e.touches[0].clientX; }, { passive:true });
+    bar.addEventListener('touchend', e=>{
+      const diff = e.changedTouches[0].clientX - startX;
+      if(Math.abs(diff) > 30){
+        window.irParaSlide(diff < 0 ? atual + 1 : atual - 1);
+      }
+    }, { passive:true });
+  })();
+</script>
+
+</body>
+</html>

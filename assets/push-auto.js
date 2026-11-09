@@ -21,7 +21,7 @@
 
   async function guardarSubscricao(){
     var sb = cliente();
-    var reg = await navigator.serviceWorker.register('/loja/sw-loja.js');
+    var reg = await navigator.serviceWorker.register('/mercado/sw-mercado.js');
     await navigator.serviceWorker.ready;
     var sub = await reg.pushManager.getSubscription();
     if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64(VAPID) });

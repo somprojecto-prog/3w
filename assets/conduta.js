@@ -1,4 +1,4 @@
-/* 3W Store — conduta da comunidade (lado do telemóvel/navegador)
+/* 3W — conduta da comunidade (lado do telemóvel/navegador)
    Denúncias, avisos de conduta, aviso de conta suspensa e mensagens de erro claras.
    A proteção a sério está no servidor: supabase/seguranca.sql — isto só mostra e envia. */
 (function(){
@@ -6,7 +6,7 @@
   var MOTIVOS = {
     product: ['Produto proibido ou ilegal', 'Suspeita de burla / golpe', 'Produto falsificado (réplica)', 'Preço ou descrição enganosa', 'Conteúdo impróprio', 'Outro'],
     video:   ['Conteúdo impróprio ou sexual', 'Violência ou ameaças', 'Produto ilegal ou perigoso', 'Burla ou spam', 'Assédio ou ódio', 'Outro'],
-    user:    ['Tentativa de burla / golpe', 'Pede pagamento fora da loja', 'Assédio ou ofensas', 'Perfil falso', 'Vende coisas ilícitas', 'Outro'],
+    user:    ['Tentativa de burla / golpe', 'Pede pagamento fora do 3W', 'Assédio ou ofensas', 'Perfil falso', 'Vende coisas ilícitas', 'Outro'],
     review:  ['Ofensivo ou ódio', 'Spam ou falso', 'Mostra dados pessoais', 'Outro']
   };
 
@@ -17,7 +17,7 @@
     var t = String((err && (err.message || err.details)) || err || '');
     if(/CONTA_SUSPENSA/.test(t)) return 'A tua conta está suspensa por violar as regras da comunidade.';
     if(/LIMITE:/.test(t)) return 'Estás a fazer isto depressa demais. Tenta daqui a pouco.';
-    if(/MENSAGEM_BLOQUEADA/.test(t)) return 'Esta mensagem viola as regras da comunidade. Paga sempre pela loja e trata os outros com respeito.';
+    if(/MENSAGEM_BLOQUEADA/.test(t)) return 'Esta mensagem viola as regras da comunidade. Paga sempre pelo 3W e trata os outros com respeito.';
     var m = t.match(/(?:^|\s)[A-Z_]{4,}:\s*([^\n]+)/);
     if(m) return m[1].replace(/\.\s*$/, '') + '.';
     if(/row-level|policy|permission/i.test(t)) return 'Sem permissão para fazer isto.';
@@ -93,7 +93,7 @@
         else toast(msg(r.error));
         return;
       }
-      toast('Denúncia enviada. Obrigado por ajudar a manter a loja segura.');
+      toast('Denúncia enviada. Obrigado por ajudar a manter o mercado seguro.');
     };
   }
 
