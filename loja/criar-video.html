@@ -11,6 +11,7 @@
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
 <script src="../assets/conduta.js"></script>
+<script src="../assets/gravador.js"></script>
 <style>
   :root{ --gold:#D4AF37; --gold-light:#F1D77A; --gold-dim:rgba(212,175,55,.28); --txt:#F5F1E6; --soft:#A9A394; --line:#2B2616; --surface:#141414; --rec:#fe2c55; --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px); }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -20,44 +21,6 @@
   .scr{ position:fixed; inset:0; background:#000; }
   .scroll{ overflow-y:auto; -webkit-overflow-scrolling:touch; }
 
-  /* ===== CÂMARA (copiada do TikTok) ===== */
-  #pv{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#111; }
-  .grid3{ position:absolute; inset:0; pointer-events:none; background:
-      linear-gradient(to right, transparent calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
-      linear-gradient(to bottom, transparent calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
-  .shadeT{ position:absolute; left:0; right:0; top:0; height:150px; background:linear-gradient(to bottom, rgba(0,0,0,.55), transparent); pointer-events:none; }
-  .shadeB{ position:absolute; left:0; right:0; bottom:0; height:260px; background:linear-gradient(to top, rgba(0,0,0,.7), transparent); pointer-events:none; }
-  .segbar{ position:absolute; left:10px; right:10px; top:calc(10px + var(--sat)); height:4px; border-radius:2px; background:rgba(255,255,255,.35); overflow:hidden; }
-  .segbar i{ position:absolute; left:0; top:0; bottom:0; width:0; background:var(--rec); }
-  .segbar b{ position:absolute; top:0; bottom:0; width:2px; background:#fff; }
-  .topbar{ position:absolute; left:0; right:0; top:calc(22px + var(--sat)); display:flex; align-items:center; justify-content:space-between; padding:0 12px; }
-  .topbar .x{ width:42px; height:42px; display:grid; place-items:center; filter:drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
-  .pillinfo{ padding:9px 16px; border-radius:999px; background:rgba(0,0,0,.4); backdrop-filter:blur(6px); font-size:14px; font-weight:700; letter-spacing:.2px; }
-  .pillinfo.rec{ background:rgba(254,44,85,.9); }
-  .tools{ position:absolute; right:10px; top:calc(80px + var(--sat)); display:flex; flex-direction:column; gap:20px; align-items:center; }
-  .tool{ display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11.5px; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,.8); width:56px; }
-  .tool svg{ filter:drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
-  .tool.on{ color:var(--gold-light); }
-  .tool .tv{ position:absolute; font-size:11px; font-weight:800; margin-top:6px; }
-  .tool .ic{ position:relative; display:grid; place-items:center; width:30px; height:30px; }
-  .bottomwrap{ position:absolute; left:0; right:0; bottom:0; padding-bottom:calc(10px + var(--sab)); }
-  .recrow{ display:flex; align-items:center; justify-content:center; gap:0; height:112px; position:relative; }
-  .side{ position:absolute; top:50%; transform:translateY(-50%); width:90px; display:flex; flex-direction:column; align-items:center; gap:5px; font-size:12px; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.8); }
-  .side.l{ left:calc(50% - 150px); } .side.r{ left:calc(50% + 60px); }
-  .upl{ width:38px; height:38px; border-radius:9px; border:2px solid #fff; background:rgba(255,255,255,.15); display:grid; place-items:center; }
-  .okb{ width:50px; height:50px; border-radius:50%; background:var(--rec); display:grid; place-items:center; box-shadow:0 2px 10px rgba(254,44,85,.5); }
-  .rst{ width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.22); backdrop-filter:blur(6px); display:grid; place-items:center; }
-  #recBtn{ position:relative; width:86px; height:86px; border-radius:50%; border:5px solid rgba(255,255,255,.95); display:grid; place-items:center; transition:transform .15s; }
-  #recBtn i{ display:block; width:62px; height:62px; border-radius:50%; background:var(--rec); transition:all .18s; }
-  #recBtn.go{ transform:scale(1.12); border-color:rgba(254,44,85,.55); }
-  #recBtn.go i{ width:34px; height:34px; border-radius:9px; }
-  .modes{ display:flex; justify-content:center; gap:22px; height:42px; align-items:center; font-size:14.5px; font-weight:700; }
-  .modes button{ color:rgba(255,255,255,.68); position:relative; padding:8px 2px; text-shadow:0 1px 3px rgba(0,0,0,.7); }
-  .modes button.on{ color:#fff; }
-  .modes button.on::after{ content:""; position:absolute; left:50%; bottom:-2px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:#fff; }
-  .modes.lock button{ opacity:.35; pointer-events:none; } .modes.lock button.on{ opacity:1; }
-  .count{ position:absolute; inset:0; display:grid; place-items:center; font-size:140px; font-weight:800; text-shadow:0 4px 24px rgba(0,0,0,.6); background:rgba(0,0,0,.25); }
-  .hintq{ position:absolute; left:20px; right:20px; bottom:calc(172px + var(--sab)); text-align:center; font-size:12.5px; color:rgba(255,255,255,.8); text-shadow:0 1px 3px rgba(0,0,0,.8); }
 
   /* ecrãs de erro/alternativa */
   .center{ height:100%; display:grid; place-content:center; justify-items:center; gap:14px; text-align:center; padding:30px; color:var(--soft); line-height:1.5; }
@@ -111,41 +74,12 @@
   .done a.g{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; } .done a.o{ border:1px solid var(--gold-dim); color:var(--gold-light); }
   .toast{ position:fixed; left:50%; bottom:calc(200px + var(--sab)); transform:translateX(-50%) translateY(16px); background:rgba(30,30,30,.95); border:1px solid var(--gold-dim); color:#fff; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; z-index:99; opacity:0; pointer-events:none; transition:.2s; max-width:88vw; text-align:center; }
   .toast.on{ opacity:1; transform:translateX(-50%); }
-  @media (min-width:700px){ #pv{ left:50%; width:min(100%,430px); transform:translateX(-50%); } }
 </style>
 </head>
 <body>
 <div class="scr" id="scrLoad"><div class="center">A carregar…</div></div>
 
-<!-- ===== câmara ===== -->
-<div class="scr" id="scrCam" hidden>
-  <video id="pv" autoplay muted playsinline></video>
-  <div class="grid3" id="grid3" hidden></div>
-  <div class="shadeT"></div><div class="shadeB"></div>
-  <div class="segbar" id="segbar"><i id="segfill"></i></div>
-  <div class="topbar">
-    <button class="x" onclick="fechar()" aria-label="Fechar"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
-    <div class="pillinfo" id="pillinfo">Até 60 s</div>
-    <div style="width:42px"></div>
-  </div>
-  <div class="tools" id="tools">
-    <button class="tool" id="tFlip" onclick="virarCamara()"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3.5L15 5H9L7.5 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z" opacity="0"/><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg></span>Virar</button>
-    <button class="tool" id="tFlash" onclick="alternarFlash()" hidden><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>Flash</button>
-    <button class="tool" id="tTimer" onclick="alternarTemporizador()"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/></svg><span class="tv" id="tTv"></span></span>Tempo</button>
-    <button class="tool" id="tGrid" onclick="alternarGrelha()"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>Grelha</button>
-  </div>
-  <div class="hintq" id="hintq">Toca no botão vermelho para gravar · toca outra vez para pausar</div>
-  <div class="bottomwrap">
-    <div class="recrow">
-      <div class="side l" id="sideL" hidden><button class="rst" onclick="recomecar()" aria-label="Recomeçar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>Recomeçar</div>
-      <button id="recBtn" onclick="alternarGravacao()" aria-label="Gravar"><i></i></button>
-      <div class="side r" id="sideR1"><button class="upl" onclick="$('inGal').click()" aria-label="Carregar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></button>Carregar</div>
-      <div class="side r" id="sideR2" hidden><button class="okb" onclick="concluirGravacao()" aria-label="Concluir"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></button>Concluir</div>
-    </div>
-    <div class="modes" id="modes"></div>
-  </div>
-  <div class="count" id="count" hidden>3</div>
-</div>
+<!-- a câmara (com regulador de zoom) vem de ../assets/gravador.js -->
 
 <!-- ===== alternativa (sem câmara no navegador) ===== -->
 <div class="scr" id="scrFb" hidden>
@@ -196,14 +130,13 @@
   const MODOS = [{ s:15, l:'15 s' }, { s:60, l:'60 s' }, { s:180, l:'3 min' }, { s:600, l:'10 min' }];
 
   let ME = null, MYC = null, PRODS = [];
-  let stream = null, rec = null, chunks = [], bytes = 0, mime = '', facing = 'user';
-  let MAXSEG = 60, elapsed = 0, t0 = 0, tick = null, marcas = [], iniciado = false, contagem = false, tempoCont = 0, torch = false;
+  let MAXSEG = 60;
   let VIDEO = null;                       // { blob|file, url, dur, tipo, ext }
   let CAPA = 0, xhrAtivo = null, cancelado = false, publicado = false;
 
   const fmtT = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
   function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2600); }
-  function mostrar(id){ ['scrLoad','scrCam','scrFb','scrRev','scrCover','scrUp','scrDone'].forEach(x=>{ $(x).hidden = x !== id; }); }
+  function mostrar(id){ ['scrLoad','scrFb','scrRev','scrCover','scrUp','scrDone'].forEach(x=>{ $(x).hidden = x !== id; }); }
 
   // ---------- arranque ----------
   async function init(){
@@ -216,134 +149,27 @@
       $('scrLoad').innerHTML = `<div class="center"><h2>Escolhe o teu @</h2><div>Antes de publicar vídeos precisas de um <b>@</b> único — é o nome que aparece nos teus vídeos.</div><a class="gbtn" href="conta.html?definicoes=1">Escolher o meu @</a></div>`; return;
     }
     try{ const p = await sb.from('products').select('id,name').eq('seller_id', ME).eq('active', true).order('created_at', { ascending:false }); PRODS = p.data || []; }catch(e){}
-    desenharModos();
     $('inRec').addEventListener('change', e=>{ escolherFicheiro(e.target.files[0]); e.target.value=''; });
     $('inGal').addEventListener('change', e=>{ escolherFicheiro(e.target.files[0]); e.target.value=''; });
     abrirCamera();
   }
 
-  // ---------- câmara ----------
+  // ---------- câmara (assets/gravador.js: zoom, gravação vertical 9:16, virar a meio) ----------
   function mostrarAlternativa(titulo, texto, retry){
     pararCamera(); $('fbT').textContent = titulo; $('fbP').textContent = texto; $('fbRetry').hidden = !retry; mostrar('scrFb');
   }
-  async function abrirCamera(){
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
-      mostrarAlternativa('Criar vídeo', 'Este navegador não deixa gravar dentro da página. Usa a câmara do telemóvel ou escolhe um vídeo da galeria.', false); return;
-    }
-    try{
-      pararCamera();
-      stream = await navigator.mediaDevices.getUserMedia({
-        video:{ facingMode:{ ideal:facing }, width:{ ideal:1080 }, height:{ ideal:1920 }, frameRate:{ ideal:30 } },
-        audio:{ echoCancellation:true, noiseSuppression:true }
-      });
-    }catch(e){
-      const n = (e && e.name) || '';
-      mostrarAlternativa('Precisamos da câmara',
-        n === 'NotAllowedError' || n === 'SecurityError' ? 'Permite o acesso à câmara e ao microfone nas definições do navegador para gravares aqui.' :
-        n === 'NotFoundError' ? 'Não encontrámos câmara ou microfone neste dispositivo.' : 'Não foi possível abrir a câmara.', true); return;
-    }
-    const pv = $('pv'); pv.srcObject = stream; pv.style.transform = facing === 'user' ? 'scaleX(-1)' : 'none';
-    const vt = stream.getVideoTracks()[0], caps = (vt && vt.getCapabilities) ? vt.getCapabilities() : {};
-    $('tFlash').hidden = !caps.torch; torch = false; $('tFlash').classList.remove('on');
-    mostrar('scrCam'); atualizarUI();
-    pv.play().catch(()=>{});
-  }
-  function pararCamera(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; } }
-  async function virarCamara(){
-    if(iniciado){ toast('Vira a câmara antes de começares a gravar'); return; }
-    facing = facing === 'user' ? 'environment' : 'user'; await abrirCamera();
-  }
-  async function alternarFlash(){
-    const vt = stream && stream.getVideoTracks()[0]; if(!vt) return;
-    try{ torch = !torch; await vt.applyConstraints({ advanced:[{ torch }] }); $('tFlash').classList.toggle('on', torch); }catch(e){ torch = false; toast('Este flash não está disponível'); }
-  }
-  function alternarTemporizador(){ tempoCont = tempoCont === 0 ? 3 : tempoCont === 3 ? 10 : 0; $('tTv').textContent = tempoCont ? tempoCont : ''; $('tTimer').classList.toggle('on', !!tempoCont); toast(tempoCont ? `Contagem de ${tempoCont} s antes de gravar` : 'Sem contagem'); }
-  function alternarGrelha(){ const g = $('grid3'); g.hidden = !g.hidden; $('tGrid').classList.toggle('on', !g.hidden); }
-
-  function desenharModos(){
-    $('modes').innerHTML = MODOS.map(m=>`<button class="${m.s===MAXSEG?'on':''}" onclick="escolherModo(${m.s})">${m.l}</button>`).join('');
-  }
-  function escolherModo(s){ if(iniciado) return; MAXSEG = s; desenharModos(); atualizarUI(); }
-  function bitrate(){ const alvo = (LIMITE_MB * 1024 * 1024 * 8 * 0.85) / MAXSEG - 64000; return Math.floor(Math.min(3500000, Math.max(350000, alvo))); }
-  function escolherMime(){
-    const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
-    return c.find(t => { try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } }) || '';
-  }
-
-  function atualizarUI(){
-    const gravando = rec && rec.state === 'recording', tem = iniciado;
-    $('recBtn').classList.toggle('go', !!gravando);
-    $('sideL').hidden = !tem || !!gravando; $('sideR1').hidden = tem; $('sideR2').hidden = !tem || !!gravando;
-    $('modes').classList.toggle('lock', tem); $('hintq').hidden = tem; $('tools').style.opacity = gravando ? .0 : 1; $('tools').style.pointerEvents = gravando ? 'none' : '';
-    const p = $('pillinfo'); p.classList.toggle('rec', !!gravando);
-    p.textContent = tem ? fmtT(elapsed) + ' / ' + fmtT(MAXSEG) : 'Até ' + ({ 15:'15 segundos', 60:'60 segundos', 180:'3 minutos', 600:'10 minutos' })[MAXSEG];
-    $('segfill').style.width = Math.min(100, elapsed / MAXSEG * 100) + '%';
-    $('segbar').querySelectorAll('b').forEach(b=>b.remove());
-    marcas.forEach(m=>{ const b = document.createElement('b'); b.style.left = Math.min(99.5, m / MAXSEG * 100) + '%'; $('segbar').appendChild(b); });
-  }
-
-  async function alternarGravacao(){
-    if(contagem) return;
-    if(!stream){ abrirCamera(); return; }
-    if(!rec){
-      if(tempoCont){ await fazerContagem(tempoCont); if(!stream) return; }
-      iniciarGravacao(); return;
-    }
-    if(rec.state === 'recording'){ rec.pause(); acumular(); marcas.push(elapsed); atualizarUI(); }
-    else if(rec.state === 'paused'){ if(tempoCont){ await fazerContagem(tempoCont); if(!rec || rec.state !== 'paused') return; } rec.resume(); t0 = performance.now(); atualizarUI(); }
-  }
-  function fazerContagem(n){
-    return new Promise(res=>{
-      contagem = true; const c = $('count'); c.hidden = false; let k = n;
-      const passo = ()=>{ if(k <= 0){ c.hidden = true; contagem = false; res(); return; } c.textContent = k; k--; setTimeout(passo, 1000); };
-      passo();
+  function abrirCamera(){
+    mostrar(null);
+    Gravador.abrir({
+      modos: MODOS, modo: MAXSEG, limiteMB: LIMITE_MB,
+      onVideo: v => { MAXSEG = v.modo || MAXSEG; definirVideo({ blob:v.blob, tipo:v.tipo, ext:v.ext, dur:Math.min(DURACAO_MAX, Math.max(1, Math.round(v.dur))), origem:'cam' }); },
+      onGaleria: () => $('inGal').click(),
+      onFechar: () => { publicado = true; history.length > 1 ? history.back() : location.href = 'videos.html'; },
+      onErro: (t, p, retry) => mostrarAlternativa(t, p, retry)
     });
   }
-  function iniciarGravacao(){
-    mime = escolherMime(); chunks = []; bytes = 0; elapsed = 0; marcas = [];
-    try{ rec = new MediaRecorder(stream, Object.assign({ videoBitsPerSecond:bitrate(), audioBitsPerSecond:64000 }, mime ? { mimeType:mime } : {})); }
-    catch(e){ try{ rec = new MediaRecorder(stream); }catch(e2){ mostrarAlternativa('Gravar aqui não é possível', 'Usa a câmara do telemóvel ou escolhe da galeria.', false); return; } }
-    rec.ondataavailable = e=>{ if(e.data && e.data.size){ chunks.push(e.data); bytes += e.data.size; } };
-    rec.onstop = aoParar; rec.onerror = ()=>{ toast('Erro na gravação'); };
-    rec.start(1000); iniciado = true; t0 = performance.now();
-    tick = setInterval(()=>{
-      if(!rec || rec.state !== 'recording') return;
-      const total = elapsed + (performance.now() - t0) / 1000;
-      const el = $('pillinfo'); el.textContent = fmtT(total) + ' / ' + fmtT(MAXSEG); $('segfill').style.width = Math.min(100, total / MAXSEG * 100) + '%';
-      if(total >= MAXSEG - 0.05){ toast('Chegaste ao tempo máximo'); concluirGravacao(); }
-      else if(bytes >= LIMITE_MB * 1024 * 1024 * 0.95){ toast('Chegaste ao limite de tamanho'); concluirGravacao(); }
-    }, 100);
-    atualizarUI();
-  }
-  function acumular(){ elapsed += (performance.now() - t0) / 1000; }
-  function concluirGravacao(){
-    if(!rec) return;
-    if(rec.state === 'recording') acumular();
-    clearInterval(tick); tick = null;
-    if(elapsed < 1){ toast('Grava pelo menos 1 segundo'); rec.onstop = null; try{ rec.state !== 'inactive' && rec.stop(); }catch(e){} rec = null; iniciado = false; chunks = []; elapsed = 0; marcas = []; atualizarUI(); return; }
-    try{ if(rec.state !== 'inactive') rec.stop(); }catch(e){}
-  }
-  function aoParar(){
-    const tipoBase = ((rec && rec.mimeType) || mime || 'video/webm').split(';')[0];
-    const blob = new Blob(chunks, { type:tipoBase }), dur = Math.min(DURACAO_MAX, Math.max(1, Math.round(elapsed)));
-    rec = null; iniciado = false; chunks = []; marcas = []; pararCamera();
-    if(!blob.size){ toast('A gravação saiu vazia. Tenta outra vez.'); abrirCamera(); return; }
-    definirVideo({ blob, tipo:tipoBase, ext: tipoBase.includes('mp4') ? 'mp4' : 'webm', dur, origem:'cam' });
-  }
-  function recomecar(){
-    if(!confirm('Apagar a gravação e recomeçar?')) return;
-    clearInterval(tick); tick = null;
-    if(rec){ rec.onstop = null; try{ rec.state !== 'inactive' && rec.stop(); }catch(e){} }
-    rec = null; iniciado = false; chunks = []; bytes = 0; elapsed = 0; marcas = []; atualizarUI();
-  }
-  document.addEventListener('visibilitychange', ()=>{ if(document.hidden && rec && rec.state === 'recording'){ rec.pause(); acumular(); marcas.push(elapsed); atualizarUI(); } });
-
-  function fechar(){
-    if(iniciado && !confirm('Sair e perder a gravação?')) return;
-    clearInterval(tick); if(rec){ rec.onstop = null; try{ rec.stop(); }catch(e){} } pararCamera(); publicado = true;
-    history.length > 1 ? history.back() : location.href = 'videos.html';
-  }
-  window.addEventListener('beforeunload', e=>{ if((iniciado || VIDEO) && !publicado){ e.preventDefault(); e.returnValue = ''; } });
+  function pararCamera(){ Gravador.fechar(true); }
+  window.addEventListener('beforeunload', e=>{ if((Gravador.ocupado() || VIDEO) && !publicado){ e.preventDefault(); e.returnValue = ''; } });
 
   // ---------- ficheiro da galeria / câmara do telemóvel ----------
   const EXT_TIPO = { mp4:'video/mp4', m4v:'video/x-m4v', mov:'video/quicktime', webm:'video/webm' };
@@ -397,7 +223,7 @@
   function alternarCom(){ $('swCom').classList.toggle('on'); }
   function voltarDaRevisao(){
     if(!confirm('Voltar? O vídeo gravado vai ser descartado.')) return;
-    if(VIDEO){ URL.revokeObjectURL(VIDEO.url); VIDEO = null; } iniciado = false; elapsed = 0; marcas = []; abrirCamera();
+    if(VIDEO){ URL.revokeObjectURL(VIDEO.url); VIDEO = null; } abrirCamera();
   }
 
   // capa
