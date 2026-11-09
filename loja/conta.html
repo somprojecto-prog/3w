@@ -194,6 +194,29 @@
   .prod-body{ padding:10px 12px 12px; }
   .prod-name{ font-size:12.5px; font-weight:700; }
   .prod-price{ font-size:13px; color:var(--gold-light); font-weight:700; margin-top:4px; }
+
+  .wa-back{ display:flex; align-items:center; gap:14px; font-family:'Fraunces',serif; font-size:19px; font-weight:600; padding:6px 2px 16px; cursor:pointer; }
+  .wa-arrow{ color:var(--gold); font-size:22px; }
+  .wa-search{ display:flex; align-items:center; gap:10px; background:var(--surface); border-radius:999px; padding:10px 16px; margin-bottom:14px; color:var(--text-soft); }
+  .wa-search input{ flex:1; background:transparent; border:none; outline:none; color:var(--text); font-size:14px; font-family:inherit; }
+  .wa-profile{ display:flex; align-items:center; gap:14px; padding:14px 6px 18px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .wa-profile .avatar-big{ width:64px; height:64px; font-size:26px; flex-shrink:0; }
+  .wa-pinfo{ flex:1; min-width:0; }
+  .wa-pinfo .hero-nome{ font-size:18px; }
+  .wa-qr{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; border:1.5px solid var(--line); }
+  .wa-list{ padding:6px 0; border-bottom:1px solid var(--line); }
+  .wa-item{ position:relative; display:flex; align-items:center; gap:20px; padding:13px 6px; cursor:pointer; border-radius:10px; color:var(--text); }
+  .wa-item:hover, .wa-item:active{ background:var(--surface); }
+  .wa-ic{ width:26px; text-align:center; font-size:21px; flex-shrink:0; }
+  .wa-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .wa-txt b{ font-size:15px; font-weight:600; }
+  .wa-txt small{ font-size:12.8px; color:var(--text-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wa-item .bd{ min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:var(--gold); color:#000; font-size:11px; font-weight:800; display:none; align-items:center; justify-content:center; }
+  .wa-item .bd.on{ display:flex; }
+  .wa-danger b{ color:var(--danger); }
+  .wa-foot{ text-align:center; color:var(--text-soft); font-size:12px; padding:22px 0 8px; }
+  .wa-foot b{ color:var(--gold-light); letter-spacing:.5px; }
+  #profileView{ max-width:720px; margin:0 auto; }
 </style>
 <meta name="theme-color" content="#000000">
 <style>html{background:#000000;color-scheme:dark}</style>
@@ -263,27 +286,26 @@
 
   <!-- ================= AUTENTICADO ================= -->
   <div id="profileView" style="display:none;">
-    <div class="profile-tabs">
-      <div class="p-tab active" data-tab="inicio" onclick="mudarAbaPerfil('inicio')"><span class="ic">🏠</span>Início</div>
-      <div class="p-tab" data-tab="perfil" onclick="mudarAbaPerfil('perfil')"><span class="ic">👤</span>Perfil</div>
-      <div class="p-tab" data-tab="amigos" onclick="mudarAbaPerfil('amigos')"><span class="ic">👥</span>Amigos</div>
-      <div class="p-tab" data-tab="encomendas" onclick="mudarAbaPerfil('encomendas')"><span class="ic">📦</span>Encomendas</div>
-      <div class="p-tab" data-tab="favoritos" onclick="mudarAbaPerfil('favoritos')"><span class="ic">❤️</span>Favoritos</div>
-      <div class="p-tab" data-tab="pagamentos" onclick="mudarAbaPerfil('pagamentos')"><span class="ic">💳</span>Pagamentos</div>
-      <div class="p-tab" data-tab="privacidade" onclick="mudarAbaPerfil('privacidade')"><span class="ic">👁️</span>Privacidade</div>
-      <div class="p-tab" data-tab="seguranca" onclick="mudarAbaPerfil('seguranca')"><span class="ic">🔐</span>Segurança</div>
-      <div class="p-tab logout" onclick="terminarSessao()"><span class="ic">🚪</span>Sair</div>
+    <div class="profile-tabs" style="display:none;">
+      <div class="p-tab active" data-tab="inicio"></div>
     </div>
 
-    <!-- ===== INÍCIO ===== -->
+    <div class="wa-back" id="waBack" style="display:none;" onclick="mudarAbaPerfil('inicio')">
+      <span class="wa-arrow">←</span><span id="waBackTitle">Definições</span>
+    </div>
+
+    <!-- ===== INÍCIO (estilo WhatsApp) ===== -->
     <div class="p-panel active" id="panel-inicio">
-      <div class="hero-card">
+      <div class="wa-search"><span>🔍</span><input type="search" placeholder="Pesquisar" oninput="filtrarDefs(this.value)"></div>
+
+      <div class="wa-profile" onclick="mudarAbaPerfil('perfil')">
         <div class="avatar-big" id="heroAvatar">?</div>
-        <div style="min-width:0;">
+        <div class="wa-pinfo">
           <div class="hero-nome" id="heroNome">—</div>
           <div class="hero-user" id="heroUser"></div>
           <div class="hero-sub" id="heroSub"></div>
         </div>
+        <a class="wa-qr" href="perfil.html" onclick="event.stopPropagation()" title="O meu perfil">📸</a>
       </div>
 
       <div class="alert-gold" id="alertUsername" style="display:none;">
@@ -291,55 +313,33 @@
         <br><button type="button" class="btn btn-gold" onclick="irParaEscolherUser()">Escolher o meu @</button>
       </div>
 
-      <div class="sec-title">Acesso rápido</div>
-      <div class="quick-grid">
-        <a class="q-tile" href="mensagens.html"><span class="ic">💬</span>Mensagens<span class="bd" id="bdMsg"></span></a>
-        <div class="q-tile" onclick="mudarAbaPerfil('amigos')"><span class="ic">👥</span>Amigos<span class="bd" id="bdAmigos"></span></div>
-        <div class="q-tile" onclick="mudarAbaPerfil('favoritos')"><span class="ic">❤️</span>Favoritos</div>
-        <div class="q-tile" onclick="mudarAbaPerfil('encomendas')"><span class="ic">📦</span>Encomendas</div>
-        <a class="q-tile" href="pesquisar.html"><span class="ic">🔎</span>Pesquisar</a>
-        <a class="q-tile" href="carrinho.html"><span class="ic">🛒</span>Carrinho</a>
-        <a class="q-tile" href="perfil.html"><span class="ic">📸</span>O meu perfil</a>
-        <a class="q-tile" href="vender.html"><span class="ic">🏷️</span>Vender</a>
+      <div class="wa-list" id="waList">
+        <div class="wa-item" onclick="mudarAbaPerfil('perfil')"><span class="wa-ic">👤</span><div class="wa-txt"><b>Conta</b><small>Nome, @, foto e dados pessoais</small></div></div>
+        <div class="wa-item" onclick="mudarAbaPerfil('privacidade')"><span class="wa-ic">👁️</span><div class="wa-txt"><b>Privacidade</b><small>Favoritos e amigos públicos ou privados</small></div></div>
+        <div class="wa-item" onclick="mudarAbaPerfil('seguranca')"><span class="wa-ic">🔐</span><div class="wa-txt"><b>Segurança</b><small id="segTitulo">Palavra-passe e proteção da conta</small></div></div>
+        <div class="wa-item" onclick="mudarAbaPerfil('pagamentos')"><span class="wa-ic">💳</span><div class="wa-txt"><b>Pagamentos</b><small>Como queres receber o teu dinheiro</small></div></div>
       </div>
 
-      <div class="sec-title">Segurança da conta</div>
-      <div class="card-sec gold">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <b id="segTitulo" style="font-size:14px;">—</b>
-          <a href="#" onclick="mudarAbaPerfil('seguranca'); return false;" style="color:var(--gold-light); font-size:12.5px; font-weight:700; white-space:nowrap;">Ver tudo →</a>
-        </div>
-        <div class="progress"><span id="segBarra"></span></div>
-        <div id="segLista"></div>
+      <div class="wa-list">
+        <a class="wa-item" href="mensagens.html"><span class="wa-ic">💬</span><div class="wa-txt"><b>Mensagens</b><small>Conversas com clientes e amigos</small></div><span class="bd" id="bdMsg"></span></a>
+        <div class="wa-item" onclick="mudarAbaPerfil('amigos')"><span class="wa-ic">👥</span><div class="wa-txt"><b>Amigos</b><small>Adicionar e gerir amigos</small></div><span class="bd" id="bdAmigos"></span></div>
+        <div class="wa-item" onclick="mudarAbaPerfil('favoritos')"><span class="wa-ic">❤️</span><div class="wa-txt"><b>Favoritos</b><small>Produtos que guardaste</small></div></div>
+        <div class="wa-item" onclick="mudarAbaPerfil('encomendas')"><span class="wa-ic">📦</span><div class="wa-txt"><b>Encomendas</b><small>Estado das tuas compras</small></div></div>
       </div>
 
-      <div class="sec-title">Como usar a tua conta</div>
-      <div class="guide">
-        <details open>
-          <summary>💬 Mensagens</summary>
-          <div class="g-body">Toca em <a href="mensagens.html">Mensagens</a>, procura uma pessoa pelo nome ou @ e escreve. Podes enviar texto, fotos, vídeos e até produtos dos teus favoritos. Recebes uma notificação quando alguém te escreve.</div>
-        </details>
-        <details>
-          <summary>👥 Amigos</summary>
-          <div class="g-body">No separador <b>Amigos</b>, procura pelo nome ou @ e toca em <b>Adicionar</b>. Quando a pessoa aceitar, ficam na tua lista e abres a conversa com um toque.</div>
-        </details>
-        <details>
-          <summary>❤️ Favoritos</summary>
-          <div class="g-body">Toca no coração de um produto para o guardares. Depois podes enviá-lo a um amigo com o botão ❤️ dentro da conversa.</div>
-        </details>
-        <details>
-          <summary>🔎 Pesquisar</summary>
-          <div class="g-body">Usa a <a href="pesquisar.html">pesquisa da loja</a> para encontrar produtos pelo nome ou pela categoria.</div>
-        </details>
-        <details>
-          <summary>🛒 Carrinho e 📦 Encomendas</summary>
-          <div class="g-body">Adiciona produtos ao <a href="carrinho.html">carrinho</a>, finaliza com os teus dados e acompanha tudo em <b>Encomendas</b>. Recebes uma notificação sempre que o estado da encomenda mudar.</div>
-        </details>
-        <details>
-          <summary>🔐 A tua privacidade</summary>
-          <div class="g-body">O teu @ é único e o nome só muda de 30 em 30 dias, para ninguém se fazer passar por ti. Os outros clientes só veem o teu <b>nome, @ e foto</b> — nunca o email, o telefone nem a morada.</div>
-        </details>
+      <div class="wa-list">
+        <a class="wa-item" href="carrinho.html"><span class="wa-ic">🛒</span><div class="wa-txt"><b>Carrinho</b><small>Produtos prontos a comprar</small></div></a>
+        <a class="wa-item" href="vender.html"><span class="wa-ic">🏷️</span><div class="wa-txt"><b>Vender</b><small>Publicar um produto</small></div></a>
+        <a class="wa-item" href="pesquisar.html"><span class="wa-ic">🔎</span><div class="wa-txt"><b>Pesquisar</b><small>Encontrar produtos na loja</small></div></a>
       </div>
+
+      <div class="wa-list">
+        <a class="wa-item" href="regras.html"><span class="wa-ic">❓</span><div class="wa-txt"><b>Ajuda</b><small>Regras, termos e política de privacidade</small></div></a>
+        <div class="wa-item wa-danger" onclick="terminarSessao()"><span class="wa-ic">🚪</span><div class="wa-txt"><b>Terminar sessão</b></div></div>
+      </div>
+
+      <div style="display:none;"><span id="segBarra"></span><div id="segLista"></div></div>
+      <p class="wa-foot">da<br><b>3W Store</b></p>
     </div>
 
     <!-- ===== PERFIL ===== -->
@@ -512,10 +512,18 @@
     document.getElementById('signupPanel').classList.toggle('active', tab==='signup');
   }
 
+  function filtrarDefs(q){
+    q=(q||'').toLowerCase().trim();
+    document.querySelectorAll('#panel-inicio .wa-item').forEach(i=>{ i.style.display = !q || i.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+  }
+
   function mudarAbaPerfil(tab){
     document.querySelectorAll('.p-tab[data-tab]').forEach(t=> t.classList.toggle('active', t.dataset.tab===tab));
     document.querySelectorAll('.p-panel').forEach(p=> p.classList.remove('active'));
     document.getElementById('panel-'+tab).classList.add('active');
+    const nomes={perfil:'Conta',amigos:'Amigos',encomendas:'Encomendas',favoritos:'Favoritos',pagamentos:'Pagamentos',privacidade:'Privacidade',seguranca:'Segurança'};
+    $('waBack').style.display = tab==='inicio' ? 'none' : 'flex';
+    $('waBackTitle').textContent = nomes[tab] || 'Definições';
     if(tab === 'inicio') desenharInicio();
     if(tab === 'encomendas') carregarEncomendas();
     if(tab === 'favoritos') carregarFavoritos();
