@@ -192,7 +192,7 @@
   .carousel-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,0.55); backdrop-filter:blur(2px); border:none; outline:none; color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; }
   .carousel-arrow.left{ left:10px; } .carousel-arrow.right{ right:10px; }
   .carousel-dots{ display:flex; justify-content:center; gap:5px; margin-top:10px; }
-  .carousel-dots .dot{ width:6px; height:6px; border-radius:50%; background:var(--line); }
+  .carousel-dots .dot{ width:6px; height:6px; border-radius:50%; background:var(--line); cursor:pointer; transition:width .25s, background .25s; }
   .carousel-dots .dot.active{ background:var(--gold); width:16px; border-radius:4px; transition:.2s; }
 
   .prod-card{ flex:0 0 auto; width:190px; height:250px; scroll-snap-align:center; border-radius:16px; overflow:hidden; position:relative; background:var(--bg-2); will-change:transform, opacity; transition:box-shadow .2s, transform .2s; }
@@ -556,7 +556,7 @@
       </button>
     </div>
     <div class="highlight-info">
-      <p class="section-eyebrow" style="margin-bottom:2px;">Destaque</p>
+      <p class="section-eyebrow" style="margin-bottom:2px;">Anúncio</p>
       <h2 class="js-destaque-titulo">iPhone 17 Pro</h2>
       <p class="js-destaque-descricao">Titânio, câmara profissional e o chip mais rápido já criado pela Apple. A perfeição, redesenhada.</p>
       <div class="price js-destaque-preco">1 450 000 Kz</div>
@@ -853,7 +853,15 @@
   function renderDots(trackId, dotsId, count){
     const dots = document.getElementById(dotsId);
     if(!dots) return;
-    dots.innerHTML = Array.from({length: Math.min(count,6)}).map((_,i)=> `<span class="dot ${i===0?'active':''}"></span>`).join('');
+    dots.innerHTML = count < 2 ? '' : Array.from({length: Math.min(count,10)}).map((_,i)=> `<span class="dot ${i===0?'active':''}" onclick="irParaProduto('${trackId}', ${i})"></span>`).join('');
+  }
+  // Toque num ponto: vai para esse produto.
+  function irParaProduto(trackId, i){
+    const track = document.getElementById(trackId);
+    if(!track) return;
+    const T = parseInt(track.dataset.rdTotal || '0', 10), copias = parseInt(track.dataset.rdCopias || '0', 10);
+    const alvo = track.children[copias * T + i];
+    if(alvo) centrarCartao(alvo, track.parentElement, true);
   }
 
   function scrollCarousel(id, amount){
@@ -904,7 +912,7 @@
   // lado — o suficiente para dar sensação de ciclo sem fim.
   // O swipe/touch no mobile já funciona nativamente, porque o próprio
   // navegador trata o overflow-x:auto do viewport como uma área arrastável.
-  function configurarCarrosselInfinito(viewportId, trackId){
+  function configurarCarrosselInfinito(viewportId, trackId, dotsId){
     const viewport = document.getElementById(viewportId);
     const track = document.getElementById(trackId);
     if(!viewport || !track) return;
@@ -913,27 +921,39 @@
     track.querySelectorAll('[data-rd-clone]').forEach(el => el.remove());
 
     const originais = Array.from(track.children);
-    track.dataset.rdTotal = String(originais.length);
-    if(originais.length < 2) return; // poucos produtos — não vale a pena "ciclar"
+    const T = originais.length;
+    track.dataset.rdTotal = String(T);
+    track.dataset.rdCopias = '0';
+    track.dataset.rdDots = dotsId || '';
+    if(dotsId) renderDots(trackId, dotsId, T);
+    if(T < 2) return; // um só produto — não vale a pena "ciclar"
 
-    originais.slice().reverse().forEach(card=>{
-      const antes = card.cloneNode(true);
-      antes.setAttribute('data-rd-clone', '1');
-      track.insertBefore(antes, track.firstChild);
-    });
-    originais.forEach(card=>{
-      const depois = card.cloneNode(true);
-      depois.setAttribute('data-rd-clone', '1');
-      track.appendChild(depois);
-    });
+    // Quantas cópias de cada lado são precisas para a faixa nunca ficar
+    // vazia, mesmo com poucos produtos (o mesmo produto pode aparecer várias vezes).
+    const larg = originais[0].getBoundingClientRect().width || 190;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 14;
+    const copias = Math.min(6, Math.max(1, Math.ceil((viewport.clientWidth * 1.5) / ((larg + gap) * T))));
+    track.dataset.rdCopias = String(copias);
+    for(let c = 0; c < copias; c++){
+      originais.slice().reverse().forEach(card=>{
+        const antes = card.cloneNode(true);
+        antes.setAttribute('data-rd-clone', '1');
+        track.insertBefore(antes, track.firstChild);
+      });
+      originais.forEach(card=>{
+        const depois = card.cloneNode(true);
+        depois.setAttribute('data-rd-clone', '1');
+        track.appendChild(depois);
+      });
+    }
 
-    // O 1º produto real ficou na posição [originais.length] depois de
-    // inserirmos o bloco de clones "antes". Começa já centrado nele.
+    // O 1º produto real fica na posição [copias × T]. Começa já centrado nele.
     requestAnimationFrame(()=>{
-      centrarCartao(track.children[originais.length], viewport, false);
+      centrarCartao(track.children[copias * T], viewport, false);
+      sincronizarPontos(viewportId, trackId);
     });
   }
-  function configurarDestaquesInfinito(){ configurarCarrosselInfinito('destaquesViewport','destaquesTrack'); }
+  function configurarDestaquesInfinito(){ configurarCarrosselInfinito('destaquesViewport','destaquesTrack','destaquesDots'); }
 
   // Centra um cartão dentro do viewport visível, com ou sem animação.
   function centrarCartao(card, viewport, suave){
@@ -957,14 +977,14 @@
   // Usado pelas setas ‹ › — avança/recua exatamente um cartão a partir do
   // que está atualmente centrado, com a mesma lógica de centragem suave
   // que o swipe acaba por produzir sozinho.
-  function moverCarrossel(viewportId, trackId, direcao){
+  function moverCarrossel(viewportId, trackId, direcao, silencio){
     const viewport = document.getElementById(viewportId);
     const track = document.getElementById(trackId);
     if(!viewport || !track) return;
     const { indice } = cartaoCentral(track, viewport);
     const alvo = track.children[indice + direcao];
     if(alvo) centrarCartao(alvo, viewport, true);
-    tocarSomDeslize(direcao);
+    if(!silencio) tocarSomDeslize(direcao);
   }
   function moverDestaques(direcao){ moverCarrossel('destaquesViewport','destaquesTrack', direcao); }
 
@@ -975,14 +995,43 @@
     const viewport = document.getElementById(viewportId);
     const track = document.getElementById(trackId);
     if(!viewport || !track) return;
-    const totalReal = parseInt(track.dataset.rdTotal || '0', 10);
-    if(!totalReal) return;
+    const T = parseInt(track.dataset.rdTotal || '0', 10);
+    const copias = parseInt(track.dataset.rdCopias || '0', 10);
+    if(!T || !copias) return;
     const { indice } = cartaoCentral(track, viewport);
-    if(indice < totalReal){
-      centrarCartao(track.children[indice + totalReal], viewport, false);
-    } else if(indice >= totalReal * 2){
-      centrarCartao(track.children[indice - totalReal], viewport, false);
+    if(indice < copias * T || indice >= (copias + 1) * T){
+      centrarCartao(track.children[copias * T + (indice % T)], viewport, false);
     }
+  }
+
+  // Os pontos acompanham o produto que está ao centro, em tempo real.
+  function sincronizarPontos(viewportId, trackId){
+    const viewport = document.getElementById(viewportId);
+    const track = document.getElementById(trackId);
+    if(!viewport || !track) return;
+    const dots = document.getElementById(track.dataset.rdDots || '');
+    const T = parseInt(track.dataset.rdTotal || '0', 10);
+    if(!dots || !T) return;
+    const { indice } = cartaoCentral(track, viewport);
+    const real = ((indice % T) + T) % T;
+    dots.querySelectorAll('.dot').forEach((d, i)=> d.classList.toggle('active', i === real));
+  }
+
+  // Roda sozinho de 4,5 em 4,5 segundos; pára quando a pessoa mexe/toca ou a secção não está à vista.
+  function ativarAutoplayCarrossel(viewportId, trackId, ms){
+    const viewport = document.getElementById(viewportId);
+    if(!viewport || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    let ultima = 0, sobre = false, visivel = true;
+    ['pointerdown','touchstart','wheel'].forEach(ev => viewport.addEventListener(ev, ()=>{ ultima = Date.now(); }, { passive:true }));
+    viewport.addEventListener('mouseenter', ()=>{ sobre = true; });
+    viewport.addEventListener('mouseleave', ()=>{ sobre = false; ultima = Date.now(); });
+    if('IntersectionObserver' in window) new IntersectionObserver(es => { visivel = es[0].isIntersecting; }, { threshold: 0.4 }).observe(viewport);
+    setInterval(()=>{
+      const track = document.getElementById(trackId);
+      if(document.hidden || !visivel || sobre || Date.now() - ultima < 6000) return;
+      if(!track || parseInt(track.dataset.rdTotal || '0', 10) < 2) return;
+      moverCarrossel(viewportId, trackId, 1, true);
+    }, ms || 4500);
   }
 
   function ativarLoopInfinito(viewportId, trackId){
@@ -995,8 +1044,14 @@
     // no Safari ainda não existe, por isso há sempre o debounce por 'scroll'.
     viewport.addEventListener('scrollend', ajustar);
     viewport.addEventListener('scroll', aoParar);
+    let quadro = 0;
+    viewport.addEventListener('scroll', ()=>{
+      if(quadro) return;
+      quadro = requestAnimationFrame(()=>{ quadro = 0; sincronizarPontos(viewportId, trackId); });
+    }, { passive:true });
   }
   ativarLoopInfinito('destaquesViewport','destaquesTrack');
+  ativarAutoplayCarrossel('destaquesViewport','destaquesTrack', 4500);
 
   async function toggleFav(el){
     const card = el.closest('.prod-card');

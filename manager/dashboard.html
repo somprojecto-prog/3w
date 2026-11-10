@@ -486,6 +486,17 @@
         </div>
 
         <div class="panel" style="margin-top:16px;">
+          <h3>Faixa de textos que desliza</h3>
+          <p class="mgr-sub" style="margin-bottom:14px; color:var(--text-soft);">É a faixa que passa sozinha na página inicial (ex: "Vende Grátis · Qualquer pessoa"). Podes mudar o texto, adicionar ou remover. Depois toca em "Guardar faixa".</p>
+          <div id="faixaLista"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn btn-outline" onclick="adicionarFaixa()">+ Adicionar texto</button>
+            <button class="btn btn-gold" onclick="guardarFaixa()">Guardar faixa</button>
+          </div>
+          <p class="upload-status" id="faixaStatus"></p>
+        </div>
+
+        <div class="panel" style="margin-top:16px;">
           <h3>Notificações por e-mail (EmailJS)</h3>
           <p class="mgr-sub" style="margin-bottom:14px; color:var(--text-soft);">
             Sempre que entra uma encomenda nova, é enviado um e-mail para a tua Gmail. Cria uma conta grátis em
@@ -1893,6 +1904,10 @@
     destaquesAtuais = Array.isArray(data.destaques_video) && data.destaques_video.length
       ? data.destaques_video.map(d=>({ video:d.video||'', titulo:d.titulo||'', descricao:d.descricao||'', preco:d.preco||'' }))
       : (data.destaque_video_url ? [{ video:data.destaque_video_url, titulo:data.destaque_titulo||'', descricao:data.destaque_descricao||'', preco:data.destaque_preco||'' }] : []);
+    faixaAtual = Array.isArray(data.faixa_itens) && data.faixa_itens.length
+      ? data.faixa_itens.map(i=>({ titulo:i.titulo||'', subtitulo:i.subtitulo||'' }))
+      : FAIXA_PADRAO.map(x=>({ ...x }));
+    renderFaixa();
     renderDestaques();
     document.getElementById('cf-emailjs-key').value = data.emailjs_public_key || '';
     document.getElementById('cf-emailjs-service').value = data.emailjs_service_id || '';
@@ -1902,6 +1917,45 @@
     heroImagensAtuais = Array.isArray(data.hero_images) ? data.hero_images : [];
     renderHeroImagesGrid();
   }
+  /* ================= FAIXA DE TEXTOS QUE DESLIZA (página inicial) ================= */
+  const FAIXA_PADRAO = [
+    { titulo:'Entrega Rápida', subtitulo:'Para todo o país' },
+    { titulo:'Intermediário Seguro', subtitulo:'Pagamento protegido' },
+    { titulo:'Vende Grátis', subtitulo:'Qualquer pessoa' },
+    { titulo:'Entretenimento', subtitulo:'Amigos e família' }
+  ];
+  let faixaAtual = [];
+  function renderFaixa(){
+    const box = document.getElementById('faixaLista');
+    if(!box) return;
+    box.innerHTML = faixaAtual.map((d,i)=>`
+      <div style="border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <b>Texto ${i+1}</b>
+          <button class="btn btn-outline" style="color:var(--danger); border-color:var(--danger);" onclick="removerFaixa(${i})">Remover</button>
+        </div>
+        <div class="field-row"><label>Título (a negrito)</label><input type="text" maxlength="40" value="${esc(String(d.titulo||''))}" oninput="faixaAtual[${i}].titulo=this.value" placeholder="Ex: Vende Grátis"></div>
+        <div class="field-row"><label>Texto pequeno por baixo</label><input type="text" maxlength="50" value="${esc(String(d.subtitulo||''))}" oninput="faixaAtual[${i}].subtitulo=this.value" placeholder="Ex: Qualquer pessoa"></div>
+      </div>`).join('') || '<p class="empty-state" style="padding:10px 0;">Sem textos — a página inicial usa os textos de origem.</p>';
+  }
+  function adicionarFaixa(){ faixaAtual.push({ titulo:'', subtitulo:'' }); renderFaixa(); }
+  function removerFaixa(i){ faixaAtual.splice(i,1); renderFaixa(); }
+  async function guardarFaixa(){
+    const st = document.getElementById('faixaStatus');
+    if(!supabase || modoDemo){ showToast('Liga o Supabase para guardar a faixa.'); return; }
+    const lista = faixaAtual.map(d=>({ titulo:String(d.titulo||'').trim(), subtitulo:String(d.subtitulo||'').trim() })).filter(d=> d.titulo || d.subtitulo);
+    const { error } = await supabase.from('site_settings').update({ faixa_itens: lista.length ? lista : null }).eq('id',1);
+    if(error){
+      st.style.color = 'var(--danger)';
+      st.textContent = /faixa_itens/.test(error.message || '') ? 'Falta um passo no Supabase: corre o SQL da coluna faixa_itens (o Claude enviou-te o código).' : 'Erro ao guardar: ' + error.message;
+      return;
+    }
+    faixaAtual = lista.length ? lista : FAIXA_PADRAO.map(x=>({ ...x }));
+    renderFaixa();
+    st.style.color = 'var(--success)';
+    st.textContent = 'Guardado! Já aparece na página inicial.';
+  }
+
   /* ================= VÍDEOS DE DESTAQUE (vários, com setas no site) ================= */
   let destaquesAtuais = [];
   function renderDestaques(){

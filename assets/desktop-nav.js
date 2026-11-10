@@ -306,6 +306,31 @@
     if(vh && !vh.querySelector('[data-vendas-btn]')) vh.insertAdjacentHTML('beforeend', link('hv-btn', 22));
   }
 
+  /* ---- Foto da pessoa no botão do perfil (em vez do boneco) ---- */
+  function fotoNoCabecalho(sb, uid){
+    try{
+      if(!document.getElementById('rd-foto-css')){
+        var st = document.createElement('style'); st.id = 'rd-foto-css';
+        st.textContent = '.header-user.is-logged-in{overflow:hidden}.header-user img.hu-foto{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}';
+        document.head.appendChild(st);
+      }
+      sb.rpc('public_profile', { p_user: uid }).then(function(r){
+        var url = r && r.data && r.data.avatar_url; if(!url) return;
+        function aplicar(){
+          document.querySelectorAll('.header-user.is-logged-in').forEach(function(el){
+            if(el.querySelector('img.hu-foto')) return;
+            el.innerHTML = '<img class="hu-foto" alt="O meu perfil">';
+            el.firstChild.src = url;
+          });
+        }
+        aplicar();
+        // algumas páginas repõem o boneco depois de verificar a sessão: volta a pôr a foto
+        var alvo = document.querySelector('header'); if(!alvo || !window.MutationObserver) return;
+        new MutationObserver(aplicar).observe(alvo, { childList:true, subtree:true });
+      }, function(){});
+    }catch(e){}
+  }
+
   /* ---- Emblema de mensagens por ler (precisa de sessão iniciada) ---- */
   function emblemaMensagens(){
     try{
@@ -313,6 +338,7 @@
       var sb = window.supabase.createClient('https://ijbkwdtooypmgngtuwpy.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q');
       sb.auth.getSession().then(function(r){
         var ses = r && r.data && r.data.session; if(!ses) return;
+        fotoNoCabecalho(sb, ses.user.id);
         // vendas novas (por confirmar) do utilizador como vendedor
         sb.from('orders').select('id',{count:'exact',head:true}).eq('seller_id',ses.user.id).eq('status','recebido').then(function(y){
           var m = (y && y.count) || 0;

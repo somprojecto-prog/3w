@@ -294,6 +294,10 @@ const RD = {
       }
 
       // Vídeo de destaque (secção "Destaque" da página inicial)
+      if(Array.isArray(data.faixa_itens)){
+        const f = data.faixa_itens.filter(i=> i && (i.titulo || i.subtitulo));
+        if(f.length) this.montarFaixa(f);
+      }
       const listaDestaques = Array.isArray(data.destaques_video) ? data.destaques_video.filter(d=> d && d.video) : [];
       if(listaDestaques.length){
         this.montarDestaques(listaDestaques);   // vários destaques, com setas ‹ ›
@@ -329,6 +333,23 @@ const RD = {
       if(data.redes_instagram) document.querySelectorAll('.js-social-instagram').forEach(el=> el.href = data.redes_instagram);
       if(data.redes_facebook) document.querySelectorAll('.js-social-facebook').forEach(el=> el.href = data.redes_facebook);
     }catch(e){ console.warn('Não foi possível aplicar o conteúdo do site.', e); }
+  },
+
+  // ---------- Faixa de textos que desliza na página inicial (editável no manager) ----------
+  montarFaixa(lista){
+    const track = document.querySelector('.feature-track');
+    if(!track) return;
+    const svg = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+    const ICONES = [
+      svg('<rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle>'),
+      svg('<circle cx="12" cy="12" r="10"></circle><polyline points="8 12.5 11 15.5 16 9"></polyline>'),
+      svg('<rect x="1" y="4" width="22" height="16" rx="2"></rect><line x1="1" y1="9" x2="23" y2="9"></line>'),
+      svg('<path d="M3 14v-3a9 9 0 0 1 18 0v3"></path><path d="M21 14a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"></path><path d="M3 14a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z"></path>')
+    ];
+    let base = lista.slice();
+    while(base.length < 4) base = base.concat(lista);          // nunca fica com espaços vazios
+    const item = (it, i, oculto) => `<div class="feature-item"${oculto ? ' aria-hidden="true"' : ''}><span class="fi-ic">${ICONES[i % 4]}</span><div><h5>${this.escHTML(it.titulo || '')}</h5><p>${this.escHTML(it.subtitulo || '')}</p></div></div>`;
+    track.innerHTML = base.map((it,i)=> item(it,i,false)).join('') + base.map((it,i)=> item(it,i,true)).join('');
   },
 
   // ---------- Destaques em vídeo (quantos o manager quiser, com setas ‹ ›) ----------
