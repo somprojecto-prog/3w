@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Serverless Functions do site Roque Digital (notificações push de encomendas)",
+  "description": "Serverless Functions do site 3W (notificações push)",
   "dependencies": {
     "web-push": "^3.6.7"
   }

@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:wght@700&family=Dancing+Script:wght@700&family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap">
 <script src="../assets/supabase.js"></script>
+<script src="../assets/envio.js"></script>
 <script src="../assets/store-common.js"></script>
 <script src="../assets/conduta.js"></script>
 <script src="../assets/status-ring.js"></script>
@@ -750,9 +751,11 @@
         const blob = C.kind==='image' ? await reduzir(C.file) : C.file;
         const ext = C.kind==='image' ? (blob.type==='image/webp' ? 'webp' : 'jpg') : ((C.file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'') || 'mp4');
         const nome = `${ME}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
-        const up = await sb.storage.from('status').upload(nome, blob, { contentType: C.kind==='image' ? (blob.type==='image/webp' ? 'image/webp' : 'image/jpeg') : (C.file.type || 'video/mp4').split(';')[0], cacheControl:'86400' });
-        if(up.error){ aviso(/bucket|not found/i.test(up.error.message||'') ? SQL_HINT : 'Falhou o envio do ficheiro', 4200); return; }
-        row = { kind:C.kind, media_url: sb.storage.from('status').getPublicUrl(nome).data.publicUrl, body: cap || null };
+        const tipo = C.kind==='image' ? (blob.type==='image/webp' ? 'image/webp' : 'image/jpeg') : (C.file.type || 'video/mp4').split(';')[0];
+        let mediaUrl;
+        try{ mediaUrl = await Envio.enviar(sb, 'status', nome, blob, tipo); }
+        catch(e){ console.error(e); aviso(/too large|exceeded|maximum|413/i.test(e.message||'') ? 'Ficheiro grande demais (máx. 10 MB)' : /mime|not supported|415/i.test(e.message||'') ? 'Formato não aceite' : 'Falhou o envio do ficheiro', 4200); return; }
+        row = { kind:C.kind, media_url: mediaUrl, body: cap || null };
       } else {
         row = { kind:'product', product:{ id:C.prod.id, name:C.prod.name, price:C.prod.price, image:C.prod.image }, body: cap || null };
       }

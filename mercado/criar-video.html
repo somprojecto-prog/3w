@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../assets/supabase.js"></script>
+<script src="../assets/envio.js"></script>
 <script src="../assets/store-common.js"></script>
 <script src="../assets/conduta.js"></script>
 <script src="../assets/gravador.js"></script>
@@ -125,14 +126,15 @@
   const $ = id => document.getElementById(id), esc = t => RD.escHTML(t), enc = encodeURIComponent;
 
   // ---------- LIMITES (mudar só aqui) ----------
-  const DURACAO_MAX = 30;       // segundos (poupa armazenamento e dados)
-  const LIMITE_MB   = 10;       // tem de ser igual ao limite do Supabase (plano grátis = 50). No plano Pro podes subir (ex.: 500) e mudar também no supabase/videos.sql
-  const MODOS = [{ s:15, l:'15 s' }, { s:30, l:'30 s' }];
+  const DURACAO_MAX = 60;       // segundos (1 minuto)
+  const LIMITE_MB   = 20;       // Supabase. Tem de ser igual ao limite do bucket "videos" (supabase/limites-armazenamento.sql)
+  const MODOS = [{ s:15, l:'15 s' }, { s:30, l:'30 s' }, { s:60, l:'1 min' }];
 
   let ME = null, MYC = null, PRODS = [];
-  let MAXSEG = 30;
+  let MAXSEG = 60;
   let VIDEO = null;                       // { blob|file, url, dur, tipo, ext }
-  let CAPA = 0, xhrAtivo = null, cancelado = false, publicado = false;
+  const ctl = { xhr:null };
+  let CAPA = 0, cancelado = false, publicado = false;
 
   const fmtT = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
   function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2600); }
@@ -183,7 +185,7 @@
     }
     const url = URL.createObjectURL(f), v = document.createElement('video'); v.preload = 'metadata'; let feito = false;
     const ok = dur => { if(feito) return; feito = true;
-      if(dur > DURACAO_MAX + 0.5){ URL.revokeObjectURL(url); toast(`O vídeo tem ${fmtT(dur)} — o máximo são 10 minutos.`); return; }
+      if(dur > DURACAO_MAX + 0.5){ URL.revokeObjectURL(url); toast(`O vídeo tem ${fmtT(dur)} — o máximo é 1 minuto.`); return; }
       URL.revokeObjectURL(url); definirVideo({ blob:f, tipo, ext: EXT_TIPO[ext] ? ext : (tipo.split('/')[1] || 'mp4'), dur:Math.round(dur) || 0, origem:'galeria' }); };
     v.onloadedmetadata = ()=> ok(isFinite(v.duration) ? v.duration : 0);
     v.onerror = ()=>{ if(!feito){ feito = true; URL.revokeObjectURL(url); toast('Não conseguimos ler este vídeo. Tenta outro ficheiro.'); } };
@@ -252,28 +254,11 @@
     });
   }
 
-  // envio com barra de progresso (e novas tentativas se a rede falhar)
-  async function enviarXHR(path, blob, tipo, onProg){
-    for(let tent = 0; tent < 3; tent++){
-      const { data:{ session } } = await sb.auth.getSession();
-      if(!session) throw new Error('A tua sessão terminou. Entra outra vez.');
-      try{
-        await new Promise((res, rej)=>{
-          const x = new XMLHttpRequest(); xhrAtivo = x;
-          x.open('POST', `${SUPABASE_URL}/storage/v1/object/videos/${path}`);
-          x.setRequestHeader('Authorization', 'Bearer ' + session.access_token); x.setRequestHeader('apikey', SUPABASE_ANON_KEY);
-          x.setRequestHeader('Content-Type', tipo); x.setRequestHeader('x-upsert', 'false'); x.setRequestHeader('cache-control', 'max-age=31536000');
-          x.upload.onprogress = e=>{ if(e.lengthComputable) onProg(e.loaded / e.total); };
-          x.onload = ()=>{ if(x.status >= 200 && x.status < 300) res(); else { let m = ''; try{ m = JSON.parse(x.responseText).message || ''; }catch(e){} const er = new Error(m || ('Erro ' + x.status)); er.http = x.status; rej(er); } };
-          x.onerror = ()=>{ const er = new Error('Falha de rede ao enviar.'); er.rede = true; rej(er); };
-          x.onabort = ()=>{ const er = new Error('cancelado'); er.cancelado = true; rej(er); };
-          x.send(blob);
-        });
-        return;
-      }catch(e){ if(e.cancelado || !e.rede || tent === 2) throw e; $('upT').textContent = 'Ligação instável… a tentar outra vez'; await new Promise(r=>setTimeout(r, 1500)); }
-    }
+  // envio para o Supabase com barra de progresso (e novas tentativas se a rede falhar). Devolve o URL público.
+  function enviarXHR(path, blob, tipo, onProg){
+    return Envio.enviar(sb, 'videos', path, blob, tipo, onProg, ctl, ()=>{ $('upT').textContent = 'Ligação instável… a tentar outra vez'; });
   }
-  function cancelarEnvio(){ cancelado = true; if(xhrAtivo) try{ xhrAtivo.abort(); }catch(e){} }
+  function cancelarEnvio(){ cancelado = true; if(ctl.xhr) try{ ctl.xhr.abort(); }catch(e){} }
   function limparCap(t){ return String(t || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u202A-\u202E]/g, '').trim().slice(0, 300); }
 
   async function publicar(){
@@ -284,14 +269,13 @@
     try{
       mostrar('scrUp'); $('upT').textContent = 'A preparar a capa…'; $('upBar').style.width = '0%'; $('upP').textContent = '0%';
       const cb = await gerarCapa(VIDEO.url, CAPA, VIDEO.dur); let posterUrl = null;
-      if(cb && !cancelado){ try{ await enviarXHR(base + '.jpg', cb, 'image/jpeg', ()=>{}); feitos.push(base + '.jpg'); posterUrl = sb.storage.from('videos').getPublicUrl(base + '.jpg').data.publicUrl; }catch(e){ if(e.cancelado) throw e; } }
+      if(cb && !cancelado){ try{ posterUrl = await enviarXHR(base + '.jpg', cb, 'image/jpeg', ()=>{}); feitos.push(posterUrl); }catch(e){ if(e.cancelado) throw e; } }
       $('upT').textContent = 'A enviar o vídeo…';
       const caminho = base + '.' + VIDEO.ext;
-      await enviarXHR(caminho, VIDEO.blob, VIDEO.tipo, p=>{ const n = Math.round(p * 100); $('upBar').style.width = n + '%'; $('upP').textContent = n + '%  ·  ' + (VIDEO.blob.size * p / 1048576).toFixed(1) + ' / ' + (VIDEO.blob.size / 1048576).toFixed(1) + ' MB'; });
-      feitos.push(caminho);
+      const videoUrl = await enviarXHR(caminho, VIDEO.blob, VIDEO.tipo, p=>{ const n = Math.round(p * 100); $('upBar').style.width = n + '%'; $('upP').textContent = n + '%  ·  ' + (VIDEO.blob.size * p / 1048576).toFixed(1) + ' / ' + (VIDEO.blob.size / 1048576).toFixed(1) + ' MB'; });
+      feitos.push(videoUrl);
       if(cancelado) throw Object.assign(new Error('cancelado'), { cancelado:true });
       $('upT').textContent = 'A publicar…';
-      const videoUrl = sb.storage.from('videos').getPublicUrl(caminho).data.publicUrl;
       const r = await sb.from('videos').insert({
         user_id: ME, video_url: videoUrl, poster_url: posterUrl, caption: limparCap($('fCap').value) || null,
         product_id: ($('fProd') && $('fProd').value) || null, duration: Math.min(DURACAO_MAX, VIDEO.dur || 0) || null,
@@ -308,15 +292,15 @@
         <a class="g" href="videos.html?v=${enc(r.data.id)}">Ver nos vídeos</a><a class="o" href="perfil.html">Ver no meu perfil</a><a class="o" href="criar-video.html">Criar outro</a></div>`;
     }catch(e){
       console.error(e);
-      if(feitos.length) sb.storage.from('videos').remove(feitos).catch(()=>{});
+      if(feitos.length) Envio.apagar(sb, feitos);
       mostrar('scrRev'); b.disabled = false;
       const t = String((e && e.message) || e);
       if(e && e.cancelado) { $('msg').textContent = 'Envio cancelado.'; return; }
       if(/CONTA_SUSPENSA|LIMITE:|MENSAGEM_BLOQUEADA/.test(t)){ $('msg').textContent = Conduta.msg(e); return; }
       $('msg').textContent =
         /relation|schema|column|bucket not found|does not exist/i.test(t) ? 'Os vídeos ainda não estão ativos: corre o ficheiro supabase/videos.sql no Supabase.' :
-        /exceeded|too large|payload|413|maximum/i.test(t) ? `O vídeo é maior do que o limite de ${LIMITE_MB} MB do servidor.` :
-        /mime|not supported|415/i.test(t) ? 'Este formato de vídeo não é aceite. Usa MP4 ou WebM.' :
+        /exceeded|too large|payload|413|maximum|maior do que/i.test(t) ? `O vídeo é maior do que o limite de ${LIMITE_MB} MB do servidor.` :
+        /mime|not supported|415|Formato n/i.test(t) ? 'Este formato de vídeo não é aceite. Usa MP4 ou WebM.' :
         /row-level|policy|permission|unauthori[sz]ed|403|401/i.test(t) ? 'Sem permissão para publicar. Confirma que corriste o videos.sql e que a sessão está iniciada.' :
         /limite de publica/i.test(t) ? t : /terminou|sess/i.test(t) ? t : 'Não foi possível publicar: ' + t;
     }

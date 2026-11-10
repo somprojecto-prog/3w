@@ -103,6 +103,6 @@ Depois corre também `supabase/corrigir-autoria-e-status.sql`: o autor de um ví
 
 
 ## Poupar armazenamento (plano grátis)
-- Fotos são reduzidas para 1280 px e guardadas em WebP; vídeos e Status: máx. 30 s e 10 MB (a gravação na app já ajusta a qualidade a 720p).
-- Corre `supabase/limites-armazenamento.sql` para o próprio Supabase recusar ficheiros acima de 10 MB.
+- Fotos são reduzidas para 1280 px e guardadas em WebP; vídeos: máx. 1 min e 20 MB; Status: máx. 30 s e 10 MB (a gravação na app já ajusta a qualidade a 720p).
+- Corre `supabase/limites-armazenamento.sql` para o próprio Supabase recusar ficheiros grandes demais (vídeos 20 MB, status 10 MB, anúncios 10 MB).
 - `api/limpar-status.js` apaga todos os dias (3h) os ficheiros e linhas dos Status expirados. Na Vercel, cria a variável `CRON_SECRET` (um texto secreto qualquer) além de `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
