@@ -177,6 +177,15 @@
     })).catch(err => console.warn('Não foi possível notificar o gestor sobre o pedido.', err));
   }
 
+  // Avisa o VENDEDOR: recebe uma notificação que abre a página "Vendas e pedidos"
+  function notificarVendedorDaVenda(orderNumber){
+    supabase.auth.getSession().then(({ data:{ session } }) => fetch('/api/notificar-venda', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (session ? session.access_token : '') },
+      body: JSON.stringify({ orderNumber })
+    })).catch(err => console.warn('Não foi possível notificar o vendedor.', err));
+  }
+
   // ---------- Estado ----------
   let ME = null;            // utilizador com sessão
   let INFO = {};            // dados atuais de cada produto (vendedor, entrega, pagamento)
@@ -477,6 +486,7 @@
             : `Entrega: ao domicílio${taxa > 0 ? ' (' + RD.formatKz(taxa) + ')' : ' (grátis)'} — ${cidade}, ${morada}\n`) +
           `Pagamento: ${metodoPagamento}\nTotal: ${RD.formatKz(total)}`;
         try{ await supabase.from('chat_messages').insert({ sender_id: ME, receiver_id: G.seller_id, kind:'text', body }); }catch(e){}
+        notificarVendedorDaVenda(orderNumber);
       }
 
       // Avisa também o 3W (intermediário)

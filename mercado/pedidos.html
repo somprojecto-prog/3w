@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vendas e pedidos — 3W</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<script src="../assets/conduta.js"></script>
+<style>
+  :root{
+    --bg:#000000; --bg-2:#0D0D0D; --surface:#161616;
+    --brown:#0D0D0D; --brown-light:#2B2616; --brown-deep:#000000;
+    --gold:#D4AF37; --gold-light:#F1D77A;
+    --text:#F5F1E6; --text-soft:#A9A394; --line:#2B2616;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); padding-bottom:calc(80px + env(safe-area-inset-bottom)); }
+  h1,h2{ font-family:'Fraunces',serif; font-weight:600; }
+  a{ color:inherit; text-decoration:none; }
+  button,select{ font-family:inherit; }
+  button{ cursor:pointer; border:none; }
+
+  .top-header{ background:var(--brown-deep); border-bottom:1.5px solid var(--gold); padding:16px 20px; display:flex; align-items:center; gap:14px; position:sticky; top:0; z-index:50; }
+  .top-header a.back{ font-size:20px; }
+  .top-header h1{ font-size:19px; }
+  main{ max-width:700px; margin:0 auto; padding:16px 16px 40px; }
+
+  .tabs{ display:flex; gap:8px; margin-bottom:14px; }
+  .tab{ flex:1; padding:12px 10px; border-radius:14px; background:var(--surface); border:1.5px solid var(--line); color:var(--text-soft); font-weight:700; font-size:14.5px; }
+  .tab.on{ background:linear-gradient(180deg,#EAD27A,#C9A227); color:#1a1405; border-color:var(--gold); }
+  .tab .n{ display:inline-block; min-width:20px; padding:1px 6px; margin-left:6px; border-radius:999px; background:#c0392b; color:#fff; font-size:11.5px; }
+  .tab.on .n{ background:#1a1405; color:var(--gold-light); }
+
+  .chips{ display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{ flex:0 0 auto; padding:7px 13px; border-radius:999px; background:transparent; border:1px solid var(--line); color:var(--text-soft); font-size:12.5px; font-weight:600; }
+  .chip.on{ border-color:var(--gold); color:var(--gold-light); }
+
+  .resumo{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+  .resumo div{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 8px; text-align:center; }
+  .resumo b{ display:block; font-size:18px; color:var(--gold-light); }
+  .resumo span{ font-size:11.5px; color:var(--text-soft); }
+
+  .card{ background:var(--surface); border:1.5px solid var(--line); border-radius:18px; padding:14px; margin-bottom:12px; }
+  .card.novo{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.12); }
+  .card.destaque{ animation:pisca 1.6s ease 2; }
+  @keyframes pisca{ 50%{ box-shadow:0 0 0 5px rgba(212,175,55,.45); } }
+  .quem{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .av{ width:42px; height:42px; border-radius:50%; overflow:hidden; flex:0 0 auto; display:grid; place-items:center; background:var(--brown-light); font-weight:800; }
+  .av img{ width:100%; height:100%; object-fit:cover; }
+  .quem b{ display:block; font-size:15px; }
+  .quem small{ color:var(--text-soft); font-size:12.5px; }
+  .linha{ font-size:13.5px; color:var(--text-soft); line-height:1.6; margin:2px 0; }
+  .linha b{ color:var(--text); }
+  .tot{ font-size:16px; font-weight:800; color:var(--gold-light); margin:6px 0; }
+  .pill{ display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; background:var(--brown-light); color:var(--gold-light); border:1px solid var(--gold); }
+  .pill.novo{ background:#c0392b; border-color:#c0392b; color:#fff; }
+  .pill.ok{ background:#1e4d2b; border-color:#2f7d46; color:#c9f2d5; }
+  .pill.mau{ background:#3a1b1b; border-color:#7a2f2f; color:#ffb4b4; }
+  select.estado{ width:100%; margin:10px 0 8px; padding:11px 12px; border-radius:12px; background:var(--bg-2); color:var(--text); border:1px solid var(--gold); font-size:14px; }
+  .acoes{ display:flex; gap:8px; margin-top:8px; }
+  .btn{ flex:1; text-align:center; padding:11px 10px; border-radius:12px; background:var(--brown-light); border:1px solid var(--gold); color:var(--text); font-weight:700; font-size:13.5px; }
+  .vazio{ text-align:center; padding:60px 20px; color:var(--text-soft); }
+  .vazio .ic{ font-size:48px; margin-bottom:14px; }
+  .vazio a{ display:inline-block; margin-top:16px; color:var(--gold-light); font-weight:700; border-bottom:1.5px solid var(--gold); padding-bottom:2px; }
+  .toast{ position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:#1c1c1c; border:1px solid var(--gold); color:var(--text); padding:10px 16px; border-radius:12px; font-size:13.5px; opacity:0; pointer-events:none; transition:.25s; z-index:90; }
+  .toast.on{ opacity:1; transform:translateX(-50%); }
+</style>
+<meta name="theme-color" content="#000000">
+<style>html{background:#000000;color-scheme:dark}</style>
+<link rel="stylesheet" href="../assets/theme-black-gold.css">
+<script src="../assets/logo-sync.js"></script>
+</head>
+<body>
+
+<header class="top-header">
+  <a href="perfil.html" class="back" aria-label="Voltar">←</a>
+  <h1>Vendas e pedidos</h1>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab on" id="tabVendas" onclick="mudarTab('vendas')">Vendas <span class="n" id="nNovas" hidden>0</span></button>
+    <button class="tab" id="tabCompras" onclick="mudarTab('compras')">Compras</button>
+  </div>
+  <div id="vista"><div class="vazio">A carregar…</div></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+  const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  try{ Conduta.iniciar(sb); }catch(e){}
+  const $ = id => document.getElementById(id);
+  const esc = t => RD.escHTML(t);
+  const params = new URLSearchParams(location.search);
+  let ME = null, TAB = params.get('tab') === 'compras' ? 'compras' : 'vendas', FILTRO = 'todas', DESTAQUE = params.get('o') || '';
+  let VENDAS = [], COMPRAS = [], PESSOAS = {};
+
+  const NOVO = s => s === 'recebido';
+  const EM_CURSO = s => ['confirmado','em_preparacao','enviado'].includes(s);
+  const FIM = s => ['entregue','cancelado'].includes(s);
+  const classePill = s => s === 'recebido' ? 'novo' : s === 'entregue' ? 'ok' : s === 'cancelado' ? 'mau' : '';
+  function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(()=> e.classList.remove('on'), 2200); }
+
+  async function iniciar(){
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session){
+      $('vista').innerHTML = '<div class="vazio"><div class="ic">🔐</div><h2>Entra na tua conta</h2><p>Para veres as tuas vendas e compras.</p><a href="conta.html">Entrar ou criar conta →</a></div>';
+      return;
+    }
+    ME = session.user.id;
+    await carregar();
+    mudarTab(TAB);
+    if(DESTAQUE){ const el = document.querySelector('[data-id="' + DESTAQUE + '"]'); if(el){ el.scrollIntoView({ block:'center' }); el.classList.add('destaque'); } }
+  }
+
+  async function carregar(){
+    const rv = await sb.from('orders').select('*, order_items(quantity, unit_price, products(name))').eq('seller_id', ME).order('created_at', { ascending:false });
+    VENDAS = rv.error ? [] : (rv.data || []);
+    let erroVendas = rv.error;
+    const c = await sb.from('customers').select('id').eq('auth_user_id', ME).maybeSingle();
+    if(c.data){
+      const rc = await sb.from('orders').select('*, order_items(quantity, unit_price, products(name))').eq('customer_id', c.data.id).order('created_at', { ascending:false });
+      COMPRAS = rc.error ? [] : (rc.data || []);
+    }
+    const ids = [...new Set([...VENDAS.map(o=>o.buyer_id), ...COMPRAS.map(o=>o.seller_id)].filter(Boolean))];
+    PESSOAS = {};
+    if(ids.length){ try{ const n = await sb.rpc('chat_user_names', { ids }); (n.data || []).forEach(u=> PESSOAS[u.user_id] = u); }catch(e){} }
+    window._erroVendas = erroVendas;
+    const novas = VENDAS.filter(o=> NOVO(o.status)).length;
+    $('nNovas').textContent = novas; $('nNovas').hidden = !novas;
+  }
+
+  function mudarTab(t){
+    TAB = t; FILTRO = 'todas';
+    $('tabVendas').classList.toggle('on', t === 'vendas');
+    $('tabCompras').classList.toggle('on', t === 'compras');
+    desenhar();
+  }
+  function mudarFiltro(f){ FILTRO = f; desenhar(); }
+
+  function avatar(u, nome){
+    return u && u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="">` : esc((nome || '?').trim().charAt(0).toUpperCase());
+  }
+  function itensTxt(o){ return (o.order_items || []).map(i=> `${esc(i.products ? i.products.name : 'Produto')} × ${esc(i.quantity)}`).join(', ') || '—'; }
+  function entregaTxt(o){
+    return o.delivery_mode === 'encontro'
+      ? '🤝 Encontro a combinar' + (o.delivery_address ? ' · ' + esc(String(o.delivery_address).split(' — ')[0]) : '')
+      : '🚚 Entrega' + (o.delivery_address ? ' · ' + esc(o.delivery_address) : '');
+  }
+
+  function desenhar(){
+    const v = $('vista');
+    if(TAB === 'vendas'){
+      if(window._erroVendas){
+        v.innerHTML = '<div class="vazio"><div class="ic">🛠️</div><p>As vendas ainda não estão ativas.<br>Falta correr o ficheiro <b>supabase/vendas-e-entregas.sql</b> no Supabase.</p></div>';
+        return;
+      }
+      if(!VENDAS.length){
+        v.innerHTML = '<div class="vazio"><div class="ic">🛍️</div><h2>Ainda não vendeste nada</h2><p>Quando alguém comprar um produto teu, a venda aparece aqui e recebes uma notificação.</p><a href="vender.html">Publicar um produto →</a></div>';
+        return;
+      }
+      const total = VENDAS.filter(o=> o.status !== 'cancelado').reduce((a,o)=> a + Number(o.total || 0), 0);
+      const clientes = new Set(VENDAS.map(o=>o.buyer_id).filter(Boolean)).size;
+      const filtros = [['todas','Todas'],['novas','Novas'],['curso','Em curso'],['fim','Concluídas']];
+      const lista = VENDAS.filter(o=> FILTRO === 'todas' || (FILTRO === 'novas' && NOVO(o.status)) || (FILTRO === 'curso' && EM_CURSO(o.status)) || (FILTRO === 'fim' && FIM(o.status)));
+      v.innerHTML = `
+        <div class="resumo"><div><b>${VENDAS.length}</b><span>vendas</span></div><div><b>${clientes}</b><span>clientes</span></div><div><b>${RD.formatKz(total)}</b><span>total</span></div></div>
+        <div class="chips">${filtros.map(([k,t])=> `<button class="chip ${FILTRO===k?'on':''}" onclick="mudarFiltro('${k}')">${t}</button>`).join('')}</div>
+        ${lista.length ? lista.map(cardVenda).join('') : '<div class="vazio" style="padding:30px">Nada neste filtro.</div>'}`;
+    } else {
+      if(!COMPRAS.length){
+        v.innerHTML = '<div class="vazio"><div class="ic">📦</div><h2>Ainda não fizeste compras</h2><p>As tuas compras e o estado de cada uma ficam aqui.</p><a href="index.html">Ir ao mercado →</a></div>';
+        return;
+      }
+      v.innerHTML = COMPRAS.map(cardCompra).join('');
+    }
+  }
+
+  const ESTADOS = ['recebido','confirmado','em_preparacao','enviado','entregue','cancelado'];
+  function cardVenda(o){
+    const u = PESSOAS[o.buyer_id] || {};
+    const nome = u.full_name || o.buyer_name || 'Cliente';
+    return `<div class="card ${NOVO(o.status) ? 'novo' : ''}" data-id="${esc(o.id)}">
+      <div class="quem"><div class="av">${avatar(u, nome)}</div>
+        <div style="min-width:0;flex:1"><b>${esc(nome)}</b><small>Cliente${u.username ? ' · @' + esc(u.username) : ''}</small></div>
+        <span class="pill ${classePill(o.status)}">${NOVO(o.status) ? 'Nova venda' : esc(RD.statusLabel(o.status))}</span></div>
+      <div class="linha"><b>Pedido #RD${esc(o.order_number)}</b> · ${new Date(o.created_at).toLocaleString('pt-PT', { dateStyle:'short', timeStyle:'short' })}</div>
+      <div class="linha">${itensTxt(o)}</div>
+      <div class="tot">${RD.formatKz(o.total)}</div>
+      <div class="linha">${entregaTxt(o)}${o.buyer_phone ? '<br>📞 ' + esc(o.buyer_phone) : ''}<br>💳 ${esc(o.payment_method || '—')}
+        ${o.payment_proof_url ? `<br><a href="${esc(o.payment_proof_url)}" target="_blank" rel="noopener" style="color:var(--gold-light)">Ver comprovativo</a>` : ''}</div>
+      <select class="estado" onchange="mudarEstado('${esc(o.id)}', this.value)">
+        ${ESTADOS.map(s=> `<option value="${s}" ${s===o.status?'selected':''} ${s==='recebido'?'disabled':''}>${esc(RD.statusLabel(s))}</option>`).join('')}
+      </select>
+      <div class="acoes">
+        ${o.buyer_id ? `<a class="btn" href="mensagens.html?com=${encodeURIComponent(o.buyer_id)}">💬 Conversar</a>` : ''}
+        ${u.username ? `<a class="btn" href="perfil.html?u=${encodeURIComponent(u.username)}">Ver perfil</a>` : ''}
+      </div></div>`;
+  }
+  function cardCompra(o){
+    const u = PESSOAS[o.seller_id] || {};
+    const quem = o.seller_id ? (u.full_name || ('@' + (o.seller_username || '—'))) : '3W Oficial';
+    return `<div class="card" data-id="${esc(o.id)}">
+      <div class="quem"><div class="av">${avatar(u, quem)}</div>
+        <div style="min-width:0;flex:1"><b>${esc(quem)}</b><small>Vendedor${o.seller_username ? ' · @' + esc(o.seller_username) : ''}</small></div>
+        <span class="pill ${classePill(o.status)}">${esc(RD.statusLabel(o.status))}</span></div>
+      <div class="linha"><b>Pedido #RD${esc(o.order_number)}</b> · ${new Date(o.created_at).toLocaleDateString('pt-PT')}</div>
+      <div class="linha">${itensTxt(o)}</div>
+      <div class="tot">${RD.formatKz(o.total)}</div>
+      <div class="linha">${entregaTxt(o)}</div>
+      ${o.seller_id ? `<div class="acoes"><a class="btn" href="mensagens.html?com=${encodeURIComponent(o.seller_id)}">💬 Conversar</a>${o.seller_username ? `<a class="btn" href="perfil.html?u=${encodeURIComponent(o.seller_username)}">Ver vendedor</a>` : ''}</div>` : ''}
+    </div>`;
+  }
+
+  async function mudarEstado(id, status){
+    const r = await sb.rpc('vendedor_estado_encomenda', { p_order:id, p_status:status });
+    if(r.error){ toast('Não foi possível mudar o estado'); return; }
+    const o = VENDAS.find(x=> x.id === id); if(o) o.status = status;
+    const novas = VENDAS.filter(x=> NOVO(x.status)).length; $('nNovas').textContent = novas; $('nNovas').hidden = !novas;
+    toast('Estado atualizado: ' + RD.statusLabel(status));
+    desenhar();
+  }
+
+  // ao voltar à página (ex.: tocou na notificação) atualiza a lista
+  document.addEventListener('visibilitychange', async ()=>{ if(!document.hidden && ME){ await carregar(); desenhar(); } });
+  iniciar();
+</script>
+<script src="../assets/desktop-nav.js"></script>
+</body>
+</html>

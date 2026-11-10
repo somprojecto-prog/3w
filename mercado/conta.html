@@ -101,6 +101,14 @@
   .avatar-box{ display:flex; align-items:center; gap:16px; margin-bottom:20px; }
   .avatar-big{ width:84px; height:84px; border-radius:50%; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; font-weight:800; font-size:34px; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
   .avatar-big img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .setor-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .setor{ position:relative; cursor:pointer; }
+  .setor input{ position:absolute; opacity:0; pointer-events:none; }
+  .setor span{ display:block; padding:11px 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--surface); line-height:1.35; }
+  .setor span b{ display:block; font-size:14px; }
+  .setor span small{ font-size:11.5px; color:var(--text-soft); }
+  .setor input:checked + span{ border-color:var(--gold); background:rgba(212,175,55,.10); }
+  .setor input:focus-visible + span{ outline:2px solid var(--gold-light); }
   .field{ margin-bottom:14px; }
   .field label{ display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:6px; }
   .field input{ width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line); background:var(--bg-2); color:var(--text); font-size:14px; font-family:inherit; }
@@ -276,6 +284,14 @@
         <div class="field" id="fPass2"><label>Confirmar palavra-passe</label>
           <div class="pw-wrap"><input type="password" id="suPassword2" placeholder="Repete a palavra-passe" autocomplete="new-password"><button type="button" class="pw-eye" onclick="verPass('suPassword2',this)">Mostrar</button></div>
           <div class="erro-txt">As palavras-passe não coincidem.</div></div>
+        <div class="field" id="fSetor"><label>O que vais fazer no 3W?</label>
+          <div class="setor-grid">
+            <label class="setor"><input type="radio" name="suSetor" value="comprador" checked><span><b>🛍️ Comprador</b><small>Quero comprar produtos</small></span></label>
+            <label class="setor"><input type="radio" name="suSetor" value="vendedor"><span><b>🏷️ Vendedor</b><small>Quero vender os meus produtos</small></span></label>
+            <label class="setor"><input type="radio" name="suSetor" value="influencer"><span><b>🎬 Influencer</b><small>Vídeos, status e seguidores</small></span></label>
+            <label class="setor"><input type="radio" name="suSetor" value="entretenimento"><span><b>🎉 Entretenimento</b><small>Venho pela diversão e pelos amigos</small></span></label>
+          </div>
+          <div class="lock-note">Qualquer conta pode comprar, vender, publicar vídeos e conversar — esta escolha é só para começares pelo que mais te interessa.</div></div>
         <label class="check-row"><input type="checkbox" id="suTerms"><span>Li e aceito os <a href="termos.html" target="_blank">Termos</a>, a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e as <a href="regras.html" target="_blank">Regras da comunidade</a> (sem produtos ilegais, burlas ou ofensas — quem não cumprir é banido).</span></label>
         <button class="btn btn-gold" id="signupBtn" onclick="fazerRegisto()">Criar conta</button>
         <div class="auth-msg" id="signupMsg"></div>
@@ -324,6 +340,7 @@
         <a class="wa-item" href="mensagens.html"><span class="wa-ic">💬</span><div class="wa-txt"><b>Mensagens</b><small>Conversas com clientes e amigos</small></div><span class="bd" id="bdMsg"></span></a>
         <div class="wa-item" onclick="mudarAbaPerfil('amigos')"><span class="wa-ic">👥</span><div class="wa-txt"><b>Amigos</b><small>Adicionar e gerir amigos</small></div><span class="bd" id="bdAmigos"></span></div>
         <div class="wa-item" onclick="mudarAbaPerfil('favoritos')"><span class="wa-ic">❤️</span><div class="wa-txt"><b>Favoritos</b><small>Produtos que guardaste</small></div></div>
+        <a class="wa-item" href="pedidos.html"><span class="wa-ic">🧾</span><div class="wa-txt"><b>Vendas e pedidos</b><small>As vendas que recebes e as tuas compras</small></div></a>
         <div class="wa-item" onclick="mudarAbaPerfil('encomendas')"><span class="wa-ic">📦</span><div class="wa-txt"><b>Encomendas</b><small>Estado das tuas compras</small></div></div>
       </div>
 
@@ -603,6 +620,8 @@
     const password = document.getElementById('suPassword').value;
     const password2 = document.getElementById('suPassword2').value;
     const aceitou = document.getElementById('suTerms').checked;
+    const setorEl = document.querySelector('input[name="suSetor"]:checked');
+    const setor = setorEl ? setorEl.value : 'comprador';
     const msg = document.getElementById('signupMsg');
     const btn = document.getElementById('signupBtn');
     if(!supabase){ msg.className='auth-msg error'; msg.textContent='Supabase não está ligado.'; return; }
@@ -629,7 +648,7 @@
     // sabe que esta conta é de um CLIENTE, e não cria uma linha em "profiles"
     // (essa tabela é só para Admin/Gestor do painel).
     const { data, error } = await supabase.auth.signUp({
-      email, password, options:{ data:{ full_name: nome } }
+      email, password, options:{ data:{ full_name: nome, sector: setor } }
     });
 
     btn.disabled = false; btn.textContent = 'Criar conta';
@@ -645,7 +664,7 @@
 
     const primeiro = nome.split(' ')[0];
     if(data.session){
-      msg.className='auth-msg ok'; msg.textContent = 'Conta criada! Bem-vindo(a), ' + primeiro + '.';
+      msg.className='auth-msg ok'; msg.textContent = 'Conta criada! Bem-vindo(a), ' + primeiro + '.' + (setor === 'vendedor' ? ' Já podes publicar o teu primeiro produto em "Vender".' : setor === 'influencer' ? ' Já podes publicar o teu primeiro vídeo.' : '');
       // guarda este telemóvel para receber notificações e avisa o painel da nova conta
       permissao.then(async p=>{
         if(p === 'granted' && window.RDPush){ try{ await RDPush.guardar(); }catch(e){} }
