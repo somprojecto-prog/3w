@@ -363,7 +363,7 @@
   function audioBps(){ return S.modo.s <= 60 ? 128000 : 96000; }
   function bitrate(h){
     var alvo = (S.limiteMB * 1048576 * 8 * 0.85) / S.modo.s - audioBps();
-    var teto = h >= 1800 ? 6000000 : h >= 1200 ? 4000000 : 2500000;
+    var teto = h >= 1200 ? 2000000 : 1500000;
     return Math.floor(Math.min(teto, Math.max(350000, alvo)));
   }
 
@@ -385,7 +385,7 @@
 
   function prepararTela(){
     var v = q('gvPv'), sw = v.videoWidth || 720, sh = v.videoHeight || 1280;
-    var r = recorte(sw, sh, 1), alvo = S.modo.s <= 60 ? 1920 : 1280;
+    var r = recorte(sw, sh, 1), alvo = 1280;   // 720p: boa qualidade no telemóvel e ficheiros leves
     var h = Math.max(320, Math.min(alvo, Math.round(r.h))); h -= h % 2;
     var w = Math.round(h * 9 / 16); w -= w % 2;
     S.cv = document.createElement('canvas'); S.cv.width = w; S.cv.height = h;

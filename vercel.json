@@ -1,4 +1,7 @@
 {
+  "crons": [
+    { "path": "/api/limpar-status", "schedule": "0 3 * * *" }
+  ],
   "redirects": [
     {
       "source": "/manager",

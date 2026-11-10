@@ -469,7 +469,7 @@
     const passo = (t)=>{
       if(!V) return;
       if(!V.paused){
-        if(vid && vid.duration){ V.elapsed = vid.currentTime * 1000; V.dur = Math.min(60, vid.duration) * 1000; if(vid.ended) V.elapsed = V.dur; }
+        if(vid && vid.duration){ V.elapsed = vid.currentTime * 1000; V.dur = Math.min(30, vid.duration) * 1000; if(vid.ended) V.elapsed = V.dur; }
         else V.elapsed += t - V.last;
       }
       V.last = t;
@@ -625,8 +625,8 @@
     if(C.url) URL.revokeObjectURL(C.url);
     C = { mode:'media', bg: C.bg || 'ouro', font: C.font || 'serif', file:null, url:null, kind:null, prod:null, prods:C.prods, txt:'' };
     Gravador.abrir({
-      modos: [{ foto:true, l:'Foto' }, { s:15, l:'15 s' }, { s:30, l:'30 s' }, { s:60, l:'60 s' }],
-      modo: 60, limiteMB: 50, zIndex: 80,
+      modos: [{ foto:true, l:'Foto' }, { s:15, l:'15 s' }, { s:30, l:'30 s' }],
+      modo: 30, limiteMB: 10, zIndex: 80,
       onFoto: f => usarCaptura(new File([f.blob], 'foto.jpg', { type:'image/jpeg' }), 'image'),
       onVideo: v => usarCaptura(new File([v.blob], 'gravacao.' + v.ext, { type:v.tipo }), 'video'),
       onGaleria: () => $('cFile').click(),
@@ -710,20 +710,25 @@
     if(!f) return;
     const kind = f.type.startsWith('image/') ? 'image' : f.type.startsWith('video/') ? 'video' : null;
     if(!kind){ aviso('Só fotos ou vídeos'); return; }
-    if(f.size > 50*1024*1024){ aviso('Ficheiro muito grande (máx. 50 MB)'); return; }
+    if(kind==='video' && f.size > 10*1024*1024){ aviso('Vídeo muito grande (máx. 10 MB). Grava dentro da app, que comprime sozinha.', 4000); return; }
+    if(kind==='image' && f.size > 25*1024*1024){ aviso('Foto muito grande'); return; }
     if(kind==='video'){
       const dur = await new Promise(res=>{ const v = document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=()=>res(v.duration); v.onerror=()=>res(0); v.src = URL.createObjectURL(f); });
-      if(dur > 61){ aviso('O vídeo tem de ter no máximo 60 segundos'); return; }
+      if(dur > 31){ aviso('O vídeo tem de ter no máximo 30 segundos'); return; }
     }
     usarCaptura(f, kind);
   });
   async function reduzir(file){
     try{
       const img = await createImageBitmap(file);
-      const max = 1440, k = Math.min(1, max / Math.max(img.width, img.height));
+      const max = 1280, k = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      return await new Promise(r=>c.toBlob(b=>r(b||file), 'image/jpeg', .86));
+      // WebP (≈30 % mais leve que JPEG). Se o navegador não suportar, fica JPEG.
+      return await new Promise(r=>c.toBlob(b=>{
+        if(b && b.type==='image/webp') return r(b);
+        c.toBlob(j=>r(j||file), 'image/jpeg', .8);
+      }, 'image/webp', .78));
     }catch(e){ return file; }
   }
   $('cPub').addEventListener('click', publicar);
@@ -743,9 +748,9 @@
         if(cap){ const tri = await Conduta.triagem(sb, cap); if(tri && tri.verdict==='block'){ aviso('A legenda viola as regras da comunidade.', 4000); return; } }
         aviso('A enviar…', 60000);
         const blob = C.kind==='image' ? await reduzir(C.file) : C.file;
-        const ext = C.kind==='image' ? 'jpg' : ((C.file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'') || 'mp4');
+        const ext = C.kind==='image' ? (blob.type==='image/webp' ? 'webp' : 'jpg') : ((C.file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'') || 'mp4');
         const nome = `${ME}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
-        const up = await sb.storage.from('status').upload(nome, blob, { contentType: C.kind==='image' ? 'image/jpeg' : (C.file.type || 'video/mp4').split(';')[0], cacheControl:'86400' });
+        const up = await sb.storage.from('status').upload(nome, blob, { contentType: C.kind==='image' ? (blob.type==='image/webp' ? 'image/webp' : 'image/jpeg') : (C.file.type || 'video/mp4').split(';')[0], cacheControl:'86400' });
         if(up.error){ aviso(/bucket|not found/i.test(up.error.message||'') ? SQL_HINT : 'Falhou o envio do ficheiro', 4200); return; }
         row = { kind:C.kind, media_url: sb.storage.from('status').getPublicUrl(nome).data.publicUrl, body: cap || null };
       } else {

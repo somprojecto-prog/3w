@@ -100,3 +100,9 @@ Depois corre também `supabase/corrigir-autoria-e-status.sql`: o autor de um ví
 - **Mensagens** (`mercado/mensagens.html`) — novo design para clientes, parceiros, fornecedores e amigos: faixa de status no topo, filtros (Não lidas, Amigos, Parcerias, Clientes, Fornecedores), etiquetas por conversa, ✓/✓✓ de leitura, botão **+** para partilhar foto/vídeo, *os meus produtos*, favoritos ou uma **proposta de parceria**.
 - **Status** (`mercado/status.html`) — substitui o botão do WhatsApp e funciona quase igual ao do WhatsApp: anel dividido por cada atualização, *Atualizações recentes / vistas / silenciadas*, status de texto com 10 cores e 5 letras, emojis, privacidade (*Todos* ou *Só amigos*), tocar para avançar, manter premido para pausar, deslizar para baixo para fechar e para cima para responder, reações rápidas, ❤️ gosto (também com duplo toque), *Visto por* com gostos, e *Os meus status* com visualizações e apagar.
    Cada pessoa publica texto, foto, vídeo (até 60 s) ou um dos seus produtos; desaparece ao fim de 24 h. Quem vê pode responder (vai para as Mensagens) e o dono vê quem viu.
+
+
+## Poupar armazenamento (plano grátis)
+- Fotos são reduzidas para 1280 px e guardadas em WebP; vídeos e Status: máx. 30 s e 10 MB (a gravação na app já ajusta a qualidade a 720p).
+- Corre `supabase/limites-armazenamento.sql` para o próprio Supabase recusar ficheiros acima de 10 MB.
+- `api/limpar-status.js` apaga todos os dias (3h) os ficheiros e linhas dos Status expirados. Na Vercel, cria a variável `CRON_SECRET` (um texto secreto qualquer) além de `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.

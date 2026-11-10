@@ -125,12 +125,12 @@
   const $ = id => document.getElementById(id), esc = t => RD.escHTML(t), enc = encodeURIComponent;
 
   // ---------- LIMITES (mudar só aqui) ----------
-  const DURACAO_MAX = 600;      // 10 minutos
-  const LIMITE_MB   = 50;       // tem de ser igual ao limite do Supabase (plano grátis = 50). No plano Pro podes subir (ex.: 500) e mudar também no supabase/videos.sql
-  const MODOS = [{ s:15, l:'15 s' }, { s:60, l:'60 s' }, { s:180, l:'3 min' }, { s:600, l:'10 min' }];
+  const DURACAO_MAX = 30;       // segundos (poupa armazenamento e dados)
+  const LIMITE_MB   = 10;       // tem de ser igual ao limite do Supabase (plano grátis = 50). No plano Pro podes subir (ex.: 500) e mudar também no supabase/videos.sql
+  const MODOS = [{ s:15, l:'15 s' }, { s:30, l:'30 s' }];
 
   let ME = null, MYC = null, PRODS = [];
-  let MAXSEG = 60;
+  let MAXSEG = 30;
   let VIDEO = null;                       // { blob|file, url, dur, tipo, ext }
   let CAPA = 0, xhrAtivo = null, cancelado = false, publicado = false;
 
