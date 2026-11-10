@@ -311,7 +311,7 @@
     try{
       if(!document.getElementById('rd-foto-css')){
         var st = document.createElement('style'); st.id = 'rd-foto-css';
-        st.textContent = '.header-user.is-logged-in{overflow:hidden}.header-user img.hu-foto{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}';
+        st.textContent = '.header-user.is-logged-in.tem-foto{border-radius:50% !important;overflow:hidden;padding:0 !important;min-width:0 !important;background:transparent !important;border:none !important;box-shadow:0 0 0 2px #D4AF37 !important}.header-user.tem-foto img.hu-foto{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}';
         document.head.appendChild(st);
       }
       sb.rpc('public_profile', { p_user: uid }).then(function(r){
@@ -319,6 +319,7 @@
         function aplicar(){
           document.querySelectorAll('.header-user.is-logged-in').forEach(function(el){
             if(el.querySelector('img.hu-foto')) return;
+            el.classList.add('tem-foto');
             el.innerHTML = '<img class="hu-foto" alt="O meu perfil">';
             el.firstChild.src = url;
           });

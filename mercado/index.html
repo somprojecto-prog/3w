@@ -1023,14 +1023,20 @@
     if(!viewport || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     let ultima = 0, sobre = false, visivel = true;
     ['pointerdown','touchstart','wheel'].forEach(ev => viewport.addEventListener(ev, ()=>{ ultima = Date.now(); }, { passive:true }));
-    viewport.addEventListener('mouseenter', ()=>{ sobre = true; });
-    viewport.addEventListener('mouseleave', ()=>{ sobre = false; ultima = Date.now(); });
+    // só o rato conta como "por cima" (no telemóvel o toque simulava um rato preso e parava o automático)
+    viewport.addEventListener('pointerenter', e=>{ if(e.pointerType === 'mouse') sobre = true; });
+    viewport.addEventListener('pointerleave', e=>{ if(e.pointerType === 'mouse'){ sobre = false; ultima = Date.now(); } });
     if('IntersectionObserver' in window) new IntersectionObserver(es => { visivel = es[0].isIntersecting; }, { threshold: 0.4 }).observe(viewport);
     setInterval(()=>{
       const track = document.getElementById(trackId);
       if(document.hidden || !visivel || sobre || Date.now() - ultima < 6000) return;
       if(!track || parseInt(track.dataset.rdTotal || '0', 10) < 2) return;
-      moverCarrossel(viewportId, trackId, 1, true);
+      ajustarLoopCarrossel(viewportId, trackId);          // garante que está no bloco do meio
+      const T = parseInt(track.dataset.rdTotal, 10), copias = parseInt(track.dataset.rdCopias || '0', 10);
+      const { indice } = cartaoCentral(track, viewport);
+      // no último produto, o seguinte é o primeiro (volta ao início, sem parar)
+      const alvo = track.children[indice + 1] || track.children[copias * T];
+      if(alvo) centrarCartao(alvo, viewport, true);
     }, ms || 4500);
   }
 
