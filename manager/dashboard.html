@@ -475,19 +475,14 @@
         </div>
 
         <div class="panel" style="margin-top:16px;">
-          <h3>Vídeo de destaque</h3>
-          <p class="mgr-sub" style="margin-bottom:14px; color:var(--text-soft);">É a secção com vídeo perto do fim da página inicial (ex: "iPhone 17 Pro").</p>
-          <div class="field" style="margin-bottom:14px;">
-            <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">Vídeo</label>
-            <div class="image-upload-box" onclick="document.getElementById('cf-destaque-video-file').click()" style="min-height:60px;">
-              <span id="cf-destaque-video-placeholder">Toque para escolher um vídeo</span>
-            </div>
-            <input type="file" id="cf-destaque-video-file" accept="video/*" style="display:none;" onchange="handleVideoUpload(this)">
-            <p class="upload-status" id="cf-destaque-video-status"></p>
+          <h3>Vídeos de destaque</h3>
+          <p class="mgr-sub" style="margin-bottom:14px; color:var(--text-soft);">São os vídeos perto do fim da página inicial (ex: "iPhone 17 Pro"). Podes adicionar quantos quiseres: no site aparecem com setas ‹ › para passar de um para o outro. Depois de mexer, toca em "Guardar destaques".</p>
+          <div id="destaquesLista"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn btn-outline" onclick="adicionarDestaque()">+ Adicionar destaque</button>
+            <button class="btn btn-gold" onclick="guardarDestaques()">Guardar destaques</button>
           </div>
-          <div class="field-row"><label>Nome do produto</label><input id="cf-destaque-titulo" type="text" placeholder="Ex: iPhone 17 Pro"></div>
-          <div class="field-row"><label>Descrição</label><textarea id="cf-destaque-descricao" rows="2"></textarea></div>
-          <div class="field-row"><label>Preço (Kz)</label><input id="cf-destaque-preco" type="number" min="0" step="1"></div>
+          <p class="upload-status" id="destaquesStatus"></p>
         </div>
 
         <div class="panel" style="margin-top:16px;">
@@ -972,6 +967,12 @@
       r = await supabase.rpc(acao === 'ban' ? 'ban_user' : 'warn_user', { p_user: uid, p_reason: nota });
     }
     if(r.error){ modErro(r.error); return; }
+    if(acao === 'unban'){
+      // volta ao estado normal: sem avisos, sem suspensão e com as faltas a zero (se a base de dados deixar)
+      try{ await supabase.from('customers').update({ banned:false, banned_reason:null, suspended_until:null, strikes:0 }).eq('auth_user_id', uid); }catch(e){}
+      try{ await supabase.from('account_notices').update({ read_at: new Date().toISOString() }).eq('user_id', uid).is('read_at', null); }catch(e){}
+      showToast('Conta reativada: voltou ao estado normal.'); modUtilizadores(); return;
+    }
     showToast('Feito.'); modUtilizadores();
   }
 
@@ -1887,11 +1888,10 @@
     document.getElementById('cf-cor-destaque').value = data.cor_destaque || '#D4AF37';
     document.getElementById('cf-cor-destaque-clara').value = data.cor_destaque_clara || '#F1D77A';
     document.getElementById('cf-cor-fundo').value = data.cor_fundo || '#000000';
-    document.getElementById('cf-destaque-titulo').value = data.destaque_titulo || '';
-    document.getElementById('cf-destaque-descricao').value = data.destaque_descricao || '';
-    document.getElementById('cf-destaque-preco').value = data.destaque_preco || '';
-    document.getElementById('cf-destaque-video-file').dataset.url = data.destaque_video_url || '';
-    document.getElementById('cf-destaque-video-placeholder').textContent = data.destaque_video_url ? 'Vídeo carregado — toque para trocar' : 'Toque para escolher um vídeo';
+    destaquesAtuais = Array.isArray(data.destaques_video) && data.destaques_video.length
+      ? data.destaques_video.map(d=>({ video:d.video||'', titulo:d.titulo||'', descricao:d.descricao||'', preco:d.preco||'' }))
+      : (data.destaque_video_url ? [{ video:data.destaque_video_url, titulo:data.destaque_titulo||'', descricao:data.destaque_descricao||'', preco:data.destaque_preco||'' }] : []);
+    renderDestaques();
     document.getElementById('cf-emailjs-key').value = data.emailjs_public_key || '';
     document.getElementById('cf-emailjs-service').value = data.emailjs_service_id || '';
     document.getElementById('cf-emailjs-template').value = data.emailjs_template_id || '';
@@ -1900,19 +1900,72 @@
     heroImagensAtuais = Array.isArray(data.hero_images) ? data.hero_images : [];
     renderHeroImagesGrid();
   }
-  async function handleVideoUpload(inputEl){
+  /* ================= VÍDEOS DE DESTAQUE (vários, com setas no site) ================= */
+  let destaquesAtuais = [];
+  function renderDestaques(){
+    const box = document.getElementById('destaquesLista');
+    if(!box) return;
+    if(!destaquesAtuais.length){ box.innerHTML = '<p class="empty-state" style="padding:14px 0;">Ainda não há destaques. Toca em "Adicionar destaque".</p>'; return; }
+    box.innerHTML = destaquesAtuais.map((d,i)=>`
+      <div style="border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <b>Destaque ${i+1}</b>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline" ${i===0?'disabled':''} onclick="moverDestaque(${i},-1)">↑</button>
+            <button class="btn btn-outline" ${i===destaquesAtuais.length-1?'disabled':''} onclick="moverDestaque(${i},1)">↓</button>
+            <button class="btn btn-outline" style="color:var(--danger); border-color:var(--danger);" onclick="removerDestaque(${i})">Remover</button>
+          </div>
+        </div>
+        ${d.video ? `<video src="${esc(d.video)}" muted playsinline controls style="width:100%; max-height:180px; border-radius:10px; background:#000; margin-bottom:8px;"></video>` : ''}
+        <div class="image-upload-box" onclick="document.getElementById('dest-file-${i}').click()" style="min-height:52px;"><span>${d.video ? 'Vídeo carregado — toque para trocar' : 'Toque para escolher um vídeo'}</span></div>
+        <input type="file" id="dest-file-${i}" accept="video/*" style="display:none;" onchange="enviarVideoDestaque(${i}, this)">
+        <p class="upload-status" id="dest-status-${i}"></p>
+        <div class="field-row"><label>Nome do produto</label><input type="text" value="${esc(String(d.titulo||''))}" oninput="destaquesAtuais[${i}].titulo=this.value" placeholder="Ex: iPhone 17 Pro"></div>
+        <div class="field-row"><label>Descrição</label><textarea rows="2" oninput="destaquesAtuais[${i}].descricao=this.value">${esc(String(d.descricao||''))}</textarea></div>
+        <div class="field-row"><label>Preço (Kz)</label><input type="number" min="0" step="1" value="${esc(String(d.preco||''))}" oninput="destaquesAtuais[${i}].preco=this.value"></div>
+      </div>`).join('');
+  }
+  function adicionarDestaque(){ destaquesAtuais.push({ video:'', titulo:'', descricao:'', preco:'' }); renderDestaques(); }
+  function moverDestaque(i, d){
+    const j = i + d; if(j < 0 || j >= destaquesAtuais.length) return;
+    [destaquesAtuais[i], destaquesAtuais[j]] = [destaquesAtuais[j], destaquesAtuais[i]];
+    renderDestaques();
+  }
+  function removerDestaque(i){
+    if(!confirm('Remover este destaque? (só sai do site depois de tocares em "Guardar destaques")')) return;
+    destaquesAtuais.splice(i,1); renderDestaques();
+  }
+  async function enviarVideoDestaque(i, inputEl){
     const file = inputEl.files[0];
     if(!file) return;
-    const statusEl = document.getElementById('cf-destaque-video-status');
-    const placeholder = document.getElementById('cf-destaque-video-placeholder');
+    const statusEl = document.getElementById('dest-status-' + i);
     if(!supabase || modoDemo){ statusEl.textContent = 'Liga o Supabase para enviar vídeos.'; return; }
     statusEl.textContent = 'A enviar vídeo... pode demorar um pouco.';
     try{
-      const url = await uploadImagem(file);
-      inputEl.dataset.url = url;
-      placeholder.textContent = 'Vídeo carregado — toque para trocar';
-      statusEl.textContent = 'Vídeo enviado.';
+      destaquesAtuais[i].video = await uploadImagem(file);
+      renderDestaques();
+      const st = document.getElementById('dest-status-' + i); if(st) st.textContent = 'Vídeo enviado. Não te esqueças de guardar os destaques.';
     }catch(err){ console.error(err); statusEl.textContent = 'Erro ao enviar vídeo: ' + err.message; }
+  }
+  async function guardarDestaques(){
+    const st = document.getElementById('destaquesStatus');
+    if(!supabase || modoDemo){ showToast('Liga o Supabase para guardar os destaques.'); return; }
+    const lista = destaquesAtuais.filter(d=> d.video).map(d=>({ video:d.video, titulo:String(d.titulo||'').trim(), descricao:String(d.descricao||'').trim(), preco: d.preco ? Number(d.preco) : null }));
+    const semVideo = destaquesAtuais.length - lista.length;
+    const p = lista[0] || {};
+    const { error } = await supabase.from('site_settings').update({
+      destaques_video: lista,
+      destaque_video_url: p.video || null, destaque_titulo: p.titulo || null, destaque_descricao: p.descricao || null, destaque_preco: p.preco || null
+    }).eq('id',1);
+    if(error){
+      st.style.color = 'var(--danger)';
+      st.textContent = /destaques_video/.test(error.message || '') ? 'Falta um passo no Supabase: corre o SQL da coluna destaques_video (o Claude enviou-te o código).' : 'Erro ao guardar: ' + error.message;
+      return;
+    }
+    destaquesAtuais = lista.map(d=>({ ...d, preco: d.preco || '' }));
+    renderDestaques();
+    st.style.color = 'var(--success)';
+    st.textContent = 'Guardado! Já aparece no mercado.' + (semVideo ? ` (${semVideo} destaque(s) sem vídeo não foram guardados.)` : '');
   }
   async function guardarConteudo(){
     if(!supabase || modoDemo){ showToast('Liga o Supabase para guardar o conteúdo.'); return; }
@@ -1932,10 +1985,6 @@
       cor_destaque: document.getElementById('cf-cor-destaque').value || null,
       cor_destaque_clara: document.getElementById('cf-cor-destaque-clara').value || null,
       cor_fundo: document.getElementById('cf-cor-fundo').value || null,
-      destaque_titulo: document.getElementById('cf-destaque-titulo').value.trim() || null,
-      destaque_descricao: document.getElementById('cf-destaque-descricao').value.trim() || null,
-      destaque_preco: document.getElementById('cf-destaque-preco').value ? Number(document.getElementById('cf-destaque-preco').value) : null,
-      destaque_video_url: document.getElementById('cf-destaque-video-file').dataset.url || null,
       emailjs_public_key: document.getElementById('cf-emailjs-key').value.trim() || null,
       emailjs_service_id: document.getElementById('cf-emailjs-service').value.trim() || null,
       emailjs_template_id: document.getElementById('cf-emailjs-template').value.trim() || null
