@@ -52,8 +52,7 @@ footer.store-footer{ background:#000; border-top:1px solid var(--gold-dim); }
 .status-float .sf-ring{ width:58px; height:58px; border-radius:50%; padding:3px; background:conic-gradient(from 200deg,#F7E39B,#D4AF37,#9C7A1C,#F7E39B); box-shadow:0 10px 24px -8px rgba(212,175,55,.55), 0 6px 16px rgba(0,0,0,.6); display:flex; }
 .status-float .sf-in{ flex:1; border-radius:50%; background:#000; color:#F1D77A; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:inset 0 0 0 2px #000; }
 .status-float .sf-in img{ width:100%; height:100%; object-fit:cover; display:block; }
-.status-float.has-new .sf-ring{ animation:sfGira 3.2s linear infinite; }
-.status-float.has-new .sf-in{ animation:sfFixo 3.2s linear infinite; }
+/* anel do status fica parado (sem rodar) */
 @keyframes sfGira{ to{ transform:rotate(360deg); } }
 @keyframes sfFixo{ to{ transform:rotate(-360deg); } }
 .status-float .sf-badge{ position:absolute; top:-3px; right:-3px; min-width:21px; height:21px; padding:0 6px; border-radius:99px; background:#D4AF37; color:#000; font:800 11px/21px 'Inter',sans-serif; text-align:center; box-shadow:0 0 0 2.5px #000; }

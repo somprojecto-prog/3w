@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Vídeos — 3W</title>
+<link rel="apple-touch-icon" href="../assets/logo-small.png">
 <link rel="icon" type="image/png" href="../assets/logo-small.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../assets/supabase.js"></script>
+<script src="../assets/vistas.js"></script>
 <script src="../assets/envio.js"></script>
 <script src="../assets/store-common.js"></script>
 <script src="../assets/conduta.js"></script>
@@ -45,7 +47,7 @@
   .frame video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000; }
   .tap{ position:absolute; inset:0; z-index:2; }
   .shade{ position:absolute; left:0; right:0; bottom:0; height:50%; background:linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.3) 45%, transparent); pointer-events:none; z-index:3; }
-  .spin{ position:absolute; left:50%; top:50%; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%; border:3px solid rgba(255,255,255,.18); border-top-color:#fff; animation:rot .8s linear infinite; z-index:4; pointer-events:none; }
+  .spin{ position:absolute; left:50%; top:50%; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%; border:3px solid rgba(255,255,255,.18); border-top-color:#fff; z-index:4; /* parado */ pointer-events:none; }
   @keyframes rot{ to{ transform:rotate(360deg); } }
   .playbig{ position:absolute; left:50%; top:50%; width:80px; height:80px; margin:-40px 0 0 -40px; display:grid; place-items:center; z-index:4; pointer-events:none; opacity:.72; filter:drop-shadow(0 2px 12px rgba(0,0,0,.45)); animation:pp .2s ease-out; }
   @keyframes pp{ from{ transform:scale(1.6); opacity:0 } to{ transform:scale(1); opacity:.72 } }
@@ -399,7 +401,7 @@
         ${disco}`;
       const vis = it.visibility==='private' ? ' · 🔒 Só tu' : it.visibility==='followers' ? ' · 👥 Seguidores' : '';
       info = `${dono}${it.text ? `<div class="pcap" onclick="this.classList.toggle('open')">${textoLegenda(it.text)}</div>` : ''}
-        <div class="meta">${IC.eye}<span>${fmtN(it.views)} visualizações${vis}</span></div>
+        <div class="meta">${IC.eye}<span><b class="vn" style="font-weight:inherit">${fmtN(it.views)}</b> ${it.views===1?'visualização':'visualizações'}${vis}</span></div>
         ${som}
         ${it.productId ? prod(it.productId) : ''}`;
     } else {
@@ -450,6 +452,7 @@
     v.addEventListener('stalled', ()=>{ if(!v.paused) spin.hidden = false; });
     ['playing','canplay','seeked'].forEach(ev=> v.addEventListener(ev, ()=>{ spin.hidden = true; err.hidden = true; }));
     v.addEventListener('error', ()=>{ if(v.getAttribute('src')){ spin.hidden = true; err.hidden = false; } });
+    v.addEventListener('timeupdate', ()=>{ contarVista(reel, v, it); });
     v.addEventListener('timeupdate', ()=>{ if(bar.classList.contains('drag')) return; const d = dur(v, it); if(d) fill.style.width = Math.min(100, v.currentTime / d * 100) + '%'; });
     // arrastar na barra
     const mover = ev => { const r = bar.getBoundingClientRect(), d = dur(v, it); if(!d) return; const x = Math.min(Math.max((ev.clientX - r.left) / r.width, 0), 1);
@@ -458,6 +461,20 @@
     bar.addEventListener('pointermove', ev=>{ if(bar.classList.contains('drag')) mover(ev); });
     const fim = ()=>{ bar.classList.remove('drag'); reel.querySelector('.tlabel').hidden = true; };
     bar.addEventListener('pointerup', fim); bar.addEventListener('pointercancel', fim);
+  }
+  // ---------- visualizações reais ----------
+  // Conta 1 vez por pessoa/aparelho, só depois de o vídeo tocar de facto 2 s (ou quase todo, se for mais curto).
+  function contarVista(reel, v, it){
+    if(!it || it._contado || !reel.classList.contains('ativo') || v.paused) return;
+    if(ME && it.sellerId === ME) return;
+    const d = dur(v, it), alvo = d ? Math.min(2, d * 0.9) : 2;
+    if(v.currentTime < alvo) return;
+    it._contado = true;
+    Vistas.registar(sb, it.kind, it.id).then(n=>{
+      if(n == null) return;
+      it.views = n;
+      const el = reel.querySelector('.vn'); if(el){ el.textContent = fmtN(n); const t = el.nextSibling; if(t && t.nodeType === 3) t.textContent = t.textContent.replace(/visualiza\S+/, n === 1 ? 'visualização' : 'visualizações'); }
+    });
   }
   const dur = (v, it) => isFinite(v.duration) && v.duration > 0 ? v.duration : (it && it.duration) || 0;
 
@@ -471,9 +488,6 @@
     r.classList.add('ativo'); const v = r.querySelector('video'); carregarSrc(v, 'auto');
     r.querySelector('.playbig').hidden = true; v.muted = !SOM;
     const p = v.play(); if(p && p.catch) p.catch(()=>{});
-    // conta uma visualização depois de 2 s a ver
-    clearTimeout(_vt); const it = ITEMS[i];
-    if(it && it.sellerId !== ME){ _vt = setTimeout(()=>{ if(ATIVO === i){ sb.rpc(it.kind === 'v' ? 'increment_video_views' : 'increment_product_views', { p_id:String(it.id) }).then(()=>{}, ()=>{}); } }, 2000); }
     if(i >= ITEMS.length - 3) carregarMais(false);
   }
   function pararTudo(){ document.querySelectorAll('.reel video').forEach(v=>{ v.pause(); v.removeAttribute('src'); v.load(); }); clearTimeout(_vt); }

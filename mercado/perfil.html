@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../assets/supabase.js"></script>
+<script src="../assets/vistas.js"></script>
 <script src="../assets/envio.js"></script>
 <script src="../assets/store-common.js"></script>
 <script src="../assets/conduta.js"></script>
@@ -828,11 +829,8 @@
       </div></div>`;
     $('post').classList.add('open'); $('post').scrollTop = 0; document.body.style.overflow = 'hidden';
     if(!meu){
-      const k = 'vv_' + p.id;
-      if(!sessionStorage.getItem(k)){
-        sessionStorage.setItem(k, '1'); p.views = (Number(p.views)||0) + 1; $('pvN').textContent = fmtN(p.views);
-        sb.rpc('increment_video_views', { p_id:String(p.id) }).then(()=>{}, ()=>{});
-      }
+      // visualização real: 1 por pessoa/aparelho; mostra o total que vem da base de dados
+      const elN = $('pvN'); Vistas.registar(sb, 'v', p.id).then(n=>{ if(n == null) return; p.views = n; if(elN && elN.isConnected) elN.textContent = fmtN(n); });
     }
   }
   async function partilharVideo(){
@@ -890,11 +888,8 @@
       </div></div>`;
     $('post').classList.add('open'); $('post').scrollTop = 0; document.body.style.overflow = 'hidden';
     if(!meu){
-      const k = 'v_' + p.id;
-      if(!sessionStorage.getItem(k)){
-        sessionStorage.setItem(k, '1'); p.views = (Number(p.views)||0) + 1; $('pvN').textContent = fmtN(p.views);
-        sb.rpc('increment_product_views', { p_id:String(p.id) }).then(()=>{}, ()=>{});
-      }
+      // visualização real: 1 por pessoa/aparelho; mostra o total que vem da base de dados
+      const elN = $('pvN'); Vistas.registar(sb, 'p', p.id).then(n=>{ if(n == null) return; p.views = n; if(elN && elN.isConnected) elN.textContent = fmtN(n); });
     }
   }
   function fecharPost(){ $('post').classList.remove('open'); $('post').innerHTML = ''; document.body.style.overflow = ''; if(TAB===0||TAB===1||TAB===2) setTab(TAB); }

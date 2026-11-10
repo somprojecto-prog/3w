@@ -28,6 +28,8 @@
       if(eLogo && img.getAttribute('src') !== url){ img.setAttribute('src', url); }
       if(eLogo) img.dataset.rdLogo = '1';
     });
+    // Garante que todas as páginas têm o logótipo no separador do navegador
+    if(document.head && !document.querySelector('link[rel="icon"]')){ var li = document.createElement('link'); li.rel = 'icon'; li.href = url; document.head.appendChild(li); }
     document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="shortcut icon"]').forEach(function(l){
       if(l.getAttribute('href') !== url){ l.removeAttribute('type'); l.setAttribute('href', url); }
     });
