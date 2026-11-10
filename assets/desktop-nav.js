@@ -15,6 +15,7 @@
     heart:'<path d="M12 21s-7.5-4.6-10-9.3C.4 8 2.3 4 6.3 4c2 0 3.6 1.2 5.7 3.6C14.1 5.2 15.7 4 17.7 4c4 0 5.9 4 4.3 7.7-2.5 4.7-10 9.3-10 9.3z"/>',
     search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
     msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
     plus:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',
     status:'<path d="M12 3a9 9 0 0 1 9 9"/><path d="M21 12a9 9 0 0 1-9 9" stroke-dasharray="2.6 3"/><path d="M12 21a9 9 0 0 1-9-9" stroke-dasharray="2.6 3"/><path d="M3 12a9 9 0 0 1 9-9" stroke-dasharray="2.6 3"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/>',
     user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -37,6 +38,7 @@
     if(k==='vid')    return pagina==='videos.html';
     if(k==='busca')  return pagina==='pesquisar.html';
     if(k==='msg')    return pagina==='mensagens.html';
+    if(k==='vendas') return pagina==='pedidos.html';
     if(k==='prod')   return pagina==='secao.html' && slug==='todos';
     if(k==='status') return pagina==='status.html';
     if(k==='pub')    return pagina==='vender.html';
@@ -133,6 +135,7 @@
       {k:'prod', t:'Produtos',  h:'secao.html?slug=todos',     ic:'grid'},
       {k:'vid',  t:'Vídeos',    h:'videos.html',               ic:'play'},
       {k:'msg',  t:'Mensagens', h:'mensagens.html',            ic:'msg',   badge:'data-msg-badge'},
+      {k:'vendas',t:'Vendas',   h:'pedidos.html',              ic:'bag',   badge:'data-vendas-badge'},
       {k:'busca',t:'Pesquisar', h:'pesquisar.html',            ic:'search'}
     ];
     var nav = document.createElement('nav');
@@ -155,6 +158,7 @@
       {k:'prod',  t:'Produtos',   h:'secao.html?slug=todos', ic:'grid'},
       {k:'vid',   t:'Vídeos',     h:'videos.html',           ic:'play'},
       {k:'msg',   t:'Mensagens',  h:'mensagens.html',        ic:'msg',  badge:'data-msg-badge'},
+      {k:'vendas', t:'Vendas',     h:'pedidos.html',          ic:'bag',  badge:'data-vendas-badge'},
       {k:'cart',  t:'Carrinho',   h:'carrinho.html',         ic:'cart', badge:'data-cart-badge'},
       {k:'status',t:'Status',     h:'status.html',           ic:'status'},
       {k:'perfil',t:'Perfil',     h:'perfil.html',           ic:'user'},
@@ -251,6 +255,57 @@
     if(user){ alvo.insertBefore(box, user); } else { alvo.appendChild(box); }
   }
 
+  /* ---- Ícone "Vendas e pedidos" (com bolinha de vendas novas) em todos os cabeçalhos ---- */
+  function construirVendas(){
+    if(pagina === 'pedidos.html' || pagina === 'perfil.html') return;
+    if(!document.getElementById('rd-vendas-css')){
+      var st = document.createElement('style'); st.id = 'rd-vendas-css';
+      st.textContent = '.hv-btn{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:#141414;color:#F5F1E6;flex:0 0 auto;text-decoration:none;-webkit-tap-highlight-color:transparent}'
+        + '.hv-btn svg{width:22px;height:22px}'
+        + '.hv-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#E5484D;color:#fff;font:800 10px/17px Inter,sans-serif;text-align:center;font-style:normal;border:2px solid #000;box-sizing:content-box}'
+        + 'header.top-header .hv-btn,.vh a.hv-btn{margin-left:auto}'
+        + '.vh a.hv-btn{width:36px;height:36px}'
+        + '[data-vendas-btn].hv-pos{position:relative}';
+      document.head.appendChild(st);
+    }
+    function ic(t){ return '<svg viewBox="0 0 24 24" width="'+t+'" height="'+t+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ICONS.bag+'</svg>'; }
+    var bolha = '<em class="hv-badge" data-vendas-badge style="display:none">0</em>';
+    function link(cls, tam){ return '<a class="'+cls+'" data-vendas-btn href="pedidos.html" aria-label="Vendas e pedidos">'+ic(tam)+bolha+'</a>'; }
+
+    // Cabeçalho do telemóvel (páginas com header.client-header): junto às mensagens
+    var box = document.querySelector('header.client-header .mob-actions');
+    if(box && !box.querySelector('[data-vendas-btn]')){
+      box.insertAdjacentHTML('afterbegin', '<a class="mob-btn" data-vendas-btn href="pedidos.html" aria-label="Vendas e pedidos">'+ic(24)+'<em class="mob-badge" data-vendas-badge style="display:none">0</em></a>');
+    }
+    // Páginas com header.top-header (carrinho, conta, favoritos…)
+    document.querySelectorAll('header.top-header').forEach(function(h){
+      if(!h.querySelector('[data-vendas-btn]')) h.insertAdjacentHTML('beforeend', link('hv-btn', 22));
+    });
+    // Pesquisar
+    var srow = document.querySelector('header.sh .srow');
+    if(srow && !srow.querySelector('[data-vendas-btn]')){
+      var bm = srow.querySelector('#btnBm');
+      var t = document.createElement('div'); t.innerHTML = link('ic hv-pos', 28);
+      if(bm) srow.insertBefore(t.firstChild, bm); else srow.appendChild(t.firstChild);
+    }
+    // Vídeos
+    var vt = document.querySelector('header.vtop');
+    if(vt && !vt.querySelector('[data-vendas-btn]')){
+      var sell = vt.querySelector('.sell');
+      var wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;align-items:center;gap:10px';
+      wrap.innerHTML = link('hv-btn', 22);
+      if(sell){ sell.parentNode.insertBefore(wrap, sell); wrap.appendChild(sell); } else vt.appendChild(wrap);
+    }
+    // Mensagens e Status
+    var h1 = document.querySelector('.bar h1');
+    if(h1 && !document.querySelector('.bar [data-vendas-btn]')){
+      h1.insertAdjacentHTML('afterend', link('ico hv-pos', 22));
+    }
+    // Vender
+    var vh = document.querySelector('.vh');
+    if(vh && !vh.querySelector('[data-vendas-btn]')) vh.insertAdjacentHTML('beforeend', link('hv-btn', 22));
+  }
+
   /* ---- Emblema de mensagens por ler (precisa de sessão iniciada) ---- */
   function emblemaMensagens(){
     try{
@@ -258,6 +313,11 @@
       var sb = window.supabase.createClient('https://ijbkwdtooypmgngtuwpy.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q');
       sb.auth.getSession().then(function(r){
         var ses = r && r.data && r.data.session; if(!ses) return;
+        // vendas novas (por confirmar) do utilizador como vendedor
+        sb.from('orders').select('id',{count:'exact',head:true}).eq('seller_id',ses.user.id).eq('status','recebido').then(function(y){
+          var m = (y && y.count) || 0;
+          document.querySelectorAll('[data-vendas-badge]').forEach(function(el){ el.textContent = m>99?'99+':m; el.style.display = m>0 ? '' : 'none'; });
+        }, function(){});
         return sb.from('chat_messages').select('id',{count:'exact',head:true}).eq('receiver_id',ses.user.id).is('read_at',null).then(function(x){
           var n = (x && x.count) || 0;
           document.querySelectorAll('[data-msg-badge]').forEach(function(el){ el.textContent = n>99?'99+':n; el.style.display = n>0 ? '' : 'none'; });
@@ -271,6 +331,7 @@
     if(naInicial) construirTopo(); else construirLateral();
     construirBaixo();
     construirMobile();
+    construirVendas();
     botaoPublicar();
     if(window.RD && RD.updateBadges) RD.updateBadges();
     emblemaMensagens();
