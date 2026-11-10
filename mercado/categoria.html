@@ -44,13 +44,12 @@
 
   /* ---------- Rodapé ---------- */
   footer.store-footer{ background:var(--brown-deep); color:var(--text-soft); padding:40px 22px 30px; border-top:1.5px solid var(--gold); text-align:center; }
-  .trust-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; max-width:1080px; margin:0 auto 26px; padding-bottom:26px; border-bottom:1px solid var(--line); text-align:left; }
+  .trust-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:760px; margin:0 auto 26px; padding-bottom:26px; border-bottom:1px solid var(--line); text-align:left; }
   .trust-card{ display:flex; gap:12px; align-items:flex-start; padding:16px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,0.02); color:var(--text-soft); transition:.2s; }
   .trust-card:hover{ border-color:var(--gold); transform:translateY(-2px); }
   .trust-card svg{ flex:0 0 auto; color:var(--gold-light); margin-top:1px; }
   .trust-card b{ display:block; color:var(--text); font-size:14px; margin-bottom:4px; }
   .trust-card span{ font-size:12.5px; line-height:1.55; }
-  @media (max-width:900px){ .trust-grid{ grid-template-columns:repeat(2,1fr); } }
   @media (max-width:520px){ .trust-grid{ grid-template-columns:1fr; } }
   .trust-row{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; font-size:12px; color:var(--text-soft); margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid var(--line); max-width:900px; margin-left:auto; margin-right:auto; }
   .trust-row span{ display:inline-flex; align-items:center; gap:6px; }
@@ -256,9 +255,7 @@
 <footer class="store-footer">
   <div class="trust-grid">
     <a class="trust-card" href="regras.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Compra protegida</b><span>Anúncios moderados e denúncias analisadas. O 3W fica entre quem compra e quem vende.</span></div></a>
-    <a class="trust-card" href="entregas.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><div><b>Entrega rápida</b><span>1 a 2 dias úteis em Luanda. A taxa aparece no carrinho, sem surpresas no fim.</span></div></a>
-    <a class="trust-card" href="contactos.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div><b>Fala connosco no WhatsApp</b><span>Tira dúvidas e recebe atualizações da tua encomenda, passo a passo.</span></div></a>
-    <a class="trust-card" href="trocas.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M4 9h11a5 5 0 0 1 5 5v1"/></svg><div><b>7 dias para trocar</b><span>Chegou com defeito ou diferente do anúncio? Trocamos ou devolvemos.</span></div></a>
+    <a class="trust-card" href="contactos.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div><b>Fala connosco</b><span>Tira dúvidas e recebe atualizações da tua encomenda, passo a passo.</span></div></a>
   </div>
   <div class="footer-links">
     <a href="sobre.html">Sobre nós</a>
