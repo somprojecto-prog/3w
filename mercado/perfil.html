@@ -311,6 +311,7 @@
     render();
     RD.updateBadges();
     if(IS_ME) verPontoVermelho();
+    if(IS_ME) contarVendasNovas();
   }
 
   async function carregarVideos(){
@@ -326,6 +327,15 @@
     const r = await q; POSTS = r.data || [];
   }
 
+  // número de vendas novas (ainda por confirmar) no botão "Vendas e pedidos"
+  async function contarVendasNovas(){
+    try{
+      const r = await sb.from('orders').select('id', { count:'exact', head:true }).eq('seller_id', ME).eq('status', 'recebido');
+      const n = r.count || 0;
+      const d = $('vendasDot'); if(d) d.hidden = !n;
+      const t = $('vendasN'); if(t) t.textContent = n ? ' · ' + n + (n === 1 ? ' nova' : ' novas') : '';
+    }catch(e){}
+  }
   function verPontoVermelho(){ const h = pedidosN() === 0; ['redDot','chipDot'].forEach(i=>{ const d = $(i); if(d) d.hidden = h; }); }
 
   // ---------- desenho do perfil ----------
@@ -338,6 +348,7 @@
     const plus = IS_ME ? `<button class="av-plus" onclick="$('fotoIn').click()" aria-label="Alterar foto">${S('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',{w:16, sw:2.2})}</button>` : '';
     const topBar = IS_ME ? `
       <div class="uname"><span class="t">O meu perfil</span></div>
+      <a class="ico" href="pedidos.html" aria-label="Vendas e pedidos">${IC.bag}<span class="dot" id="vendasDot" hidden></span></a>
       <a class="ico" href="mensagens.html" aria-label="Mensagens">${IC.send}</a>
       <button class="ico" onclick="abrirMenu()" aria-label="Menu">${IC.menu.replace('width="30" height="30"','width="24" height="24"')}<span class="dot" id="redDot" hidden></span></button>`
     : `
@@ -347,7 +358,8 @@
 
     const botoes = IS_ME ? `
       <button class="btn" onclick="abrirEditar()">Editar perfil</button>
-      <button class="btn" onclick="partilharPerfil()">Partilhar perfil</button>`
+      <button class="btn" onclick="partilharPerfil()">Partilhar perfil</button>
+      <a class="btn blue" href="pedidos.html" style="flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px">🧾 Vendas e pedidos<span id="vendasN"></span></a>`
     : `
       <button class="btn ${FOLLOWING?'':'blue'}" id="btnSeguir" onclick="seguir()">${FOLLOWING ? 'A seguir' : 'Seguir'}</button>
       <button class="btn" onclick="falarVendedor()">Mensagem</button>
