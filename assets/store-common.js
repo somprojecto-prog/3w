@@ -294,12 +294,15 @@ const RD = {
       }
 
       // Vídeo de destaque (secção "Destaque" da página inicial)
-      if(data.destaque_video_url){
+      const listaDestaques = Array.isArray(data.destaques_video) ? data.destaques_video.filter(d=> d && d.video) : [];
+      if(listaDestaques.length){
+        this.montarDestaques(listaDestaques);   // vários destaques, com setas ‹ ›
+      } else if(data.destaque_video_url){
         document.querySelectorAll('#highlightVideo').forEach(el=>{ el.src = data.destaque_video_url; el.load(); });
       }
-      if(data.destaque_titulo) document.querySelectorAll('.js-destaque-titulo').forEach(el=> el.textContent = data.destaque_titulo);
-      if(data.destaque_descricao) document.querySelectorAll('.js-destaque-descricao').forEach(el=> el.textContent = data.destaque_descricao);
-      if(data.destaque_preco) document.querySelectorAll('.js-destaque-preco').forEach(el=> el.textContent = Number(data.destaque_preco).toLocaleString('pt-PT') + ' Kz');
+      if(!listaDestaques.length && data.destaque_titulo) document.querySelectorAll('.js-destaque-titulo').forEach(el=> el.textContent = data.destaque_titulo);
+      if(!listaDestaques.length && data.destaque_descricao) document.querySelectorAll('.js-destaque-descricao').forEach(el=> el.textContent = data.destaque_descricao);
+      if(!listaDestaques.length && data.destaque_preco) document.querySelectorAll('.js-destaque-preco').forEach(el=> el.textContent = Number(data.destaque_preco).toLocaleString('pt-PT') + ' Kz');
 
       // Cores do site (definidas no painel de gestão, em "Conteúdo do site")
       // O tema Preto & Dourado está fixo no CSS (assets/theme-black-gold.css).
@@ -326,6 +329,42 @@ const RD = {
       if(data.redes_instagram) document.querySelectorAll('.js-social-instagram').forEach(el=> el.href = data.redes_instagram);
       if(data.redes_facebook) document.querySelectorAll('.js-social-facebook').forEach(el=> el.href = data.redes_facebook);
     }catch(e){ console.warn('Não foi possível aplicar o conteúdo do site.', e); }
+  },
+
+  // ---------- Destaques em vídeo (quantos o manager quiser, com setas ‹ ›) ----------
+  _dest: [], _destI: 0,
+  montarDestaques(lista){
+    this._dest = lista; this._destI = 0;
+    const video = document.getElementById('highlightVideo');
+    if(!video) return;
+    const varios = lista.length > 1;
+    ['hlPrev','hlNext'].forEach(id=>{ const b = document.getElementById(id); if(b) b.hidden = !varios; });
+    const dots = document.getElementById('hlDots');
+    if(dots) dots.innerHTML = varios ? lista.map((_,i)=> `<span onclick="RD.destaqueIr(${i})"></span>`).join('') : '';
+    video.loop = !varios;                       // com vários, passa ao seguinte quando acaba
+    video.onended = varios ? ()=> this.destaqueMover(1) : null;
+    const box = video.closest('.highlight-video-box');
+    if(box && varios && !box._swipe){
+      box._swipe = true; let x0 = null;
+      box.addEventListener('touchstart', e=>{ x0 = e.touches[0].clientX; }, { passive:true });
+      box.addEventListener('touchend', e=>{ if(x0===null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(dx) > 45) this.destaqueMover(dx < 0 ? 1 : -1); }, { passive:true });
+    }
+    this.destaqueIr(0, true);
+  },
+  destaqueMover(d){ const n = this._dest.length; if(n) this.destaqueIr((this._destI + d + n) % n); },
+  destaqueIr(i, primeiro){
+    const d = this._dest[i]; if(!d) return;
+    this._destI = i;
+    const video = document.getElementById('highlightVideo');
+    if(video){ video.src = d.video; video.load(); const pr = video.play(); if(pr && pr.catch) pr.catch(()=>{}); }
+    document.querySelectorAll('.js-destaque-titulo').forEach(el=> el.textContent = d.titulo || '');
+    document.querySelectorAll('.js-destaque-descricao').forEach(el=> el.textContent = d.descricao || '');
+    document.querySelectorAll('.js-destaque-preco').forEach(el=>{
+      const n = Number(d.preco);
+      el.textContent = d.preco && n ? n.toLocaleString('pt-PT') + ' Kz' : '';
+      el.style.display = d.preco && n ? '' : 'none';
+    });
+    document.querySelectorAll('#hlDots span').forEach((dot,idx)=> dot.classList.toggle('active', idx===i));
   },
 
   // ---------- Carrossel do hero (várias fotos, troca a cada 2,5s) ----------

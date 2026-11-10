@@ -108,7 +108,7 @@
         var f = document.createElement('div'); f.className = 'cd-full';
         f.innerHTML = '<div><div style="font-size:48px">🚫</div><h2>Conta banida</h2><p>' + esc(s.reason || 'Violação das regras da comunidade') + '.</p><p>Se achas que foi um engano, fala connosco em <a style="color:#F1D77A" href="contactos.html">Contactos</a>.</p><button class="cd-btn" id="cdOut" style="max-width:240px">Terminar sessão</button></div>';
         document.body.appendChild(f);
-        document.getElementById('cdOut').onclick = async function(){ await sb.auth.signOut(); location.href = 'index.html'; };
+        document.getElementById('cdOut').onclick = async function(){ try{ await Promise.race([ sb.auth.signOut({ scope:'local' }), new Promise(function(r){ setTimeout(r,2500); }) ]); }catch(e){} try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('sb-')===0 && k.indexOf('-auth-token')>-1) localStorage.removeItem(k); }); }catch(e){} location.href = 'index.html'; };
         return;
       }
       if(s && s.suspended_until && new Date(s.suspended_until) > new Date()){
@@ -116,7 +116,14 @@
         faixa('bad', 'Conta suspensa até ' + d + ' por violar as regras. Não podes publicar, comentar, escrever nem comprar. <a href="regras.html">Ver regras</a>');
       }
       var n = await sb.from('account_notices').select('id,kind,message').is('read_at', null).order('created_at', { ascending: false }).limit(3);
+      var suspenso = !!(s && s.suspended_until && new Date(s.suspended_until) > new Date());
       (n.data || []).forEach(function(x){
+        // conta já reativada pelo manager: avisos antigos de banimento/suspensão deixam de aparecer
+        var eBan = /^(banimento|ban|banido)$/i.test(x.kind || '') || /conta foi banida/i.test(x.message || '');
+        if(s && !s.banned && (eBan || (x.kind === 'suspensao' && !suspenso))){
+          sb.from('account_notices').update({ read_at: new Date().toISOString() }).eq('id', x.id).then(function(){}, function(){});
+          return;
+        }
         faixa(x.kind === 'aviso' || x.kind === 'suspensao' || x.kind === 'banimento' ? 'bad' : 'warn', esc(x.message) + ' <a href="regras.html">Regras</a>', async function(){
           await sb.from('account_notices').update({ read_at: new Date().toISOString() }).eq('id', x.id);
         });
