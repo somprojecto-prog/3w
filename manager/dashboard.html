@@ -971,6 +971,8 @@
       // volta ao estado normal: sem avisos, sem suspensão e com as faltas a zero (se a base de dados deixar)
       try{ await supabase.from('customers').update({ banned:false, banned_reason:null, suspended_until:null, strikes:0 }).eq('auth_user_id', uid); }catch(e){}
       try{ await supabase.from('account_notices').update({ read_at: new Date().toISOString() }).eq('user_id', uid).is('read_at', null); }catch(e){}
+      // os produtos que ficaram "Recusado · Conta banida" voltam a estar à venda
+      try{ await supabase.from('products').update({ moderation_status:'approved', moderation_note:null, active:true }).eq('seller_id', uid).ilike('moderation_note', '%conta banida%'); }catch(e){}
       showToast('Conta reativada: voltou ao estado normal.'); modUtilizadores(); return;
     }
     showToast('Feito.'); modUtilizadores();
