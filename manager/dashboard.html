@@ -779,18 +779,23 @@
     const { data: { session } } = await supabase.auth.getSession();
     if(!session){ window.location.href = 'index.html'; return; }
 
-    const { data: profile } = await supabase.from('profiles').select('full_name, role').eq('id', session.user.id).single();
+    const { data: profile, error: perfilErro } = await supabase.from('profiles').select('full_name, role').eq('id', session.user.id).single();
     if(!profile || !['admin','gestor'].includes(profile.role)){
+      const motivo = !profile
+        ? 'A conta entrou mas não tem perfil de gestão na base de dados' + (perfilErro && perfilErro.message ? ' (' + perfilErro.message + ')' : '') + '. Corre o SQL de reparação no Supabase.'
+        : 'Esta conta tem a função "' + profile.role + '" e não pode aceder ao painel.';
+      try{ sessionStorage.setItem('mgr_aviso', motivo); }catch(_){}
       await supabase.auth.signOut();
       window.location.href = 'index.html';
       return;
     }
 
     meuPapel = profile.role;
-    document.getElementById('userName').textContent = profile.full_name;
-    document.getElementById('userNameTop').textContent = profile.full_name;
+    const nomePerfil = (profile.full_name && String(profile.full_name).trim()) || (session.user.email || 'Admin');
+    document.getElementById('userName').textContent = nomePerfil;
+    document.getElementById('userNameTop').textContent = nomePerfil;
     document.getElementById('userRole').textContent = profile.role;
-    document.getElementById('userInitial').textContent = profile.full_name.charAt(0).toUpperCase();
+    document.getElementById('userInitial').textContent = nomePerfil.charAt(0).toUpperCase();
     document.getElementById('gate').style.display='none';
     document.getElementById('mgrShell').style.display='flex';
     carregarTudo();
