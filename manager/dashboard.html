@@ -777,7 +777,10 @@
       return;
     }
     const { data: { session } } = await supabase.auth.getSession();
-    if(!session){ window.location.href = 'index.html'; return; }
+    if(!session){
+      try{ sessionStorage.setItem('mgr_aviso', 'O painel não encontrou sessão iniciada (o navegador não guardou o login). Entra outra vez.'); }catch(_){}
+      window.location.href = 'index.html'; return;
+    }
 
     const { data: profile, error: perfilErro } = await supabase.from('profiles').select('full_name, role').eq('id', session.user.id).single();
     if(!profile || !['admin','gestor'].includes(profile.role)){
@@ -1048,12 +1051,12 @@
     setInterval(async () => {
       try{
         const { data: { session } } = await supabase.auth.getSession();
-        if(!session){ window.location.href = 'index.html'; return; }
+        if(!session){ try{ sessionStorage.setItem('mgr_aviso', 'A sessão expirou. Entra outra vez.'); }catch(_){} window.location.href = 'index.html'; return; }
         const { data: p, error } = await supabase.from('profiles').select('role').eq('id', session.user.id).single();
         if(!error && (!p || !['admin','gestor'].includes(p.role))){ await terminarSessao(); }
       }catch(e){}
     }, 3 * 60 * 1000);
-    supabase.auth.onAuthStateChange(ev => { if(ev === 'SIGNED_OUT') window.location.href = 'index.html'; });
+    supabase.auth.onAuthStateChange(ev => { if(ev === 'SIGNED_OUT'){ try{ if(!sessionStorage.getItem('mgr_aviso')) sessionStorage.setItem('mgr_aviso', 'A sessão foi terminada. Entra outra vez.'); }catch(_){} window.location.href = 'index.html'; } });
   }
 
   function carregarTudo(){
