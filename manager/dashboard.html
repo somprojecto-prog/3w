@@ -782,7 +782,14 @@
       window.location.href = 'index.html'; return;
     }
 
-    const { data: profile, error: perfilErro } = await supabase.from('profiles').select('full_name, role').eq('id', session.user.id).single();
+    let { data: profile, error: perfilErro } = await supabase.from('profiles').select('full_name, role').eq('id', session.user.id).single();
+    // Mesmo caminho do login: se a leitura direta falhar, pergunta ao servidor qual é o papel da conta
+    if(!profile || !['admin','gestor'].includes(profile.role)){
+      try{
+        const { data: papel } = await supabase.rpc('manager_claim_admin');
+        if(papel === 'admin' || papel === 'gestor'){ profile = { role: papel, full_name: (profile && profile.full_name) || '' }; }
+      }catch(_){}
+    }
     if(!profile || !['admin','gestor'].includes(profile.role)){
       const motivo = !profile
         ? 'A conta entrou mas não tem perfil de gestão na base de dados' + (perfilErro && perfilErro.message ? ' (' + perfilErro.message + ')' : '') + '. Corre o SQL de reparação no Supabase.'

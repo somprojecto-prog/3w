@@ -89,13 +89,18 @@
     btn.textContent = 'Indisponível';
   }
 
-  try{ const av = sessionStorage.getItem('mgr_aviso'); if(av){ sessionStorage.removeItem('mgr_aviso'); msg.className = 'msg'; msg.textContent = av; } }catch(_){}
+  try{ const av = sessionStorage.getItem('mgr_aviso'); if(av){ sessionStorage.removeItem('mgr_aviso'); msg.className = 'msg error'; msg.textContent = av; } }catch(_){}
 
   // Se já houver sessão ativa, vai direto ao dashboard
   (async ()=>{
     if(!supabase) return;
     const { data: { session } } = await supabase.auth.getSession();
-    if(session) window.location.href = 'dashboard.html';
+    if(!session) return;
+    // Confirma no servidor que a sessão guardada ainda é válida (ex.: conta apagada/recriada)
+    let valida = false;
+    try{ const r = await comTimeout(supabase.auth.getUser(), 8000); valida = !!(r && r.data && r.data.user && !r.error); }catch(_){ valida = false; }
+    if(valida) window.location.href = 'dashboard.html';
+    else { try{ await supabase.auth.signOut({ scope:'local' }); }catch(_){} }
   })();
 
   // Rede de segurança: se o Supabase não responder em 10s, mostra erro
@@ -205,6 +210,14 @@
       return;
     }
 
+    let guardada = null;
+    try{ const chk = await supabase.auth.getSession(); guardada = chk && chk.data && chk.data.session; }catch(_){}
+    if(!guardada){
+      btn.disabled = false; btn.textContent = btnTextoOriginal;
+      msg.className = 'msg error';
+      msg.textContent = 'O navegador não guardou o login (armazenamento bloqueado ou separador privado). Abre num separador normal e permite os dados do site.';
+      return;
+    }
     msg.className = 'msg ok';
     msg.textContent = 'Sessão iniciada. A redirecionar...';
     setTimeout(()=>{ window.location.href = 'dashboard.html'; }, 700);
