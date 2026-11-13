@@ -100,6 +100,7 @@
   // Avisos de conduta e estado da conta (mostra faixa no topo da página)
   async function iniciar(sb){
     try{
+      window.__cdSb = sb;
       var ses = (await sb.auth.getSession()).data.session; if(!ses) return;
       css();
       var st = await sb.rpc('my_account_status');
@@ -115,19 +116,47 @@
         var d = new Date(s.suspended_until).toLocaleDateString('pt-PT');
         faixa('bad', 'Conta suspensa até ' + d + ' por violar as regras. Não podes publicar, comentar, escrever nem comprar. <a href="regras.html">Ver regras</a>');
       }
-      var n = await sb.from('account_notices').select('id,kind,message').is('read_at', null).order('created_at', { ascending: false }).limit(3);
+      var n = await sb.from('account_notices').select('id,kind,message').is('read_at', null).order('created_at', { ascending: false }).limit(30);
       var suspenso = !!(s && s.suspended_until && new Date(s.suspended_until) > new Date());
+      var jaLidos = lidosLocal();
+      var grupos = {}, ordem = [];
       (n.data || []).forEach(function(x){
         // conta já reativada pelo manager: avisos antigos de banimento/suspensão deixam de aparecer
         var eBan = /^(banimento|ban|banido)$/i.test(x.kind || '') || /conta foi banida/i.test(x.message || '');
         if(s && !s.banned && (eBan || (x.kind === 'suspensao' && !suspenso))){
-          sb.from('account_notices').update({ read_at: new Date().toISOString() }).eq('id', x.id).then(function(){}, function(){});
+          marcarLidos([x.id]);
           return;
         }
-        faixa(x.kind === 'aviso' || x.kind === 'suspensao' || x.kind === 'banimento' ? 'bad' : 'warn', esc(x.message) + ' <a href="regras.html">Regras</a>', async function(){
-          await sb.from('account_notices').update({ read_at: new Date().toISOString() }).eq('id', x.id);
+        // já carregou em "Entendi" neste aparelho: não volta a aparecer
+        if(jaLidos.indexOf(x.id) >= 0){ marcarLidos([x.id]); return; }
+        // avisos iguais ficam agrupados: aparece só uma faixa
+        var chave = (x.kind || '') + '|' + (x.message || '');
+        if(!grupos[chave]){ grupos[chave] = { kind: x.kind, message: x.message, ids: [] }; ordem.push(chave); }
+        grupos[chave].ids.push(x.id);
+      });
+      ordem.forEach(function(chave){
+        var g = grupos[chave];
+        faixa(g.kind === 'aviso' || g.kind === 'suspensao' || g.kind === 'banimento' ? 'bad' : 'warn', esc(g.message) + ' <a href="regras.html">Regras</a>', function(){
+          guardarLidosLocal(g.ids);
+          marcarLidos(g.ids);
         });
       });
+    }catch(e){}
+  }
+  // Marca avisos como lidos na base de dados (se falhar, o aparelho lembra-se na mesma)
+  function marcarLidos(ids){
+    try{
+      var sb = window.__cdSb || null;
+      if(!sb || !ids || !ids.length) return;
+      sb.from('account_notices').update({ read_at: new Date().toISOString() }).in('id', ids).then(function(){}, function(){});
+    }catch(e){}
+  }
+  function lidosLocal(){ try{ return JSON.parse(localStorage.getItem('cd_avisos_lidos') || '[]'); }catch(e){ return []; } }
+  function guardarLidosLocal(ids){
+    try{
+      var l = lidosLocal();
+      ids.forEach(function(i){ if(l.indexOf(i) < 0) l.push(i); });
+      localStorage.setItem('cd_avisos_lidos', JSON.stringify(l.slice(-300)));
     }catch(e){}
   }
   function faixa(tipo, html, aoFechar){
