@@ -69,12 +69,41 @@
   #scrCover input[type=range]{ width:100%; accent-color:var(--gold); height:34px; }
   #scrCover .t{ text-align:center; color:var(--soft); font-size:13px; margin-bottom:6px; }
 
-  /* envio */
-  #scrUp{ z-index:30; background:rgba(0,0,0,.9); display:grid; place-content:center; justify-items:center; gap:16px; text-align:center; padding:30px; }
-  .bar{ width:min(320px,80vw); height:8px; border-radius:4px; background:#2a2a2a; overflow:hidden; } .bar i{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold-light),var(--gold)); transition:width .15s; }
-  .done h2{ font-family:'Fraunces',serif; font-size:26px; margin:6px 0; } .done p{ color:var(--soft); margin:0 0 18px; }
-  .done a{ display:block; margin:0 auto 10px; max-width:320px; padding:14px; border-radius:14px; font-weight:800; }
-  .done a.g{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; } .done a.o{ border:1px solid var(--gold-dim); color:var(--gold-light); }
+  /* envio — ecrã de progresso */
+  #scrUp{ z-index:30; background:radial-gradient(120% 70% at 50% 36%, rgba(212,175,55,.11), transparent 62%), #000; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px; }
+  .upx{ position:relative; width:148px; height:148px; margin-bottom:28px; }
+  .upx::before{ content:""; position:absolute; inset:-18px; border-radius:50%; background:radial-gradient(circle, rgba(212,175,55,.20), transparent 68%); }
+  .upx svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+  .upx .trk{ fill:none; stroke:rgba(212,175,55,.16); stroke-width:3; }
+  .upx .prg{ fill:none; stroke:url(#upGrad); stroke-width:3.5; stroke-linecap:round; stroke-dasharray:439.8; stroke-dashoffset:439.8; transition:stroke-dashoffset .25s ease; transform-box:fill-box; transform-origin:center; }
+  .upx .prg.spin{ animation:upSpin 1.3s linear infinite; }
+  @keyframes upSpin{ to{ transform:rotate(360deg); } }
+  .upx img{ position:absolute; left:50%; top:50%; width:92px; height:92px; margin:-46px 0 0 -46px; object-fit:contain; border-radius:50%; pointer-events:none; }
+  .upt{ font-family:'Fraunces',serif; font-weight:700; font-size:23px; color:#fff; margin:0 0 6px; }
+  .ups{ color:var(--soft); font-size:14px; min-height:20px; margin:0; font-variant-numeric:tabular-nums; }
+  .steps{ display:flex; gap:8px; margin:22px 0 4px; justify-content:center; }
+  .steps b{ font-size:11.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#6f6a58; padding:7px 13px; border-radius:99px; border:1px solid var(--line); transition:.25s; }
+  .steps b.on{ color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold)); border-color:transparent; }
+  .steps b.ok{ color:var(--gold-light); border-color:var(--gold-dim); }
+  .upc{ margin-top:26px; padding:11px 22px; border-radius:12px; border:1px solid var(--line); color:var(--soft); font-weight:600; font-size:14px; background:transparent; }
+  .upc:active{ background:#141414; }
+
+  /* publicado — ecrã de sucesso */
+  #scrDone{ background:radial-gradient(110% 60% at 50% 30%, rgba(212,175,55,.15), transparent 62%), #000; }
+  .okx{ position:relative; width:124px; height:124px; margin:0 auto 24px; animation:okPop .55s cubic-bezier(.2,.9,.3,1.2) both; }
+  .okx::before{ content:""; position:absolute; inset:-20px; border-radius:50%; background:radial-gradient(circle, rgba(212,175,55,.30), transparent 68%); }
+  .okx svg{ position:relative; width:100%; height:100%; }
+  .okx .ring{ fill:none; stroke:url(#okGrad); stroke-width:3; }
+  .okx .tick{ fill:none; stroke:var(--gold-light); stroke-width:5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:70; stroke-dashoffset:70; animation:okTick .5s .35s ease forwards; }
+  @keyframes okTick{ to{ stroke-dashoffset:0; } }
+  @keyframes okPop{ from{ transform:scale(.6); opacity:0; } to{ transform:scale(1); opacity:1; } }
+  @keyframes okUp{ from{ transform:translateY(12px); opacity:0; } to{ transform:none; opacity:1; } }
+  .done .fade{ animation:okUp .5s .3s ease both; }
+  .done h2{ font-family:'Fraunces',serif; font-size:28px; margin:4px 0 6px; }
+  .done p{ color:var(--soft); margin:0 0 22px; max-width:300px; }
+  .done a{ display:block; width:min(320px,84vw); margin:0 auto 10px; padding:15px; border-radius:14px; font-weight:800; text-align:center; }
+  .done a.g{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; } .done a.o{ border:1px solid var(--gold-dim); color:var(--gold-light); background:#0d0d0d; }
+  @media (prefers-reduced-motion:reduce){ .okx,.done .fade{ animation:none; } .okx .tick{ animation:none; stroke-dashoffset:0; } .upx .prg.spin{ animation:none; } }
   .toast{ position:fixed; left:50%; bottom:calc(200px + var(--sab)); transform:translateX(-50%) translateY(16px); background:rgba(30,30,30,.95); border:1px solid var(--gold-dim); color:#fff; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; z-index:99; opacity:0; pointer-events:none; transition:.2s; max-width:88vw; text-align:center; }
   .toast.on{ opacity:1; transform:translateX(-50%); }
 </style>
@@ -111,9 +140,15 @@
 
 <!-- ===== a enviar ===== -->
 <div class="scr" id="scrUp" hidden>
-  <div style="font-size:42px">⬆️</div><div id="upT" style="font-weight:700;font-size:18px">A enviar o vídeo…</div>
-  <div class="bar"><i id="upBar"></i></div><div id="upP" style="color:var(--soft);font-size:14px">0%</div>
-  <button class="obtn" style="min-width:160px" onclick="cancelarEnvio()">Cancelar</button>
+  <div class="upx">
+    <svg viewBox="0 0 148 148" aria-hidden="true"><defs><linearGradient id="upGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1D77A"/><stop offset="1" stop-color="#B8932A"/></linearGradient></defs>
+      <circle class="trk" cx="74" cy="74" r="70"/><circle class="prg spin" id="upRing" cx="74" cy="74" r="70"/></svg>
+    <img id="upLogo" src="../assets/logo-small.png" alt="3W">
+  </div>
+  <h2 class="upt" id="upT">A enviar o vídeo…</h2>
+  <p class="ups" id="upP">0%</p>
+  <div class="steps" id="upSteps"><b>Capa</b><b>Vídeo</b><b>Publicar</b></div>
+  <button class="upc" onclick="cancelarEnvio()">Cancelar</button>
 </div>
 <div class="scr done" id="scrDone" hidden></div>
 
@@ -141,6 +176,19 @@
   const fmtT = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
   function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2600); }
   function mostrar(id){ ['scrLoad','scrFb','scrRev','scrCover','scrUp','scrDone'].forEach(x=>{ $(x).hidden = x !== id; }); }
+
+  // ecrã de envio: etapa (0 capa, 1 vídeo, 2 publicar) e progresso no anel
+  function upEtapa(i, texto){
+    $('upT').textContent = texto;
+    const nomes = ['Capa','Vídeo','Publicar'];
+    document.querySelectorAll('#upSteps b').forEach((b,k)=>{ b.className = k < i ? 'ok' : (k === i ? 'on' : ''); b.textContent = (k < i ? '✓ ' : '') + nomes[k]; });
+    const r = $('upRing');
+    if(i === 1){ r.classList.remove('spin'); }
+    else { r.classList.add('spin'); r.style.strokeDashoffset = '330'; }
+    if(i === 0){ try{ const u = localStorage.getItem('rd_logo_url'); if(u) $('upLogo').src = u; }catch(e){} $('upP').textContent = 'Só um instante'; }
+    if(i === 2) $('upP').textContent = 'Quase pronto';
+  }
+  function upProg(n, txt){ $('upRing').style.strokeDashoffset = String(439.8 * (1 - n / 100)); $('upP').textContent = txt; }
 
   // ---------- arranque ----------
   async function init(){
@@ -269,15 +317,15 @@
     const base = `${ME}/${crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)}`;
     const feitos = [];
     try{
-      mostrar('scrUp'); $('upT').textContent = 'A preparar a capa…'; $('upBar').style.width = '0%'; $('upP').textContent = '0%';
+      mostrar('scrUp'); upEtapa(0, 'A preparar a capa…');
       const cb = await gerarCapa(VIDEO.url, CAPA, VIDEO.dur); let posterUrl = null;
       if(cb && !cancelado){ try{ posterUrl = await enviarXHR(base + '.jpg', cb, 'image/jpeg', ()=>{}); feitos.push(posterUrl); }catch(e){ if(e.cancelado) throw e; } }
-      $('upT').textContent = 'A enviar o vídeo…';
+      upEtapa(1, 'A enviar o vídeo…'); upProg(0, '0%');
       const caminho = base + '.' + VIDEO.ext;
-      const videoUrl = await enviarXHR(caminho, VIDEO.blob, VIDEO.tipo, p=>{ const n = Math.round(p * 100); $('upBar').style.width = n + '%'; $('upP').textContent = n + '%  ·  ' + (VIDEO.blob.size * p / 1048576).toFixed(1) + ' / ' + (VIDEO.blob.size / 1048576).toFixed(1) + ' MB'; });
+      const videoUrl = await enviarXHR(caminho, VIDEO.blob, VIDEO.tipo, p=>{ const n = Math.round(p * 100); upProg(n, n + '%  ·  ' + (VIDEO.blob.size * p / 1048576).toFixed(1) + ' / ' + (VIDEO.blob.size / 1048576).toFixed(1) + ' MB'); });
       feitos.push(videoUrl);
       if(cancelado) throw Object.assign(new Error('cancelado'), { cancelado:true });
-      $('upT').textContent = 'A publicar…';
+      upEtapa(2, 'A publicar…'); upProg(100, 'Quase pronto');
       const r = await sb.from('videos').insert({
         user_id: ME, video_url: videoUrl, poster_url: posterUrl, caption: limparCap($('fCap').value) || null,
         product_id: ($('fProd') && $('fProd').value) || null, duration: Math.min(DURACAO_MAX, VIDEO.dur || 0) || null,
@@ -290,8 +338,11 @@
         $('scrDone').innerHTML = `<div class="center done"><div style="font-size:56px">🕵️</div><h2>Vídeo em análise</h2><p>A legenda tem termos que a nossa equipa precisa de confirmar, ou viola as regras. Se violar, recebes um aviso na conta.</p><a class="g" href="regras.html">Ler as regras</a><a class="o" href="perfil.html">Ver o meu perfil</a></div>`;
         return;
       }
-      $('scrDone').innerHTML = `<div class="center done"><div style="font-size:56px">🎬</div><h2>Vídeo publicado!</h2><p>${$('fVis').value === 'private' ? 'Guardado só para ti.' : 'Já aparece no teu perfil e na página de vídeos.'}</p>
-        <a class="g" href="videos.html?v=${enc(r.data.id)}">Ver nos vídeos</a><a class="o" href="perfil.html">Ver no meu perfil</a><a class="o" href="criar-video.html">Criar outro</a></div>`;
+      $('scrDone').innerHTML = `<div class="center done">
+        <div class="okx"><svg viewBox="0 0 124 124" aria-hidden="true"><defs><linearGradient id="okGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1D77A"/><stop offset="1" stop-color="#B8932A"/></linearGradient></defs><circle class="ring" cx="62" cy="62" r="58"/><path class="tick" d="M39 64 L55 79 L85 46"/></svg></div>
+        <h2 class="fade">Vídeo publicado!</h2>
+        <p class="fade">${$('fVis').value === 'private' ? 'Guardado só para ti.' : 'Já aparece no teu perfil e na página de vídeos.'}</p>
+        <div class="fade"><a class="g" href="videos.html?v=${enc(r.data.id)}">Ver nos vídeos</a><a class="o" href="perfil.html">Ver no meu perfil</a><a class="o" href="criar-video.html">Criar outro</a></div></div>`;
     }catch(e){
       console.error(e);
       if(feitos.length) Envio.apagar(sb, feitos);
