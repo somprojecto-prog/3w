@@ -192,7 +192,28 @@
   }
 
   /* ------------------------------ câmara ------------------------------ */
-  function restricoesVideo(){ return { facingMode:{ ideal:S.facing }, width:{ ideal:1080 }, height:{ ideal:1920 }, frameRate:{ ideal:30 } }; }
+  // O modo 16:9 de 1080p de muitos telemóveis é recortado/estabilizado e parece "ampliado".
+  // Pedimos o 4:3 (sensor inteiro, campo de visão largo como no Instagram); o enquadramento 9:16 é feito por nós.
+  function restricoesVideo(forma){
+    var c = { facingMode:{ ideal:S.facing }, frameRate:{ ideal:30 }, resizeMode:{ ideal:'none' } };
+    if(forma === 'h43'){ c.width = { ideal:1440 }; c.height = { ideal:1080 }; }
+    else if(forma === 'v169'){ c.width = { ideal:1080 }; c.height = { ideal:1920 }; }
+    else { c.width = { ideal:1080 }; c.height = { ideal:1440 }; }   // 3:4 na vertical
+    return c;
+  }
+  function razaoFaixa(t){ try{ var x = t.getSettings(); return x.width && x.height ? Math.max(x.width, x.height) / Math.min(x.width, x.height) : 0; }catch(e){ return 0; } }
+  // se o aparelho devolveu 16:9 mesmo assim, tenta o 4:3 com a orientação trocada
+  async function melhorVideo(stream){
+    var vt = stream.getVideoTracks()[0], r = vt ? razaoFaixa(vt) : 0;
+    if(!r || r < 1.5) return stream;
+    try{
+      var nv = await navigator.mediaDevices.getUserMedia({ video:restricoesVideo('h43') });
+      var t = nv.getVideoTracks()[0];
+      if(t && razaoFaixa(t) && razaoFaixa(t) < 1.5){ stream.removeTrack(vt); vt.stop(); stream.addTrack(t); }
+      else nv.getTracks().forEach(function(x){ x.stop(); });
+    }catch(e){}
+    return stream;
+  }
 
   async function ligarCamera(){
     var s = S;
@@ -203,6 +224,7 @@
     var st;
     try{
       st = await navigator.mediaDevices.getUserMedia({ video:restricoesVideo(), audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+      st = await melhorVideo(st);
     }catch(e){
       if(s !== S) return;
       var n = (e && e.name) || '';
@@ -232,6 +254,7 @@
     S.torch = false; q('gvTorch').hidden = !caps.torch; q('gvTorch').classList.remove('on');
     if(S.hw) aplicarHw();
     transformar(); zoomUI(); atualizarUI();
+    if(/camdebug/.test(location.search)){ try{ var d = vt.getSettings(); toast('Câmara: ' + d.width + '×' + d.height + (d.zoom ? ' · zoom ' + d.zoom : '') + (S.hw ? ' · zoom real ' + S.hw.min + '–' + S.hw.max : '')); }catch(e){} }
     pv.play().catch(function(){});
     if(S.desenhando){ reiniciarLoop(); }
   }
@@ -249,6 +272,7 @@
       var nv;
       try{ nv = await navigator.mediaDevices.getUserMedia({ video:restricoesVideo() }); }
       catch(e){ s.facing = antes; nv = await navigator.mediaDevices.getUserMedia({ video:restricoesVideo() }); toast('Este aparelho só tem uma câmara disponível'); }
+      nv = await melhorVideo(nv);
       if(s !== S){ nv.getTracks().forEach(function(t){ t.stop(); }); return; }
       nv.getVideoTracks().forEach(function(t){ s.stream.addTrack(t); });
       ligarVideo();

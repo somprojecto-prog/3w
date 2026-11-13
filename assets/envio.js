@@ -40,13 +40,20 @@
   // Envia um ficheiro e devolve o URL público. Tenta até 3 vezes se a rede falhar.
   async function enviar(sb, bucket, nome, blob, tipo, onProg, ctl, onRetry){
     tipo = String(tipo || blob.type || 'application/octet-stream').split(';')[0];
-    for(let t = 0; t < 3; t++){
+    const TENTATIVAS = 5;
+    for(let t = 0; t < TENTATIVAS; t++){
       const s = await sessao(sb);
       try{ await post(sb, s, bucket, nome, blob, tipo, onProg, ctl); return sb.storage.from(bucket).getPublicUrl(nome).data.publicUrl; }
       catch(e){
-        if(e.cancelado || !e.rede || t === 2) throw e;
+        if(e.cancelado || !e.rede) throw e;
+        if(t === TENTATIVAS - 1){ e.message = 'A ligação à internet falhou durante o envio. Verifica os dados ou o Wi‑Fi e tenta outra vez.'; throw e; }
         if(onRetry) onRetry();
-        await new Promise(function(r){ setTimeout(r, 1500); });
+        // se o aparelho ficou sem internet, espera que volte (até 20 s); senão pausa curta e crescente
+        if(typeof navigator !== 'undefined' && navigator.onLine === false){
+          await new Promise(function(r){ var f = function(){ window.removeEventListener('online', f); r(); }; window.addEventListener('online', f); setTimeout(f, 20000); });
+        } else {
+          await new Promise(function(r){ setTimeout(r, 1500 * (t + 1)); });
+        }
       }
     }
   }
