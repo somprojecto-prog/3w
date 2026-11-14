@@ -33,11 +33,12 @@ self.addEventListener('push', (event) => {
       renotify: true,
       silent: aVer,                       // painel aberto: o som é tocado pela página
       timestamp: Date.now(),
-      data: { url: dados.url || '/manager/dashboard.html', tipo },
-      requireInteraction: tipo === 'pedido' || tipo === 'produto'
+      data: { url: new URL(dados.url || '/manager/dashboard.html', self.location.origin).href, tipo },
+      requireInteraction: !aVer
     };
     // Painel fechado: o telemóvel toca com som e vibra
-    if (!aVer) opcoes.vibrate = tipo === 'pedido' ? [250, 100, 250, 100, 400] : [200, 100, 200];
+    opcoes.actions = [{ action: 'abrir', title: 'Abrir' }];
+    if (!aVer) opcoes.vibrate = tipo === 'pedido' ? [250, 120, 250, 120, 500] : [250, 120, 250, 120, 400];
 
     // Mostra sempre a notificação do sistema (o iPhone exige isto em cada push)
     await self.registration.showNotification(titulo, opcoes);
@@ -47,28 +48,26 @@ self.addEventListener('push', (event) => {
       try { c.postMessage({ tipo: tipo === 'pedido' ? 'nova-encomenda' : 'notificacao', dados }); } catch (e) {}
     });
 
-    // Com o painel à frente, fecha o aviso do sistema (a página já avisou)
-    if (aVer) {
-      await new Promise((r) => setTimeout(r, 4000));
-      const abertas = await self.registration.getNotifications({ tag: tag });
-      abertas.forEach((n) => n.close());
-    }
   })());
 });
 
 // Clique na notificação → abre/foca o painel
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || '/manager/dashboard.html';
-  event.waitUntil(
-    (async () => {
-      const listaClientes = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      for (const cliente of listaClientes) {
-        if (cliente.url.includes('/manager/') && 'focus' in cliente) {
-          return cliente.focus();
-        }
+  const alvo = (event.notification.data && event.notification.data.url) || '/manager/dashboard.html';
+  const url = new URL(alvo, self.location.origin).href;
+  const android = /android/i.test((self.navigator && self.navigator.userAgent) || '');
+  event.waitUntil((async () => {
+    // Android: abrir direto o link faz o telemóvel abrir a app instalada
+    if (android && self.clients.openWindow) {
+      try { await self.clients.openWindow(url); return; } catch (e) {}
+    }
+    const listaClientes = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const cliente of listaClientes) {
+      if (cliente.url.includes('/manager/') && 'focus' in cliente) {
+        return cliente.focus();
       }
-      if (self.clients.openWindow) return self.clients.openWindow(url);
-    })()
-  );
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(url);
+  })());
 });

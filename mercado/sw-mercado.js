@@ -133,6 +133,7 @@ self.addEventListener('push', (event) => {
     });
 
     const tag = d.tag || 'mensagem';
+    const alvo = new URL(d.url || '/mercado/mensagens.html', self.location.origin).href;
     const opcoes = {
       body: d.body || '',
       icon: d.icon || (t === 'mensagem' || t === 'teste' ? '/assets/notif-mensagem.png' : '/assets/notif-encomenda.png'),
@@ -141,20 +142,21 @@ self.addEventListener('push', (event) => {
       renotify: true,
       silent: noEcra,                       // com o site aberto não há som duplicado
       timestamp: Date.now(),
-      data: { url: d.url || '/mercado/mensagens.html' }
+      actions: [{ action: 'abrir', title: 'Abrir' }],
+      data: { url: alvo }
     };
     if (!noEcra) {
-      // silent:false = o telemóvel toca o som de notificação; vibração só com o site fechado
-      opcoes.vibrate = t === 'pedido' ? [250, 100, 250, 100, 400] : [150, 80, 150];
-      if (t === 'pedido') opcoes.requireInteraction = true;   // vendas não passam despercebidas
+      // silent:false = o telemóvel toca o som de notificação; vibração forte e o aviso fica até tocares
+      opcoes.vibrate = [250, 120, 250, 120, 400];
+      opcoes.requireInteraction = true;
     }
 
     // Mostra sempre a notificação (o iPhone exige isto em cada push).
     await self.registration.showNotification(d.title || 'Nova mensagem', opcoes);
 
-    // Com o site aberto, fecha o aviso do sistema logo a seguir (a página já avisou).
-    if (noEcra) {
-      await new Promise((r) => setTimeout(r, conversaAberta ? 1200 : 4000));
+    // Só fecha sozinha se a conversa dessa pessoa já está aberta à frente
+    if (noEcra && conversaAberta) {
+      await new Promise((r) => setTimeout(r, 1200));
       const abertas = await self.registration.getNotifications({ tag: tag });
       abertas.forEach((n) => n.close());
     }
@@ -171,8 +173,15 @@ self.addEventListener('pushsubscriptionchange', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || '/mercado/mensagens.html';
+  const alvo = (event.notification.data && event.notification.data.url) || '/mercado/mensagens.html';
+  const url = new URL(alvo, self.location.origin).href;
+  const android = /android/i.test((self.navigator && self.navigator.userAgent) || '');
   event.waitUntil((async () => {
+    // Android: abrir direto o link faz o telemóvel abrir a app 3W instalada
+    // (em vez de focar um separador do Chrome que esteja aberto).
+    if (android && self.clients.openWindow) {
+      try { await self.clients.openWindow(url); return; } catch (e) {}
+    }
     const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of janelas) {
       if (c.url.includes('/mercado/') && 'focus' in c) {
