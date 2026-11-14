@@ -231,6 +231,15 @@
       if(r.error) throw r.error;
       const st = r.data && r.data.moderation_status;
       if(st === 'pending'){
+        // avisa o painel (gestores) de que há um produto para analisar
+        try{
+          const { data:{ session } } = await sb.auth.getSession();
+          if(session) fetch('/api/notificar-evento', { method:'POST', keepalive:true,
+            headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token },
+            body: JSON.stringify({ tipo:'produto_novo', product_id: String(r.data.id) }) }).catch(()=>{});
+        }catch(e){}
+      }
+      if(st === 'pending'){
         $('wrap').innerHTML = `<div class="done"><div class="big">🕵️</div><h2>Produto em análise</h2><p>A nossa equipa vai verificar o teu produto antes de ele aparecer no mercado. Costuma demorar pouco. Vais receber um aviso quando for aprovado.</p>
           <a class="g" href="perfil.html">Ver no meu perfil</a><a class="o" href="vender.html">Publicar outro</a></div>`;
       } else if(st === 'rejected'){

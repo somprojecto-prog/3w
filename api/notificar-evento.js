@@ -5,6 +5,7 @@
 //   conta_nova     -> avisa o painel (gestores) quando um cliente cria conta
 //   avaliacao_nova -> avisa o painel quando um cliente avalia um produto
 //   estado_pedido  -> avisa o CLIENTE quando o gestor muda o estado da encomenda
+//   produto_novo   -> avisa o painel (gestores) quando um produto fica em análise
 //
 // Segurança: todos os pedidos exigem sessão iniciada e só avisam sobre coisas
 // que a própria pessoa fez (ou, no estado da encomenda, só Admin/Gestor).
@@ -17,7 +18,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ICONES = {
   conta:     { icon: '/assets/notif-conta.png',     badge: '/assets/badge-conta.png' },
   avaliacao: { icon: '/assets/notif-avaliacao.png', badge: '/assets/badge-avaliacao.png' },
-  estado:    { icon: '/assets/notif-encomenda.png', badge: '/assets/badge-encomenda.png' }
+  estado:    { icon: '/assets/notif-encomenda.png', badge: '/assets/badge-encomenda.png' },
+  produto:   { icon: '/assets/notif-encomenda.png', badge: '/assets/badge-encomenda.png' }
 };
 
 const ESTADOS = {
@@ -132,6 +134,28 @@ export default async function handler(req, res) {
         title: `Nova avaliação ${'★'.repeat(estrelas)}${'☆'.repeat(5 - estrelas)}`,
         body: `${corta(cli.full_name || 'Cliente', 40)} avaliou ${corta(produto, 50)}${rev.comment ? '\n“' + corta(rev.comment, 100) + '”' : ''}`,
         tag: `avaliacao-${id}`, url: '/manager/dashboard.html'
+      });
+      return res.status(200).json({ ok: true, ...r });
+    }
+
+    /* ---------- Produto novo para analisar -> gestores ---------- */
+    if (tipo === 'produto_novo') {
+      const pid = String(corpo.product_id || '');
+      if (!pid || pid.length > 64) return res.status(400).json({ error: 'Produto inválido' });
+      const prod = (await json(await rest(`products?id=eq.${encodeURIComponent(pid)}&select=id,name,price,seller_id,moderation_status,created_at`)))[0];
+      if (!prod) return res.status(404).json({ error: 'Produto não encontrado' });
+      if (prod.seller_id !== user.id) return res.status(403).json({ error: 'Não autorizado' });
+      if (prod.moderation_status !== 'pending') return res.status(200).json({ ok: true, aviso: 'Não precisa de análise' });
+      if (Date.now() - new Date(prod.created_at).getTime() > 3 * 60 * 1000) {
+        return res.status(200).json({ ok: true, aviso: 'Produto antigo' });
+      }
+      const vend = (await json(await rest(`customers?auth_user_id=eq.${user.id}&select=full_name`)))[0] || {};
+      const preco = Number(prod.price);
+      const r = await enviar(await gestores(), 'push_subscriptions', {
+        ...ICONES.produto, tipo: 'produto',
+        title: 'Produto novo para analisar',
+        body: `${corta(prod.name || 'Produto', 60)}${isFinite(preco) ? ' — ' + preco : ''}\npor ${corta(vend.full_name || 'Vendedor', 40)}`,
+        tag: `produto-${prod.id}`, url: '/manager/dashboard.html'
       });
       return res.status(200).json({ ok: true, ...r });
     }

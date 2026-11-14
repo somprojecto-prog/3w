@@ -777,6 +777,7 @@
       if(event.data && event.data.tipo === 'notificacao'){
         tocarSomAviso();
         showToast('🔔 ' + ((event.data.dados && event.data.dados.title) || 'Nova notificação'));
+        if(event.data.dados && event.data.dados.tipo === 'produto' && typeof carregarModeracao === 'function') carregarModeracao();
       }
       if(event.data && event.data.tipo === 'nova-encomenda'){
         tocarSomDinheiro();

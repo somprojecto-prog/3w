@@ -34,7 +34,7 @@ self.addEventListener('push', (event) => {
       silent: aVer,                       // painel aberto: o som é tocado pela página
       timestamp: Date.now(),
       data: { url: dados.url || '/manager/dashboard.html', tipo },
-      requireInteraction: tipo === 'pedido'
+      requireInteraction: tipo === 'pedido' || tipo === 'produto'
     };
     // Painel fechado: o telemóvel toca com som e vibra
     if (!aVer) opcoes.vibrate = tipo === 'pedido' ? [250, 100, 250, 100, 400] : [200, 100, 200];
