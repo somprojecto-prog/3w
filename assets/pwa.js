@@ -18,6 +18,15 @@
   var K_ADIAR = "rd_pwa_adiar_ate";
   var K_INSTALADA = "rd_pwa_instalada";
   var DIAS_ADIAR = 7;
+
+  /* Partilha: SÓ o link público do mercado. Não pôr aqui links de gestão. */
+  var LINK_OFICIAL = "https://3wstore.vercel.app/mercado/";
+  var TITULO = "3W — Mercado e Entretenimento";
+  var TEXTO_CONVITE =
+    "🛍️🎬 Já conheces o 3W?\n" +
+    "É o mercado onde compras e vendes com segurança — e ainda te divertes com vídeos, status e mensagens.\n\n" +
+    "✨ Compra, vende e diverte-te.\n" +
+    "📲 Entra e instala a app, é grátis:";
   var ATRASO_MS = 6000;
 
   var ua = navigator.userAgent || "";
@@ -104,6 +113,30 @@
       ".rdpwa-toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:2147483002;max-width:420px;margin:0 auto;background:#0c0c0c;color:#fff;" +
         "border:1px solid rgba(212,175,55,.55);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:.88rem;" +
         "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:rdpwaSobe .3s ease both}" +
+      ".rdpwa-btn[hidden]{display:none!important}" +
+      ".rdpwa-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 18px;font-size:1rem}" +
+      ".rdpwa-big svg{width:20px;height:20px}" +
+      ".rdpwa-guia .rdpwa-sec,.rdpwa-share .rdpwa-sec{background:#161616;color:#F1D77A;border:1px solid rgba(212,175,55,.45)}" +
+      ".rdpwa-share{width:calc(100% - 32px);max-width:560px;margin:28px auto;background:linear-gradient(180deg,#0f0d06,#0a0a0a);border:1px solid rgba(212,175,55,.55);" +
+        "border-radius:20px;padding:20px 18px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px -14px rgba(0,0,0,.7);" +
+        "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}" +
+      ".rdpwa-share .st{display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:14px}" +
+      ".rdpwa-share .st img{width:46px;height:46px;border-radius:12px;flex:none;background:#000}" +
+      ".rdpwa-share .st b{display:block;font-size:1rem;line-height:1.25}" +
+      ".rdpwa-share .st span{display:block;font-size:.82rem;color:#b9b9b9;margin-top:2px;line-height:1.35}" +
+      ".rdpwa-share .lin{display:flex;gap:8px;margin-top:10px}" +
+      ".rdpwa-share .lin .rdpwa-btn{flex:1;padding:12px 10px;font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:6px}" +
+      ".rdpwa-share .lin svg{width:18px;height:18px;flex:none}" +
+      ".rdpwa-prev{background:#161616;border-radius:14px;padding:12px 14px;font-size:.86rem;line-height:1.45;color:#e6e1d3;margin:0 0 12px;text-align:left}" +
+      ".rdpwa-prev .lk{display:block;margin-top:6px;color:#F1D77A;font-weight:600;word-break:break-all}" +
+      ".rdpwa-redes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}" +
+      ".rdpwa-redes a{display:flex;flex-direction:column;align-items:center;gap:6px;background:#161616;border:1px solid rgba(212,175,55,.3);border-radius:14px;" +
+        "padding:12px 4px;color:#fff;text-decoration:none;font-size:.76rem;-webkit-tap-highlight-color:transparent}" +
+      ".rdpwa-redes a svg{width:26px;height:26px;color:#F1D77A}" +
+      ".rdpwa-guia .linha+.rdpwa-no{display:block;margin:10px auto 0}" +
+      ".rdpwa-msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:2147483003;max-width:min(92vw,380px);" +
+        "background:#0c0c0c;color:#fff;border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:10px 18px;font-size:.86rem;text-align:center;line-height:1.35;" +
+        "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:rdpwaSobe .25s ease both}" +
       "@keyframes rdpwaSobe{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}" +
       "@keyframes rdpwaFade{from{opacity:0}to{opacity:1}}" +
       "@keyframes rdpwaSalta{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}" +
@@ -122,6 +155,7 @@
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
     pedido = e;
+    appRelacionada = false; ls(K_INSTALADA, null);   // se o navegador oferece instalar, ainda não está instalada
     atualizarBotoes();
     agendar(mostrarCartaoAndroid);
   });
@@ -159,6 +193,7 @@
   /* ---------- iPhone / iPad ---------- */
   var SVG_PARTILHAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
   var SVG_MAIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  var SVG_BUSSOLA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"/></svg>';
   var SVG_ECRA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>';
   var SVG_SETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="M6 13l6 6 6-6"/></svg>';
 
@@ -167,35 +202,23 @@
     css();
     var f = document.createElement("div");
     f.className = "rdpwa-fundo";
-    var passos;
-    if(eSafari){
-      passos =
-        '<li><span class="n">1</span><span>Toca no botão <b>Partilhar</b> ' + (eIpad ? 'no topo do Safari' : 'na barra em baixo') + '.</span>' + SVG_PARTILHAR + '</li>' +
-        '<li><span class="n">2</span><span>Desliza e escolhe <b>Adicionar ao ecrã principal</b>.</span>' + SVG_MAIS + '</li>' +
-        '<li><span class="n">3</span><span>Toca em <b>Adicionar</b>. O 3W fica no teu ecrã principal.</span>' + SVG_ECRA + '</li>';
-    } else {
-      passos =
-        '<li><span class="n">1</span><span>Para instalar no iPhone, abre este site no <b>Safari</b>.</span>' + SVG_ECRA + '</li>' +
-        '<li><span class="n">2</span><span>No Safari: <b>Partilhar</b> → <b>Adicionar ao ecrã principal</b> → <b>Adicionar</b>.</span>' + SVG_PARTILHAR + '</li>';
-    }
+    var passos =
+      '<li><span class="n">1</span><span>Abre o 3W no <b>Safari</b>' + (eSafari ? ' — já estás aqui ✓' : '. Toca em <b>Copiar link</b> e cola-o no Safari.') + '</span>' + SVG_BUSSOLA + '</li>' +
+      '<li><span class="n">2</span><span>Toca no botão <b>Partilhar</b> ' + (eIpad ? 'no topo do Safari' : 'na barra em baixo') + '.</span>' + SVG_PARTILHAR + '</li>' +
+      '<li><span class="n">3</span><span>Escolhe <b>Adicionar ao ecrã principal</b> e toca em <b>Adicionar</b>.</span>' + SVG_MAIS + '</li>';
     f.innerHTML =
       '<div class="rdpwa-guia" role="dialog" aria-modal="true" aria-label="Instalar o 3W no iPhone">' +
         '<div class="cab"><img alt="3W" src="' + icone() + '"><h2>Instala o 3W no teu iPhone</h2></div>' +
         '<ol>' + passos + '</ol>' +
         (eSafari ? '<div class="seta' + (eIpad ? ' topo' : '') + '">' + (eIpad ? 'O botão Partilhar está lá em cima' : 'O botão Partilhar está aqui em baixo') + SVG_SETA + '</div>' : '') +
         '<div class="linha">' +
-          (eSafari ? '' : '<button type="button" class="rdpwa-btn rdpwa-ok" data-copiar>Copiar link</button>') +
+          (eSafari ? '' : '<button type="button" class="rdpwa-btn rdpwa-ok" data-rd-acao="copiar">Copiar link</button>') +
           '<button type="button" class="rdpwa-btn ' + (eSafari ? 'rdpwa-ok' : 'rdpwa-sec') + '" data-fechar>Percebi</button>' +
         '</div>' +
       '</div>';
     function fechar(){ adiar(); remover(".rdpwa-fundo"); }
     f.addEventListener("click", function(e){ if(e.target === f) fechar(); });
     f.querySelector("[data-fechar]").addEventListener("click", fechar);
-    var cp = f.querySelector("[data-copiar]");
-    if(cp) cp.addEventListener("click", function(){
-      var url = location.origin + "/mercado/index.html";
-      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject()).then(function(){ cp.textContent = "Link copiado ✓"; }).catch(function(){ cp.textContent = url; });
-    });
     document.body.appendChild(f);
   }
 
@@ -224,18 +247,190 @@
     document.body.appendChild(t);
   }
 
-  /* ---------- Botões manuais (data-pwa-install) ---------- */
-  function podeInstalar(){ return !standalone() && (!!pedido || eIOS); }
-  function atualizarBotoes(){
-    var lista = document.querySelectorAll("[data-pwa-install]");
-    for(var i = 0; i < lista.length; i++) lista[i].hidden = !podeInstalar();
+  /* ---------- Estado da app + botão "Instalar 3W / Abrir aplicação" ---------- */
+  var appRelacionada = false;
+  function verificarInstalada(){
+    try{
+      if(navigator.getInstalledRelatedApps){
+        navigator.getInstalledRelatedApps().then(function(l){
+          appRelacionada = !!(l && l.length);
+          if(appRelacionada) ls(K_INSTALADA, "1");
+          atualizarBotoes();
+        }).catch(function(){});
+      }
+    }catch(e){}
   }
+  function estadoApp(){
+    if(standalone()) return "standalone";
+    if(pedido) return "instalavel";
+    if(appRelacionada || ls(K_INSTALADA) === "1") return "instalada";
+    if(eIOS) return "ios";
+    return "manual";
+  }
+  function podeInstalar(){ var e = estadoApp(); return e === "instalavel" || e === "ios"; }
+  function atualizarBotoes(){
+    var est = estadoApp();
+    var l = document.querySelectorAll('[data-rd-acao="instalar"]'), i;
+    for(i = 0; i < l.length; i++){
+      l[i].hidden = (est === "standalone");
+      l[i].setAttribute("data-estado", est);
+      var r = l[i].querySelector(".rdpwa-rot");
+      if(r) r.textContent = (est === "instalada") ? "Abrir aplicação" : "Instalar 3W";
+    }
+    var m = document.querySelectorAll("[data-pwa-install]");      // botões manuais antigos
+    for(i = 0; i < m.length; i++) m[i].hidden = (est === "standalone");
+  }
+
+  function abrirApp(){
+    mensagem("A abrir o 3W… Se não abrir, toca no ícone 3W no ecrã principal.", 5000);
+    setTimeout(function(){ location.href = "/mercado/index.html?source=pwa"; }, 500);
+  }
+  function acaoInstalar(){
+    fecharFundo();
+    var e = estadoApp();
+    if(e === "instalavel") return instalarAndroid().then(atualizarBotoes);
+    if(e === "instalada") return abrirApp();
+    if(e === "ios") return mostrarGuiaIOS();
+    if(e === "manual") return ajudaManual();
+  }
+
+  /* ---------- Mensagens rápidas, copiar e partilhar ---------- */
+  function mensagem(txt, ms){
+    css(); remover(".rdpwa-msg");
+    var m = document.createElement("div");
+    m.className = "rdpwa-msg"; m.setAttribute("role", "status"); m.textContent = txt;
+    document.body.appendChild(m);
+    setTimeout(function(){ if(m.parentNode) m.parentNode.removeChild(m); }, ms || 2600);
+  }
+  function fecharFundo(){ remover(".rdpwa-fundo"); }
+
+  function copiarLink(){
+    var url = LINK_OFICIAL;
+    function ok(){ mensagem("Link do 3W copiado ✓"); }
+    function plano_b(){
+      var t = document.createElement("textarea");
+      t.value = url; t.setAttribute("readonly", "");
+      t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(t); t.select();
+      try{ t.setSelectionRange(0, url.length); if(document.execCommand("copy")) ok(); else mensagem(url, 6000); }catch(e){ mensagem(url, 6000); }
+      document.body.removeChild(t);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, plano_b); else plano_b();
+  }
+
+  function partilhar(){
+    var dados = { title: TITULO, text: TEXTO_CONVITE, url: LINK_OFICIAL };
+    if(navigator.share){
+      try{ if(navigator.canShare && !navigator.canShare(dados)) return abrirMenu(); }catch(e){}
+      return navigator.share(dados).catch(function(e){ if(e && e.name === "AbortError") return; abrirMenu(); });
+    }
+    abrirMenu();
+  }
+
+  var SVG_ENVIAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8 15.7 6.2M8.3 13.2l7.4 4.6"/></svg>';
+  var SVG_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>';
+  var SVG_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 0 0-7.5 13.4L3.2 20.8l4.3-1.2A8.8 8.8 0 1 0 12 3.2z"/><path d="M9 8.6c-.2 3 2.4 5.8 5.6 6l1.1-1.4-2-1-.9.8a4 4 0 0 1-1.8-1.8l.8-.9-1-2z" fill="currentColor" stroke="none"/></svg>';
+  var SVG_FB = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.6 21v-7.7h2.6l.4-3h-3V8.4c0-.9.3-1.5 1.5-1.5h1.6V4.2a20 20 0 0 0-2.3-.1c-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.6V21z"/></svg>';
+  var SVG_TG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11.2l5.6 2.1L19 6.3l-8.3 8.2V19l3.1-3.6 4.2 3.2z"/></svg>';
+  var SVG_MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/></svg>';
+
+  function enc(x){ return encodeURIComponent(x); }
+  function linksRedes(){
+    var completo = TEXTO_CONVITE + "\n" + LINK_OFICIAL;
+    return [
+      { n: "WhatsApp", i: SVG_WA, h: "https://wa.me/?text=" + enc(completo) },
+      { n: "Facebook", i: SVG_FB, h: "https://www.facebook.com/sharer/sharer.php?u=" + enc(LINK_OFICIAL) },
+      { n: "Telegram", i: SVG_TG, h: "https://t.me/share/url?url=" + enc(LINK_OFICIAL) + "&text=" + enc(TEXTO_CONVITE) },
+      { n: "E-mail",   i: SVG_MAIL, h: "mailto:?subject=" + enc(TITULO) + "&body=" + enc(completo) }
+    ];
+  }
+
+  var ROTULO_INSTALAR = '<span class="rdpwa-rot">Instalar 3W</span>';
+
+  /* Menu completo de partilha (aparece em ecrãs sem menu nativo e a partir do perfil) */
+  function abrirMenu(){
+    fecharFundo(); css();
+    var f = document.createElement("div");
+    f.className = "rdpwa-fundo";
+    var redes = linksRedes().map(function(r){
+      return '<a href="' + r.h + '" target="_blank" rel="noopener noreferrer">' + r.i + '<span>' + r.n + '</span></a>';
+    }).join("");
+    f.innerHTML =
+      '<div class="rdpwa-guia" role="dialog" aria-modal="true" aria-label="Partilhar o 3W">' +
+        '<div class="cab"><img alt="3W" src="' + icone() + '"><h2>Partilhar o 3W</h2></div>' +
+        '<div class="rdpwa-prev">' + TEXTO_CONVITE.replace(/\n/g, "<br>") + '<span class="lk">' + LINK_OFICIAL.replace(/^https?:\/\//, "") + '</span></div>' +
+        (navigator.share ? '<button type="button" class="rdpwa-btn rdpwa-ok rdpwa-big" data-rd-acao="partilhar">' + SVG_ENVIAR + 'Partilhar 3W</button>' : '') +
+        '<div class="rdpwa-redes">' + redes + '</div>' +
+        '<div class="linha">' +
+          '<button type="button" class="rdpwa-btn rdpwa-sec" data-rd-acao="copiar">Copiar link</button>' +
+          '<button type="button" class="rdpwa-btn rdpwa-sec" data-rd-acao="instalar">' + ROTULO_INSTALAR + '</button>' +
+        '</div>' +
+        '<button type="button" class="rdpwa-btn rdpwa-no" data-rd-fechar>Fechar</button>' +
+      '</div>';
+    f.addEventListener("click", function(e){ if(e.target === f) fecharFundo(); });
+    document.body.appendChild(f);
+    atualizarBotoes();
+  }
+
+  /* Ajuda para navegadores sem botão de instalação automático */
+  function ajudaManual(){
+    css();
+    var f = document.createElement("div");
+    f.className = "rdpwa-fundo";
+    f.innerHTML =
+      '<div class="rdpwa-guia" role="dialog" aria-modal="true" aria-label="Instalar o 3W">' +
+        '<div class="cab"><img alt="3W" src="' + icone() + '"><h2>Instalar o 3W</h2></div>' +
+        '<ol>' +
+          '<li><span class="n">1</span><span>No menu do navegador (<b>⋮</b>) escolhe <b>Instalar aplicação</b> ou <b>Adicionar ao ecrã principal</b>.</span></li>' +
+          '<li><span class="n">2</span><span>Confirma em <b>Instalar</b>. O 3W fica no ecrã principal, sem barra do navegador.</span></li>' +
+        '</ol>' +
+        '<div class="rdpwa-prev" style="margin-bottom:14px">Não vês essa opção? Abre este link no <b>Chrome</b> (Android) ou no <b>Safari</b> (iPhone).</div>' +
+        '<div class="linha"><button type="button" class="rdpwa-btn rdpwa-sec" data-rd-acao="copiar">Copiar link</button>' +
+        '<button type="button" class="rdpwa-btn rdpwa-ok" data-rd-fechar>Percebi</button></div>' +
+      '</div>';
+    f.addEventListener("click", function(e){ if(e.target === f) fecharFundo(); });
+    document.body.appendChild(f);
+  }
+
+  /* Cartão "Partilhar 3W" que se monta em qualquer <div data-rd-partilha> */
+  function htmlCartao(){
+    return '' +
+      '<div class="st"><img alt="3W" src="' + icone() + '"><div><b>Convida amigos para o 3W</b><span>Partilha o link e instala a app no telemóvel — sem Play Store nem App Store.</span></div></div>' +
+      '<button type="button" class="rdpwa-btn rdpwa-ok rdpwa-big" data-rd-acao="partilhar">' + SVG_ENVIAR + 'Partilhar 3W</button>' +
+      '<div class="lin">' +
+        '<button type="button" class="rdpwa-btn rdpwa-sec" data-rd-acao="copiar">' + SVG_LINK + 'Copiar link</button>' +
+        '<button type="button" class="rdpwa-btn rdpwa-sec" data-rd-acao="instalar">' + SVG_ECRA + ROTULO_INSTALAR + '</button>' +
+      '</div>';
+  }
+  function montarCartoes(){
+    var l = document.querySelectorAll("[data-rd-partilha]");
+    for(var i = 0; i < l.length; i++){
+      if(l[i].getAttribute("data-rd-pronto")) continue;
+      l[i].setAttribute("data-rd-pronto", "1");
+      l[i].className = (l[i].className ? l[i].className + " " : "") + "rdpwa-share";
+      css();
+      l[i].innerHTML = htmlCartao();
+    }
+    atualizarBotoes();
+  }
+
+  /* Um único ouvinte trata todos os botões */
   document.addEventListener("click", function(e){
-    var b = e.target.closest && e.target.closest("[data-pwa-install]");
+    var b = e.target.closest && e.target.closest("[data-rd-acao],[data-rd-fechar],[data-pwa-install]");
     if(!b) return;
+    if(b.hasAttribute("data-rd-fechar")){ fecharFundo(); return; }
     e.preventDefault();
-    if(pedido) instalarAndroid(); else if(eIOS) mostrarGuiaIOS();
+    var a = b.getAttribute("data-rd-acao") || "instalar";
+    if(a === "partilhar") partilhar();
+    else if(a === "copiar") copiarLink();
+    else if(a === "menu") abrirMenu();
+    else if(a === "instalar") acaoInstalar();
   });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") fecharFundo(); });
+  try{
+    var mq = window.matchMedia("(display-mode: standalone)");
+    if(mq.addEventListener) mq.addEventListener("change", atualizarBotoes);
+  }catch(e){}
 
   /* ---------- Arranque ---------- */
   var emCriarVideo = /\/criar-video\.html$/.test(path);   // ecrã da câmara: sem avisos por cima
@@ -246,13 +441,19 @@
   }
 
   window.RDPWA = {
-    instalar: function(){ if(pedido) return instalarAndroid(); if(eIOS) mostrarGuiaIOS(); return Promise.resolve(false); },
+    partilhar: partilhar,
+    abrirMenu: abrirMenu,
+    copiarLink: copiarLink,
+    instalar: acaoInstalar,
+    estado: estadoApp,
     mostrarGuiaIOS: mostrarGuiaIOS,
     podeInstalar: podeInstalar,
-    emStandalone: standalone
+    emStandalone: standalone,
+    linkOficial: LINK_OFICIAL
   };
 
   registar();
-  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", atualizarBotoes); else atualizarBotoes();
+  verificarInstalada();
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", montarCartoes); else montarCartoes();
   if(eIOS && !standalone()) agendar(cartaoIOS);
 })();
