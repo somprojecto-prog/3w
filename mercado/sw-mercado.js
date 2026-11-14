@@ -140,12 +140,12 @@ self.addEventListener('push', (event) => {
       badge: d.badge || (t === 'mensagem' || t === 'teste' ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
       tag: tag,
       renotify: true,
-      silent: noEcra,                       // com o site aberto não há som duplicado
+      silent: conversaAberta,               // só fica sem som se já estás a ver essa conversa
       timestamp: Date.now(),
       actions: [{ action: 'abrir', title: 'Abrir' }],
       data: { url: alvo }
     };
-    if (!noEcra) {
+    if (!conversaAberta) {
       // silent:false = o telemóvel toca o som de notificação; vibração forte e o aviso fica até tocares
       opcoes.vibrate = [250, 120, 250, 120, 400];
       opcoes.requireInteraction = true;
@@ -155,7 +155,7 @@ self.addEventListener('push', (event) => {
     await self.registration.showNotification(d.title || 'Nova mensagem', opcoes);
 
     // Só fecha sozinha se a conversa dessa pessoa já está aberta à frente
-    if (noEcra && conversaAberta) {
+    if (conversaAberta) {
       await new Promise((r) => setTimeout(r, 1200));
       const abertas = await self.registration.getNotifications({ tag: tag });
       abertas.forEach((n) => n.close());

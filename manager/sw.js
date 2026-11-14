@@ -31,14 +31,14 @@ self.addEventListener('push', (event) => {
       badge: dados.badge || '/assets/badge-notificacao.png',
       tag: tag,
       renotify: true,
-      silent: aVer,                       // painel aberto: o som é tocado pela página
+      silent: false,                      // a notificação do sistema toca sempre
       timestamp: Date.now(),
       data: { url: new URL(dados.url || '/manager/dashboard.html', self.location.origin).href, tipo },
-      requireInteraction: !aVer
+      requireInteraction: true
     };
     // Painel fechado: o telemóvel toca com som e vibra
     opcoes.actions = [{ action: 'abrir', title: 'Abrir' }];
-    if (!aVer) opcoes.vibrate = tipo === 'pedido' ? [250, 120, 250, 120, 500] : [250, 120, 250, 120, 400];
+    opcoes.vibrate = tipo === 'pedido' ? [250, 120, 250, 120, 500] : [250, 120, 250, 120, 400];
 
     // Mostra sempre a notificação do sistema (o iPhone exige isto em cada push)
     await self.registration.showNotification(titulo, opcoes);
