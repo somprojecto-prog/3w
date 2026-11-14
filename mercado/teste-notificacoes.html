@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Teste de notificações — 3W</title>
+<style>
+  body{margin:0;background:#000;color:#f1f1f1;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:18px;max-width:560px;margin:0 auto}
+  h1{font-size:20px;margin:6px 0 4px} p.s{color:#9a9a9a;margin:0 0 14px}
+  button{background:#d4af37;color:#000;border:0;border-radius:10px;padding:12px 16px;font-weight:700;font-size:15px;margin:4px 6px 4px 0}
+  button.o{background:transparent;color:#d4af37;border:1px solid #d4af37}
+  #log{margin-top:14px;display:grid;gap:8px}
+  .l{background:#111;border:1px solid #222;border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+  .ok{border-color:#2e7d32}.er{border-color:#c62828}.av{border-color:#b8860b}
+</style>
+</head>
+<body>
+<h1 id="tit">Teste de notificações</h1>
+<p class="s" id="sub">Abre esta página dentro da app instalada, com a sessão iniciada.</p>
+<div>
+  <button id="b1">1. Ativar e guardar</button>
+  <button id="b2" class="o">2. Enviar teste</button>
+  <button id="b3" class="o">Repor</button>
+</div>
+<div id="log"></div>
+
+<script src="../assets/supabase.js"></script>
+<script>
+(function(){
+  var URL_SB='https://ijbkwdtooypmgngtuwpy.supabase.co';
+  var KEY_SB='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q';
+  var VAPID='BIqNTxJPdAGYQRc8VUIkkFuWo1Bo-W5CJl1DyoGaY7eTnIY6NNAVN4yIupDEHQtGjx19osBtrCwBth4OJeFcDGc';
+  var MANAGER = new URLSearchParams(location.search).get('app') === 'manager';
+  var SW_URL = MANAGER ? '/manager/sw.js' : '/mercado/sw-mercado.js';
+  var SW_SCOPE = MANAGER ? '/manager/' : '/mercado/';
+  var sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(URL_SB, KEY_SB) : null;
+  var log = document.getElementById('log');
+  if(MANAGER){ document.getElementById('tit').textContent='Teste de notificações — Manager'; }
+
+  function linha(t, cls){ var d=document.createElement('div'); d.className='l '+(cls||''); d.textContent=t; log.appendChild(d); window.scrollTo(0,document.body.scrollHeight); }
+  function b64(base64){ var pad='='.repeat((4-base64.length%4)%4); var raw=atob((base64+pad).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(raw.split('').map(function(c){return c.charCodeAt(0);})); }
+
+  async function sessao(){
+    if(!sb) return null;
+    var r = await sb.auth.getSession(); return r && r.data && r.data.session;
+  }
+
+  function verificarBase(){
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    var inst=window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    linha('Aparelho: '+(ios?'iPhone/iPad':'outro')+' · app instalada: '+(inst?'sim':'não'));
+    if(!('serviceWorker' in navigator)){ linha('❌ Este navegador não suporta service workers.','er'); return false; }
+    if(!('PushManager' in window) || !('Notification' in window)){
+      linha('❌ Este navegador não suporta notificações push.'+(ios?'\nNo iPhone: precisas de iOS 16.4+ e de abrir o site a partir do ícone no ecrã principal (Safari → Partilhar → Adicionar ao ecrã principal).':''),'er');
+      return false;
+    }
+    linha('Permissão do navegador: '+Notification.permission, Notification.permission==='granted'?'ok':'av');
+    return true;
+  }
+
+  async function ativar(reset){
+    log.innerHTML='';
+    if(!verificarBase()) return;
+    var s = await sessao();
+    if(!s){ linha('❌ Sem sessão iniciada. Entra na tua conta (ou no manager) e volta a abrir esta página.','er'); return; }
+    linha('✅ Sessão iniciada.','ok');
+    if(Notification.permission==='denied'){ linha('❌ As notificações estão bloqueadas. Ativa-as nas definições do telemóvel para a app "3W" e volta a tentar.','er'); return; }
+    if(Notification.permission==='default'){
+      var p = await Notification.requestPermission();
+      linha('Permissão: '+p, p==='granted'?'ok':'er'); if(p!=='granted') return;
+    }
+    try{
+      var reg = await navigator.serviceWorker.register(SW_URL, { scope: SW_SCOPE });
+      await navigator.serviceWorker.ready;
+      linha('✅ Service worker registado.','ok');
+      var sub = await reg.pushManager.getSubscription();
+      if(sub && reset){ await sub.unsubscribe(); sub=null; linha('Subscrição antiga removida.'); }
+      if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64(VAPID) });
+      linha('✅ Subscrição criada no aparelho.','ok');
+      var j = sub.toJSON(), erro=null;
+      if(MANAGER){
+        var r1 = await sb.from('push_subscriptions').upsert({ endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth }, { onConflict:'endpoint' });
+        erro = r1.error;
+      } else {
+        var r2 = await sb.rpc('chat_save_push', { p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth });
+        erro = r2.error;
+      }
+      if(erro) linha('❌ Não consegui guardar a subscrição na base de dados:\n'+(erro.message||JSON.stringify(erro))+'\n\nSe a mensagem fala de função ou tabela inexistente, falta criar '+(MANAGER?'a tabela push_subscriptions':'a função chat_save_push / tabela chat_push_subscriptions')+' no Supabase. Se fala de permissão (RLS), a tua conta não tem acesso.','er');
+      else linha('✅ Subscrição guardada na base de dados. Agora toca em "2. Enviar teste".','ok');
+    }catch(e){
+      linha('❌ Falhou: '+(e && e.message || e)+'\nSe diz "push service error" ou "registration failed", o navegador/telemóvel não deixou criar a subscrição (poupança de bateria, sem Google Play Services, ou VPN/bloqueio).','er');
+    }
+  }
+
+  async function testar(){
+    var s = await sessao();
+    if(!s){ linha('❌ Sem sessão iniciada.','er'); return; }
+    linha('A enviar teste…');
+    try{
+      var r = await fetch('/api/notificar-teste', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+s.access_token }, body: JSON.stringify({ alvo: MANAGER?'manager':'mercado' }) });
+      var d = await r.json().catch(function(){ return {}; });
+      if(r.status===500 && d.faltam){ linha('❌ Faltam variáveis na Vercel: '+d.faltam.join(', ')+'\nCria-as em Settings → Environment Variables e faz Redeploy.','er'); return; }
+      if(r.status===404){ linha('❌ O servidor não tem /api/notificar-teste. Publica o ficheiro api/notificar-teste.js na Vercel.','er'); return; }
+      if(!r.ok){ linha('❌ O servidor respondeu '+r.status+': '+(d.error||''),'er'); return; }
+      if(d.subs===0){ linha('❌ O servidor não tem nenhum aparelho teu guardado. Toca em "Repor" e depois em "2. Enviar teste".','er'); return; }
+      if(d.enviados>0) linha('✅ Enviado para '+d.enviados+' aparelho(s). Devia aparecer uma notificação agora (com a app fechada ou noutra aba). Se não aparecer, vê as definições de notificações e de bateria do telemóvel para a app 3W.','ok');
+      if(d.falhas>0){
+        var st = (d.erros||[]).map(function(e){return e.status+' '+e.corpo;}).join('\n');
+        var dica = (d.erros||[]).some(function(e){return e.status===401||e.status===403;}) ? '\n\nErro 401/403 = as chaves VAPID da Vercel (VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY) não correspondem à chave pública usada no site. Corrige as variáveis, faz Redeploy e toca em "Repor".' :
+                   (d.erros||[]).some(function(e){return e.status===404||e.status===410;}) ? '\n\nErro 404/410 = subscrição expirada. Toca em "Repor".' : '';
+        linha('⚠️ '+d.falhas+' envio(s) falharam:\n'+st+dica,'av');
+      }
+    }catch(e){ linha('❌ Falhou: '+(e && e.message || e),'er'); }
+  }
+
+  document.getElementById('b1').onclick=function(){ ativar(false); };
+  document.getElementById('b2').onclick=testar;
+  document.getElementById('b3').onclick=function(){ ativar(true); };
+  verificarBase();
+})();
+</script>
+</body>
+</html>
