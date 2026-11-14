@@ -104,7 +104,7 @@
       if(r.status===404){ linha('❌ O servidor não tem /api/notificar-teste. Publica o ficheiro api/notificar-teste.js na Vercel.','er'); return; }
       if(!r.ok){ linha('❌ O servidor respondeu '+r.status+': '+(d.error||''),'er'); return; }
       if(d.subs===0){ linha('❌ O servidor não tem nenhum aparelho teu guardado. Toca em "Repor" e depois em "2. Enviar teste".','er'); return; }
-      if(d.enviados>0) linha('✅ Enviado para '+d.enviados+' aparelho(s). Devia aparecer uma notificação agora (com a app fechada ou noutra aba). Se não aparecer, vê as definições de notificações e de bateria do telemóvel para a app 3W.','ok');
+      if(d.enviados>0) linha('✅ Enviado para '+d.enviados+' aparelho(s). Devia aparecer agora uma notificação com som, mesmo com esta página aberta. Se não aparecer, abre as definições do Android → Apps → Chrome (ou 3W) → Notificações e confirma que estão ativas, com som e importância alta, e tira a poupança de bateria.','ok');
       if(d.falhas>0){
         var st = (d.erros||[]).map(function(e){return e.status+' '+e.corpo;}).join('\n');
         var dica = (d.erros||[]).some(function(e){return e.status===401||e.status===403;}) ? '\n\nErro 401/403 = as chaves VAPID da Vercel (VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY) não correspondem à chave pública usada no site. Corrige as variáveis, faz Redeploy e toca em "Repor".' :

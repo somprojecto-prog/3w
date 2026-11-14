@@ -115,7 +115,8 @@ self.addEventListener('push', (event) => {
     const t = d.tipo || 'mensagem';
     const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const visiveis = janelas.filter((c) => c.visibilityState === 'visible');
-    const noEcra = visiveis.length > 0;
+    // O teste de notificações aparece sempre completo, mesmo com a página aberta
+    const noEcra = t === 'teste' ? false : visiveis.length > 0;
     const conversaAberta = visiveis.some((c) => d.from && c.url.includes('com=' + d.from));
 
     // Site aberto à frente: a própria página toca o som 3W (e mostra um aviso curto).
@@ -134,8 +135,8 @@ self.addEventListener('push', (event) => {
     const tag = d.tag || 'mensagem';
     const opcoes = {
       body: d.body || '',
-      icon: d.icon || (t === 'mensagem' ? '/assets/notif-mensagem.png' : '/assets/notif-encomenda.png'),
-      badge: d.badge || (t === 'mensagem' ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
+      icon: d.icon || (t === 'mensagem' || t === 'teste' ? '/assets/notif-mensagem.png' : '/assets/notif-encomenda.png'),
+      badge: d.badge || (t === 'mensagem' || t === 'teste' ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
       tag: tag,
       renotify: true,
       silent: noEcra,                       // com o site aberto não há som duplicado

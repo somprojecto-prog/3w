@@ -46,8 +46,8 @@ export default async function handler(req, res) {
 
     webpush.setVapidDetails('mailto:contacto@roquedigital.com', env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY);
     const payload = JSON.stringify(manager
-      ? { tipo: 'conta', title: 'Teste do 3W Manager', body: 'Se estás a ver isto, as notificações do painel funcionam ✅', icon: '/assets/notif-conta.png', badge: '/assets/badge-conta.png', tag: 'teste', url: '/manager/dashboard.html' }
-      : { tipo: 'mensagem', title: 'Teste do 3W', body: 'Se estás a ver isto, as notificações funcionam ✅', icon: '/assets/notif-mensagem.png', badge: '/assets/badge-mensagem.png', tag: 'teste', url: '/mercado/' });
+      ? { tipo: 'teste', title: 'Teste do 3W Manager', body: 'Se estás a ver isto, as notificações do painel funcionam ✅', icon: '/assets/notif-conta.png', badge: '/assets/badge-conta.png', tag: 'teste', url: '/manager/dashboard.html' }
+      : { tipo: 'teste', title: 'Teste do 3W', body: 'Se estás a ver isto, as notificações funcionam ✅', icon: '/assets/notif-mensagem.png', badge: '/assets/badge-mensagem.png', tag: 'teste', url: '/mercado/' });
 
     const erros = [];
     const expirados = [];
@@ -58,6 +58,10 @@ export default async function handler(req, res) {
           erros.push({ status: err && err.statusCode, corpo: String((err && err.body) || (err && err.message) || '').slice(0, 160) });
           throw err;
         })));
+    if (expirados.length) {
+      const tabela = manager ? 'push_subscriptions' : 'chat_push_subscriptions';
+      await fetch(`${base}/rest/v1/${tabela}?id=in.(${expirados.join(',')})`, { method: 'DELETE', headers: admin }).catch(() => {});
+    }
     const enviados = resultados.filter((r) => r.status === 'fulfilled').length;
     return res.status(200).json({ ok: true, subs: subs.length, enviados, falhas: subs.length - enviados, erros, expirados: expirados.length });
   } catch (err) {

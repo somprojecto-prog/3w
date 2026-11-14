@@ -22,7 +22,7 @@ self.addEventListener('push', (event) => {
 
   event.waitUntil((async () => {
     const lista = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const aVer = lista.some((c) => c.visibilityState === 'visible');
+    const aVer = tipo === 'teste' ? false : lista.some((c) => c.visibilityState === 'visible');
     const tag = dados.tag || 'novo-pedido';
 
     const opcoes = {
