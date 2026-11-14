@@ -112,22 +112,59 @@ self.addEventListener('push', (event) => {
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = {}; }
 
   event.waitUntil((async () => {
-    // Se a conversa com essa pessoa já está aberta e visível, não incomoda
-    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const aVer = janelas.some((c) => c.visibilityState === 'visible' && d.from && c.url.includes('com=' + d.from));
-    if (aVer) return;
-
     const t = d.tipo || 'mensagem';
-    await self.registration.showNotification(d.title || 'Nova mensagem', {
+    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const visiveis = janelas.filter((c) => c.visibilityState === 'visible');
+    const noEcra = visiveis.length > 0;
+    const conversaAberta = visiveis.some((c) => d.from && c.url.includes('com=' + d.from));
+
+    // Site aberto à frente: a própria página toca o som 3W (e mostra um aviso curto).
+    // Site fechado ou em segundo plano: a notificação do sistema toca com som.
+    janelas.forEach((c) => {
+      try {
+        c.postMessage({
+          tipo: 'push-3w',
+          visivel: c.visibilityState === 'visible',
+          conversaAberta: conversaAberta,
+          dados: { tipo: t, title: d.title || '', body: d.body || '', url: d.url || '', from: d.from || '' }
+        });
+      } catch (e) {}
+    });
+
+    const tag = d.tag || 'mensagem';
+    const opcoes = {
       body: d.body || '',
       icon: d.icon || (t === 'mensagem' ? '/assets/notif-mensagem.png' : '/assets/notif-encomenda.png'),
       badge: d.badge || (t === 'mensagem' ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
-      tag: d.tag || 'mensagem',
+      tag: tag,
       renotify: true,
-      vibrate: [150, 80, 150],
+      silent: noEcra,                       // com o site aberto não há som duplicado
       timestamp: Date.now(),
       data: { url: d.url || '/mercado/mensagens.html' }
-    });
+    };
+    if (!noEcra) {
+      // silent:false = o telemóvel toca o som de notificação; vibração só com o site fechado
+      opcoes.vibrate = t === 'pedido' ? [250, 100, 250, 100, 400] : [150, 80, 150];
+      if (t === 'pedido') opcoes.requireInteraction = true;   // vendas não passam despercebidas
+    }
+
+    // Mostra sempre a notificação (o iPhone exige isto em cada push).
+    await self.registration.showNotification(d.title || 'Nova mensagem', opcoes);
+
+    // Com o site aberto, fecha o aviso do sistema logo a seguir (a página já avisou).
+    if (noEcra) {
+      await new Promise((r) => setTimeout(r, conversaAberta ? 1200 : 4000));
+      const abertas = await self.registration.getNotifications({ tag: tag });
+      abertas.forEach((n) => n.close());
+    }
+  })());
+});
+
+// Se o navegador renovar a subscrição push, avisa as páginas abertas para a guardarem de novo
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    janelas.forEach((c) => { try { c.postMessage({ tipo: 'push-renovar' }); } catch (e) {} });
   })());
 });
 

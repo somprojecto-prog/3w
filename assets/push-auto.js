@@ -41,6 +41,77 @@
     guardar: function(){ return suportado() ? guardarSubscricao() : Promise.resolve(); }
   };
 
+
+  /* ---------- Som 3W (site aberto) ----------
+     Quando chega uma notificação e o site está aberto à frente, toca um som
+     gerado por código (sem ficheiros de áudio) e mostra um aviso curto.
+     Não há nenhum botão nem painel: continua tudo escondido.
+     Para silenciar neste aparelho: localStorage.setItem('3w_som','off'). */
+  var Som = (function(){
+    var ctx = null;
+    function ligado(){ try{ return localStorage.getItem('3w_som') !== 'off'; }catch(e){ return true; } }
+    function obter(){
+      if(!ctx){ var A = window.AudioContext || window.webkitAudioContext; if(!A) return null; ctx = new A(); }
+      return ctx;
+    }
+    // Os navegadores só deixam tocar áudio depois do primeiro toque/clique na página
+    function desbloquear(){
+      try{
+        var c = obter(); if(!c) return;
+        if(c.state === 'suspended') c.resume();
+        if(c.state === 'running') ['pointerdown','touchstart','keydown','click'].forEach(function(e){ document.removeEventListener(e, desbloquear, true); });
+      }catch(e){}
+    }
+    ['pointerdown','touchstart','keydown','click'].forEach(function(e){ document.addEventListener(e, desbloquear, true); });
+
+    var NOTAS = {
+      mensagem: [880, 1318.5],                 // ding-dong
+      pedido:   [1046.5, 1318.5, 1568, 2093],  // caixa registadora (venda/encomenda)
+      estado:   [784, 988, 1175],              // estado da encomenda
+      conta:    [988, 1318.5],
+      avaliacao:[988, 1318.5],
+      padrao:   [880, 1318.5]
+    };
+    function nota(c, freq, inicio, dur, vol){
+      var osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, inicio);
+      g.gain.exponentialRampToValueAtTime(vol, inicio + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, inicio + dur);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(inicio); osc.stop(inicio + dur + 0.05);
+    }
+    function tocar(tipo){
+      try{
+        if(!ligado()) return;
+        var c = obter(); if(!c) return;
+        var fazer = function(){
+          var lista = NOTAS[tipo] || NOTAS.padrao, t0 = c.currentTime + 0.01;
+          lista.forEach(function(f, i){ nota(c, f, t0 + i * 0.11, 0.38, 0.32); });
+        };
+        if(c.state === 'suspended') c.resume().then(fazer).catch(function(){}); else fazer();
+        if(navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      }catch(e){}
+    }
+    return { tocar: tocar };
+  })();
+  window.RDSom = Som;
+
+  function primeiraLinha(t){ return String(t || '').split('\n')[0]; }
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('message', function(ev){
+      var m = ev && ev.data; if(!m) return;
+      if(m.tipo === 'push-renovar'){ try{ if(suportado() && Notification.permission === 'granted') guardarSubscricao().catch(function(){}); }catch(e){} return; }
+      if(m.tipo !== 'push-3w' || !m.visivel) return;
+      var d = m.dados || {};
+      Som.tocar(d.tipo);
+      if(!m.conversaAberta && typeof RD !== 'undefined' && RD.showToast){
+        RD.showToast('🔔 ' + (d.title || 'Nova notificação') + (d.body ? ' — ' + primeiraLinha(d.body) : ''), 3500);
+      }
+    });
+  }
+
   function arrancar(){
     try{
       if(!suportado()) return;

@@ -12,58 +12,48 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-// Chega um push do servidor (enviado pela Serverless Function /api/notificar-pedido)
+// Chega um push do servidor (Serverless Functions /api/notificar-*)
 self.addEventListener('push', (event) => {
   let dados = {};
   try { dados = event.data ? event.data.json() : {}; } catch (e) { dados = {}; }
 
   const tipo = dados.tipo || 'pedido';
   const titulo = dados.title || 'Nova encomenda';
-  const opcoes = {
-    body: dados.body || 'Chegou uma nova encomenda no site.',
-    icon: dados.icon || '/assets/notif-encomenda.png',
-    badge: dados.badge || '/assets/badge-encomenda.png',
-    tag: dados.tag || 'novo-pedido',
-    renotify: true,
-    vibrate: [200, 100, 200],
-    timestamp: Date.now(),
-    data: { url: dados.url || '/manager/dashboard.html', tipo },
-    requireInteraction: tipo === 'pedido'
-  };
 
-  event.waitUntil(self.clients.claim());
-});
+  event.waitUntil((async () => {
+    const lista = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const aVer = lista.some((c) => c.visibilityState === 'visible');
+    const tag = dados.tag || 'novo-pedido';
 
-// Chega um push do servidor (enviado pela Serverless Function /api/notificar-pedido)
-self.addEventListener('push', (event) => {
-  let dados = {};
-  try { dados = event.data ? event.data.json() : {}; } catch (e) { dados = {}; }
+    const opcoes = {
+      body: dados.body || 'Chegou uma nova encomenda no site.',
+      icon: dados.icon || '/assets/logo-small.png',
+      badge: dados.badge || '/assets/badge-notificacao.png',
+      tag: tag,
+      renotify: true,
+      silent: aVer,                       // painel aberto: o som é tocado pela página
+      timestamp: Date.now(),
+      data: { url: dados.url || '/manager/dashboard.html', tipo },
+      requireInteraction: tipo === 'pedido'
+    };
+    // Painel fechado: o telemóvel toca com som e vibra
+    if (!aVer) opcoes.vibrate = tipo === 'pedido' ? [250, 100, 250, 100, 400] : [200, 100, 200];
 
-  const titulo = dados.title || 'Nova encomenda';
-  const opcoes = {
-    body: dados.body || 'Chegou uma nova encomenda no site.',
-    icon: dados.icon || '/assets/logo-small.png',
-    badge: '/assets/badge-notificacao.png',
-    tag: dados.tag || 'novo-pedido',
-    data: { url: dados.url || '/manager/dashboard.html' },
-    requireInteraction: true
-  };
+    // Mostra sempre a notificação do sistema (o iPhone exige isto em cada push)
+    await self.registration.showNotification(titulo, opcoes);
 
-  event.waitUntil(
-    (async () => {
-      // Mostra sempre a notificação do sistema (funciona com o painel
-      // aberto ou fechado, em Android e iPhone).
-      await self.registration.showNotification(titulo, opcoes);
+    // Avisa as abas abertas para tocarem o som (o service worker não toca áudio)
+    lista.forEach((c) => {
+      try { c.postMessage({ tipo: tipo === 'pedido' ? 'nova-encomenda' : 'notificacao', dados }); } catch (e) {}
+    });
 
-      // Além disso, avisa qualquer aba do painel que esteja aberta/visível
-      // para tocar o som de dinheiro personalizado (só é possível tocar
-      // áudio a partir da própria página, não daqui do service worker).
-      const listaClientes = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      listaClientes.forEach((cliente) => {
-        cliente.postMessage({ tipo: tipo === 'pedido' ? 'nova-encomenda' : 'notificacao', dados });
-      });
-    })()
-  );
+    // Com o painel à frente, fecha o aviso do sistema (a página já avisou)
+    if (aVer) {
+      await new Promise((r) => setTimeout(r, 4000));
+      const abertas = await self.registration.getNotifications({ tag: tag });
+      abertas.forEach((n) => n.close());
+    }
+  })());
 });
 
 // Clique na notificação → abre/foca o painel
