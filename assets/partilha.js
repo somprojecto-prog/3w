@@ -1,0 +1,337 @@
+/* ===========================================================
+   3W — Partilhar vídeo ou produto para o Status do WhatsApp / Stories do Instagram
+   • Vídeo: partilha o ficheiro de vídeo com uma pequena marca "3W · @vendedor" no canto
+     (a marca é gravada no vídeo; demora o tempo do vídeo — há a opção "sem marca, mais rápido").
+   • Produto: gera um cartão vertical 9:16 (foto, nome, preço, vendedor e marca 3W).
+   • Usa a partilha do telemóvel (Web Share com ficheiros). Se o aparelho não deixar,
+     guarda o ficheiro para o escolheres na galeria.
+   • A legenda leva sempre o link para o item no 3W.
+
+   Uso:  RDShare.abrir({ tipo:'video'|'produto', id, texto, preco, videoUrl, imagemUrl, vendedor, link })
+   =========================================================== */
+(function(){
+  var el = document.currentScript;
+  var BASE = ((el && el.src) || '').replace(/partilha\.js.*$/, '');
+
+  var CSS =
+    '#rds-scrim{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:2147483000;opacity:0;transition:opacity .2s}' +
+    '#rds-scrim.on{opacity:1}' +
+    '#rds{position:fixed;left:0;right:0;bottom:0;z-index:2147483001;max-width:520px;margin:0 auto;background:#0d0d0d;border:1px solid #3a3115;border-bottom:0;' +
+      'border-radius:22px 22px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .25s ease;color:#f3efe2;' +
+      'font-family:Inter,system-ui,sans-serif;max-height:92vh;overflow:auto}' +
+    '#rds.on{transform:none}' +
+    '#rds .grip{width:42px;height:4px;border-radius:2px;background:#3a3115;margin:0 auto 14px}' +
+    '#rds h3{font-family:Fraunces,Georgia,serif;font-size:21px;margin:0 0 4px}' +
+    '#rds .sub{color:#a9a38d;font-size:13.5px;margin:0 0 14px}' +
+    '#rds .pv{display:flex;gap:12px;align-items:center;background:#141414;border:1px solid #2a2410;border-radius:14px;padding:10px;margin-bottom:14px}' +
+    '#rds .pv .im{width:56px;height:78px;border-radius:10px;background:#000 center/cover no-repeat;flex:none;border:1px solid #3a3115}' +
+    '#rds .pv b{display:block;font-size:14.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
+    '#rds .pv span{color:#a9a38d;font-size:12.5px}' +
+    '#rds .st{font-size:13px;color:#a9a38d;min-height:18px;margin:0 0 8px;text-align:center}' +
+    '#rds .bar{height:4px;border-radius:2px;background:#2a2410;overflow:hidden;margin:0 0 14px}' +
+    '#rds .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F1D77A,#D4AF37);transition:width .2s}' +
+    '#rds button{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:15px;margin:0 0 9px;cursor:pointer;font-family:inherit}' +
+    '#rds .pri{background:linear-gradient(135deg,#F1D77A,#D4AF37);color:#000}' +
+    '#rds .pri[disabled]{opacity:.45}' +
+    '#rds .sec{background:#0d0d0d;border:1px solid #5a4a1a;color:#F1D77A}' +
+    '#rds .sec[disabled]{opacity:.4}' +
+    '#rds .fecha{background:transparent;color:#a9a38d;font-weight:600;margin-bottom:0}';
+
+  var UI = null, ATUAL = null, CACHE = {};
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function logoUrl(){ try{ var u = localStorage.getItem('rd_logo_url'); if(u) return u; }catch(e){} return BASE + 'logo-small.png'; }
+  function fmtPreco(n){ try{ return Number(n).toLocaleString('pt-PT') + ' Kz'; }catch(e){ return n + ' Kz'; } }
+
+  function montar(){
+    if(UI) return UI;
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    var sc = document.createElement('div'); sc.id = 'rds-scrim'; sc.hidden = true;
+    var sh = document.createElement('div'); sh.id = 'rds'; sh.hidden = true;
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+    sh.innerHTML =
+      '<div class="grip"></div><h3>Partilhar no estado</h3>' +
+      '<p class="sub">WhatsApp, Instagram e outras apps — com a marca 3W.</p>' +
+      '<div class="pv"><div class="im" id="rdsIm"></div><div><b id="rdsTx"></b><span id="rdsTp"></span></div></div>' +
+      '<div class="st" id="rdsSt"></div><div class="bar"><i id="rdsBar"></i></div>' +
+      '<button class="pri" id="rdsPri" disabled>A preparar…</button>' +
+      '<button class="sec" id="rdsRapido" hidden>Partilhar já, sem marca (mais rápido)</button>' +
+      '<button class="sec" id="rdsVid" hidden>Partilhar o vídeo do produto</button>' +
+      '<button class="sec" id="rdsLink">Partilhar só o link</button>' +
+      '<button class="fecha" id="rdsX">Fechar</button>';
+    document.body.appendChild(sc); document.body.appendChild(sh);
+    sc.addEventListener('click', fechar);
+    sh.querySelector('#rdsX').addEventListener('click', fechar);
+    UI = { sc: sc, sh: sh };
+    return UI;
+  }
+  function q(id){ return document.getElementById(id); }
+  function estado(txt, pct){ q('rdsSt').textContent = txt || ''; if(pct != null) q('rdsBar').style.width = Math.max(0, Math.min(100, pct)) + '%'; }
+
+  function fechar(){
+    if(!UI) return;
+    if(ATUAL){ ATUAL.cancelado = true; try{ ATUAL.ctl.abort(); }catch(e){} if(ATUAL.parar) try{ ATUAL.parar(); }catch(e){} }
+    UI.sh.classList.remove('on'); UI.sc.classList.remove('on');
+    setTimeout(function(){ UI.sh.hidden = true; UI.sc.hidden = true; }, 230);
+    ATUAL = null;
+  }
+
+  // ---------- ferramentas ----------
+  function toast(t){ try{ if(window.toast) return window.toast(t); }catch(e){} }
+
+  function guardar(file){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+
+  async function partilharFicheiro(file, texto, titulo){
+    try{
+      if(navigator.canShare && navigator.canShare({ files:[file] })){
+        await navigator.share({ files:[file], text:texto, title:titulo });
+        return 'ok';
+      }
+    }catch(e){ if(e && e.name === 'AbortError') return 'cancelado'; }
+    guardar(file); return 'guardado';
+  }
+
+  async function partilharLink(o){
+    var url = o.link;
+    if(navigator.share){ try{ await navigator.share({ title:o.texto || '3W', text:o.texto || '', url:url }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
+    try{ await navigator.clipboard.writeText(url); toast('Link copiado'); }catch(e){ toast(url); }
+  }
+
+  function legenda(o, comVideo){
+    if(o.tipo === 'produto' && !comVideo) return (o.texto || 'Produto') + '\n💰 ' + fmtPreco(o.preco) + (o.vendedor ? ' · @' + o.vendedor : '') + '\n🛒 Compra no 3W: ' + o.link;
+    if(o.tipo === 'produto') return (o.texto || 'Produto') + '\n💰 ' + fmtPreco(o.preco) + '\n🛒 Compra no 3W: ' + o.link;
+    return (o.texto ? o.texto + '\n\n' : '') + '🎬 Vê no 3W: ' + o.link;
+  }
+
+  async function baixar(url, onProg, sinal){
+    var r = await fetch(url, { signal:sinal, mode:'cors' });
+    if(!r.ok) throw new Error('http ' + r.status);
+    var total = Number(r.headers.get('content-length')) || 0;
+    var tipo = (r.headers.get('content-type') || 'video/mp4').split(';')[0];
+    if(!r.body || !r.body.getReader){ var b = await r.blob(); return b.type ? b : new Blob([b], { type:tipo }); }
+    var rd = r.body.getReader(), partes = [], lido = 0;
+    for(;;){
+      var x = await rd.read(); if(x.done) break;
+      partes.push(x.value); lido += x.value.length; if(total && onProg) onProg(lido / total);
+    }
+    return new Blob(partes, { type:tipo });
+  }
+
+  function carregarImg(src){
+    return new Promise(function(res, rej){
+      var i = new Image(); i.crossOrigin = 'anonymous'; i.decoding = 'async';
+      i.onload = function(){ res(i); }; i.onerror = function(){ rej(new Error('img')); }; i.src = src;
+    });
+  }
+
+  function rr(g, x, y, w, h, r){
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function cobrir(g, img, x, y, w, h){
+    var s = Math.max(w / img.width, h / img.height), dw = img.width * s, dh = img.height * s;
+    g.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+  function linhas(g, txt, maxW, maxL){
+    var pal = String(txt || '').split(/\s+/), out = [], cur = '';
+    for(var i = 0; i < pal.length; i++){
+      var t = cur ? cur + ' ' + pal[i] : pal[i];
+      if(g.measureText(t).width > maxW && cur){ out.push(cur); cur = pal[i]; if(out.length === maxL) break; } else cur = t;
+    }
+    if(out.length < maxL && cur) out.push(cur);
+    if(out.length === maxL && pal.join(' ').length > out.join(' ').length){ out[maxL - 1] = out[maxL - 1].replace(/\s*\S*$/, '') + '…'; }
+    return out;
+  }
+
+  // ---------- marca pequena (logo + 3W · @vendedor) ----------
+  async function criarMarca(vendedor, escala){
+    var logo = null; try{ logo = await carregarImg(logoUrl()); }catch(e){ try{ logo = await carregarImg(BASE + 'logo-small.png'); }catch(e2){} }
+    var nome = vendedor ? '3W · @' + vendedor : '3W';
+    var t = 30 * escala, pad = 12 * escala, ic = 44 * escala;
+    var c = document.createElement('canvas'), g = c.getContext('2d');
+    g.font = '800 ' + t + 'px Inter, system-ui, sans-serif';
+    var w = Math.ceil(pad * 3 + ic + g.measureText(nome).width), h = Math.ceil(ic + pad * 2);
+    c.width = w; c.height = h;
+    g.fillStyle = 'rgba(0,0,0,.55)'; rr(g, 0, 0, w, h, h / 2); g.fill();
+    g.strokeStyle = 'rgba(212,175,55,.75)'; g.lineWidth = 1.5 * escala; rr(g, 0.75, 0.75, w - 1.5, h - 1.5, h / 2); g.stroke();
+    if(logo){ g.save(); g.beginPath(); g.arc(pad + ic / 2, h / 2, ic / 2, 0, Math.PI * 2); g.clip(); g.drawImage(logo, pad, pad, ic, ic); g.restore(); }
+    g.font = '800 ' + t + 'px Inter, system-ui, sans-serif'; g.fillStyle = '#F1D77A'; g.textBaseline = 'middle';
+    g.fillText(nome, pad * 2 + ic, h / 2 + 1);
+    return c;
+  }
+
+  // ---------- cartão do produto (9:16) ----------
+  async function cartao(o){
+    try{ await Promise.race([document.fonts.load('700 60px Fraunces'), new Promise(function(r){ setTimeout(r, 1500); })]); }catch(e){}
+    var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    var gl = g.createRadialGradient(W / 2, 700, 40, W / 2, 700, 980);
+    gl.addColorStop(0, 'rgba(212,175,55,.26)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+
+    var marca = await criarMarca(o.vendedor, 1.5);
+    g.drawImage(marca, 70, 250 - marca.height - 30);
+
+    var ix = 90, iy = 300, iw = 900, ih = 960, foto = null;
+    if(o.imagemUrl){ try{ foto = await carregarImg(o.imagemUrl); }catch(e){} }
+    g.save(); rr(g, ix, iy, iw, ih, 44); g.clip();
+    if(foto){ cobrir(g, foto, ix, iy, iw, ih); }
+    else { g.fillStyle = '#141414'; g.fillRect(ix, iy, iw, ih); g.font = '220px serif'; g.textAlign = 'center'; g.fillStyle = '#3a3115'; g.fillText('🛍️', ix + iw / 2, iy + ih / 2 + 80); g.textAlign = 'left'; }
+    g.restore();
+    g.strokeStyle = '#D4AF37'; g.lineWidth = 4; rr(g, ix, iy, iw, ih, 44); g.stroke();
+
+    g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; g.font = '700 70px Fraunces, Georgia, serif';
+    var ls = linhas(g, o.texto || 'Produto', 900, 2), y = 1360;
+    ls.forEach(function(l){ g.fillText(l, 90, y); y += 82; });
+    g.fillStyle = '#F1D77A'; g.font = '800 96px Inter, system-ui, sans-serif'; g.fillText(fmtPreco(o.preco), 90, y + 50);
+    if(o.vendedor){ g.fillStyle = '#b9b39d'; g.font = '600 40px Inter, system-ui, sans-serif'; g.fillText('Vendido por @' + o.vendedor, 90, y + 120); }
+
+    var by = 1700, bw = 900, bh = 120, gr = g.createLinearGradient(90, by, 990, by);
+    gr.addColorStop(0, '#F1D77A'); gr.addColorStop(1, '#C9A22E'); g.fillStyle = gr; rr(g, 90, by, bw, bh, 60); g.fill();
+    g.fillStyle = '#000'; g.font = '800 48px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('Ver no 3W', W / 2, by + 77);
+    g.fillStyle = '#8f8a76'; g.font = '600 32px Inter, system-ui, sans-serif'; g.fillText(location.host, W / 2, by + bh + 52);
+
+    var blob = await new Promise(function(r){ c.toBlob(r, 'image/jpeg', 0.92); });
+    if(!blob) throw new Error('canvas');
+    return new File([blob], 'produto-3w.jpg', { type:'image/jpeg' });
+  }
+
+  // ---------- vídeo com marca (regrava o vídeo com a marca no canto) ----------
+  function escolherMime(){
+    var L = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4'];
+    for(var i = 0; i < L.length; i++){ try{ if(window.MediaRecorder && MediaRecorder.isTypeSupported(L[i])) return L[i]; }catch(e){} }
+    return '';
+  }
+  async function comMarca(blob, o, onProg, S){
+    var mime = escolherMime();
+    if(!mime) throw new Error('sem mp4');
+    var url = URL.createObjectURL(blob), v = document.createElement('video');
+    v.src = url; v.playsInline = true; v.preload = 'auto'; v.muted = false; v.volume = 1;
+    v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    document.body.appendChild(v);
+    var limpar = function(){ try{ v.pause(); }catch(e){} v.remove(); URL.revokeObjectURL(url); };
+    try{
+      await new Promise(function(res, rej){ v.onloadedmetadata = res; v.onerror = function(){ rej(new Error('video')); }; setTimeout(function(){ rej(new Error('tempo')); }, 15000); });
+      var vw = v.videoWidth || 720, vh = v.videoHeight || 1280, k = Math.min(1, 1280 / Math.max(vw, vh));
+      var cw = Math.round(vw * k / 2) * 2, ch = Math.round(vh * k / 2) * 2;
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; var g = cv.getContext('2d');
+      var marca = await criarMarca(o.vendedor, Math.max(0.6, cw / 720));
+      var mx = Math.round(cw * 0.04), my = Math.round(ch * 0.135);
+
+      var AC = window.AudioContext || window.webkitAudioContext, ac = null, dest = null;
+      try{ ac = new AC(); await ac.resume(); var src = ac.createMediaElementSource(v); dest = ac.createMediaStreamDestination(); src.connect(dest); }catch(e){ ac = null; dest = null; }
+      var saida = cv.captureStream(30);
+      if(dest) dest.stream.getAudioTracks().forEach(function(t){ saida.addTrack(t); });
+
+      var rec = new MediaRecorder(saida, { mimeType:mime, videoBitsPerSecond:2800000, audioBitsPerSecond:96000 }), partes = [];
+      rec.ondataavailable = function(e){ if(e.data && e.data.size) partes.push(e.data); };
+      var acabou = new Promise(function(res){ rec.onstop = res; });
+      var ativo = true;
+      S.parar = function(){ ativo = false; try{ if(rec.state !== 'inactive') rec.stop(); }catch(e){} };
+      var desenhar = function(){
+        if(!ativo) return;
+        try{ g.drawImage(v, 0, 0, cw, ch); g.drawImage(marca, mx, my); }catch(e){}
+        if(v.duration && onProg) onProg(Math.min(1, v.currentTime / v.duration));
+        if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(desenhar); else requestAnimationFrame(desenhar);
+      };
+      v.onended = function(){ ativo = false; setTimeout(function(){ try{ if(rec.state !== 'inactive') rec.stop(); }catch(e){} }, 150); };
+      rec.start(500);
+      await v.play();
+      desenhar();
+      var limite = setTimeout(function(){ try{ if(rec.state !== 'inactive') rec.stop(); }catch(e){} }, ((v.duration || 60) + 15) * 1000);
+      await acabou; clearTimeout(limite);
+      if(S.cancelado) throw new Error('cancelado');
+      var out = new Blob(partes, { type:'video/mp4' });
+      if(!out.size) throw new Error('vazio');
+      try{ if(ac) ac.close(); }catch(e){}
+      return out;
+    } finally { limpar(); }
+  }
+
+  // ---------- abrir a folha ----------
+  async function abrir(o){
+    if(!o || !o.link){ return; }
+    var ui = montar(), S = { ctl: new AbortController(), cancelado:false, parar:null };
+    if(ATUAL) fechar();
+    ATUAL = S;
+    var eVideo = o.tipo === 'video';
+    q('rdsIm').style.backgroundImage = o.imagemUrl ? 'url("' + String(o.imagemUrl).replace(/"/g, '%22') + '")' : '';
+    q('rdsTx').textContent = o.texto || (eVideo ? 'Vídeo' : 'Produto');
+    q('rdsTp').textContent = eVideo ? 'Vídeo' : (fmtPreco(o.preco) + ' · Produto');
+    var pri = q('rdsPri'), rap = q('rdsRapido'), vid = q('rdsVid'), lk = q('rdsLink');
+    pri.disabled = true; pri.textContent = 'A preparar…'; rap.hidden = true; vid.hidden = !(o.tipo === 'produto' && o.videoUrl);
+    estado('', 0);
+    ui.sc.hidden = false; ui.sh.hidden = false;
+    requestAnimationFrame(function(){ ui.sc.classList.add('on'); ui.sh.classList.add('on'); });
+
+    lk.onclick = function(){ partilharLink(o); };
+    var feitoMsg = function(r){
+      if(r === 'guardado'){ estado('Guardei o ficheiro no telemóvel. Abre o WhatsApp ou o Instagram e escolhe-o na galeria.', 100); }
+      else if(r === 'ok'){ estado('', 100); }
+    };
+
+    // vídeo do produto (opcional)
+    vid.onclick = async function(){
+      vid.disabled = true; estado('A descarregar o vídeo do produto…', 5);
+      try{
+        var b = await baixar(o.videoUrl, function(p){ estado('A descarregar o vídeo do produto… ' + Math.round(p * 100) + '%', p * 100); }, S.ctl.signal);
+        var f = new File([b], 'produto-3w.mp4', { type:b.type || 'video/mp4' });
+        var r = await partilharFicheiro(f, legenda(o, true), o.texto || '3W'); feitoMsg(r);
+      }catch(e){ if(!S.cancelado) estado('Não foi possível preparar o vídeo.', 0); }
+      vid.disabled = false;
+    };
+
+    try{
+      if(o.tipo === 'produto'){
+        var key = 'p:' + o.id; var f = CACHE[key];
+        if(!f){ estado('A criar o cartão do produto…', 40); f = await cartao(o); CACHE[key] = f; }
+        if(S.cancelado) return;
+        estado('Pronto. Escolhe o WhatsApp (Status) ou o Instagram (Stories).', 100);
+        pri.disabled = false; pri.textContent = 'Partilhar no Status / Stories';
+        pri.onclick = async function(){ var r = await partilharFicheiro(f, legenda(o), o.texto || '3W'); feitoMsg(r); };
+        return;
+      }
+
+      // vídeo
+      var chaveO = 'o:' + o.id, original = CACHE[chaveO];
+      if(!original){
+        estado('A descarregar o vídeo… 0%', 0);
+        original = await baixar(o.videoUrl, function(p){ estado('A descarregar o vídeo… ' + Math.round(p * 100) + '%', p * 35); }, S.ctl.signal);
+        CACHE[chaveO] = original;
+      }
+      if(S.cancelado) return;
+      var fOrig = new File([original], 'video-3w.mp4', { type: original.type || 'video/mp4' });
+      rap.hidden = false;
+      rap.onclick = async function(){ var r = await partilharFicheiro(fOrig, legenda(o), o.texto || '3W'); feitoMsg(r); };
+
+      var chaveM = 'm:' + o.id, marcado = CACHE[chaveM];
+      if(!marcado){
+        estado('A pôr a marca 3W no vídeo… mantém esta janela aberta', 35);
+        try{
+          marcado = await comMarca(original, o, function(p){ estado('A pôr a marca 3W no vídeo… ' + Math.round(p * 100) + '%', 35 + p * 65); }, S);
+          CACHE[chaveM] = marcado;
+        }catch(e){
+          if(S.cancelado) return;
+          // sem marca: partilha o original (o link vai na legenda)
+          estado('Não consegui pôr a marca neste aparelho. Podes partilhar o vídeo original.', 100);
+          rap.hidden = true; pri.disabled = false; pri.textContent = 'Partilhar o vídeo';
+          pri.onclick = rap.onclick; return;
+        }
+      }
+      if(S.cancelado) return;
+      var fMarc = new File([marcado], 'video-3w.mp4', { type:'video/mp4' });
+      estado('Pronto. Escolhe o WhatsApp (Status) ou o Instagram (Stories).', 100);
+      pri.disabled = false; pri.textContent = 'Partilhar no Status / Stories';
+      pri.onclick = async function(){ var r = await partilharFicheiro(fMarc, legenda(o), o.texto || '3W'); feitoMsg(r); };
+    }catch(e){
+      if(S.cancelado) return;
+      estado('Não foi possível preparar o ficheiro. Podes partilhar só o link.', 0);
+      pri.disabled = false; pri.textContent = 'Partilhar o link'; pri.onclick = function(){ partilharLink(o); };
+    }
+  }
+
+  window.RDShare = { abrir: abrir, fechar: fechar };
+})();
