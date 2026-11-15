@@ -22,6 +22,7 @@
 <script src="../assets/envio.js"></script>
 <script src="../assets/store-common.js"></script>
 <script src="../assets/conduta.js"></script>
+<script src="../assets/partilha.js"></script>
 <style>
   :root{ --gold:#D4AF37; --gold-light:#F1D77A; --gold-dim:rgba(212,175,55,.28); --txt:#F5F1E6; --soft:#A9A394; --line:#232323; --nav:60px; --sab:env(safe-area-inset-bottom,0px); --panel:#121212; }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -426,7 +427,7 @@
     }
     return `<section class="reel" data-i="${i}" data-k="${it.kind}">
       <div class="frame">
-        <video playsinline loop muted preload="none" ${okUrl(it.poster)?`poster="${esc(it.poster)}"`:''} data-src="${esc(it.video)}"></video>
+        <video playsinline muted preload="none" ${okUrl(it.poster)?`poster="${esc(it.poster)}"`:''} data-src="${esc(it.video)}"></video>
         <div class="tap" data-i="${i}"></div>
         <div class="shade"></div><div class="spin" hidden></div><div class="playbig" hidden>${IC.play}</div>
         <div class="verr" hidden><div>Não foi possível carregar este vídeo.</div><button onclick="tentarOutraVez(${i})">Tentar outra vez</button></div>
@@ -460,6 +461,7 @@
     v.addEventListener('stalled', ()=>{ if(!v.paused) spin.hidden = false; });
     ['playing','canplay','seeked'].forEach(ev=> v.addEventListener(ev, ()=>{ spin.hidden = true; err.hidden = true; }));
     v.addEventListener('error', ()=>{ if(v.getAttribute('src')){ spin.hidden = true; err.hidden = false; } });
+    v.addEventListener('ended', ()=>{ proximoAuto(i); });
     v.addEventListener('timeupdate', ()=>{ contarVista(reel, v, it); });
     v.addEventListener('timeupdate', ()=>{ if(bar.classList.contains('drag')) return; const d = dur(v, it); if(d) fill.style.width = Math.min(100, v.currentTime / d * 100) + '%'; });
     // arrastar na barra
@@ -497,6 +499,18 @@
     r.querySelector('.playbig').hidden = true; v.muted = !SOM;
     const p = v.play(); if(p && p.catch) p.catch(()=>{});
     if(i >= ITEMS.length - 3) carregarMais(false);
+  }
+  // quando um vídeo acaba passa ao seguinte; depois do último volta ao primeiro
+  async function proximoAuto(i){
+    if(i !== ATIVO) return;
+    const feed = $('feed'), vis = n => { const r = feed.children[n]; return r && r.style.display !== 'none' && r.classList.contains('reel') ? r : null; };
+    const achar = ini => { let n = ini; while(n < feed.children.length && !vis(n)) n++; return n; };
+    let n = achar(i + 1);
+    if(n >= feed.children.length && !FIM){ try{ await carregarMais(false); }catch(e){} n = achar(i + 1); }
+    if(n < feed.children.length){ feed.children[n].scrollIntoView({ behavior:'smooth' }); return; }
+    const primeiro = achar(0);
+    if(primeiro < feed.children.length && primeiro !== i){ feed.children[primeiro].scrollIntoView({ behavior:'auto' }); return; }
+    const v = feed.children[i] && feed.children[i].querySelector('video'); if(v){ v.currentTime = 0; v.play().catch(()=>{}); }
   }
   function pararTudo(){ document.querySelectorAll('.reel video').forEach(v=>{ v.pause(); v.removeAttribute('src'); v.load(); }); clearTimeout(_vt); }
   function tentarOutraVez(i){ const r = $('feed').children[i], v = r.querySelector('video'); r.querySelector('.verr').hidden = true; v.removeAttribute('src'); v.load(); v.src = v.dataset.src; r.querySelector('.spin').hidden = false; v.play().catch(()=>{}); }
@@ -571,6 +585,12 @@
   const linkDe = it => location.origin + location.pathname.replace(/[^/]*$/, '') + (it.kind === 'v' ? 'videos.html?v=' : 'videos.html?p=') + enc(it.id);
   async function partilhar(i){
     const it = ITEMS[i], url = linkDe(it);
+    // abre a folha "Partilhar no estado" (WhatsApp / Instagram) com a marca 3W
+    if(window.RDShare && it.video){
+      RDShare.abrir({ tipo: it.kind === 'v' ? 'video' : 'produto', id: it.id, texto: it.text, preco: it.price,
+        videoUrl: it.video, imagemUrl: it.poster, vendedor: it.sellerUser || '', link: url });
+      return;
+    }
     if(navigator.share){ try{ await navigator.share({ title:it.text || 'Vídeo', url }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
     try{ await navigator.clipboard.writeText(url); toast('Link copiado'); }catch(e){ toast(url); }
   }
