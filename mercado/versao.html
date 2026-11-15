@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Estado da atualização — 3W</title>
+<style>
+  :root{ --gold:#D4AF37; --gl:#F1D77A; --line:#3a3115; --soft:#a9a38d; }
+  *{ box-sizing:border-box }
+  body{ margin:0; padding:22px 18px 40px; background:#000; color:#f3efe2; font:15px/1.5 Inter,system-ui,sans-serif; max-width:560px; margin:0 auto }
+  h1{ font-family:Fraunces,Georgia,serif; font-size:24px; margin:0 0 4px; color:#fff }
+  p.s{ color:var(--soft); margin:0 0 18px; font-size:13.5px }
+  .box{ background:#0d0d0d; border:1px solid var(--line); border-radius:14px; padding:6px 14px; margin:0 0 16px }
+  .row{ display:flex; gap:10px; justify-content:space-between; align-items:flex-start; padding:10px 0; border-bottom:1px solid #1d1a0c; font-size:13.5px }
+  .row:last-child{ border-bottom:0 }
+  .row b{ font-weight:700; word-break:break-all }
+  .ok{ color:#5fd08a; white-space:nowrap } .no{ color:#ff7a66; text-align:right } .ne{ color:var(--soft) }
+  h2{ font-size:14px; letter-spacing:.06em; text-transform:uppercase; color:var(--gl); margin:20px 0 8px }
+  button{ width:100%; border:0; border-radius:14px; padding:15px; font-weight:800; font-size:15px; background:linear-gradient(135deg,var(--gl),var(--gold)); color:#000; margin-top:6px; font-family:inherit }
+  .res{ padding:12px 14px; border-radius:12px; margin:0 0 14px; font-weight:700; font-size:14px }
+  .res.ok2{ background:rgba(95,208,138,.12); color:#5fd08a } .res.mau{ background:rgba(255,122,102,.12); color:#ff7a66 }
+</style>
+</head>
+<body>
+<h1>Estado da atualização</h1>
+<p class="s">Mostra que versão do site este aparelho recebe. Tira uma captura e envia.</p>
+<div id="resumo" class="res">A verificar…</div>
+
+<h2>Ficheiros publicados no servidor</h2>
+<div class="box" id="ficheiros"></div>
+
+<h2>Este aparelho</h2>
+<div class="box" id="aparelho"></div>
+
+<button id="limpar">Limpar cache e atualizar</button>
+<p class="s" style="margin-top:12px">O botão apaga a cache e o service worker deste aparelho e abre os vídeos outra vez. Não termina a tua sessão.</p>
+
+<script>
+(async function(){
+  const J = (p)=> new URL(p, location.href).href + (p.indexOf('?')>-1?'&':'?') + 't=' + Date.now();
+  const LISTA = [
+    ['../assets/partilha.js',      'RDShare',               'Partilha no estado (novo)'],
+    ['videos.html',                'RDShare',               'Página de vídeos (partilha + sequência)'],
+    ['perfil.html',                'RDShare',               'Perfil (partilha)'],
+    ['produto.html',               'shareBtn',              'Produto (botão partilhar)'],
+    ['../assets/gravador.js',      'melhorVideo',           'Câmara 4:3'],
+    ['../assets/envio.js',         'TENTATIVAS',            'Envio com mais tentativas'],
+    ['criar-video.html',           'upEtapa',               'Ecrãs de envio e publicado'],
+    ['../assets/conduta.js',       'cd_avisos_lidos',       'Avisos só uma vez'],
+    ['../assets/splash.js',        'rd_splash_visto',       'Ecrã de abertura'],
+    ['sw-mercado.js',              "VERSAO = 'v2'",         'Service worker v2']
+  ];
+  const fx = document.getElementById('ficheiros'); let bons = 0;
+  for(const [url, marca, nome] of LISTA){
+    let ok = false, msg = '';
+    try{
+      const r = await fetch(J(url), { cache:'no-store' });
+      if(!r.ok) msg = 'não encontrado (' + r.status + ')';
+      else { const t = await r.text(); if(t.indexOf(marca) > -1){ ok = true; } else msg = 'versão antiga'; }
+    }catch(e){ msg = 'sem ligação'; }
+    if(ok) bons++;
+    fx.insertAdjacentHTML('beforeend', '<div class="row"><span><b>' + nome + '</b><br><span class="ne">' + url.replace('../','') + '</span></span><span class="' + (ok?'ok':'no') + '">' + (ok ? '✔ atualizado' : '✖ ' + msg) + '</span></div>');
+  }
+  const rs = document.getElementById('resumo');
+  if(bons === LISTA.length){ rs.className = 'res ok2'; rs.textContent = 'O servidor tem a versão nova de tudo. Se algo continua antigo, é a cache deste aparelho: toca em "Limpar cache e atualizar".'; }
+  else { rs.className = 'res mau'; rs.textContent = 'Há ficheiros que o servidor não tem na versão nova (✖). O problema está no envio para o GitHub/Vercel, não no telemóvel.'; }
+
+  const ap = document.getElementById('aparelho');
+  const add = (k, v)=> ap.insertAdjacentHTML('beforeend', '<div class="row"><span>' + k + '</span><b>' + v + '</b></div>');
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  add('Aberto como', standalone ? 'App instalada' : 'Navegador');
+  let sws = 0, cs = 0, ctrl = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  try{ if(navigator.serviceWorker){ sws = (await navigator.serviceWorker.getRegistrations()).length; } }catch(e){}
+  try{ if(window.caches){ cs = (await caches.keys()).length; } }catch(e){}
+  add('Service workers', sws + (ctrl ? ' (a controlar esta página)' : ''));
+  add('Caches guardadas', cs);
+  add('Partilha de ficheiros', (navigator.canShare && navigator.canShare({ files:[new File(['x'],'a.txt',{type:'text/plain'})] })) ? 'suportada' : 'não suportada neste aparelho');
+  add('Hora', new Date().toLocaleString('pt-PT'));
+
+  document.getElementById('limpar').onclick = async function(){
+    this.disabled = true; this.textContent = 'A limpar…';
+    try{ if(navigator.serviceWorker){ for(const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } }catch(e){}
+    try{ if(window.caches){ for(const k of await caches.keys()) await caches.delete(k); } }catch(e){}
+    location.replace('videos.html?atualizado=' + Date.now());
+  };
+})();
+</script>
+</body>
+</html>

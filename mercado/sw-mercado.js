@@ -8,7 +8,7 @@
 // quando está offline. Por isso não é preciso mudar versões a cada deploy.
 // (Só mude VERSAO se alterar a lógica de cache deste ficheiro.)
 
-const VERSAO = 'v1';
+const VERSAO = 'v2';
 const CACHE_BASE = '3w-base-' + VERSAO;
 const CACHE_RUN  = '3w-run-' + VERSAO;
 const MAX_RUN = 120;
