@@ -22,6 +22,7 @@
 <script src="../assets/supabase.js"></script>
 <script src="../assets/store-common.js"></script>
 <script src="../assets/conduta.js"></script>
+<script src="../assets/partilha.js"></script>
 <style>
   :root{
     --bg:#000000; --bg-2:#0D0D0D; --surface:#161616;
@@ -233,6 +234,7 @@
       <div class="p-actions">
         <button class="btn btn-gold" id="addCartBtn">Adicionar ao carrinho</button>
         <button class="btn-fav" id="addFavBtn">♡ Guardar nos favoritos</button>
+        <button class="btn-fav" id="shareBtn" type="button">↗ Partilhar no estado</button>
       </div>
 
       <ul class="p-specs">
@@ -609,6 +611,11 @@
 
   // ---------- Carrinho / favoritos (exige conta) ----------
   const toast = document.getElementById('pToast');
+  const shareBtn = document.getElementById('shareBtn');
+  if(shareBtn) shareBtn.addEventListener('click', ()=>{
+    const p = produtoAtual; if(!p || !window.RDShare) return;
+    RDShare.abrir({ tipo:'produto', id:p.id, texto:p.name, preco:p.price, imagemUrl:p.image_url || '', videoUrl:p.video_url || '', vendedor:p.seller_username || '', link:location.origin + location.pathname.replace(/[^/]*$/, '') + 'produto.html?id=' + encodeURIComponent(p.id) });
+  });
   const addCartBtn = document.getElementById('addCartBtn');
   addCartBtn.addEventListener('click', async ()=>{
     if(!produtoAtual) return;
