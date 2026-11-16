@@ -35,7 +35,13 @@
     '#rds .pri[disabled]{opacity:.45}' +
     '#rds .sec{background:#0d0d0d;border:1px solid #5a4a1a;color:#F1D77A}' +
     '#rds .sec[disabled]{opacity:.4}' +
-    '#rds .fecha{background:transparent;color:#a9a38d;font-weight:600;margin-bottom:0}';
+    '#rds .fecha{background:transparent;color:#a9a38d;font-weight:600;margin-bottom:0}' +
+    '#rds [hidden]{display:none !important}' +
+    '#rds .gt{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#F1D77A;margin:6px 0 10px}' +
+    '#rds .g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;margin:0 0 14px}' +
+    '#rds .tl{background:transparent;border:0;padding:0;margin:0;width:auto;display:flex;flex-direction:column;align-items:center;gap:6px;color:#d9d4c0;font-size:11.5px;font-weight:600}' +
+    '#rds .tl i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px;color:#fff;border:1px solid rgba(255,255,255,.12)}' +
+    '#rds .tl:active i{transform:scale(.94)}';
 
   var UI = null, ATUAL = null, CACHE = {};
 
@@ -57,7 +63,19 @@
       '<button class="pri" id="rdsPri" disabled>A preparar…</button>' +
       '<button class="sec" id="rdsRapido" hidden>Partilhar já, sem marca (mais rápido)</button>' +
       '<button class="sec" id="rdsVid" hidden>Partilhar o vídeo do produto</button>' +
-      '<button class="sec" id="rdsLink">Partilhar só o link</button>' +
+      '<div class="gt">Enviar o link por…</div>' +
+      '<div class="g" id="rdsG">' +
+        '<button class="tl" data-r="whatsapp"><i style="background:#25D366">WA</i>WhatsApp</button>' +
+        '<button class="tl" data-r="facebook"><i style="background:#1877F2;font-size:26px">f</i>Facebook</button>' +
+        '<button class="tl" data-r="messenger"><i style="background:linear-gradient(135deg,#00B2FF,#A334FA)">M</i>Messenger</button>' +
+        '<button class="tl" data-r="linkedin"><i style="background:#0A66C2">in</i>LinkedIn</button>' +
+        '<button class="tl" data-r="telegram"><i style="background:#229ED9">T</i>Telegram</button>' +
+        '<button class="tl" data-r="x"><i style="background:#000">X</i>X</button>' +
+        '<button class="tl" data-r="email"><i style="background:#5a4a1a">@</i>E-mail</button>' +
+        '<button class="tl" data-r="sms"><i style="background:#2f7d4f">SMS</i>Mensagem</button>' +
+        '<button class="tl" data-r="copiar"><i style="background:#3a3115">⧉</i>Copiar link</button>' +
+      '</div>' +
+      '<button class="sec" id="rdsLink">Mais apps (Instagram e outras)…</button>' +
       '<button class="fecha" id="rdsX">Fechar</button>';
     document.body.appendChild(sc); document.body.appendChild(sh);
     sc.addEventListener('click', fechar);
@@ -251,10 +269,30 @@
     } finally { limpar(); }
   }
 
+  // ---------- enviar o link por redes e mensagens ----------
+  function enviarPara(rede, o){
+    var link = o.link, t = legenda(o), enc = encodeURIComponent;
+    var movel = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent), ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    var titulo = (o.texto || '3W');
+    var U = {
+      whatsapp:  'https://wa.me/?text=' + enc(t),
+      facebook:  'https://www.facebook.com/sharer/sharer.php?u=' + enc(link) + '&quote=' + enc(titulo),
+      messenger: movel ? 'fb-messenger://share/?link=' + enc(link) : 'https://www.facebook.com/sharer/sharer.php?u=' + enc(link),
+      linkedin:  'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(link),
+      telegram:  'https://t.me/share/url?url=' + enc(link) + '&text=' + enc(titulo),
+      x:         'https://x.com/intent/post?text=' + enc(titulo) + '&url=' + enc(link),
+      email:     'mailto:?subject=' + enc(titulo + ' — 3W') + '&body=' + enc(t),
+      sms:       'sms:' + (ios ? '&' : '?') + 'body=' + enc(t)
+    };
+    if(rede === 'copiar'){ try{ navigator.clipboard.writeText(link).then(function(){ toast('Link copiado'); estado('Link copiado ✓', 100); }); }catch(e){ estado(link, 0); } return; }
+    var u = U[rede]; if(!u) return;
+    if(/^(mailto|sms|fb-messenger):/.test(u)) location.href = u; else window.open(u, '_blank', 'noopener');
+  }
+
   // ---------- abrir a folha ----------
   async function abrir(o){
     if(!o || !o.link){ return; }
-    var ui = montar(), S = { ctl: new AbortController(), cancelado:false, parar:null };
+    var ui = montar(), S = { ctl: new AbortController(), cancelado:false, parar:null, o:o };
     if(ATUAL) fechar();
     ATUAL = S;
     var eVideo = o.tipo === 'video';
@@ -268,6 +306,8 @@
     requestAnimationFrame(function(){ ui.sc.classList.add('on'); ui.sh.classList.add('on'); });
 
     lk.onclick = function(){ partilharLink(o); };
+    q('rdsG').onclick = function(ev){ var b = ev.target.closest && ev.target.closest('.tl'); if(b) enviarPara(b.getAttribute('data-r'), o); };
+    var mb = q('rdsG').querySelector('[data-r="messenger"]'); if(mb) mb.hidden = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     var feitoMsg = function(r){
       if(r === 'guardado'){ estado('Guardei o ficheiro no telemóvel. Abre o WhatsApp ou o Instagram e escolhe-o na galeria.', 100); }
       else if(r === 'ok'){ estado('', 100); }
