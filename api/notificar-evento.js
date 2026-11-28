@@ -12,6 +12,7 @@
 // Cada acontecimento só é notificado uma vez.
 
 import webpush from 'web-push';
+import { origemValida, limite } from './_seguranca.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -37,6 +38,8 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Método não permitido' });
   }
+
+  if (!origemValida(req)) return res.status(403).json({ error: 'Origem não permitida' });
 
   const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
   if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
@@ -91,6 +94,7 @@ export default async function handler(req, res) {
     });
     if (!rUser.ok) return res.status(401).json({ error: 'Sessão inválida' });
     const user = await rUser.json();
+    if (!limite(`${'notificar-evento'}:${user.id}`, 30, 60000)) return res.status(429).json({ error: 'Muitos pedidos. Espera um minuto.' });
 
     const corpo = req.body || {};
     const tipo = corpo.tipo;

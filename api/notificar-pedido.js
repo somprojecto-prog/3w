@@ -19,12 +19,15 @@
 //                                 para conseguir ler todas as subscrições)
 
 import webpush from 'web-push';
+import { origemValida, limite } from './_seguranca.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Método não permitido' });
   }
+
+  if (!origemValida(req)) return res.status(403).json({ error: 'Origem não permitida' });
 
   const {
     VAPID_PUBLIC_KEY,
@@ -77,6 +80,7 @@ export default async function handler(req, res) {
     const rUser = await fetch(`${base}/auth/v1/user`, { headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${token}` } });
     if (!rUser.ok) return res.status(401).json({ error: 'Sessão inválida' });
     const user = await rUser.json();
+    if (!limite(`${'notificar-pedido'}:${user.id}`, 30, 60000)) return res.status(429).json({ error: 'Muitos pedidos. Espera um minuto.' });
     const num = String(orderNumber).replace(/\D/g, '');
     if (!num) return res.status(400).json({ error: 'Pedido inválido' });
     const rOrd = await fetch(`${base}/rest/v1/orders?order_number=eq.${num}&select=id,created_at,customers(auth_user_id)`, { headers: admin });
@@ -89,7 +93,7 @@ export default async function handler(req, res) {
       console.log('notificar-pedido: setVapidDetails OK');
     } catch (eVapid) {
       console.error('notificar-pedido: ERRO em setVapidDetails:', eVapid);
-      return res.status(500).json({ error: 'Falha ao configurar VAPID', detalhe: String(eVapid) });
+      return res.status(500).json({ error: 'Falha ao configurar VAPID' });
     }
 
     // Vai buscar todas as subscrições guardadas (um telemóvel = uma linha)

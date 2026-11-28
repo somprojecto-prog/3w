@@ -6,6 +6,7 @@
 // mostrar o que está a falhar.
 
 import webpush from 'web-push';
+import { origemValida, limite } from './_seguranca.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -13,10 +14,13 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido' });
   }
 
+  if (!origemValida(req)) return res.status(403).json({ error: 'Origem não permitida' });
+
   const env = process.env;
   const faltam = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter((k) => !env[k]);
   if (faltam.length) {
-    return res.status(500).json({ error: 'Configuração do servidor incompleta', faltam });
+    console.error('notificar-teste: variáveis em falta:', faltam.join(', '));
+    return res.status(500).json({ error: 'Configuração do servidor incompleta' });
   }
 
   try {
@@ -32,6 +36,7 @@ export default async function handler(req, res) {
     });
     if (!rUser.ok) return res.status(401).json({ error: 'Sessão inválida' });
     const user = await rUser.json();
+    if (!limite(`${'notificar-teste'}:${user.id}`, 30, 60000)) return res.status(429).json({ error: 'Muitos pedidos. Espera um minuto.' });
 
     const manager = (req.body && req.body.alvo) === 'manager';
     let subs;

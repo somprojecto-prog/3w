@@ -9,12 +9,16 @@
 //   CRON_SECRET  -> um texto secreto qualquer; a Vercel envia-o sozinha no cron
 //                   e assim mais ninguém consegue chamar esta função.
 
+import { timingSafeEqual } from 'node:crypto';
+
+const igual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
+
 export default async function handler(req, res) {
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET } = process.env;
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !CRON_SECRET) {
     return res.status(500).json({ error: 'Configuração do servidor incompleta' });
   }
-  if (req.headers.authorization !== `Bearer ${CRON_SECRET}`) {
+  if (!igual(req.headers.authorization || '', `Bearer ${CRON_SECRET}`)) {
     return res.status(401).json({ error: 'Não autorizado' });
   }
 
