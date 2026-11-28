@@ -3,12 +3,14 @@
 import { ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BotaoVidro from './BotaoVidro';
+import { NOME_MODO, useModoVidro } from './Vidro';
 
 const CORES = ['#FF6B6B', '#FFB347', '#4ECDC4', '#5B8DEF', '#A66CFF', '#FF8FB1', '#7BD88F'];
 
 export default function Pagina({ titulo, texto }) {
   const insets = useSafeAreaInsets();
   const escuro = useColorScheme() === 'dark';
+  const modo = useModoVidro();
   return (
     <ScrollView
       style={{ backgroundColor: escuro ? '#000' : '#F2F2F7' }}
@@ -16,6 +18,7 @@ export default function Pagina({ titulo, texto }) {
     >
       <Text style={[styles.h1, { color: escuro ? '#fff' : '#111' }]}>{titulo}</Text>
       <Text style={{ color: escuro ? '#aaa' : '#555', fontSize: 16 }}>{texto}</Text>
+      <Text style={{ color: escuro ? '#8e8e93' : '#6b6b70', fontSize: 13 }}>Modo do vidro: {NOME_MODO[modo]}</Text>
       <View style={styles.botoes}>
         <BotaoVidro titulo="Começar" icone="play" tint="rgba(10,132,255,0.35)" onPress={() => {}} />
         <BotaoVidro titulo="Partilhar" icone="share-outline" onPress={() => {}} />

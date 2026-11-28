@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
+import { BlurTargetView } from 'expo-blur';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import BarraSuperior from './src/components/BarraSuperior';
 import BarraInferior from './src/components/BarraInferior';
 import Pagina from './src/components/Pagina';
+import { AlvoDesfoque } from './src/components/Vidro';
 
 const SEPARADORES = [
   { id: 'inicio', titulo: 'Início', icone: 'home' },
@@ -22,15 +24,20 @@ const TEXTOS = {
 
 export default function App() {
   const [ativo, setAtivo] = useState('inicio');
+  const alvo = useRef(null);
   const atual = SEPARADORES.find((s) => s.id === ativo);
   return (
     <SafeAreaProvider>
       <StatusBar style="auto" />
-      <View style={{ flex: 1 }}>
-        <Pagina key={ativo} titulo={atual.titulo} texto={TEXTOS[ativo]} />
-        <BarraSuperior titulo="Meu App" aoPesquisar={() => {}} aoNotificacoes={() => {}} />
-        <BarraInferior separadores={SEPARADORES} ativo={ativo} aoMudar={setAtivo} />
-      </View>
+      <AlvoDesfoque.Provider value={alvo}>
+        <View style={{ flex: 1 }}>
+          <BlurTargetView ref={alvo} style={{ flex: 1 }}>
+            <Pagina key={ativo} titulo={atual.titulo} texto={TEXTOS[ativo]} />
+          </BlurTargetView>
+          <BarraSuperior titulo="Meu App" aoPesquisar={() => {}} aoNotificacoes={() => {}} />
+          <BarraInferior separadores={SEPARADORES} ativo={ativo} aoMudar={setAtivo} />
+        </View>
+      </AlvoDesfoque.Provider>
     </SafeAreaProvider>
   );
 }

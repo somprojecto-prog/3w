@@ -19,6 +19,11 @@ import BotaoVidro from './src/components/BotaoVidro';
 <BotaoVidro titulo="Comprar" icone="cart-outline" onPress={...} />
 ```
 
-## Importante
-- Vidro verdadeiro: só iPhone com **iOS 26 ou superior**. No Android, iOS antigo, ou com "Reduzir transparência" ligado, aparece um fundo translúcido (já está tratado).
+## Como o vidro aparece
+O ecrã mostra a linha **"Modo do vidro"**:
+- **vidro nativo** — iPhone com iOS 26 ou superior (Liquid Glass verdadeiro)
+- **vidro fosco** — Android e iPhones antigos (desfoque + borda de brilho)
+- **translúcido simples** — quando "Reduzir transparência" está ligado
+
+Depois de mudares o `package.json`, corre outra vez os passos 1 e 2.
 - Nunca ponhas `opacity: 0` numa barra de vidro nem nos pais dela: o vidro deixa de aparecer.
