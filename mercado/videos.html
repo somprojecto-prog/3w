@@ -331,7 +331,10 @@
     const vids = rv.error ? [] : (rv.data || []), prods = rp.error ? [] : (rp.data || []);
     CUR.v += vids.length; CUR.p += prods.length;
     if(vids.length < PAGE && prods.length < PAGE) FIM = true;
-    if(rv.error && rp.error && !ITEMS.length) throw new Error('indisponivel');
+    if(rv.error && rp.error && !ITEMS.length){
+      const motivo = x => (x && x.error) ? ((x.error.code ? x.error.code + ': ' : '') + (x.error.message || 'sem ligação ao servidor')) : 'ok';
+      throw new Error('vídeos → ' + motivo(rv) + ' | produtos → ' + motivo(rp));
+    }
     return vids.map(mapV).concat(prods.map(mapP)).filter(x=>x.video).sort((a,b)=> new Date(b.created) - new Date(a.created));
   }
 
@@ -381,7 +384,7 @@
       }
     }catch(e){
       console.error(e);
-      if(primeira) $('feed').innerHTML = `<div class="center"><div><h2>Vídeos indisponíveis</h2>Não foi possível carregar. Verifica a ligação ou corre o ficheiro <b>supabase/videos.sql</b> no Supabase.<br><button class="go" onclick="location.reload()">Tentar outra vez</button></div></div>`;
+      if(primeira) $('feed').innerHTML = `<div class="center"><div><h2>Vídeos indisponíveis</h2>Não foi possível carregar. Verifica a ligação ou corre o ficheiro <b>supabase/videos.sql</b> no Supabase.<br><small style="display:block;margin:10px 16px;opacity:.7;word-break:break-word">${String((e && e.message) || e).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</small><button class="go" onclick="location.reload()">Tentar outra vez</button></div></div>`;
     }finally{ CARREGANDO = false; }
   }
   function atualizarGostos(){ document.querySelectorAll('.reel[data-k="v"]').forEach(r=>{ const it = ITEMS[Number(r.dataset.i)]; if(it && LIKED.has(String(it.id))){ const c = r.querySelector('.lk .c'); if(c){ c.classList.add('on'); c.innerHTML = IC.heart(true); } } }); }

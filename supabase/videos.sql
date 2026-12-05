@@ -255,6 +255,9 @@ as $$
 $$;
 grant execute on function public.video_counts(text[]) to anon, authenticated;
 
+-- Avisa a API do Supabase de que há tabelas novas (sem isto pode demorar a vê-las)
+notify pgrst, 'reload schema';
+
 -- ---------------------------------------------------------------------
 -- 6) Verificação: devia mostrar 4 tabelas com RLS ligado (true)
 -- ---------------------------------------------------------------------
