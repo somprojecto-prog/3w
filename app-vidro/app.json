@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Meu App",
+    "slug": "meu-app-vidro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": false, "bundleIdentifier": "com.meuapp.vidro" },
+    "android": { "package": "com.meuapp.vidro" }
+  }
+}

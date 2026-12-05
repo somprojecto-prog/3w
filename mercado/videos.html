@@ -427,7 +427,7 @@
       console.error(e);
       if(primeira){
         FIM = false;
-        const dbg = Q.get('debug') ? `<small style="display:block;margin:10px 16px;opacity:.7;word-break:break-word">${String((e && e.message) || e).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</small>` : '';
+        const dbg = `<small style="display:block;margin:10px 16px;opacity:.7;word-break:break-word">${String((e && e.message) || e).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</small>`;
         $('feed').innerHTML = `<div class="center"><div><h2>A ligar…</h2>Não conseguimos carregar os vídeos agora. Vamos tentar outra vez sozinhos.${dbg}<br><button class="go" onclick="location.reload()">Tentar agora</button></div></div>`;
         agendarRepeticao();
       }
