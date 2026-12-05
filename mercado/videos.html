@@ -66,12 +66,17 @@
   .verr button{ pointer-events:auto; padding:11px 20px; border-radius:12px; font-weight:800; color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold)); }
 
   /* ===== texto por baixo (nome, legenda, música, produto) ===== */
-  .info{ position:absolute; left:0; right:76px; bottom:calc(var(--nav) + var(--sab) + 18px); padding:0 14px; z-index:5; pointer-events:none; transition:opacity .15s; }
+  .info{ position:absolute; left:12px; right:76px; bottom:calc(var(--nav) + var(--sab) + 18px); padding:13px 13px 11px; z-index:5; pointer-events:none; transition:opacity .15s; border:1px solid rgba(255,255,255,.12); border-left:2px solid rgba(212,175,55,.8); border-radius:17px; background:linear-gradient(110deg,rgba(8,8,8,.66),rgba(8,8,8,.26)); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:0 8px 28px rgba(0,0,0,.15); }
   .info > *{ pointer-events:auto; }
-  .seller{ display:inline-flex; align-items:center; gap:5px; margin-bottom:6px; max-width:100%; text-shadow:0 1px 4px rgba(0,0,0,.6); }
-  .seller b{ font-size:16px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .seller{ display:flex; align-items:center; gap:9px; margin-bottom:9px; max-width:100%; text-shadow:0 1px 4px rgba(0,0,0,.6); }
+  .seller-avatar{ width:36px; height:36px; flex:0 0 36px; display:grid; place-items:center; overflow:hidden; border-radius:50%; border:1.5px solid rgba(241,215,122,.9); background:#17140c; box-shadow:0 0 0 3px rgba(212,175,55,.12); }
+  .seller-avatar img{ width:100%; height:100%; object-fit:cover; }
+  .seller-copy{ min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .seller-name{ min-width:0; display:flex; align-items:center; gap:6px; }
+  .seller b{ font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .seller .handle{ color:rgba(255,255,255,.66); font-size:11.5px; font-weight:600; white-space:nowrap; }
   .seller .vf{ color:var(--gold); flex:0 0 auto; }
-  .seller .dt{ font-size:13.5px; font-weight:500; color:rgba(255,255,255,.7); white-space:nowrap; }
+  .seller .dt{ font-size:11.5px; font-weight:500; color:rgba(255,255,255,.68); white-space:nowrap; }
   .pname{ font-size:16px; font-weight:700; line-height:1.25; text-shadow:0 1px 4px rgba(0,0,0,.6); }
   .pprice{ display:inline-block; margin-top:6px; padding:3px 9px; border-radius:7px; font-size:15px; font-weight:800; color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold)); }
   .pdesc{ margin-top:6px; font-size:13.5px; line-height:1.4; color:rgba(255,255,255,.88); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-shadow:0 1px 3px rgba(0,0,0,.6); }
@@ -84,7 +89,7 @@
   .som .mq{ flex:1; min-width:0; overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 90%,transparent); mask-image:linear-gradient(90deg,transparent,#000 6%,#000 90%,transparent); }
   .som .mq span{ display:inline-block; white-space:nowrap; padding-left:100%; animation:mq 10s linear infinite; animation-play-state:paused; }
   @keyframes mq{ to{ transform:translateX(-100%); } }
-  .prodlink{ display:inline-flex; align-items:center; gap:9px; margin-top:10px; padding:5px 10px 5px 5px; border-radius:10px; background:rgba(0,0,0,.42); backdrop-filter:blur(10px); font-size:13px; font-weight:700; color:#fff; }
+  .prodlink{ display:inline-flex; align-items:center; gap:9px; margin-top:10px; padding:5px 10px 5px 5px; border-radius:10px; background:rgba(0,0,0,.42); border:1px solid rgba(212,175,55,.34); backdrop-filter:blur(10px); font-size:13px; font-weight:700; color:#fff; }
   .prodlink .pi{ width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold)); }
   .prodlink .pa{ opacity:.6; }
 
@@ -192,7 +197,7 @@
     .rail button:hover .c{ background:rgba(255,255,255,.18); }
     .rail .c.gold:hover{ filter:brightness(1.06); }
     .disc{ display:none; }
-    .info{ bottom:22px; right:20px; }
+  .info{ bottom:22px; left:18px; right:20px; max-width:min(500px, calc(100% - 115px)); }
     .pbar{ bottom:-6px; }
     .tlabel{ bottom:80px; }
     .vtop{ height:64px; background:none; padding:0 24px; }
@@ -394,7 +399,7 @@
     const nome = it.sellerName || it.sellerUser, loja = !(it.sellerId && it.sellerUser);
     const handle = loja ? '3W Oficial' : '@' + esc(it.sellerUser);
     const quando = `<span class="dt">· ${ha(it.created)}</span>`;
-    const dono = loja ? `<span class="seller"><b>3W Oficial</b><span class="vf">${IC.check}</span>${quando}</span>` : `<a class="seller" href="perfil.html?u=${enc(it.sellerUser)}"><b>@${esc(it.sellerUser)}</b>${quando}</a>`;
+    const dono = loja ? `<span class="seller"><span class="seller-avatar">${av}</span><span class="seller-copy"><span class="seller-name"><b>3W Oficial</b><span class="vf">${IC.check}</span></span><span class="dt">Da comunidade 3W ${quando}</span></span></span>` : `<a class="seller" href="perfil.html?u=${enc(it.sellerUser)}"><span class="seller-avatar">${av}</span><span class="seller-copy"><span class="seller-name"><b>${esc(nome)}</b><span class="handle">@${esc(it.sellerUser)}</span></span><span class="dt">Partilhado ${ha(it.created)}</span></span></a>`;
     const av = loja ? `<img src="../assets/logo-small.png" alt="">` : avatarHTML(it.sellerAvatar, nome);
     const rav = `<div class="ravw">${loja ? `<span class="rav">${av}</span>` : `<a class="rav" href="perfil.html?u=${enc(it.sellerUser)}" aria-label="Perfil">${av}</a>`}${(!loja && it.sellerId !== ME && !FOLLOWING.has(it.sellerId)) ? `<button class="fplus" data-f="${esc(it.sellerId)}" onclick="seguir('${esc(it.sellerId)}')" aria-label="Seguir">${IC.plus}</button>` : ''}</div>`;
     const disco = `<div class="disc" aria-hidden="true"><span>${av}</span></div>`;
