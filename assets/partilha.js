@@ -14,47 +14,34 @@
   var BASE = ((el && el.src) || '').replace(/partilha\.js.*$/, '');
 
   var CSS =
-    '#rds-scrim{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:2147483000;opacity:0;transition:opacity .2s}' +
+    '#rds-scrim{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:2147483000;opacity:0;transition:opacity .2s}' +
     '#rds-scrim.on{opacity:1}' +
-    '#rds{position:fixed;left:0;right:0;bottom:0;z-index:2147483001;max-width:520px;margin:0 auto;background:radial-gradient(ellipse at 15% 0%,rgba(212,175,55,.12),transparent 42%),linear-gradient(160deg,#171610,#0b0b0b 58%);border:1px solid rgba(212,175,55,.3);border-bottom:0;' +
-      'border-radius:26px 26px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);color:#f3efe2;' +
-      'font-family:Inter,system-ui,sans-serif;max-height:92vh;max-height:92dvh;overflow:auto;box-shadow:0 -22px 60px rgba(0,0,0,.58)}' +
+    '#rds{position:fixed;left:0;right:0;bottom:0;z-index:2147483001;max-width:520px;margin:0 auto;background:#0d0d0d;border:1px solid #3a3115;border-bottom:0;' +
+      'border-radius:22px 22px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .25s ease;color:#f3efe2;' +
+      'font-family:Inter,system-ui,sans-serif;max-height:92vh;overflow:auto}' +
     '#rds.on{transform:none}' +
-    '#rds .grip{width:40px;height:4px;border-radius:2px;background:linear-gradient(90deg,#6f5c23,#d4af37);margin:0 auto 13px}' +
-    '#rds .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}' +
-    '#rds .brand{display:flex;align-items:center;gap:11px;min-width:0}' +
-    '#rds .mark{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#f1d77a,#c39a29);color:#120f06;font-size:13px;font-weight:900;letter-spacing:-.05em;box-shadow:0 6px 18px rgba(212,175,55,.18)}' +
-    '#rds .kicker{display:block;color:#d4af37;font-size:9.5px;font-weight:800;letter-spacing:.13em;margin-bottom:2px}' +
-    '#rds h3{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.12;margin:0;color:#fff}' +
-    '#rds .x{width:36px;height:36px;flex:none;border:1px solid rgba(255,255,255,.1);border-radius:50%;background:rgba(255,255,255,.06);color:#ddd;font-size:23px;line-height:1}' +
-    '#rds .intro{color:#b9b39d;font-size:13px;line-height:1.45;margin:0 0 14px;padding-left:53px}' +
-    '#rds .pv{display:flex;gap:13px;align-items:center;background:linear-gradient(110deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(212,175,55,.22);border-radius:18px;padding:10px;margin-bottom:14px}' +
-    '#rds .pv .im{width:62px;height:82px;position:relative;overflow:hidden;border-radius:12px;background:#080808 center/cover no-repeat;flex:none;border:1px solid rgba(241,215,122,.45);box-shadow:0 6px 16px rgba(0,0,0,.32)}' +
-    '#rds .pv .media{position:absolute;left:5px;bottom:5px;padding:4px 6px;border-radius:6px;background:rgba(0,0,0,.78);color:#f1d77a;font-size:8px;font-weight:800;letter-spacing:.08em}' +
-    '#rds .pv .copy{min-width:0;display:flex;flex-direction:column;gap:4px}' +
-    '#rds .pv .eyebrow{color:#d4af37;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}' +
+    '#rds .grip{width:42px;height:4px;border-radius:2px;background:#3a3115;margin:0 auto 14px}' +
+    '#rds h3{font-family:Fraunces,Georgia,serif;font-size:21px;margin:0 0 4px}' +
+    '#rds .sub{color:#a9a38d;font-size:13.5px;margin:0 0 14px}' +
+    '#rds .pv{display:flex;gap:12px;align-items:center;background:#141414;border:1px solid #2a2410;border-radius:14px;padding:10px;margin-bottom:14px}' +
+    '#rds .pv .im{width:56px;height:78px;border-radius:10px;background:#000 center/cover no-repeat;flex:none;border:1px solid #3a3115}' +
     '#rds .pv b{display:block;font-size:14.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
-    '#rds .pv .copy>span:not(.eyebrow){color:#c1baa5;font-size:12px}' +
-    '#rds .pv small{color:#8f8975;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '#rds .st{font-size:12px;color:#c4bdab;min-height:18px;margin:0 0 7px;text-align:center}' +
-    '#rds .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;margin:0 0 13px}' +
+    '#rds .pv span{color:#a9a38d;font-size:12.5px}' +
+    '#rds .st{font-size:13px;color:#a9a38d;min-height:18px;margin:0 0 8px;text-align:center}' +
+    '#rds .bar{height:4px;border-radius:2px;background:#2a2410;overflow:hidden;margin:0 0 14px}' +
     '#rds .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F1D77A,#D4AF37);transition:width .2s}' +
-    '#rds button{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:14px;margin:0 0 9px;cursor:pointer;font-family:inherit;transition:transform .16s,filter .16s}' +
-    '#rds button:active{transform:scale(.985)}' +
-    '#rds .pri{position:relative;background:linear-gradient(115deg,#f4df9b,#d4af37 65%,#b68d21);color:#100d04;box-shadow:0 8px 22px rgba(212,175,55,.16);font-size:14.5px}' +
-    '#rds .pri:before{content:"↗";display:inline-grid;place-items:center;width:23px;height:23px;margin-right:8px;border-radius:50%;background:rgba(0,0,0,.12);font-size:16px;vertical-align:middle}' +
+    '#rds button{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:15px;margin:0 0 9px;cursor:pointer;font-family:inherit}' +
+    '#rds .pri{background:linear-gradient(135deg,#F1D77A,#D4AF37);color:#000}' +
     '#rds .pri[disabled]{opacity:.45}' +
-    '#rds .sec{background:rgba(255,255,255,.035);border:1px solid rgba(212,175,55,.32);color:#f1d77a}' +
+    '#rds .sec{background:#0d0d0d;border:1px solid #5a4a1a;color:#F1D77A}' +
     '#rds .sec[disabled]{opacity:.4}' +
-    '#rds .fecha{background:transparent;color:#8f8975;font-weight:600;margin:2px 0 0;padding:9px}' +
+    '#rds .fecha{background:transparent;color:#a9a38d;font-weight:600;margin-bottom:0}' +
     '#rds [hidden]{display:none !important}' +
-    '#rds .gt{font-size:11px;font-weight:800;letter-spacing:.06em;color:#f1d77a;margin:16px 0 9px}' +
-    '#rds .g{display:grid;grid-template-columns:repeat(4,1fr);gap:13px 4px;margin:0 0 10px}' +
-    '#rds .tl{background:transparent;border:0;padding:0;margin:0;width:auto;display:flex;flex-direction:column;align-items:center;gap:6px;color:#d9d4c0;font-size:10.5px;font-weight:600}' +
-    '#rds .tl i{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:18px;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 5px 14px rgba(0,0,0,.18);transition:transform .16s}' +
-    '#rds .tl:active i{transform:scale(.94)}' +
-    '@media(min-width:700px){#rds{top:50%;bottom:auto;left:50%;right:auto;width:min(520px,calc(100vw - 32px));border:1px solid rgba(212,175,55,.3);border-radius:26px;padding:18px 22px 20px;transform:translate(-50%,calc(-50% + 22px));opacity:0}#rds.on{transform:translate(-50%,-50%);opacity:1}#rds-scrim.on{opacity:1}}' +
-    '@media(max-height:680px){#rds{max-height:88vh;max-height:88dvh;padding-top:9px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}#rds .pv{padding:7px;margin-bottom:9px}#rds .pv .im{height:66px;width:52px}#rds .gt{margin-top:10px}#rds .g{gap:8px 4px}}';
+    '#rds .gt{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#F1D77A;margin:6px 0 10px}' +
+    '#rds .g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;margin:0 0 14px}' +
+    '#rds .tl{background:transparent;border:0;padding:0;margin:0;width:auto;display:flex;flex-direction:column;align-items:center;gap:6px;color:#d9d4c0;font-size:11.5px;font-weight:600}' +
+    '#rds .tl i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px;color:#fff;border:1px solid rgba(255,255,255,.12)}' +
+    '#rds .tl:active i{transform:scale(.94)}';
 
   var UI = null, ATUAL = null, CACHE = {};
 
@@ -69,14 +56,14 @@
     var sh = document.createElement('div'); sh.id = 'rds'; sh.hidden = true;
     sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
     sh.innerHTML =
-      '<div class="grip"></div><div class="head"><div class="brand"><span class="mark">3W</span><div><span class="kicker">PARTILHA A DESCOBERTA</span><h3 id="rdsTitle">Partilha este momento</h3></div></div><button class="x" id="rdsClose" aria-label="Fechar">×</button></div>' +
-      '<p class="intro" id="rdsIntro">Leva este vídeo a alguém que possa gostar.</p>' +
-      '<div class="pv"><div class="im" id="rdsIm"><span class="media" id="rdsMedia">3W</span></div><div class="copy"><span class="eyebrow" id="rdsTypeLabel">NO 3W</span><b id="rdsTx"></b><span id="rdsTp"></span><small id="rdsBy"></small></div></div>' +
+      '<div class="grip"></div><h3>Partilhar no estado</h3>' +
+      '<p class="sub">WhatsApp, Instagram e outras apps — com a marca 3W.</p>' +
+      '<div class="pv"><div class="im" id="rdsIm"></div><div><b id="rdsTx"></b><span id="rdsTp"></span></div></div>' +
       '<div class="st" id="rdsSt"></div><div class="bar"><i id="rdsBar"></i></div>' +
-      '<button class="pri" id="rdsPri" disabled>A preparar a partilha…</button>' +
-      '<button class="sec" id="rdsRapido" hidden>Partilhar o vídeo original</button>' +
-      '<button class="sec" id="rdsVid" hidden>Partilhar também o vídeo do produto</button>' +
-      '<div class="gt">Ou envia o link diretamente</div>' +
+      '<button class="pri" id="rdsPri" disabled>A preparar…</button>' +
+      '<button class="sec" id="rdsRapido" hidden>Partilhar já, sem marca (mais rápido)</button>' +
+      '<button class="sec" id="rdsVid" hidden>Partilhar o vídeo do produto</button>' +
+      '<div class="gt">Enviar o link por…</div>' +
       '<div class="g" id="rdsG">' +
         '<button class="tl" data-r="whatsapp"><i style="background:#25D366">WA</i>WhatsApp</button>' +
         '<button class="tl" data-r="facebook"><i style="background:#1877F2;font-size:26px">f</i>Facebook</button>' +
@@ -88,12 +75,11 @@
         '<button class="tl" data-r="sms"><i style="background:#2f7d4f">SMS</i>Mensagem</button>' +
         '<button class="tl" data-r="copiar"><i style="background:#3a3115">⧉</i>Copiar link</button>' +
       '</div>' +
-      '<button class="sec" id="rdsLink">Mais opções de partilha…</button>' +
-      '<button class="fecha" id="rdsX">Agora não</button>';
+      '<button class="sec" id="rdsLink">Mais apps (Instagram e outras)…</button>' +
+      '<button class="fecha" id="rdsX">Fechar</button>';
     document.body.appendChild(sc); document.body.appendChild(sh);
     sc.addEventListener('click', fechar);
     sh.querySelector('#rdsX').addEventListener('click', fechar);
-    sh.querySelector('#rdsClose').addEventListener('click', fechar);
     UI = { sc: sc, sh: sh };
     return UI;
   }
@@ -311,13 +297,8 @@
     ATUAL = S;
     var eVideo = o.tipo === 'video';
     q('rdsIm').style.backgroundImage = o.imagemUrl ? 'url("' + String(o.imagemUrl).replace(/"/g, '%22') + '")' : '';
-    q('rdsTitle').textContent = eVideo ? 'Partilha este vídeo' : 'Partilha esta descoberta';
-    q('rdsIntro').textContent = eVideo ? 'Leva este momento a alguém que possa gostar.' : 'Passa esta descoberta a alguém — comprar também pode ser social.';
-    q('rdsMedia').textContent = eVideo ? 'VÍDEO' : '3W';
-    q('rdsTypeLabel').textContent = eVideo ? 'VÍDEO NO 3W' : 'DESCOBERTA NO 3W';
     q('rdsTx').textContent = o.texto || (eVideo ? 'Vídeo' : 'Produto');
     q('rdsTp').textContent = eVideo ? 'Vídeo' : (fmtPreco(o.preco) + ' · Produto');
-    q('rdsBy').textContent = o.vendedor ? 'Partilhado por @' + o.vendedor : 'Uma descoberta da comunidade 3W';
     var pri = q('rdsPri'), rap = q('rdsRapido'), vid = q('rdsVid'), lk = q('rdsLink');
     pri.disabled = true; pri.textContent = 'A preparar…'; rap.hidden = true; vid.hidden = !(o.tipo === 'produto' && o.videoUrl);
     estado('', 0);
@@ -348,8 +329,8 @@
         var key = 'p:' + o.id; var f = CACHE[key];
         if(!f){ estado('A criar o cartão do produto…', 40); f = await cartao(o); CACHE[key] = f; }
         if(S.cancelado) return;
-        estado('Está pronto para chegar ao teu Estado ou às Stories.', 100);
-        pri.disabled = false; pri.textContent = 'Partilhar no Estado / Stories';
+        estado('Pronto. Escolhe o WhatsApp (Status) ou o Instagram (Stories).', 100);
+        pri.disabled = false; pri.textContent = 'Partilhar no Status / Stories';
         pri.onclick = async function(){ var r = await partilharFicheiro(f, legenda(o), o.texto || '3W'); feitoMsg(r); };
         return;
       }
@@ -382,8 +363,8 @@
       }
       if(S.cancelado) return;
       var fMarc = new File([marcado], 'video-3w.mp4', { type:'video/mp4' });
-      estado('O teu vídeo está pronto para chegar ao teu Estado ou às Stories.', 100);
-      pri.disabled = false; pri.textContent = 'Partilhar no Estado / Stories';
+      estado('Pronto. Escolhe o WhatsApp (Status) ou o Instagram (Stories).', 100);
+      pri.disabled = false; pri.textContent = 'Partilhar no Status / Stories';
       pri.onclick = async function(){ var r = await partilharFicheiro(fMarc, legenda(o), o.texto || '3W'); feitoMsg(r); };
     }catch(e){
       if(S.cancelado) return;
