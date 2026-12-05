@@ -657,8 +657,11 @@
     // Nota: não enviamos "role" nos metadados — assim o trigger do Supabase
     // sabe que esta conta é de um CLIENTE, e não cria uma linha em "profiles"
     // (essa tabela é só para Admin/Gestor do painel).
+    const codigoReferencia = (new URLSearchParams(location.search).get('ref') || '').trim().replace(/[^a-zA-Z0-9_-]/g,'').slice(0,40);
+    const metadadosCliente = { full_name: nome, sector: setor };
+    if(codigoReferencia) metadadosCliente['3w_referral_code'] = codigoReferencia;
     const { data, error } = await supabase.auth.signUp({
-      email, password, options:{ data:{ full_name: nome, sector: setor } }
+      email, password, options:{ data:metadadosCliente }
     });
 
     btn.disabled = false; btn.textContent = 'Criar conta';

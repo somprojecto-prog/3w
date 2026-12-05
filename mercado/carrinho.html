@@ -114,6 +114,12 @@
     <div class="field"><label id="ckCityLabel">Província / Município</label><input type="text" id="ckCity" placeholder="Ex: Luanda, Talatona"></div>
     <div class="field" id="boxMorada"><label>Morada / Referência</label><input type="text" id="ckAddress" placeholder="Rua, bairro, ponto de referência"></div>
 
+    <div class="field" style="padding:12px;border:1px solid rgba(212,175,55,.25);border-radius:14px;background:rgba(212,175,55,.035);">
+      <label for="coinsDiscountCode">Desconto 3W COINS</label>
+      <div style="display:flex;gap:8px;align-items:stretch"><input type="text" id="coinsDiscountCode" placeholder="Código individual" autocomplete="off" autocapitalize="characters" style="min-width:0;flex:1;text-transform:uppercase"><button type="button" class="btn btn-gold" id="coinsDiscountCheck" onclick="preverDesconto3W()" style="flex:none;width:auto;padding:0 14px">Verificar</button></div>
+      <p id="coinsDiscountMsg" aria-live="polite" style="font-size:11.5px;color:var(--text-soft);margin:7px 0 0;line-height:1.45">Introduz um código de recompensa atribuído à tua conta.</p>
+    </div>
+
     <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">Método de pagamento</label>
     <div class="pay-options" id="payOptions">
       <div class="pay-opt selected" data-instructions="Referência Multicaixa Express será enviada por WhatsApp assim que confirmares o pedido." data-proof-mode="none" onclick="selecionarPagamento(this)">Multicaixa Express</div>
@@ -152,6 +158,35 @@
   let supabase = null;
   try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); Conduta.iniciar(supabase); }catch(e){}
   const esc = s => RD.escHTML(String(s == null ? '' : s));
+  function coinsRPCData(d){ if(Array.isArray(d)) return d[0] || {}; if(typeof d==='string'){try{return JSON.parse(d);}catch(e){return {message:d};}} return d || {}; }
+  function coinsDiscountMatchesCart(result,group){
+    const eligible=result && result.eligible_product_ids;
+    if(!Array.isArray(eligible) || eligible.length===0) return true;
+    const items=group && Array.isArray(group.itens)?group.itens:[];
+    const ids=new Set(items.map(i=>String(i.id)));
+    return eligible.some(id=>ids.has(String(id)));
+  }
+  async function preverDesconto3W(){
+    const input=document.getElementById('coinsDiscountCode'), msg=document.getElementById('coinsDiscountMsg'), btn=document.getElementById('coinsDiscountCheck');
+    const code=String(input&&input.value||'').trim().toUpperCase();
+    if(!code){ msg.textContent='Introduz o código de recompensa atribuído à tua conta.'; msg.style.color='var(--text-soft)'; return false; }
+    if(!supabase){ msg.textContent='Não foi possível ligar ao Supabase.'; msg.style.color='#ff9a9a'; return false; }
+    btn.disabled=true; btn.textContent='A verificar…';
+    try{
+      const {data,error}=await supabase.rpc('coins_preview_discount',{p_code:code});
+      const r=coinsRPCData(data);
+      if(error || data==null || data===false || r.valid===false || r.success===false || r.ok===false){
+        msg.textContent=error ? (/coins_preview_discount|schema cache|function/i.test(error.message||'') ? 'O desconto 3W ficará disponível depois de aplicar a migração Supabase.' : (error.message||'Código inválido ou indisponível.')) : (r.message||'Este código não está válido para a tua conta.');
+        msg.style.color='#ff9a9a'; return false;
+      }
+      if(!coinsDiscountMatchesCart(r,GRUPO)){msg.textContent='Este código é válido, mas não se aplica aos artigos deste carrinho.';msg.style.color='#ff9a9a';return false;}
+      const pct=Number(r.discount_percent||r.percent||0);
+      const extra=r.valid_until ? ` Válido até ${new Date(r.valid_until).toLocaleDateString('pt-PT')}.` : '';
+      msg.textContent=(pct>0?`Código elegível: ${pct}% de desconto nos produtos abrangidos.`:'Código elegível. O desconto será confirmado no servidor ao finalizar.')+extra;
+      msg.style.color='#9ee3b2'; return true;
+    }catch(e){ msg.textContent='Não foi possível verificar o código. Tenta novamente.'; msg.style.color='#ff9a9a'; return false; }
+    finally{ btn.disabled=false; btn.textContent='Verificar'; }
+  }
 
   // ---------- EmailJS: envia-te um e-mail (para a tua Gmail) sempre que ----------
   // ---------- entra uma encomenda nova, mesmo sem abrires o painel.       ----------
@@ -424,6 +459,8 @@
     btn.disabled = true; btn.textContent = 'A enviar...';
 
     const G = GRUPO, taxa = taxaAtual(), total = G.subtotal + taxa;
+    let totalFinal=total, desconto3W=0, desconto3WFalhou='';
+    const coinsCode=String(document.getElementById('coinsDiscountCode')?.value||'').trim().toUpperCase();
     const moradaTexto = MODO === 'encontro' ? `${cidade} — encontro a combinar` : `${cidade} — ${morada}`;
     let orderNumber = '';
 
@@ -432,6 +469,18 @@
       if(!session){ falhou('Entra na tua conta para comprar.'); setTimeout(()=>{ location.href = 'conta.html?next=carrinho.html'; }, 1400); return; }
       ME = session.user.id;
       if(G.seller_id && G.seller_id === ME){ falhou('Não podes comprar o teu próprio produto.'); return; }
+
+      // O código é validado antes de criar a encomenda e, novamente, aplicado
+      // pelo RPC transacional após inserir os artigos — nunca se confia no preço do browser.
+      if(coinsCode){
+        const {data:validacao,error:erroValidacao}=await supabase.rpc('coins_preview_discount',{p_code:coinsCode});
+        const v=coinsRPCData(validacao);
+        if(erroValidacao || validacao==null || validacao===false || v.valid===false || v.success===false || v.ok===false){
+          falhou(erroValidacao ? 'Não foi possível validar o desconto 3W. Confirma que a migração está aplicada e tenta novamente.' : (v.message||'Este código de desconto não está válido para a tua conta.'));
+          return;
+        }
+        if(!coinsDiscountMatchesCart(v,G)){falhou('Este código é válido, mas não se aplica aos artigos deste carrinho.');return;}
+      }
 
       // Liga a encomenda à conta do comprador (cria a ficha de cliente se ainda não existir)
       let customerId = null;
@@ -487,6 +536,26 @@
         if(ri.error){ console.warn('Itens da encomenda recusados', ri.error); falhou(Conduta.msg(ri.error)); return; }
       }
 
+      if(coinsCode){
+        try{
+          const {data:aplicacao,error:erroAplicacao}=await supabase.rpc('coins_apply_discount_to_order',{p_order_id:order.id,p_code:coinsCode});
+          const a=coinsRPCData(aplicacao);
+          if(erroAplicacao || aplicacao==null || aplicacao===false || a.success===false || a.ok===false){
+            desconto3WFalhou=a.message||'O código não pôde ser aplicado; a encomenda ficou registada pelo valor normal.';
+            console.warn('Desconto 3W não aplicado',erroAplicacao||a);
+          }else{
+            const atual=await supabase.from('orders').select('total').eq('id',order.id).maybeSingle();
+            const totalRetornado=Number(a.total_after ?? a.new_total ?? a.total);
+            const descontoRetornado=Number(a.discount_amount ?? a.discount_value ?? a.amount ?? 0);
+            if(atual.data && Number.isFinite(Number(atual.data.total))) totalFinal=Number(atual.data.total);
+            else if(Number.isFinite(totalRetornado)) totalFinal=totalRetornado;
+            else if(descontoRetornado>0) totalFinal=Math.max(0,total-descontoRetornado);
+            desconto3W=Math.max(0,total-totalFinal);
+            if(desconto3W<=0){ totalFinal=total; desconto3WFalhou='O código foi aceite mas não havia artigos elegíveis nesta encomenda; foi mantido o valor normal.'; }
+          }
+        }catch(e){ desconto3WFalhou='O código não pôde ser aplicado; a encomenda ficou registada pelo valor normal.'; console.warn('Desconto 3W',e); }
+      }
+
       // Abre a conversa com o vendedor: ele recebe a encomenda e o perfil do comprador
       if(G.seller_id){
         const linhas = G.itens.map(i=> `• ${i.name} — ${i.qty}x — ${RD.formatKz(i.price * i.qty)}`).join('\n');
@@ -494,21 +563,21 @@
           (MODO === 'encontro'
             ? `Entrega: encontro — vamos combinar aqui onde nos encontramos (estou em ${cidade}).\n`
             : `Entrega: ao domicílio${taxa > 0 ? ' (' + RD.formatKz(taxa) + ')' : ' (grátis)'} — ${cidade}, ${morada}\n`) +
-          `Pagamento: ${metodoPagamento}\nTotal: ${RD.formatKz(total)}`;
+          `Pagamento: ${metodoPagamento}\n` + (desconto3W>0?`Desconto 3W (${coinsCode}): -${RD.formatKz(desconto3W)}\n`:desconto3WFalhou?`Nota: ${desconto3WFalhou}\n`:'') + `Total: ${RD.formatKz(totalFinal)}`;
         try{ await supabase.from('chat_messages').insert({ sender_id: ME, receiver_id: G.seller_id, kind:'text', body }); }catch(e){}
         notificarVendedorDaVenda(orderNumber);
       }
 
       // Avisa também o 3W (intermediário)
-      const listaItens = G.itens.map(i => `• ${i.name} — ${i.qty}x — ${RD.formatKz(i.price * i.qty)}`).join('\n') + `\nVendedor: ${G.titulo}`;
+      const listaItens = G.itens.map(i => `• ${i.name} — ${i.qty}x — ${RD.formatKz(i.price * i.qty)}`).join('\n') + (desconto3W>0?`\nDesconto 3W (${coinsCode}): -${RD.formatKz(desconto3W)}`:desconto3WFalhou?`\nNota desconto 3W: ${desconto3WFalhou}`:'') + `\nVendedor: ${G.titulo}`;
       enviarEmailNovaEncomenda({
         order_number: orderNumber, customer_name: nome, customer_phone: telefone, customer_city: cidade,
         customer_address: MODO === 'encontro' ? 'Encontro com o vendedor' : (morada || '—'),
         payment_method: metodoPagamento, items_list: listaItens,
-        delivery_fee: RD.formatKz(taxa), total: RD.formatKz(total)
+        delivery_fee: RD.formatKz(taxa), total: RD.formatKz(totalFinal)
       });
       notificarGestorDoPedido({ orderNumber, nome, telefone, cidade, morada: MODO === 'encontro' ? 'encontro a combinar' : morada,
-        itens: listaItens, total: RD.formatKz(total), metodoPagamento });
+        itens: listaItens, total: RD.formatKz(totalFinal), metodoPagamento });
     }catch(e){
       console.warn('Erro ao finalizar', e);
       falhou('Sem ligação. Tenta outra vez.');
@@ -531,6 +600,12 @@
         (resto ? `<a href="carrinho.html" style="color:var(--gold-light); font-weight:700; font-size:14px;">Ver o resto do carrinho (${resto})</a>` : `<a href="index.html" style="color:var(--text-soft); font-size:14px;">Voltar ao mercado</a>`);
     } else if(resto){
       document.getElementById('confAcoes').insertAdjacentHTML('beforeend', `<a href="carrinho.html" style="color:var(--gold-light); font-weight:700; font-size:14px;">Ver o resto do carrinho (${resto})</a>`);
+    }
+    if(desconto3W>0){
+      document.getElementById('confTexto').textContent += ` Desconto 3W aplicado: ${RD.formatKz(desconto3W)}. Total final: ${RD.formatKz(totalFinal)}.`;
+    }else if(coinsCode && desconto3WFalhou){
+      document.getElementById('confTitulo').textContent = 'Encomenda recebida — desconto não aplicado';
+      document.getElementById('confTexto').textContent = `${desconto3WFalhou} Total registado: ${RD.formatKz(totalFinal)}. Contacta o vendedor antes de efetuar o pagamento se precisares de confirmar o código.`;
     }
     document.getElementById('cartView').innerHTML = '';
     document.getElementById('checkoutForm').classList.remove('open');

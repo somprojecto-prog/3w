@@ -118,7 +118,15 @@
   .pubbar{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:48px; margin-top:16px; border-radius:14px; font-size:15px; font-weight:800; color:#000;
            background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#B8932A); }
   .pubbar:active{ filter:brightness(.92); }
+  /* carteira 3W Coins — quatro moedas com identidade visual própria */
+  .coins-wallet{width:calc(100% - 32px);max-width:560px;margin:16px auto 0;padding:16px;border:1px solid rgba(212,175,55,.34);border-radius:20px;background:radial-gradient(110% 130% at 0% 0%,rgba(212,175,55,.13),transparent 54%),linear-gradient(145deg,#11110d,#080808);box-shadow:0 14px 36px rgba(0,0,0,.25)}
+  .coins-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.coins-kicker{color:var(--gold-light);font-size:10px;font-weight:800;letter-spacing:.15em}.coins-title{margin:4px 0 3px;font:700 22px/1.12 'Fraunces',serif}.coins-lema{color:var(--ig-mut);font-size:12px}.coins-mark{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:14px;background:linear-gradient(145deg,#f1d77a,#c39a29);color:#161204;font-weight:900;letter-spacing:-.06em;box-shadow:0 6px 18px rgba(212,175,55,.18)}
+  .coins-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:15px}.coins-coin{min-width:0;padding:10px 6px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.035);text-align:center}.coins-coin b{display:block;font:700 21px/1 'Fraunces',serif}.coins-coin span{display:block;margin-top:5px;color:#c9c3b4;font-size:10px;font-weight:800;letter-spacing:.06em}.coins-coin.tostao{border-color:rgba(177,123,53,.4);color:#e9b777}.coins-coin.we{border-color:rgba(205,217,226,.3);color:#d9e0e7}.coins-coin.will{border-color:rgba(212,175,55,.38);color:#f1d77a}.coins-coin.win{border-color:rgba(73,170,115,.4);color:#7bd49b}
+  .coins-progress{margin-top:13px;padding:12px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.07)}.coins-progressline{display:flex;justify-content:space-between;gap:10px;font-size:12px}.coins-progressline b{color:#fff}.coins-track{height:7px;margin-top:9px;border-radius:99px;background:#2a281f;overflow:hidden}.coins-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9b6939,#f1d77a);transition:width .3s}.coins-note{margin-top:8px;color:var(--ig-mut);font-size:12px;line-height:1.4}
+  .coins-ref{display:flex;align-items:center;gap:8px;margin-top:11px;padding:10px;border:1px solid rgba(212,175,55,.2);border-radius:13px;background:rgba(212,175,55,.045)}.coins-refcopy{min-width:0;flex:1}.coins-refcopy small{display:block;color:var(--ig-mut);font-size:10px}.coins-refcopy b{display:block;margin-top:2px;color:var(--gold-light);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.coins-copy{flex:none;padding:8px 10px;border-radius:10px;background:rgba(212,175,55,.15);color:var(--gold-light);font-size:11px;font-weight:800}
+  .coins-history{margin-top:15px}.coins-history h4{margin:0 0 7px;font-size:12px;color:#f1ead5}.coins-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:11px}.coins-row .desc{min-width:0;color:#e9e4d7}.coins-row .meta{display:block;margin-top:2px;color:var(--ig-mut);font-size:10px}.coins-row .amount{flex:none;color:var(--gold-light);font-weight:800}.coins-empty,.coins-loading{padding:9px 0;color:var(--ig-mut);font-size:11px;line-height:1.45}.coins-status{color:#d9c991}.coins-alert{padding:10px;border:1px solid rgba(212,175,55,.2);border-radius:12px;color:#cbc4b0;font-size:12px;line-height:1.45}
   @media (min-width:700px){ .grid{ grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:390px){.coins-wallet{padding:13px}.coins-grid{gap:5px}.coins-coin{padding:9px 3px}.coins-coin b{font-size:19px}.coins-coin span{font-size:9px}}
   .empty{ padding:54px 28px; text-align:center; color:var(--ig-mut); }
   .empty .ring{ width:62px; height:62px; margin:0 auto 14px; border:2px solid var(--gold); border-radius:50%; display:grid; place-items:center; color:var(--gold-light); }
   .empty h3{ margin:0 0 6px; color:var(--ig-txt); font-family:'Fraunces',serif; font-size:22px; font-weight:700; }
@@ -347,6 +355,65 @@
       const t = $('vendasN'); if(t) t.textContent = n ? ' · ' + n + (n === 1 ? ' nova' : ' novas') : '';
     }catch(e){}
   }
+  const COIN_STATUS = { pending:'Pendente',approved:'Aprovado',rejected:'Rejeitado',investigating:'Sob investigação',unlocked:'Recompensa desbloqueada · aguardando atribuição',assigned:'Recompensa preparada',processing:'Em preparação',shipped:'Aguardando entrega',delivered:'Entregue',active:'Desconto disponível',redeemed:'Desconto utilizado',expired:'Expirada',cancelled:'Cancelada' };
+  const COIN_ACTIVITY = { buyer_order:'Compra concluída',seller_order:'Venda concluída',approved_product:'Produto aprovado',followers_20:'Alcançar 20 seguidores',verified_reviews_5:'5 avaliações verificadas',message_days_3:'3 dias de conversas reais',referral_order:'Amigo indicado fez uma compra' };
+  function atividade3W(x){const t=String(x.activity_type||x.source_type||'');if(x.activity_type&&COIN_ACTIVITY[x.activity_type])return COIN_ACTIVITY[x.activity_type];if(t==='buyer_order')return Number(x.amount||x.requested_tostoes)===2?'Primeira compra concluída':'Compra adicional concluída';return COIN_ACTIVITY[t]||String(x.activity_key||t||'Atividade').replace(/_/g,' ');}
+  function dataCurta(v){ if(!v) return '—'; const d=new Date(v); return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('pt-PT',{day:'2-digit',month:'short',year:'numeric'}); }
+  function moedaRotulo(v){ const x=String(v||'').toLowerCase(); return ({tostao:'Tostões',tostoes:'Tostões',we:'WE',will:'WILL',win:'WIN'})[x] || String(v||'Moeda'); }
+  async function copiarConvite3W(){
+    const el=$('coinsReferralLink'); if(!el || !el.dataset.link) return;
+    try{ await navigator.clipboard.writeText(el.dataset.link); toast('Link de convite copiado'); }
+    catch(e){ const t=document.createElement('textarea'); t.value=el.dataset.link; document.body.appendChild(t); t.select(); try{document.execCommand('copy');toast('Link de convite copiado');}catch(_){toast('Não foi possível copiar o link');} t.remove(); }
+  }
+  async function carregarCarteira3W(){
+    const box=$('coinsWallet'); if(!box || !ME || !sb) return;
+    try{
+      const codeResult=await sb.rpc('coins_get_referral_code');
+      const wr=await sb.from('coins_wallets').select('*').eq('user_id',ME).maybeSingle();
+      if(wr.error){
+        box.innerHTML=`<div class="coins-head"><div><span class="coins-kicker">3W COINS — WE WILL WIN</span><h2 class="coins-title">A Minha Carteira 3W</h2><div class="coins-lema">Conquista. Registo. Recompensa.</div></div><div class="coins-mark">3W</div></div><div class="coins-alert" style="margin-top:13px">A carteira será ativada depois de aplicares a migração <b>supabase/3w-coins.sql</b> no teu projeto Supabase. Não é preciso criar outra conta nem substituir a autenticação.</div>`;
+        return;
+      }
+      const w=wr.data||{tostao_balance:0,we_balance:0,will_balance:0,win_balance:0,next_coin:'WE',rewards_unlocked:0};
+      const [lr,ar,rr,nr]=await Promise.all([
+        sb.from('coins_ledger').select('*').eq('user_id',ME).order('created_at',{ascending:false}).limit(8),
+        sb.from('coins_requests').select('*').eq('user_id',ME).order('created_at',{ascending:false}).limit(8),
+        sb.from('coins_rewards').select('*').eq('user_id',ME).order('created_at',{ascending:false}).limit(6),
+        sb.from('coins_notifications').select('*').eq('user_id',ME).order('created_at',{ascending:false}).limit(4)
+      ]);
+      const tost=Number(w.balance)||0, step=Number(w.cycle_step)||0, cycles=Number(w.completed_cycles)||0;
+      const earned={we:cycles+(step>=1?1:0),will:cycles+(step>=2?1:0),win:cycles};
+      const alvo=step===1?'WILL':step===2?'WIN':'WE';
+      const histLedger=(lr.data||[]).map(x=>{
+        const entry=String(x.entry_type||'');
+        const delta=Number(x.delta??x.amount)||0;
+        const nome=entry==='consume'?`Conversão de 10 Tostões em ${x.cycle_word||'moeda especial'}`:entry==='grant'?'Tostões aprovados':(entry||'Movimento');
+        const value=entry==='consume'?`−${fmtN(Math.abs(delta))} Tostões${x.cycle_word?' → '+x.cycle_word:''}`:`+${fmtN(delta)} Tostões`;
+        return `<div class="coins-row"><div class="desc">${esc(nome)}<span class="meta">${dataCurta(x.created_at)}</span></div><span class="amount">${esc(value)}</span></div>`;
+      }).join('')||'<div class="coins-empty">Ainda não há movimentos. As moedas aprovadas aparecem aqui.</div>';
+      const histActs=(ar.data||[]).map(x=>{const amount=Number(x.requested_tostoes??x.amount)||0;const note=x.review_note||x.reviewer_note;return `<div class="coins-row"><div class="desc">${esc(atividade3W(x))}<span class="meta">${dataCurta(x.requested_at||x.created_at)} · ${amount} ${amount===1?'Tostão':'Tostões'}${note?' · '+esc(note):''}</span></div><span class="amount coins-status">${esc(COIN_STATUS[x.status]||x.status||'')}</span></div>`;}).join('')||'<div class="coins-empty">As tuas conquistas e pedidos de validação vão aparecer aqui.</div>';
+      const histRewards=(rr.data||[]).map(x=>{
+        const detail=x.reward_type==='product'?(x.product_name||'Presente 3W'):x.reward_type==='discount'?(x.discount_percent?`Desconto de ${x.discount_percent}%`:'Desconto 3W'):'Recompensa especial 3W';
+        const eta=x.delivery_eta?` · previsão ${dataCurta(x.delivery_eta)}`:'';
+        const code=x.discount_code?` · código ${esc(x.discount_code)}`:'';
+        const tracking=x.tracking_note?`<span class="meta">${esc(x.tracking_note)}</span>`:'';
+        const status=x.reward_type==='discount'&&x.status==='active'&&x.valid_until&&new Date(x.valid_until).getTime()<=Date.now()?'expired':x.status;
+        return `<div class="coins-row"><div class="desc">${esc(detail)}${esc(eta)}${code}<span class="meta">Ciclo ${fmtN(x.cycle_number||1)} · ${dataCurta(x.created_at)}</span>${tracking}</div><span class="amount coins-status">${esc(COIN_STATUS[status]||status||'')}</span></div>`;
+      }).join('')||'<div class="coins-empty">Completa WE + WILL + WIN para desbloqueares o teu presente especial.</div>';
+      const notices=(nr.data||[]).map(x=>`<div class="coins-row"><div class="desc">${esc(x.body||x.message||x.title||'Nova atualização da carteira')}<span class="meta">${dataCurta(x.created_at)}</span></div></div>`).join('')||'';
+      const code=!codeResult.error && codeResult.data ? String(codeResult.data) : '';
+      const invite=code ? new URL('conta.html?ref='+encodeURIComponent(code),location.href).href : '';
+      const remaining=Math.max(0,10-tost), progress=Math.min(100,Math.round(tost*10));
+      box.innerHTML=`<div class="coins-head"><div><span class="coins-kicker">3W COINS — WE WILL WIN</span><h2 class="coins-title">A Minha Carteira 3W</h2><div class="coins-lema">Quatro moedas. Uma conquista de cada vez.</div></div><div class="coins-mark">3W</div></div>
+        <div class="coins-grid"><div class="coins-coin tostao"><b>${fmtN(tost)}/10</b><span>● TOSTÕES</span></div><div class="coins-coin we"><b>${fmtN(earned.we)}</b><span>◈ WE</span></div><div class="coins-coin will"><b>${fmtN(earned.will)}</b><span>✦ WILL</span></div><div class="coins-coin win"><b>${fmtN(earned.win)}</b><span>✚ WIN</span></div></div>
+        <div class="coins-progress"><div class="coins-progressline"><span>Progresso para <b>${esc(alvo)}</b></span><b>${fmtN(tost)}/10 Tostões</b></div><div class="coins-track"><i style="width:${progress}%"></i></div><div class="coins-note">${remaining===0?'Conversão em processamento.':`Faltam ${remaining} ${remaining===1?'Tostão':'Tostões'} para conquistares a próxima moeda.`} Os Tostões só são atribuídos após validação do Manager.</div></div>
+        ${code?`<div class="coins-ref"><div class="coins-refcopy"><small>CONVIDA UM AMIGO · GANHA 2 TOSTÕES APÓS A PRIMEIRA COMPRA VALIDADA</small><b id="coinsReferralLink" data-link="${esc(invite)}">${esc(code)}</b></div><button class="coins-copy" onclick="copiarConvite3W()">Copiar link</button></div>`:''}
+        <div class="coins-history"><h4>Movimentos e conversões</h4>${histLedger}</div>
+        <div class="coins-history"><h4>Conquistas e validações</h4>${histActs}</div>
+        <div class="coins-history"><h4>As minhas recompensas</h4>${histRewards}</div>
+        ${notices?`<div class="coins-history"><h4>Notificações recentes</h4>${notices}</div>`:''}`;
+    }catch(e){console.warn('Carteira 3W',e);box.innerHTML='<div class="coins-alert">Não foi possível carregar a carteira agora. Tenta novamente mais tarde.</div>';}
+  }
   function verPontoVermelho(){ const h = pedidosN() === 0; ['redDot','chipDot'].forEach(i=>{ const d = $(i); if(d) d.hidden = h; }); }
 
   // ---------- desenho do perfil ----------
@@ -394,6 +461,7 @@
           <button class="stat" onclick="abrirLista('following')"><b>${fmtN(P.following)}</b><span>a seguir</span></button>
         </div>
         <div class="btns">${botoes}</div>
+        ${IS_ME ? `<section class="coins-wallet" id="coinsWallet" aria-live="polite"><div class="coins-loading">A carregar a tua carteira 3W…</div></section>` : ''}
         <div class="tabs">
           <button class="tab" data-t="0" onclick="setTab(0)" aria-label="Publicações">${IC.grid}<span>Produtos</span></button>
           <button class="tab" data-t="1" onclick="setTab(1)" aria-label="Vídeos">${IC.reels}<span>Vídeos</span></button>
@@ -403,6 +471,7 @@
       </section>
       <div id="tabBody"></div>`;
     setTab(TAB);
+    if(IS_ME) carregarCarteira3W();
   }
 
   function imagensDe(p){

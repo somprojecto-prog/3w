@@ -144,6 +144,27 @@
 
   .empty-state{ color:var(--text-soft); font-size:13px; padding:20px 0; text-align:center; }
 
+  /* ---------- 3W Rewards ---------- */
+  .rewards-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+  .rewards-card{ background:var(--white); border:1px solid var(--line); border-radius:14px; padding:15px 16px; min-width:0; }
+  .rewards-card .kpi-label{ margin-bottom:6px; }
+  .rewards-card .kpi-value{ font-size:20px; }
+  .rewards-two-col{ display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+  .rewards-list{ display:flex; flex-direction:column; gap:10px; }
+  .rewards-item{ border:1px solid var(--line); border-radius:12px; padding:14px; background:var(--white); min-width:0; }
+  .rewards-item-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+  .rewards-meta{ color:var(--text-soft); font-size:12px; margin-top:4px; }
+  .rewards-actions{ display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+  .rewards-actions .btn,.rewards-item .btn{ padding:7px 11px; font-size:12px; }
+  .rewards-form{ background:#f8f7f3; border-radius:10px; padding:12px; margin-top:12px; }
+  .rewards-form label{ display:block; font-size:11px; font-weight:700; color:var(--text-soft); margin:0 0 5px; }
+  .rewards-form input,.rewards-form select{ width:100%; min-width:0; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:12.5px; background:#fff; margin-bottom:9px; }
+  .rewards-form .rewards-form-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .rewards-evidence{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .rewards-evidence a{ color:#795f10; font-size:12px; font-weight:700; }
+  @media(max-width:1100px){ .rewards-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media(max-width:720px){ .rewards-grid{ grid-template-columns:1fr 1fr; } .rewards-two-col{ grid-template-columns:1fr; } .rewards-form .rewards-form-row{ grid-template-columns:1fr; } }
+
   .mgr-sidebar-backdrop{ display:none; position:fixed; inset:0; background:rgba(20,12,7,0.55); z-index:250; }
   .mgr-hamburger{ display:none; width:38px; height:38px; border-radius:9px; border:1.5px solid var(--line); align-items:center; justify-content:center; font-size:18px; background:var(--white); cursor:pointer; flex-shrink:0; }
 
@@ -201,6 +222,7 @@
         <a data-tab="vendedores" onclick="mgrTab(event,'vendedores'); comVendedores(); return false;"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c.8-3 3.2-5 6-5s5.2 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.6.2 4.4 2 5 4.5"/></svg></span> Vendedores</a>
         <a data-tab="videos" onclick="mgrTab(event,'videos'); comVideos(); return false;"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></span> Vídeos</a>
         <a data-tab="status" onclick="mgrTab(event,'status'); comStatus(); return false;"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="4"/></svg></span> Status</a>
+        <a data-tab="rewards" onclick="return mgrTab(event,'rewards')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14"/><path d="M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5C10 6 12 7 12 7Zm0 0h4.5A2.5 2.5 0 1 0 14 4.5C14 6 12 7 12 7Z"/></svg></span> 3W Rewards</a>
       </div>
       <div class="mgr-nav-group">
         <div class="mgr-nav-label">Sistema</div>
@@ -445,6 +467,34 @@
         <div class="panel" style="padding:0; overflow-x:auto;">
           <table class="mgr-table" id="comStTable"><tr><th></th><th>Conteúdo</th><th>Autor</th><th>Publicado</th><th>Expira</th><th></th></tr></table>
         </div>
+      </div>
+
+      <!-- ========== 3W REWARDS ========== -->
+      <div class="mgr-panel" id="mgr-rewards">
+        <h1>3W Rewards</h1><p class="mgr-sub">Acompanha moedas, analisa atividades e atribui recompensas aos participantes. Alterações administrativas são processadas pelas funções protegidas do Supabase.</p>
+        <div class="rewards-grid" id="coinsRewardsKpis">
+          <div class="rewards-card"><div class="kpi-label">Participantes</div><div class="kpi-value">—</div></div>
+          <div class="rewards-card"><div class="kpi-label">Tostões</div><div class="kpi-value">—</div></div>
+          <div class="rewards-card"><div class="kpi-label">WE / WILL / WIN</div><div class="kpi-value" style="font-size:15px;">—</div></div>
+          <div class="rewards-card"><div class="kpi-label">Pedidos pendentes</div><div class="kpi-value">—</div></div>
+          <div class="rewards-card"><div class="kpi-label">Recompensas</div><div class="kpi-value">—</div></div>
+        </div>
+        <div id="coinsRewardsNotice" class="panel" style="display:none; margin-bottom:16px;"></div>
+        <section id="coinsManagerNotifications" class="panel" style="display:none; margin-bottom:16px;"><h3>Notificações de recompensas desbloqueadas</h3><div id="coinsManagerNotificationsList"></div></section>
+        <div class="rewards-two-col">
+          <section class="panel">
+            <div class="rewards-item-head"><h3>Pedidos de atividade pendentes</h3><input id="coinsRequestSearch" type="search" placeholder="Pesquisar utilizador ou atividade" style="max-width:230px; padding:8px 10px; border:1px solid var(--line); border-radius:8px;"></div>
+            <div id="coinsRequestsList" class="rewards-list"><div class="empty-state">A carregar pedidos…</div></div>
+          </section>
+          <section class="panel">
+            <div class="rewards-item-head"><h3>Recompensas desbloqueadas / pendentes</h3><input id="coinsRewardSearch" type="search" placeholder="Pesquisar utilizador ou recompensa" style="max-width:230px; padding:8px 10px; border:1px solid var(--line); border-radius:8px;"></div>
+            <div id="coinsRewardsList" class="rewards-list"><div class="empty-state">A carregar recompensas…</div></div>
+          </section>
+        </div>
+        <section class="panel" style="margin-top:16px;">
+          <div class="rewards-item-head"><div><h3>Carteiras e controlo antifraude</h3><div class="rewards-meta">Consulta saldos, atividades e suspende temporariamente novas atribuições sob investigação.</div></div><input id="coinsUserSearch" type="search" placeholder="Pesquisar utilizador" style="max-width:230px; padding:8px 10px; border:1px solid var(--line); border-radius:8px;"></div>
+          <div id="coinsUsersList" class="rewards-list"><div class="empty-state">A carregar carteiras…</div></div>
+        </section>
       </div>
 
       <!-- ========== CONTEÚDO DO SITE ========== -->
@@ -1101,8 +1151,319 @@
     carregarAvaliacoesManager();
     carregarDepoimentos();
     carregarMetodosPagamento();
+    loadCoinsRewards();
     if(!modoDemo) modBadges();
   }
+
+  /* ================= 3W REWARDS (gestão protegida) ================= */
+  let coinsRewardsData = { wallets:[], requests:[], rewards:[], customers:[], products:[], ledger:[], notifications:[], summary:null };
+  const coinsNumber = n => new Intl.NumberFormat('pt-AO',{maximumFractionDigits:0}).format(Number(n)||0);
+  function coinsDate(v){
+    if(!v) return '—';
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'});
+  }
+  function coinsWalletTotals(w){
+    const cycles=Number(w.completed_cycles)||0, step=Number(w.cycle_step)||0;
+    return {tostao:Number(w.balance)||0,we:cycles+(step>=1?1:0),will:cycles+(step>=2?1:0),win:cycles};
+  }
+  function coinsActivityName(r){
+    const type=String(r.source_type||'').toLowerCase(), amount=Number(r.amount)||0;
+    const names={seller_order:'Venda concluída',approved_product:'Produto aprovado',followers_20:'Alcançar 20 seguidores',verified_reviews_5:'5 avaliações verificadas',message_days_3:'3 dias de conversas reais',referral_order:'Amigo indicado realizou uma compra'};
+    if(type==='buyer_order') return amount===2?'Primeira compra concluída':'Compra adicional concluída';
+    return names[type]||String(r.activity_key||type||'Atividade').replace(/_/g,' ');
+  }
+  function coinsUser(userId){
+    const c = coinsRewardsData.customers.find(x=>String(x.auth_user_id)===String(userId));
+    return c ? { name:c.full_name || c.username || 'Utilizador', username:c.username || '' } : { name:'Utilizador', username:'' };
+  }
+  function coinsUserLabel(userId){
+    const c = coinsUser(userId);
+    return `${esc(c.name)}${c.username ? ` <span class="rewards-meta">@${esc(c.username)}</span>` : ''}`;
+  }
+  function coinsNotice(message, isError){
+    const box = document.getElementById('coinsRewardsNotice');
+    box.style.display = 'block';
+    box.style.borderColor = isError ? 'var(--danger)' : 'var(--gold)';
+    box.textContent = message;
+  }
+  function coinsIsSchemaError(error){
+    const s = String((error && (error.code+' '+error.message)) || error || '');
+    return /PGRST20[45]|42P01|42703|schema cache|does not exist|could not find the table|could not find the function/i.test(s);
+  }
+  async function loadCoinsRewards(){
+    const notice = document.getElementById('coinsRewardsNotice');
+    notice.style.display = 'none';
+    if(!supabase || modoDemo){
+      coinsNotice('3W Rewards requer uma sessão ativa ligada ao Supabase. O modo de demonstração não carrega nem altera dados.', true);
+      return;
+    }
+    if(!['admin','gestor'].includes(meuPapel)){
+      coinsNotice('Acesso não autorizado a 3W Rewards.', true);
+      return;
+    }
+    try{
+      const {data:authData,error:authError}=await supabase.auth.getUser();
+      if(authError || !authData?.user?.id){coinsNotice('A sessão do gestor expirou. Volta a entrar no Manager.',true);return;}
+      const results = await Promise.all([
+        supabase.from('coins_wallets').select('user_id,balance,cycle_step,completed_cycles,awards_suspended,suspension_note,updated_at').limit(2000),
+        supabase.from('coins_requests').select('id,user_id,amount,activity_key,source_type,source_id,status,created_at,updated_at,reviewed_by,reviewed_at,review_note,evidence').order('created_at',{ascending:false}).limit(1000),
+        supabase.from('coins_rewards').select('id,user_id,cycle_number,reward_type,status,product_id,product_name,delivery_eta,discount_percent,eligible_product_ids,discount_code,valid_until,tracking_note,created_at,updated_at,used_at,order_id').order('created_at',{ascending:false}).limit(300),
+        supabase.from('customers').select('auth_user_id,username,full_name').limit(3000),
+        supabase.from('products').select('id,name').eq('active',true).order('name').limit(1000),
+        supabase.from('coins_ledger').select('user_id,delta,entry_type,cycle_word,created_at,request_id').order('created_at',{ascending:false}).limit(10000),
+        supabase.from('coins_notifications').select('id,title,body,created_at').eq('user_id',authData.user.id).eq('notification_type','reward_unlocked_manager').order('created_at',{ascending:false}).limit(6),
+        supabase.rpc('coins_manager_summary')
+      ]);
+      const failed = results.find(r=>r.error);
+      if(failed){
+        if(coinsIsSchemaError(failed.error)){
+          coinsNotice('O módulo 3W Rewards ainda não está instalado no Supabase. Aplica supabase/3w-coins.sql no SQL Editor e volta a carregar o painel. Este projeto não executa a migração automaticamente.', true);
+        } else {
+          coinsNotice('Não foi possível carregar 3W Rewards: '+String(failed.error.message || failed.error), true);
+        }
+        document.getElementById('coinsRequestsList').innerHTML = '<div class="empty-state">Dados indisponíveis.</div>';
+        document.getElementById('coinsRewardsList').innerHTML = '<div class="empty-state">Dados indisponíveis.</div>';
+        document.getElementById('coinsUsersList').innerHTML = '<div class="empty-state">Dados indisponíveis.</div>';
+        return;
+      }
+      coinsRewardsData = {
+        wallets:results[0].data||[], requests:results[1].data||[], rewards:results[2].data||[],
+        customers:results[3].data||[], products:results[4].data||[], ledger:results[5].data||[], notifications:results[6].data||[], summary:results[7].data||null
+      };
+      renderCoinsRewards();
+    }catch(error){
+      coinsNotice('Erro ao carregar 3W Rewards: '+String((error && error.message)||error), true);
+    }
+  }
+  function renderCoinsRewards(){
+    const {wallets,requests,rewards} = coinsRewardsData;
+    const summary=coinsRewardsData.summary||{};
+    const participants = Number(summary.participants ?? new Set(wallets.map(w=>String(w.user_id))).size)||0;
+    const allCoins=wallets.reduce((a,w)=>{const t=coinsWalletTotals(w);a.tostao+=t.tostao;a.we+=t.we;a.will+=t.will;a.win+=t.win;return a;},{tostao:0,we:0,will:0,win:0});
+    const awarded=Number(summary.tostoes_atribuidos ?? coinsRewardsData.ledger.filter(x=>x.entry_type==='grant').reduce((n,x)=>n+(Number(x.delta)||0),0))||0;
+    const openRequests=requests.filter(r=>['pending','investigating'].includes(String(r.status||'').toLowerCase()));
+    const pendingRewards = rewards.filter(r=>['unlocked','assigned','processing','shipped'].includes(String(r.status||'').toLowerCase())).length;
+    const deliveredRewards = rewards.filter(r=>String(r.status||'').toLowerCase()==='delivered').length;
+    document.getElementById('coinsRewardsKpis').innerHTML = `
+      <div class="rewards-card"><div class="kpi-label">Participantes</div><div class="kpi-value">${coinsNumber(participants)}</div></div>
+      <div class="rewards-card"><div class="kpi-label">Tostões atribuídos</div><div class="kpi-value">${coinsNumber(awarded)}</div></div>
+      <div class="rewards-card"><div class="kpi-label">WE conquistadas</div><div class="kpi-value">${coinsNumber(summary.we_total ?? allCoins.we)}</div></div>
+      <div class="rewards-card"><div class="kpi-label">WILL conquistadas</div><div class="kpi-value">${coinsNumber(summary.will_total ?? allCoins.will)}</div></div>
+      <div class="rewards-card"><div class="kpi-label">WIN conquistadas</div><div class="kpi-value">${coinsNumber(summary.win_total ?? allCoins.win)}</div></div>
+      <div class="rewards-card"><div class="kpi-label">Pedidos pendentes</div><div class="kpi-value">${coinsNumber(summary.pending_requests ?? openRequests.filter(r=>r.status==='pending').length)}</div></div>
+      <div class="rewards-card"><div class="kpi-label">Recompensas desbloqueadas</div><div class="kpi-value">${coinsNumber(summary.unlocked_rewards ?? rewards.length)}</div></div>
+      <div class="rewards-card"><div class="kpi-label">Recompensas pendentes</div><div class="kpi-value">${coinsNumber(summary.pending_rewards ?? pendingRewards)}</div></div>
+      <div class="rewards-card"><div class="kpi-label">Recompensas entregues</div><div class="kpi-value">${coinsNumber(summary.delivered_rewards ?? deliveredRewards)}</div></div>`;
+    const notifications=coinsRewardsData.notifications||[];
+    const nbox=document.getElementById('coinsManagerNotifications'), nlist=document.getElementById('coinsManagerNotificationsList');
+    if(nbox && nlist){nbox.style.display=notifications.length?'block':'none';nlist.innerHTML=notifications.map(n=>`<div class="rewards-item"><b>${esc(n.title||'Nova recompensa desbloqueada')}</b><div class="rewards-meta">${esc(n.body||'Uma recompensa aguarda atribuição.')} · ${esc(coinsDate(n.created_at))}</div></div>`).join('');}
+    renderCoinsRequests();
+    renderCoinsRewardList();
+    renderCoinsUsers();
+  }
+  function coinsEvidence(evidence){
+    if(evidence == null || evidence === '') return '<span class="rewards-meta">Sem evidência anexada</span>';
+    let items = [];
+    if(typeof evidence === 'string') items = [evidence];
+    else if(Array.isArray(evidence)) items = evidence.map(x=>typeof x==='string' ? x : (x && (x.url||x.href||x.path||x.name)) || JSON.stringify(x));
+    else if(typeof evidence === 'object') items = Object.entries(evidence).map(([k,v])=>`${k}: ${typeof v==='string' ? v : JSON.stringify(v)}`);
+    return '<div class="rewards-evidence">'+items.slice(0,8).map((item,i)=>{
+      const text = String(item == null ? '' : item);
+      let safeUrl = '';
+      try{ const u = new URL(text,window.location.href); if(['http:','https:'].includes(u.protocol) && /^https?:\/\//i.test(text)) safeUrl = u.href; }catch(_){}
+      return safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">Abrir evidência ${i+1}</a>` : `<span class="rewards-meta">${esc(text.slice(0,240))}</span>`;
+    }).join('')+'</div>';
+  }
+  function renderCoinsRequests(){
+    const q=(document.getElementById('coinsRequestSearch').value||'').trim().toLocaleLowerCase();
+    const rows=coinsRewardsData.requests.filter(r=>{
+      if(!['pending','investigating'].includes(String(r.status||'').toLowerCase())) return false;
+      const u=coinsUser(r.user_id);
+      return !q || `${u.name} ${u.username} ${coinsActivityName(r)} ${r.activity_key||''} ${r.source_id||''}`.toLocaleLowerCase().includes(q);
+    });
+    const box=document.getElementById('coinsRequestsList');
+    box.innerHTML=rows.length ? rows.map(r=>`<article class="rewards-item">
+      <div class="rewards-item-head"><div><b>${coinsUserLabel(r.user_id)}</b><div class="rewards-meta">${esc(coinsActivityName(r))} · ${esc(coinsDate(r.created_at))}</div></div><span class="status-pill ${r.status==='investigating'?'em_preparacao':'recebido'}">${coinsNumber(r.amount)} Tostões · ${r.status==='investigating'?'Sob investigação':'Pendente'}</span></div>
+      ${r.source_id ? `<div class="rewards-meta">Referência: ${esc(r.source_id)}</div>` : ''}${coinsEvidence(r.evidence)}
+      <div class="rewards-actions"><button class="btn btn-gold" data-action="request-decision" data-decision="approved" data-request-id="${esc(r.id)}">Aprovar</button><button class="btn btn-outline" data-action="request-decision" data-decision="rejected" data-request-id="${esc(r.id)}">Rejeitar</button><button class="btn btn-outline" data-action="request-decision" data-decision="investigating" data-request-id="${esc(r.id)}">Sob investigação</button></div>
+      </article>`).join('') : '<div class="empty-state">Não há pedidos pendentes que correspondam à pesquisa.</div>';
+  }
+  function coinsProductOptions(selected){
+    return '<option value="">Selecionar produto ativo</option>'+coinsRewardsData.products.map(p=>`<option value="${esc(p.id)}" ${String(selected||'')===String(p.id)?'selected':''}>${esc(p.name||'Produto sem nome')}</option>`).join('');
+  }
+  function coinsAssignForm(r){
+    const pid=esc(r.id);
+    return `<form class="rewards-form" data-coins-assign="1" data-reward-id="${pid}">
+      <div class="rewards-form-row"><div><label>Tipo de recompensa</label><select name="reward_type" data-reward-type><option value="product">Produto</option><option value="discount">Desconto</option></select></div></div>
+      <div data-product-fields><div class="rewards-form-row"><div><label>Produto ativo</label><select name="product_id" ${coinsRewardsData.products.length?'':'disabled'}>${coinsProductOptions(r.product_id)}</select></div><div><label>Data estimada de entrega</label><input name="delivery_eta" type="date"></div></div>${coinsRewardsData.products.length?'':'<div class="rewards-meta">Não há produtos ativos disponíveis.</div>'}</div>
+      <div data-discount-fields style="display:none;"><div class="rewards-form-row"><div><label>Percentagem de desconto</label><input name="discount_percent" type="number" min="1" max="100" step="1" placeholder="Ex.: 10"></div><div><label>Válido até</label><input name="valid_until" type="date"></div></div>
+        <div class="rewards-form-row"><div><label>Elegibilidade</label><select name="eligible_mode" data-eligible-mode><option value="all">Todos os produtos</option><option value="specific">Produtos específicos</option></select></div><div data-specific-products style="display:none;"><label>Produtos elegíveis (podes selecionar vários)</label><select name="eligible_product_ids" multiple size="4">${coinsRewardsData.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name||'Produto sem nome')}</option>`).join('')}</select></div></div>
+      </div><div class="rewards-actions"><button class="btn btn-gold" type="submit">Atribuir recompensa</button></div>
+    </form>`;
+  }
+  function coinsStatusLabel(status){
+    const labels={unlocked:'Aguardando atribuição',assigned:'Recompensa preparada',processing:'Em preparação',shipped:'Aguardando entrega',delivered:'Entregue',active:'Desconto disponível',redeemed:'Desconto utilizado',expired:'Expirada',cancelled:'Cancelada'};
+    return labels[String(status||'').toLowerCase()] || String(status||'—');
+  }
+  function coinsRewardStateButtons(r){
+    const s=String(r.status||'').toLowerCase();
+    if(String(r.reward_type||'').toLowerCase()==='discount'){
+      const expired=s==='active' && r.valid_until && new Date(r.valid_until).getTime()<=Date.now();
+      return expired?`<div class="rewards-actions"><button type="button" class="btn btn-outline" data-action="reward-status" data-reward-id="${esc(r.id)}" data-status="expired">Registar desconto expirado</button></div>`:'';
+    }
+    if(String(r.reward_type||'').toLowerCase()!=='product' || !['assigned','processing','shipped'].includes(s)) return '';
+    const choices=[['shipped','Aguardando entrega'],['delivered','Entregue']];
+    const order={assigned:0,processing:1,shipped:2,delivered:3};
+    const allowed=choices.filter(([v])=>order[v]>order[s]);
+    if(!allowed.length) return '';
+    return `<div class="rewards-form"><div class="rewards-form-row"><div><label>Entrega estimada (opcional)</label><input type="date" name="delivery_eta" data-delivery-for="${esc(r.id)}" value="${esc(r.delivery_eta ? String(r.delivery_eta).slice(0,10) : '')}"></div><div><label>Nota de acompanhamento (opcional)</label><input type="text" name="tracking_note" data-note-for="${esc(r.id)}" value="${esc(r.tracking_note||'')}" maxlength="500"></div></div><div class="rewards-actions">${allowed.map(([v,label])=>`<button type="button" class="btn btn-outline" data-action="reward-status" data-reward-id="${esc(r.id)}" data-status="${v}">${label}</button>`).join('')}</div></div>`;
+  }
+  function renderCoinsRewardList(){
+    const q=(document.getElementById('coinsRewardSearch').value||'').trim().toLocaleLowerCase();
+    const rows=coinsRewardsData.rewards.filter(r=>{
+      const u=coinsUser(r.user_id);
+      return !q || `${u.name} ${u.username} ${r.reward_type||''} ${r.status||''} ${r.discount_code||''}`.toLocaleLowerCase().includes(q);
+    });
+    document.getElementById('coinsRewardsList').innerHTML=rows.length ? rows.map(r=>{
+      const kind=String(r.reward_type||'').toLowerCase();
+      const expiredByDate=kind==='discount' && String(r.status||'').toLowerCase()==='active' && r.valid_until && new Date(r.valid_until).getTime()<=Date.now();
+      const visibleStatus=expiredByDate?'expired':r.status;
+      const detail=kind==='product' ? (r.product_id ? `Produto: ${esc(r.product_name||(coinsRewardsData.products.find(p=>String(p.id)===String(r.product_id))||{}).name||r.product_id)}` : 'Recompensa de produto')
+        : kind==='discount' ? `Desconto: ${coinsNumber(r.discount_percent)}%${r.discount_code ? ` · Código ${esc(r.discount_code)}` : ''}` : `Tipo: ${esc(r.reward_type||'por definir')}`;
+      const canAssign=String(visibleStatus||'').toLowerCase()==='unlocked';
+      return `<article class="rewards-item"><div class="rewards-item-head"><div><b>${coinsUserLabel(r.user_id)}</b><div class="rewards-meta">Ciclo ${esc(r.cycle_number==null?'—':r.cycle_number)} · ${esc(coinsDate(r.created_at))}</div></div><span class="status-pill ${canAssign?'recebido':(String(visibleStatus).toLowerCase()==='delivered'?'entregue':'em_preparacao')}">${esc(coinsStatusLabel(visibleStatus))}</span></div>
+        <div style="margin-top:8px;font-size:13px;">${detail}</div>${r.delivery_eta?`<div class="rewards-meta">Entrega prevista: ${esc(coinsDate(r.delivery_eta))}</div>`:''}${r.valid_until?`<div class="rewards-meta">Válido até: ${esc(coinsDate(r.valid_until))}</div>`:''}${r.tracking_note?`<div class="rewards-meta">Acompanhamento: ${esc(r.tracking_note)}</div>`:''}
+        ${canAssign ? coinsAssignForm(r) : coinsRewardStateButtons(r)}
+      </article>`;
+    }).join('') : '<div class="empty-state">Não há recompensas que correspondam à pesquisa.</div>';
+  }
+  function renderCoinsUsers(){
+    const input=document.getElementById('coinsUserSearch'), box=document.getElementById('coinsUsersList');
+    if(!input || !box) return;
+    const q=input.value.trim().toLocaleLowerCase();
+    const rows=coinsRewardsData.wallets.filter(w=>{
+      const u=coinsUser(w.user_id);
+      return !q || `${u.name} ${u.username} ${w.user_id}`.toLocaleLowerCase().includes(q);
+    }).sort((a,b)=>{
+      const an=coinsUser(a.user_id).name.toLocaleLowerCase(), bn=coinsUser(b.user_id).name.toLocaleLowerCase();
+      return an.localeCompare(bn);
+    });
+    box.innerHTML=rows.length?rows.map(w=>{
+      const u=coinsUser(w.user_id), total=coinsWalletTotals(w), suspended=!!w.awards_suspended;
+      const activities=coinsRewardsData.requests.filter(r=>String(r.user_id)===String(w.user_id)).slice(0,5).map(r=>`<div class="rewards-meta">${esc(coinsDate(r.created_at))} · ${esc(coinsActivityName(r))} · ${coinsNumber(r.amount)} Tostões · ${esc(r.status)}${r.reviewed_by?` · revisor ${esc(String(r.reviewed_by).slice(0,8))}`:''}${r.review_note?` · ${esc(r.review_note)}`:''}</div>`).join('')||'<div class="rewards-meta">Sem atividades registadas.</div>';
+      const history=coinsRewardsData.ledger.filter(r=>String(r.user_id)===String(w.user_id)).slice(0,5).map(r=>`<div class="rewards-meta">${esc(coinsDate(r.created_at))} · ${r.entry_type==='grant'?`+${coinsNumber(r.delta)} Tostões aprovados`:`−${coinsNumber(Math.abs(Number(r.delta)||0))} Tostões → ${esc(r.cycle_word||'moeda especial')}`}</div>`).join('')||'<div class="rewards-meta">Sem movimentos de moedas.</div>';
+      return `<details class="rewards-item"><summary style="cursor:pointer;list-style:inside"><div class="rewards-item-head" style="display:inline-flex;width:calc(100% - 22px);vertical-align:middle"><div><b>${esc(u.name)}</b>${u.username?` <span class="rewards-meta">@${esc(u.username)}</span>`:''}<div class="rewards-meta">${esc(w.user_id)}</div></div><span class="status-pill ${suspended?'em_preparacao':'recebido'}">${suspended?'Atribuições suspensas':'Ativo'}</span></div><div class="rewards-meta" style="margin:8px 0">${coinsNumber(total.tostao)} Tostões · WE ${coinsNumber(total.we)} · WILL ${coinsNumber(total.will)} · WIN ${coinsNumber(total.win)}</div></summary><div style="margin-top:9px"><b>Atividades</b>${activities}</div><div style="margin-top:9px"><b>Histórico de moedas</b>${history}</div><div class="rewards-actions"><button type="button" class="btn ${suspended?'btn-gold':'btn-outline'}" data-action="suspend-user" data-user-id="${esc(w.user_id)}" data-suspended="${suspended?'true':'false'}">${suspended?'Reativar atribuições':'Suspender atribuições'}</button></div></details>`;
+    }).join(''):'<div class="empty-state">Não há carteiras que correspondam à pesquisa. As carteiras são criadas quando surge a primeira atividade elegível.</div>';
+  }
+  function coinsRpcError(error){
+    if(coinsIsSchemaError(error)) coinsNotice('O SQL do módulo 3W Rewards ainda não está instalado ou está incompleto. Aplica supabase/3w-coins.sql no Supabase e volta a carregar.', true);
+    showToast('Erro em 3W Rewards: '+String((error && error.message)||error));
+  }
+  async function coinsDecideRequest(id,decision){
+    if(!['approved','rejected','investigating'].includes(decision)) return;
+    let note=null;
+    if(decision==='rejected'){
+      note=prompt('Nota da rejeição (opcional):','');
+      if(note===null) return;
+    } else if(decision==='investigating'){
+      note=prompt('Nota para investigação (opcional):','');
+      if(note===null) return;
+    }
+    const labels={approved:'aprovar',rejected:'rejeitar',investigating:'marcar sob investigação'};
+    if(!confirm(`Confirmas ${labels[decision]} este pedido?`)) return;
+    try{
+      const {error}=await supabase.rpc('coins_admin_decide_request',{p_request_id:id,p_decision:decision,p_note:note});
+      if(error){coinsRpcError(error);return;}
+      showToast('Pedido atualizado com sucesso.');
+      await loadCoinsRewards();
+    }catch(error){coinsRpcError(error);}
+  }
+  async function coinsAssignReward(form){
+    if(!supabase || modoDemo || !['admin','gestor'].includes(meuPapel)){ showToast('Ação disponível apenas numa sessão de gestão ativa.'); return; }
+    const type=form.elements.reward_type.value;
+    let args={p_reward_id:form.dataset.rewardId,p_reward_type:type,p_product_id:null,p_delivery_eta:null,p_discount_percent:null,p_eligible_product_ids:null,p_valid_until:null};
+    if(type==='product'){
+      const productId=form.elements.product_id.value;
+      if(!productId){showToast('Seleciona um produto ativo.');return;}
+      args.p_product_id=productId;
+      const eta=form.elements.delivery_eta.value;
+      if(eta){const d=new Date(eta+'T12:00:00'); if(Number.isNaN(d.getTime())){showToast('Data estimada inválida.');return;} args.p_delivery_eta=d.toISOString();}
+    } else if(type==='discount'){
+      const pct=Number(form.elements.discount_percent.value);
+      if(!Number.isInteger(pct)||pct<1||pct>100){showToast('Indica um desconto entre 1% e 100%.');return;}
+      args.p_discount_percent=pct;
+      const valid=form.elements.valid_until.value;
+      if(!valid){showToast('Indica a validade do desconto.');return;}
+      const validDate=new Date(valid+'T23:59:59'); if(Number.isNaN(validDate.getTime())){showToast('Data de validade inválida.');return;} args.p_valid_until=validDate.toISOString();
+      if(form.elements.eligible_mode.value==='specific'){
+        args.p_eligible_product_ids=Array.from(form.elements.eligible_product_ids.selectedOptions).map(o=>o.value);
+        if(!args.p_eligible_product_ids.length){showToast('Seleciona pelo menos um produto elegível.');return;}
+      }
+    } else return;
+    try{
+      const {error}=await supabase.rpc('coins_admin_assign_reward',args);
+      if(error){coinsRpcError(error);return;}
+      showToast('Recompensa atribuída com sucesso.');
+      await loadCoinsRewards();
+    }catch(error){coinsRpcError(error);}
+  }
+  async function coinsUpdateReward(id,status){
+    if(!['shipped','delivered','expired'].includes(status)) return;
+    const etaEl=document.querySelector(`[data-delivery-for="${CSS.escape(String(id))}"]`);
+    const noteEl=document.querySelector(`[data-note-for="${CSS.escape(String(id))}"]`);
+    let eta=null;
+    if(etaEl && etaEl.value){const d=new Date(etaEl.value+'T12:00:00'); if(Number.isNaN(d.getTime())){showToast('Data estimada inválida.');return;} eta=d.toISOString();}
+    try{
+      const {error}=await supabase.rpc('coins_admin_update_reward_status',{p_reward_id:id,p_status:status,p_tracking_note:noteEl ? noteEl.value.trim() : null,p_delivery_eta:eta});
+      if(error){coinsRpcError(error);return;}
+      showToast('Estado da recompensa atualizado.');
+      await loadCoinsRewards();
+    }catch(error){coinsRpcError(error);}
+  }
+  async function coinsSetSuspension(userId,suspended){
+    if(!supabase || modoDemo || !['admin','gestor'].includes(meuPapel)) return;
+    let note=null;
+    if(suspended){note=prompt('Indica o motivo da suspensão (opcional):','');if(note===null)return;}
+    if(!confirm(suspended?'Suspender temporariamente novas atribuições para este utilizador?':'Reativar atribuições para este utilizador?')) return;
+    try{
+      const {error}=await supabase.rpc('coins_admin_set_suspension',{p_user_id:userId,p_suspended:suspended,p_note:note});
+      if(error){coinsRpcError(error);return;}
+      showToast(suspended?'Atribuições suspensas.':'Atribuições reativadas.');
+      await loadCoinsRewards();
+    }catch(error){coinsRpcError(error);}
+  }
+  (function bindCoinsRewardsEvents(){
+    const panel=document.getElementById('mgr-rewards');
+    if(!panel || panel.dataset.eventsBound) return;
+    panel.dataset.eventsBound='1';
+    panel.addEventListener('input',e=>{
+      if(e.target.id==='coinsRequestSearch') renderCoinsRequests();
+      if(e.target.id==='coinsRewardSearch') renderCoinsRewardList();
+      if(e.target.id==='coinsUserSearch') renderCoinsUsers();
+    });
+    panel.addEventListener('change',e=>{
+      if(e.target.matches('[data-reward-type]')){
+        const form=e.target.closest('form');
+        form.querySelector('[data-product-fields]').style.display=e.target.value==='product'?'block':'none';
+        form.querySelector('[data-discount-fields]').style.display=e.target.value==='discount'?'block':'none';
+      }
+      if(e.target.matches('[data-eligible-mode]')) e.target.closest('[data-discount-fields]').querySelector('[data-specific-products]').style.display=e.target.value==='specific'?'block':'none';
+    });
+    panel.addEventListener('submit',e=>{
+      const form=e.target.closest('form[data-coins-assign]');
+      if(!form) return;
+      e.preventDefault();
+      coinsAssignReward(form);
+    });
+    panel.addEventListener('click',e=>{
+      const button=e.target.closest('[data-action]');
+      if(!button) return;
+      if(button.dataset.action==='request-decision') coinsDecideRequest(button.dataset.requestId,button.dataset.decision);
+      if(button.dataset.action==='reward-status') coinsUpdateReward(button.dataset.rewardId,button.dataset.status);
+      if(button.dataset.action==='suspend-user') coinsSetSuspension(button.dataset.userId,button.dataset.suspended!=='true');
+    });
+  })();
 
   /* ================= INÍCIO (combo em destaque da página inicial) ================= */
   async function carregarDuoManager(){
