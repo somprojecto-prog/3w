@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Diagnóstico dos vídeos — 3W</title>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#0b0a08;color:#f5f1e6;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px 16px 60px;max-width:720px;margin-inline:auto}
+  h1{font-size:22px;margin:0 0 4px} p.sub{color:#b9b2a3;margin:0 0 18px;font-size:14px}
+  .t{border:1px solid #3a3426;border-radius:14px;padding:12px 14px;margin:10px 0;background:#14120e}
+  .t b{display:block} .ok{color:#7bd88f} .mau{color:#ff8a80} .av{color:#ffd166}
+  .d{font-size:13px;color:#cbc4b6;word-break:break-word;margin-top:4px}
+  .h{font-size:14px;margin-top:6px}
+  button{min-height:44px;border-radius:22px;border:1px solid #d4af37;background:#1b180f;color:#f6dc8b;padding:0 20px;font-size:16px;font-weight:600;margin:6px 8px 0 0}
+  #veredito{border-color:#d4af37}
+</style>
+</head>
+<body>
+<h1>Diagnóstico dos vídeos</h1>
+<p class="sub">Esta página testa a ligação ao Supabase e explica o que falha. Não altera nada.</p>
+<div id="res"><div class="t">A testar…</div></div>
+<div id="veredito" class="t" hidden></div>
+<button id="copiar" hidden>Copiar resultado</button><button onclick="location.reload()">Testar outra vez</button>
+<script src="../assets/supabase.js"></script>
+<script>
+(function(){
+  var URL_ = "https://ijbkwdtooypmgngtuwpy.supabase.co", KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+  var sb = window.supabase.createClient(URL_, KEY);
+  var linhas = [], problemas = [];
+  var res = document.getElementById('res');
+  function esc(s){ return String(s).replace(/[<>&]/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]; }); }
+  function dica(e){
+    var t = ((e && (e.code||'')) + ' ' + (e && (e.message||''))).toLowerCase();
+    if(/failed to fetch|networkerror|load failed|sem ligação/.test(t)) return 'O navegador não chegou ao Supabase: sem internet, projeto Supabase PAUSADO (acontece no plano grátis após dias sem uso — abre o painel e carrega em Restore), ou bloqueio de segurança.';
+    if(/42501|permission denied|row-level security/.test(t)) return 'Faltam permissões. Corre o ficheiro supabase/videos.sql no SQL Editor.';
+    if(/42p01|pgrst205|does not exist|could not find the table/.test(t)) return 'A tabela não existe. Corre o ficheiro supabase/videos.sql no SQL Editor.';
+    if(/42703|pgrst204|column/.test(t)) return 'Falta uma coluna. Corre o ficheiro supabase/videos.sql no SQL Editor.';
+    if(/invalid api key|jwt|401|apikey/.test(t)) return 'A chave pública do Supabase não é aceite (projeto errado ou chave trocada).';
+    if(/schema cache|pgrst002|pgrst000/.test(t)) return 'A API ainda não viu as tabelas. No SQL Editor corre:  notify pgrst, \'reload schema\';';
+    return 'Erro não reconhecido — envia este resultado ao Claude.';
+  }
+  function mostrar(nome, ok, detalhe, ajuda, aviso){
+    linhas.push((ok ? 'OK   ' : (aviso ? 'AVISO' : 'ERRO ')) + ' | ' + nome + ' | ' + detalhe + (ajuda ? ' | ' + ajuda : ''));
+    if(!ok && !aviso) problemas.push(nome + ': ' + (ajuda || detalhe));
+    var c = ok ? 'ok' : (aviso ? 'av' : 'mau');
+    res.insertAdjacentHTML('beforeend', '<div class="t"><b class="' + c + '">' + (ok ? '✔ ' : (aviso ? '! ' : '✖ ')) + esc(nome) + '</b><div class="d">' + esc(detalhe) + '</div>' + (ajuda ? '<div class="h">' + esc(ajuda) + '</div>' : '') + '</div>');
+  }
+  async function passo(nome, fn){
+    try{ await fn(); }catch(e){ mostrar(nome, false, String((e && e.message) || e), dica(e)); }
+  }
+  async function correr(){
+    res.innerHTML = '';
+    var amostraVideo = null;
+
+    await passo('1. Ligação ao Supabase', async function(){
+      var r = await fetch(URL_ + '/rest/v1/', { headers:{ apikey: KEY } });
+      mostrar('1. Ligação ao Supabase', r.status < 500, 'Resposta HTTP ' + r.status, r.status < 500 ? '' : 'O servidor respondeu com erro. Confirma se o projeto não está pausado.');
+    });
+
+    await passo('2. Sessão', async function(){
+      var s = await sb.auth.getSession();
+      mostrar('2. Sessão', true, s.data && s.data.session ? 'Conta iniciada' : 'Sem conta iniciada (visitante) — os vídeos públicos devem aparecer na mesma');
+    });
+
+    await passo('3. Tabela de vídeos (contar)', async function(){
+      var r = await sb.from('videos').select('id', { count:'exact', head:true });
+      if(r.error) return mostrar('3. Tabela de vídeos (contar)', false, (r.error.code||'') + ' ' + r.error.message, dica(r.error));
+      mostrar('3. Tabela de vídeos (contar)', true, r.count + ' vídeo(s) visíveis para ti', r.count === 0 ? 'A tabela está vazia ou as regras escondem os vídeos. Se já publicaste vídeos, corre o videos.sql.' : '', r.count === 0);
+    });
+
+    await passo('4. Ler vídeos (como a página faz)', async function(){
+      var r = await sb.from('videos').select('*').order('created_at', { ascending:false }).range(0, 7);
+      if(r.error) return mostrar('4. Ler vídeos (como a página faz)', false, (r.error.code||'') + ' ' + r.error.message, dica(r.error));
+      var d = r.data || [];
+      if(d[0]){ amostraVideo = d[0].video_url; }
+      mostrar('4. Ler vídeos (como a página faz)', true, d.length + ' vídeo(s) lido(s)' + (d[0] ? '. Colunas: ' + Object.keys(d[0]).join(', ') : ''));
+    });
+
+    await passo('5. Produtos com vídeo', async function(){
+      var r = await sb.from('products').select('*').eq('active', true).not('video_url', 'is', null).limit(3);
+      if(r.error) return mostrar('5. Produtos com vídeo', false, (r.error.code||'') + ' ' + r.error.message, dica(r.error));
+      mostrar('5. Produtos com vídeo', true, (r.data||[]).length + ' produto(s) com vídeo');
+    });
+
+    await passo('6. Função video_counts', async function(){
+      var r = await sb.rpc('video_counts', { p_ids: ['00000000-0000-0000-0000-000000000000'] });
+      if(r.error) return mostrar('6. Função video_counts', false, (r.error.code||'') + ' ' + r.error.message, dica(r.error));
+      mostrar('6. Função video_counts', true, 'A função responde');
+    });
+
+    await passo('7. Ficheiro de vídeo abre', async function(){
+      if(!amostraVideo) return mostrar('7. Ficheiro de vídeo abre', true, 'Sem vídeo para testar', '', true);
+      var r = await fetch(amostraVideo, { method:'HEAD' });
+      var tipo = r.headers.get('content-type') || '';
+      var bom = r.ok && /video|octet-stream/.test(tipo);
+      mostrar('7. Ficheiro de vídeo abre', bom, 'HTTP ' + r.status + ' · ' + (tipo || 'tipo desconhecido'), bom ? '' : 'O ficheiro não abre. Confirma que o bucket "videos" é público (corre o limites-armazenamento.sql).');
+    });
+
+    var v = document.getElementById('veredito');
+    v.hidden = false;
+    v.innerHTML = problemas.length
+      ? '<b class="mau">O que corrigir primeiro</b><div class="h">' + esc(problemas[0]) + '</div>'
+      : '<b class="ok">Tudo responde bem</b><div class="h">Se a página de vídeos ainda falhar, copia o resultado e envia ao Claude.</div>';
+    var b = document.getElementById('copiar'); b.hidden = false;
+    b.onclick = function(){
+      var txt = 'Diagnóstico dos vídeos — ' + new Date().toISOString() + '\n' + linhas.join('\n');
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){ b.textContent = 'Copiado ✔'; }, function(){ prompt('Copia este texto:', txt); });
+    };
+  }
+  correr();
+})();
+</script>
+</body>
+</html>
