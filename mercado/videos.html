@@ -315,27 +315,66 @@
   const mapP = p => ({ kind:'p', id:p.id, video:p.video_url, poster:p.image_url, text:p.name, price:p.price, desc:p.description, raw:p, views:Number(p.views)||0,
     sellerId:p.seller_id, sellerUser:p.seller_username, sellerName:p.seller_name, sellerAvatar:p.seller_avatar, created:p.created_at });
 
+  // ---- Robustez: o feed nunca fica preso num erro ----
+  const SEM_TABELA = ['42P01','42703','PGRST200','PGRST204','PGRST205'];
+  const ehSemTabela = e => !!e && (SEM_TABELA.includes(e.code) || /does not exist|could not find|schema cache/i.test(e.message || ''));
+  const falhou = x => !!(x && x.error) && !ehSemTabela(x.error);   // tabela/coluna em falta = "ainda sem vídeos", não é erro
+  const CACHE_KEY = 'rd_feed_v1';
+  let TENT = 0, TIMER = null;
+
+  // tenta até 3 vezes (falhas de rede); não repete quando o problema é de permissões/tabela
+  async function consultar(fazer){
+    let ult = { error:{ message:'sem resposta' } };
+    for(let t = 0; t < 3; t++){
+      try{
+        const r = await fazer();
+        if(!r.error) return r;
+        ult = r;
+        if(ehSemTabela(r.error) || r.error.code === '42501') return r;
+      }catch(e){ ult = { error:{ message:String((e && e.message) || e) } }; }
+      await new Promise(ok => setTimeout(ok, 500 * (t + 1)));
+    }
+    return ult;
+  }
+  function lerCache(){ try{ const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return (c && Array.isArray(c.itens)) ? c.itens : []; }catch(e){ return []; } }
+  function guardarCache(l){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify({ t:Date.now(), itens:l.slice(0, 12) })); }catch(e){} }
+  function agendarRepeticao(){
+    clearTimeout(TIMER);
+    if(TENT >= 8) return;
+    TENT++;
+    TIMER = setTimeout(() => { FIM = false; CARREGANDO = false; carregarMais(true); }, Math.min(3000 * TENT, 15000));
+  }
+  window.addEventListener('online', () => { if(!ITEMS.length){ clearTimeout(TIMER); FIM = false; CARREGANDO = false; carregarMais(true); } });
+
   async function buscarLote(){
     const ordem = { ascending:false };
     let rv = { data:[] }, rp = { data:[] };
+    const qv = () => (FEED === 'seguindo' ? sb.from('videos').select('*').in('user_id', FOLLOW_IDS) : sb.from('videos').select('*'))
+      .order('created_at', ordem).range(CUR.v, CUR.v + PAGE - 1);
+    const qp = () => sb.from('products').select('*').eq('active', true).not('video_url', 'is', null)
+      .order('created_at', ordem).range(CUR.p, CUR.p + PAGE - 1);
     if(FEED === 'seguindo'){
       if(!FOLLOW_IDS.length) return [];
-      rv = await sb.from('videos').select('*').in('user_id', FOLLOW_IDS).order('created_at', ordem).range(CUR.v, CUR.v + PAGE - 1).then(r=>r, ()=>({ error:true }));
+      rv = await consultar(qv);
       rp = { data:[], error:true };
     } else {
-      [rv, rp] = await Promise.all([
-        sb.from('videos').select('*').order('created_at', ordem).range(CUR.v, CUR.v + PAGE - 1).then(r=>r, ()=>({ error:true })),
-        sb.from('products').select('*').eq('active', true).not('video_url', 'is', null).order('created_at', ordem).range(CUR.p, CUR.p + PAGE - 1).then(r=>r, ()=>({ error:true }))
-      ]);
+      [rv, rp] = await Promise.all([consultar(qv), consultar(qp)]);
     }
     const vids = rv.error ? [] : (rv.data || []), prods = rp.error ? [] : (rp.data || []);
-    CUR.v += vids.length; CUR.p += prods.length;
-    if(vids.length < PAGE && prods.length < PAGE) FIM = true;
-    if(rv.error && rp.error && !ITEMS.length){
+    if(!(falhou(rv) && falhou(rp))){
+      CUR.v += vids.length; CUR.p += prods.length;
+      if(vids.length < PAGE && prods.length < PAGE) FIM = true;
+    }
+    if(falhou(rv) && falhou(rp) && !ITEMS.length){
+      // sem ligação: mostra o último feed guardado, se houver; senão, deixa a repetição automática tratar
+      const guardados = FEED === 'parati' ? lerCache() : [];
+      if(guardados.length) return guardados;
       const motivo = x => (x && x.error) ? ((x.error.code ? x.error.code + ': ' : '') + (x.error.message || 'sem ligação ao servidor')) : 'ok';
       throw new Error('vídeos → ' + motivo(rv) + ' | produtos → ' + motivo(rp));
     }
-    return vids.map(mapV).concat(prods.map(mapP)).filter(x=>x.video).sort((a,b)=> new Date(b.created) - new Date(a.created));
+    const lote = vids.map(mapV).concat(prods.map(mapP)).filter(x => x.video).sort((a, b) => new Date(b.created) - new Date(a.created));
+    if(!ITEMS.length && FEED === 'parati' && lote.length) guardarCache(lote);
+    return lote;
   }
 
   async function init(){
@@ -376,6 +415,7 @@
         return;
       }
       if(primeira) $('feed').innerHTML = '';
+      TENT = 0;
       renderizar(ini); sincronizarContagens(ini);
       if(primeira){
         $('vol').hidden = false; $('vol').innerHTML = IC.off; $('somHint').hidden = false; setTimeout(()=>{ $('somHint').hidden = true; }, 4500);
@@ -384,7 +424,12 @@
       }
     }catch(e){
       console.error(e);
-      if(primeira) $('feed').innerHTML = `<div class="center"><div><h2>Vídeos indisponíveis</h2>Não foi possível carregar. Verifica a ligação ou corre o ficheiro <b>supabase/videos.sql</b> no Supabase.<br><small style="display:block;margin:10px 16px;opacity:.7;word-break:break-word">${String((e && e.message) || e).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</small><button class="go" onclick="location.reload()">Tentar outra vez</button></div></div>`;
+      if(primeira){
+        FIM = false;
+        const dbg = Q.get('debug') ? `<small style="display:block;margin:10px 16px;opacity:.7;word-break:break-word">${String((e && e.message) || e).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</small>` : '';
+        $('feed').innerHTML = `<div class="center"><div><h2>A ligar…</h2>Não conseguimos carregar os vídeos agora. Vamos tentar outra vez sozinhos.${dbg}<br><button class="go" onclick="location.reload()">Tentar agora</button></div></div>`;
+        agendarRepeticao();
+      }
     }finally{ CARREGANDO = false; }
   }
   function atualizarGostos(){ document.querySelectorAll('.reel[data-k="v"]').forEach(r=>{ const it = ITEMS[Number(r.dataset.i)]; if(it && LIKED.has(String(it.id))){ const c = r.querySelector('.lk .c'); if(c){ c.classList.add('on'); c.innerHTML = IC.heart(true); } } }); }
