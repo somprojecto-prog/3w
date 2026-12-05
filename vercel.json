@@ -126,7 +126,7 @@
       ]
     },
     {
-      "source": "/mercado/(teste-notificacoes|versao).html",
+      "source": "/mercado/(teste-notificacoes|versao|diagnostico-videos).html",
       "headers": [
         {
           "key": "X-Robots-Tag",

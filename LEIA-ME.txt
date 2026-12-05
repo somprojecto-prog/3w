@@ -1,0 +1,9 @@
+Ficheiros alterados — copia por cima do teu projeto (mantém as pastas):
+
+  mercado/videos.html              (mostra o motivo do erro por baixo da mensagem)
+  mercado/diagnostico-videos.html  (NOVO — página que testa os vídeos)
+  vercel.json                      (esconde a página de diagnóstico do Google)
+  app-vidro/                       (NOVO — o app Expo agora tem pasta própria)
+
+Depois APAGA da raiz do projeto estes ficheiros antigos do app Expo:
+  App.js   app.json   index.js   LEIA-ME.md   pasta src/
