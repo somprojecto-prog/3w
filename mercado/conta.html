@@ -241,6 +241,7 @@
 <link rel="stylesheet" href="../assets/theme-black-gold.css">
 <script src="../assets/logo-sync.js"></script>
 <script src="../assets/desktop-nav.js"></script>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 
@@ -699,7 +700,7 @@
     const letra = ((currentCustomer && currentCustomer.full_name) || '?').trim().charAt(0).toUpperCase() || '?';
     ['pfAvatar','heroAvatar'].forEach(id=>{
       const el = document.getElementById(id); if(!el) return;
-      if(url && /^https?:\/\//i.test(url)){ el.innerHTML = '<img alt="" src="' + url.replace(/"/g,'&quot;') + '">'; }
+      if(url && /^https?:\/\//i.test(url)){ el.innerHTML = '<img alt="" src="' + url.replace(/"/g,'&quot;') + '" loading="lazy" decoding="async">'; }
       else { el.textContent = letra; }
     });
   }
@@ -1042,7 +1043,7 @@
   }
   function linhaPessoa(id, p, acoes){
     const nome = (p && p.full_name) || 'Cliente';
-    const av = p && p.avatar_url && /^https?:\/\//i.test(p.avatar_url) ? `<img alt="" src="${escH(p.avatar_url)}">` : escH(nome.trim().charAt(0).toUpperCase() || '?');
+    const av = p && p.avatar_url && /^https?:\/\//i.test(p.avatar_url) ? `<img alt="" src="${escH(p.avatar_url)}" loading="lazy" decoding="async">` : escH(nome.trim().charAt(0).toUpperCase() || '?');
     return `<div class="person"><div class="av">${av}</div>
       <div class="info"><div class="nm">${escH(nome)}</div><div class="us">${p && p.username ? '@' + escH(p.username) : ''}</div></div>
       <div class="acts">${acoes}</div></div>`;
@@ -1148,7 +1149,7 @@
     }
     list.innerHTML = `<div class="fav-grid">${favs.map(p => `
       <div class="prod-card">
-        <div class="prod-img">${p.image ? `<img src="${p.image}" style="width:100%;height:100%;object-fit:cover;">` : (p.emoji||'📦')}</div>
+        <div class="prod-img">${p.image ? `<img src="${p.image}" style="width:100%;height:100%;object-fit:cover;" alt="" loading="lazy" decoding="async">` : (p.emoji||'📦')}</div>
         <div class="prod-body"><div class="prod-name">${p.name}</div><div class="prod-price">${RD.formatKz(p.price)}</div></div>
       </div>
     `).join('')}</div>`;

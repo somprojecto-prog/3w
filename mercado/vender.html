@@ -59,6 +59,7 @@
   .done a.g{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; }
   .done a.o{ border:1px solid var(--gold-dim); color:var(--gold-light); }
 </style>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 <div class="vh">
@@ -145,7 +146,7 @@
   const IC_CAM = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const IC_VID = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>';
   function desenharMedia(){
-    let h = FOTOS.map((f,i)=>`<div class="pic"><img src="${f.url}" alt="">${i===0?'<span class="cover">CAPA</span>':''}<button class="rm" onclick="tirarFoto(${i})" aria-label="Remover">×</button></div>`).join('');
+    let h = FOTOS.map((f,i)=>`<div class="pic"><img src="${f.url}" alt="" loading="lazy" decoding="async">${i===0?'<span class="cover">CAPA</span>':''}<button class="rm" onclick="tirarFoto(${i})" aria-label="Remover">×</button></div>`).join('');
     if(VIDEO) h += `<div class="pic"><video src="${VIDEO.url}" muted playsinline></video><span class="cover">VÍDEO</span><button class="rm" onclick="tirarVideo()" aria-label="Remover">×</button></div>`;
     if(FOTOS.length < MAX_FOTOS) h += `<button type="button" class="add" onclick="$('inFotos').click()">${IC_CAM}Foto</button>`;
     if(!VIDEO) h += `<button type="button" class="add" onclick="$('inVideo').click()">${IC_VID}Vídeo</button>`;

@@ -175,6 +175,7 @@
 <link rel="stylesheet" href="../assets/theme-black-gold.css">
 <script src="../assets/logo-sync.js"></script>
 <script src="../assets/desktop-nav.js"></script>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 
@@ -360,7 +361,7 @@
       const e = RD.escHTML;
       if(p.seller_id && p.seller_username){
         const nome = p.seller_name || p.seller_username;
-        const av = p.seller_avatar && /^https?:\/\//i.test(p.seller_avatar) ? `<img src="${e(p.seller_avatar)}" alt="">` : e(String(nome).trim().charAt(0).toUpperCase() || '?');
+        const av = p.seller_avatar && /^https?:\/\//i.test(p.seller_avatar) ? `<img src="${e(p.seller_avatar)}" alt="" loading="lazy" decoding="async">` : e(String(nome).trim().charAt(0).toUpperCase() || '?');
         box.innerHTML = `<div class="sb-av">${av}</div><div class="sb-t"><small>Vendido por</small><b>@${e(p.seller_username)}</b></div>
           <a class="sb-a" href="perfil.html?u=${encodeURIComponent(p.seller_username)}">Ver perfil</a>
           <a class="sb-a" href="mensagens.html?com=${encodeURIComponent(p.seller_id)}">Mensagem</a>
@@ -407,7 +408,7 @@
     const galeria = (Array.isArray(p.images) && p.images.length) ? p.images : [p.image_url, p.image_url_hover].filter(Boolean);
     const imgBox = document.getElementById('productImage');
     galeriaAtual = galeria.slice(); idxFoto = 0;
-    imgBox.innerHTML = galeria.length ? `<img id="productImageMain" src="${galeria[0]}">` : '📦';
+    imgBox.innerHTML = galeria.length ? `<img id="productImageMain" src="${galeria[0]}" alt="Foto do produto">` : '📦';
     if(galeria.length > 1){
       imgBox.insertAdjacentHTML('beforeend',
         `<button type="button" class="gal-arrow prev" aria-label="Foto anterior" onclick="fotoAnterior(event)">‹</button>
@@ -417,7 +418,7 @@
 
     const thumbsBox = document.getElementById('productThumbs');
     if(galeria.length > 1){
-      thumbsBox.innerHTML = galeria.map((url,i)=> `<img src="${url}" class="${i===0?'active':''}" onclick="irParaFoto(${i})">`).join('');
+      thumbsBox.innerHTML = galeria.map((url,i)=> `<img src="${url}" class="${i===0?'active':''}" onclick="irParaFoto(${i})" alt="Ver foto" loading="lazy" decoding="async">`).join('');
     } else {
       thumbsBox.innerHTML = '';
     }

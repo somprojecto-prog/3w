@@ -212,6 +212,7 @@
     .toast{ bottom:40px; }
   }
 </style>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 <header class="vtop">
@@ -303,7 +304,7 @@
   function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
   function irLogin(){ location.href = 'conta.html?next=' + enc('videos.html' + location.search); }
   const okUrl = u => u && /^https?:\/\//i.test(u);
-  const avatarHTML = (u, nome) => okUrl(u) ? `<img src="${esc(u)}" alt="">` : esc(String(nome||'?').trim().charAt(0).toUpperCase() || '?');
+  const avatarHTML = (u, nome) => okUrl(u) ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : esc(String(nome||'?').trim().charAt(0).toUpperCase() || '?');
   const produtoRD = p => ({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover, category:'',
     rating:null, seller_id:p.seller_id, seller_name:p.seller_name, seller_username:p.seller_username, seller_avatar:p.seller_avatar });
 

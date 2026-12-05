@@ -364,6 +364,7 @@
 <link rel="stylesheet" href="../assets/theme-black-gold.css">
 <script src="../assets/logo-sync.js"></script>
 <script src="../assets/desktop-nav.js"></script>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 
@@ -657,10 +658,10 @@
   // caso contrário mostra só a foto principal (ou o emoji de reserva).
   function prodImgMarkup(imgMain, imgHover, emoji){
     if(imgMain && imgHover){
-      return `<img class="prod-img-main" src="${imgMain}"><img class="prod-img-hover" src="${imgHover}">`;
+      return `<img class="prod-img-main" src="${imgMain}" alt="" loading="lazy" decoding="async"><img class="prod-img-hover" src="${imgHover}" alt="" loading="lazy" decoding="async">`;
     }
     if(imgMain){
-      return `<img class="prod-img-main" src="${imgMain}" style="width:100%;height:100%;object-fit:cover;">`;
+      return `<img class="prod-img-main" src="${imgMain}" style="width:100%;height:100%;object-fit:cover;" alt="" loading="lazy" decoding="async">`;
     }
     return emoji || '📦';
   }
@@ -1221,7 +1222,7 @@
       if(!produtos.length) return;
       indice = i % produtos.length;
       const p = produtos[indice];
-      img.innerHTML = p.img ? `<img src="${p.img}" alt="">` : p.emoji;
+      img.innerHTML = p.img ? `<img src="${p.img}" alt="" loading="lazy" decoding="async">` : p.emoji;
       name.textContent = p.nome;
       dotsBox.innerHTML = produtos.map((_,idx)=> `<span class="${idx===indice?'active':''}"></span>`).join('');
     }

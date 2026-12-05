@@ -92,6 +92,7 @@
 <link rel="stylesheet" href="../assets/theme-black-gold.css">
 <script src="../assets/logo-sync.js"></script>
 <script src="../assets/desktop-nav.js"></script>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 
@@ -345,7 +346,7 @@
         <div style="font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-soft); font-weight:700; margin-bottom:10px;">Vendido por <span style="color:var(--gold-light)">${esc(g.titulo)}</span></div>
         ${g.itens.map(item => `
           <div class="cart-item">
-            <div class="thumb">${item.image ? `<img src="${esc(item.image)}">` : (item.emoji || '📦')}</div>
+            <div class="thumb">${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async">` : (item.emoji || '📦')}</div>
             <div class="info">
               <div class="name">${esc(item.name)}</div>
               <div class="brand">${esc(item.brand || '')}</div>

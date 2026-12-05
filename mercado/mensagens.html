@@ -207,6 +207,7 @@
   .toast2{ position:fixed; left:50%; bottom:100px; transform:translateX(-50%); background:#1b1b1b; border:1px solid var(--gold-dim); color:var(--text); padding:10px 16px; border-radius:999px; font-size:13px; z-index:99; display:none; max-width:90vw; text-align:center; }
   @media (min-width:900px){ .bar{ padding-left:24px; padding-right:24px; } }
 </style>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 
@@ -320,7 +321,7 @@
       falta.forEach(i=>{ if(!(i in nameCache)) nameCache[i] = 'Utilizador'; });
     }
   }
-  function avInner(id,nm){ const u = safeUrl(avCache[id]); return u ? `<img src="${esc(u)}" alt="">` : esc(ini(nm)); }
+  function avInner(id,nm){ const u = safeUrl(avCache[id]); return u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : esc(ini(nm)); }
   function flagsDe(id){ const st = STATUS[id]; if(!st) return []; const seen = seenSet(); return st.ids.slice().reverse().map(x=> id===ME ? false : seen.has(x)); }
   function avRing(id, nm, size, extra){ return StatusRing.avatar(size||58, flagsDe(id), avInner(id,nm), extra); }
   function etiquetaDe(id){ return LABELS[id] || (FRIENDS.has(id) ? 'amigo' : null); }
@@ -505,7 +506,7 @@
       extra=' media';
       const p = m.product||{}, img = safeUrl(p.image);
       corpo = `<div class="pcard">
-        <div class="pi">${img?`<img src="${esc(img)}" alt="">`:esc(p.emoji||'📦')}</div>
+        <div class="pi">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async">`:esc(p.emoji||'📦')}</div>
         <div class="pb"><div class="pk">${p.mine ? (eu?'Do meu catálogo':'Do catálogo de ' + esc((nameCache[m.sender_id]||'').split(' ')[0])) : 'Produto partilhado'}</div>
         <div class="pn">${esc(p.name||'Produto')}</div><div class="pp">${p.price!=null?esc(RD.formatKz(p.price)):''}</div>
         <a class="pl" href="produto.html?id=${encodeURIComponent(p.id||'')}">Ver produto</a></div></div>`;
@@ -719,7 +720,7 @@
     window.__PL = itens; window.__PLmine = !!mine;
     folha(`<h2>${titulo}</h2><div class="sub">${sub}</div><div class="sl">${itens.length ? itens.map((p,i)=>`
       <button class="prow" onclick="enviarProduto(${i})">
-        <span class="pi">${safeUrl(p.image)?`<img src="${esc(p.image)}" alt="">`:esc(p.emoji||'📦')}</span>
+        <span class="pi">${safeUrl(p.image)?`<img src="${esc(p.image)}" alt="" loading="lazy" decoding="async">`:esc(p.emoji||'📦')}</span>
         <span style="flex:1;min-width:0"><b>${esc(p.name)}</b><span>${esc(RD.formatKz(p.price))}</span></span>
       </button>`).join('') : `<div class="empty" style="padding:30px 20px">${mine ? 'Ainda não publicaste produtos.<br><a href="vender.html" style="color:var(--gold-light);font-weight:700">Publicar um produto →</a>' : 'Ainda não tens favoritos.<br>Toca no ♡ de um produto para o guardares.'}</div>`}</div>
       <button class="btn-ghost" onclick="fecharFolha()">Fechar</button>`);

@@ -1,0 +1,20 @@
+/* 3W — acessibilidade e conforto (carregado em todas as páginas) */
+
+/* 1) Foco visível para quem navega com teclado (ganha às regras "outline:none" antigas) */
+:where(a, button, input, select, textarea, summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid var(--gold, #D4AF37) !important;
+  outline-offset: 2px !important;
+}
+
+/* 2) Respeita quem pede menos movimento no telemóvel/computador */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 3) Imagens nunca estouram a largura do ecrã */
+img { max-width: 100%; }

@@ -210,6 +210,7 @@
   .center-msg a{ color:var(--gold-light); font-weight:700; }
   @media (min-width:700px){ .cover{ height:130px; } .who{ margin-top:-56px; } .av-wrap{ width:112px; height:112px; } .av{ width:112px; height:112px; font-size:44px; border-radius:30px; } }
 </style>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 <div class="ig" id="app"><div class="center-msg">A carregar…</div></div>
@@ -296,7 +297,7 @@
 
   function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
   const okUrl = u => u && /^https?:\/\//i.test(u);
-  function avatarHTML(url, nome){ return okUrl(url) ? `<img src="${esc(url)}" alt="">` : esc((nome||'?').trim().charAt(0).toUpperCase() || '?'); }
+  function avatarHTML(url, nome){ return okUrl(url) ? `<img src="${esc(url)}" alt="" loading="lazy" decoding="async">` : esc((nome||'?').trim().charAt(0).toUpperCase() || '?'); }
   function irLogin(){ location.href = 'conta.html?next=' + encodeURIComponent('perfil.html' + location.search); }
   function fmtN(n){ n = Number(n)||0; return n >= 10000 ? (n/1000).toFixed(n>=100000?0:1).replace('.0','') + ' mil' : n.toLocaleString('pt-PT'); }
 
@@ -939,7 +940,7 @@
     const p = LIST[i]; if(!p) return; CUR = p;
     const imgs = imagensDe(p), meu = ME && p.seller_id === ME;
     const slides = (p.video_url ? [`<video src="${esc(p.video_url)}" controls playsinline preload="metadata"></video>`] : [])
-      .concat(imgs.map(u=>`<img src="${esc(u)}" alt="${esc(p.name)}">`));
+      .concat(imgs.map(u=>`<img src="${esc(u)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`));
     if(!slides.length) slides.push('<div class="ph">📦</div>');
     const fav = RD.isFavorite(p.id);
     const vend = p.seller_username || P.username, vendNome = p.seller_name || vend, vendAv = p.seller_avatar || P.avatar_url;

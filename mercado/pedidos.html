@@ -84,6 +84,7 @@
 <style>html{background:#000000;color-scheme:dark}</style>
 <link rel="stylesheet" href="../assets/theme-black-gold.css">
 <script src="../assets/logo-sync.js"></script>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 
@@ -156,7 +157,7 @@
   function mudarFiltro(f){ FILTRO = f; desenhar(); }
 
   function avatar(u, nome){
-    return u && u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="">` : esc((nome || '?').trim().charAt(0).toUpperCase());
+    return u && u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="" loading="lazy" decoding="async">` : esc((nome || '?').trim().charAt(0).toUpperCase());
   }
   function itensTxt(o){ return (o.order_items || []).map(i=> `${esc(i.products ? i.products.name : 'Produto')} × ${esc(i.quantity)}`).join(', ') || '—'; }
   function entregaTxt(o){

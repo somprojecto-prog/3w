@@ -176,6 +176,7 @@
   .mine-it small{ font-size:13px; color:var(--text-soft); }
   .toast2{ position:fixed; left:50%; bottom:110px; transform:translateX(-50%); background:#1b1b1b; border:1px solid var(--gold-dim); color:var(--text); padding:10px 16px; border-radius:999px; font-size:13px; z-index:99; display:none; max-width:90vw; text-align:center; }
 </style>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 
@@ -223,7 +224,7 @@
   <div class="c-stage" id="cStage"></div>
   <div class="c-cap" id="cCapWrap"></div>
   <div class="c-bot">
-    <button class="aud" id="cAud"></button>
+    <button class="aud" id="cAud" aria-label="Ligar ou desligar o som"></button>
     <button class="pub" id="cPub" aria-label="Publicar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z"/></svg></button>
   </div>
   <input type="file" id="cFile" accept="image/*,video/*" hidden>
@@ -255,7 +256,7 @@
   function safeUrl(u){ return /^https?:\/\//i.test(u||'') ? u : ''; }
   function aviso(t, ms){ const e=$('toast2'); e.textContent=t; e.style.display='block'; clearTimeout(aviso._t); aviso._t=setTimeout(()=>e.style.display='none',ms||2400); }
   function marcarVisto(id){ const s = SR.vistos(); if(s.has(id)) return; s.add(id); localStorage.setItem('st_seen', JSON.stringify([...s].slice(-800))); }
-  function avInner(id){ const u = safeUrl(avCache[id]); return u ? `<img src="${esc(u)}" alt="">` : esc(ini(nameCache[id])); }
+  function avInner(id){ const u = safeUrl(avCache[id]); return u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : esc(ini(nameCache[id])); }
   function bgCss(k){ return `var(--st-${BGS.includes(k)?k:'ouro'})`; }
   function fontCss(k){ return `var(--f-${FONTS.includes(k)?k:'serif'})`; }
   function primeiro(n){ return String(n||'').split(' ')[0]; }
@@ -374,9 +375,9 @@
   }
   function thumb(s){
     if(s.kind==='text') return esc((s.body||'').slice(0,30));
-    if(s.kind==='image') return `<img src="${esc(safeUrl(s.media_url))}" alt="">`;
+    if(s.kind==='image') return `<img src="${esc(safeUrl(s.media_url))}" alt="" loading="lazy" decoding="async">`;
     if(s.kind==='video') return '🎥';
-    const im = safeUrl(s.product && s.product.image); return im ? `<img src="${esc(im)}" alt="">` : '🏷️';
+    const im = safeUrl(s.product && s.product.image); return im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async">` : '🏷️';
   }
 
   /* ===================== VISUALIZADOR ===================== */
@@ -418,14 +419,14 @@
       html = `<div class="v-text" style="font-size:${s.font==='cond'?fs*1.25:fs}px;font-family:${fontCss(s.font)};font-weight:700">${esc(s.body)}</div>`;
     } else if(s.kind==='image'){
       st.style.background = '#000';
-      html = `<img class="media" src="${esc(safeUrl(s.media_url))}" alt="">` + (s.body ? `<div class="v-cap">${esc(s.body)}</div>` : '');
+      html = `<img class="media" src="${esc(safeUrl(s.media_url))}" alt="" loading="lazy" decoding="async">` + (s.body ? `<div class="v-cap">${esc(s.body)}</div>` : '');
     } else if(s.kind==='video'){
       st.style.background = '#000';
       html = `<video src="${esc(safeUrl(s.media_url))}" playsinline autoplay preload="auto"></video>` + (s.body ? `<div class="v-cap">${esc(s.body)}</div>` : '');
     } else {
       const p = s.product || {}, img = safeUrl(p.image);
       st.style.background = 'radial-gradient(600px 400px at 50% 30%, rgba(212,175,55,.22), #000 70%)';
-      html = `<div class="v-prod"><div class="pi">${img?`<img src="${esc(img)}" alt="">`:'📦'}</div><div class="pb"><div class="pk">${eu?'O meu produto':'À venda'}</div><div class="pn">${esc(p.name||'Produto')}</div><div class="pp">${p.price!=null?esc(RD.formatKz(p.price)):''}</div>${s.body?`<div style="font-size:13.5px;color:var(--text-soft);margin-top:6px">${esc(s.body)}</div>`:''}<a class="pl" href="produto.html?id=${encodeURIComponent(p.id||'')}">Ver produto</a></div></div>`;
+      html = `<div class="v-prod"><div class="pi">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async">`:'📦'}</div><div class="pb"><div class="pk">${eu?'O meu produto':'À venda'}</div><div class="pn">${esc(p.name||'Produto')}</div><div class="pp">${p.price!=null?esc(RD.formatKz(p.price)):''}</div>${s.body?`<div style="font-size:13.5px;color:var(--text-soft);margin-top:6px">${esc(s.body)}</div>`:''}<a class="pl" href="produto.html?id=${encodeURIComponent(p.id||'')}">Ver produto</a></div></div>`;
     }
     st.innerHTML = html + `<div class="v-touch" id="vTouch"></div><div class="big-heart" id="bigHeart">❤️</div>`;
     ligarToques();
@@ -682,7 +683,7 @@
       setTimeout(()=>t.focus(), 60);
     } else if(C.mode==='media'){
       comp.style.background = '#000';
-      st.innerHTML = C.kind==='image' ? `<img src="${C.url}" alt="">` : `<video src="${C.url}" playsinline autoplay loop muted></video>`;
+      st.innerHTML = C.kind==='image' ? `<img src="${C.url}" alt="" loading="lazy" decoding="async">` : `<video src="${C.url}" playsinline autoplay loop muted></video>`;
       cap.innerHTML = `<input id="cCap" maxlength="300" placeholder="Adicionar uma legenda…">`;
     } else {
       comp.style.background = '#000';
@@ -699,7 +700,7 @@
   }
   function desenharProdutos(){
     $('cStage').innerHTML = C.prods.length ? `<div class="c-list"><h3>Escolhe o produto que queres mostrar no status</h3>${C.prods.map((p,i)=>`
-      <button class="prow ${C.prod===p?'on':''}" onclick="escolherProduto(${i})"><span class="pi">${safeUrl(p.image)?`<img src="${esc(p.image)}" alt="">`:'📦'}</span><span style="flex:1;min-width:0"><b>${esc(p.name)}</b><span>${esc(RD.formatKz(p.price))}</span></span></button>`).join('')}</div>`
+      <button class="prow ${C.prod===p?'on':''}" onclick="escolherProduto(${i})"><span class="pi">${safeUrl(p.image)?`<img src="${esc(p.image)}" alt="" loading="lazy" decoding="async">`:'📦'}</span><span style="flex:1;min-width:0"><b>${esc(p.name)}</b><span>${esc(RD.formatKz(p.price))}</span></span></button>`).join('')}</div>`
       : `<div style="text-align:center;color:var(--text-soft);padding:20px;line-height:1.6">Ainda não publicaste produtos.<br><br><a class="btn-gold" href="vender.html">Publicar um produto</a></div>`;
     atualizarPub();
   }

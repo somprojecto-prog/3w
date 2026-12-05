@@ -99,6 +99,7 @@
   .bottom-nav a.active{ color:var(--gold-light); }
   .bottom-nav a .nav-badge{ position:absolute; top:0; right:22%; background:var(--gold); color:#000; font-size:9px; font-weight:800; width:15px; height:15px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
 </style>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 <header class="sh">
@@ -248,7 +249,7 @@
   q.addEventListener('input', ()=>{ $('btnClr').hidden = !q.value; renderBusca(); });
   q.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const t=q.value.trim(); if(t){ guardarRecente({ k:'q', t }); q.blur(); } } });
 
-  function avatar(u, nome){ return u && /^https?:\/\//i.test(u) ? `<img src="${esc(u)}" alt="">` : esc(String(nome||'?').trim().charAt(0).toUpperCase()||'?'); }
+  function avatar(u, nome){ return u && /^https?:\/\//i.test(u) ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : esc(String(nome||'?').trim().charAt(0).toUpperCase()||'?'); }
   function linhaPessoa(p, extra){
     const eu = p.user_id === ME;
     const btn = eu ? '' : `<button class="fbtn ${FOLLOWING.has(p.user_id)?'on':''}" data-u="${esc(p.user_id)}" onclick="event.stopPropagation();seguir('${esc(p.user_id)}')">${FOLLOWING.has(p.user_id)?'A seguir':'Seguir'}</button>`;

@@ -181,6 +181,7 @@
 </style>
 <link rel="stylesheet" href="../assets/manager-dark.css">
 <script src="../assets/logo-sync.js"></script>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
 <body>
 
@@ -316,7 +317,7 @@
           <div class="field" style="margin-bottom:14px;">
             <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">Imagem</label>
             <div class="image-upload-box" onclick="document.getElementById('cat-img-file').click()">
-              <img id="cat-img-preview" style="display:none;">
+              <img id="cat-img-preview" style="display:none;" alt="">
               <span id="cat-img-placeholder">Toque para escolher uma imagem</span>
             </div>
             <input type="file" id="cat-img-file" accept="image/*" style="display:none;" onchange="handleImagemUploadCampo(this,'cat-img')">
@@ -581,7 +582,7 @@
           <div class="field" style="margin-bottom:20px;">
             <label style="display:block; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:8px;">Logótipo</label>
             <div class="image-upload-box" onclick="document.getElementById('img-logo-file').click()">
-              <img id="img-logo-preview" style="display:none;">
+              <img id="img-logo-preview" style="display:none;" alt="3W">
               <span id="img-logo-placeholder">Toque para escolher uma imagem</span>
             </div>
             <button type="button" class="btn btn-primary" style="margin-top:10px; padding:9px 18px; font-size:13px;" onclick="document.getElementById('img-logo-file').click()">Escolher novo logótipo</button>
@@ -952,7 +953,7 @@
       const imgs = (Array.isArray(p.images) && p.images.length ? p.images : [p.image_url]).filter(Boolean).slice(0, 6);
       return `<div class="panel" style="margin-bottom:12px;">
         <div style="display:flex; gap:14px; flex-wrap:wrap;">
-          <div style="display:flex; gap:6px; flex-wrap:wrap; max-width:330px;">${imgs.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);"></a>`).join('') || '<span class="empty-state" style="padding:0">sem fotos</span>'}</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; max-width:330px;">${imgs.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);" alt="" loading="lazy" decoding="async"></a>`).join('') || '<span class="empty-state" style="padding:0">sem fotos</span>'}</div>
           <div style="flex:1; min-width:220px;">
             <div style="font-weight:700; font-size:16px;">${esc(p.name)}</div>
             <div style="color:var(--gold); font-weight:700; margin:2px 0 6px;">${Number(p.price).toLocaleString('pt-PT')} Kz</div>
@@ -1628,7 +1629,7 @@
     if(!grid) return;
     grid.innerHTML = heroImagensAtuais.map((url,i)=>`
       <div style="position:relative; border-radius:10px; overflow:hidden; aspect-ratio:1/1; border:1px solid var(--line);">
-        <img src="${url}" style="width:100%; height:100%; object-fit:cover; display:block;">
+        <img src="${url}" style="width:100%; height:100%; object-fit:cover; display:block;" alt="" loading="lazy" decoding="async">
         <button onclick="removerFotoHero(${i})" style="position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%; background:rgba(0,0,0,0.65); color:#fff; border:none; font-size:13px; cursor:pointer;">✕</button>
       </div>
     `).join('') || '<p class="empty-state" style="grid-column:1/-1; padding:14px 0;">Ainda não há fotos no carrossel.</p>';
@@ -1714,7 +1715,7 @@
     if(!lista.length){ tbody.innerHTML += `<tr><td colspan="7" class="empty-state">Sem produtos.</td></tr>`; return; }
     lista.forEach(p=>{
       tbody.innerHTML += `<tr>
-        <td>${p.image_url ? `<img class="thumb" src="${esc(p.image_url)}">` : `<div class="thumb"></div>`}</td>
+        <td>${p.image_url ? `<img class="thumb" src="${esc(p.image_url)}" alt="" loading="lazy" decoding="async">` : `<div class="thumb"></div>`}</td>
         <td>${esc(p.name)}${p.featured ? ' <span title="Em destaque na página inicial" style="color:var(--gold);">⭐</span>' : ''}</td>
         <td>${nomeCategoria(p.category_id)}</td>
         <td>${p.stock}</td>
@@ -1999,7 +2000,7 @@
     const grid = document.getElementById('pfImagensGrid');
     grid.innerHTML = pfImagensAtuais.map((url,i)=>`
       <div style="position:relative; border-radius:8px; overflow:hidden; aspect-ratio:1/1; border:1px solid var(--line);">
-        <img src="${url}" style="width:100%; height:100%; object-fit:cover; display:block;">
+        <img src="${url}" style="width:100%; height:100%; object-fit:cover; display:block;" alt="" loading="lazy" decoding="async">
         ${i===0?'<span style="position:absolute; bottom:3px; left:3px; background:var(--gold); color:var(--brown-900); font-size:9px; font-weight:800; padding:1px 6px; border-radius:999px;">CAPA</span>':''}
         <button type="button" onclick="removerFotoProduto(${i})" style="position:absolute; top:3px; right:3px; width:19px; height:19px; border-radius:50%; background:rgba(0,0,0,0.65); color:#fff; border:none; font-size:11px; cursor:pointer;">✕</button>
       </div>
@@ -2140,7 +2141,7 @@
     } else if(ehImagem){
       comprovativoHtml = `
         <a href="${urlComprovativo}" target="_blank" style="font-size:12.5px; font-weight:700; color:var(--brown-700);">📎 Ver comprovativo em tamanho completo</a>
-        <div class="ord-proof-box"><img src="${urlComprovativo}" alt="Comprovativo de pagamento" onclick="window.open('${urlComprovativo}','_blank')"></div>
+        <div class="ord-proof-box"><img src="${urlComprovativo}" alt="Comprovativo de pagamento" onclick="window.open('${urlComprovativo}','_blank')" loading="lazy" decoding="async"></div>
       `;
     } else {
       comprovativoHtml = `<a href="${urlComprovativo}" target="_blank" style="font-size:12.5px; font-weight:700; color:var(--brown-700);">📎 Abrir ficheiro do comprovativo</a>`;
@@ -2462,7 +2463,7 @@
     let html = '<tr><th></th><th>Categoria</th><th></th></tr>';
     cacheCategorias.forEach(c=>{
       const thumb = c.image_url
-        ? `<img src="${esc(c.image_url)}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;">`
+        ? `<img src="${esc(c.image_url)}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" alt="" loading="lazy" decoding="async">`
         : `<div style="width:36px;height:36px;border-radius:8px;background:var(--cream-2);display:flex;align-items:center;justify-content:center;font-size:16px;">${c.emoji||'🛍️'}</div>`;
       html += `<tr><td>${thumb}</td><td>${esc(c.name)}</td><td style="text-align:right;"><button class="btn btn-outline" style="color:var(--danger); border-color:var(--danger);" onclick="apagarCategoria('${c.id}')">Apagar</button></td></tr>`;
     });
