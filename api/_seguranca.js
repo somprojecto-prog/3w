@@ -11,9 +11,11 @@ const tentativas = new Map();
 
 export function origemValida(req) {
   const origem = req.headers.origin;
-  if (!origem) return true; // pedidos sem Origin (não vêm de um navegador) continuam a exigir token
+  if (!origem) return false; // endpoints de browser: ausência de Origin falha de forma segura
   try {
-    return new URL(origem).host === req.headers.host;
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
+    const parsed = new URL(origem);
+    return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.host.toLowerCase() === host;
   } catch (e) {
     return false;
   }

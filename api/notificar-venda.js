@@ -88,7 +88,7 @@ export default async function handler(req, res) {
     const enviados = resultados.filter((r) => r.status === 'fulfilled').length;
     return res.status(200).json({ ok: true, enviados, falhas: resultados.length - enviados });
   } catch (err) {
-    console.error('notificar-venda: erro inesperado:', err);
+    console.error('notificar-venda: erro interno.');
     return res.status(500).json({ error: 'Erro interno' });
   }
 }

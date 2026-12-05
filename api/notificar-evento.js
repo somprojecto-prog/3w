@@ -200,7 +200,7 @@ export default async function handler(req, res) {
 
     return res.status(400).json({ error: 'Tipo desconhecido' });
   } catch (err) {
-    console.error('notificar-evento: erro inesperado:', err);
+    console.error('notificar-evento: erro interno.');
     return res.status(500).json({ error: 'Erro interno' });
   }
 }

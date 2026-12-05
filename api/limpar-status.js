@@ -61,7 +61,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ ok: true, ficheiros, linhas });
   } catch (e) {
-    console.error('limpar-status:', e);
+    console.error('limpar-status: falha interna.');
     return res.status(500).json({ error: 'Falhou a limpeza' });
   }
 }
