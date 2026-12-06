@@ -12,6 +12,7 @@
   const byId = (id) => document.getElementById(id);
   const svg = {
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg>',
+    speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"></path></svg>',
     camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg>',
     end: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14.5c4.7-4.2 11.3-4.2 16 0l-2.2 4.2a1 1 0 0 1-1.4.4l-2.8-1.6a1 1 0 0 1-.5-1.1l.4-1.5a10 10 0 0 0-3 0l.4 1.5a1 1 0 0 1-.5 1.1l-2.8 1.6a1 1 0 0 1-1.4-.4z"></path></svg>',
     accept: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14.5c4.7-4.2 11.3-4.2 16 0l-2.2 4.2a1 1 0 0 1-1.4.4l-2.8-1.6a1 1 0 0 1-.5-1.1l.4-1.5a10 10 0 0 0-3 0l.4 1.5a1 1 0 0 1-.5 1.1l-2.8 1.6a1 1 0 0 1-1.4-.4z"></path></svg>'
@@ -53,6 +54,13 @@
       .rdc-control[hidden]{display:none}
       .rdc-controls .rdc-spacer{width:12px}
       @media(max-width:480px){#rdcLayer{padding:0}.rdc-panel{width:100%;height:100%;min-height:440px;border:0;border-radius:0}.rdc-top{padding-top:calc(28px + env(safe-area-inset-top))}.rdc-stage{inset:125px 0 125px}.rdc-controls{padding-bottom:calc(30px + env(safe-area-inset-bottom))}}
+      /* Layout de referência: telefone 3W preto/dourado */
+      #rdcLayer{background:radial-gradient(ellipse at 50% 12%,rgba(212,175,55,.24),transparent 42%),rgba(0,0,0,.96)}
+      .rdc-panel{width:min(100%,430px);height:min(92vh,790px);min-height:600px;border:1.5px solid rgba(212,175,55,.72);border-radius:42px;background:linear-gradient(180deg,#080806 0%,#050505 66%,#0b0a06 100%);box-shadow:0 0 0 1px rgba(255,220,107,.12),0 0 50px rgba(212,175,55,.16),0 28px 100px rgba(0,0,0,.75)}
+      .rdc-top{padding:27px 20px 8px}.rdc-label{font-size:10px;letter-spacing:.22em;color:#d8b94d}.rdc-label:before{display:none}.rdc-name{margin-top:26px;font-family:'Fraunces',Georgia,serif;font-size:27px;letter-spacing:.01em}.rdc-state{margin-top:6px;color:#d9d0b4;font-size:13px}.rdc-stage{inset:145px 0 155px}.rdc-avatar{width:168px;height:168px;font-size:58px;background:linear-gradient(145deg,#f3dfa0,#c49a2d 64%,#6b5012);box-shadow:0 0 0 8px #050505,0 0 0 10px rgba(212,175,55,.55),0 0 0 25px rgba(212,175,55,.1),0 0 70px rgba(212,175,55,.25)}
+      .rdc-panel.incoming .rdc-avatar:before,.rdc-panel.incoming .rdc-avatar:after{inset:-24px;border-color:rgba(241,215,122,.46)}
+      .rdc-controls{gap:22px;padding:16px 18px 30px}.rdc-control{position:relative;width:54px;height:54px;background:#242321;border-color:rgba(255,255,255,.06);color:#fff}.rdc-control:after{position:absolute;top:62px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:600;white-space:nowrap;color:#d8d2c2;content:''}.rdc-control#rdcMute:after{content:'Silenciar'}.rdc-control#rdcSpeaker:after{content:'Viva-voz'}.rdc-control#rdcCamera:after{content:'Câmara'}.rdc-control#rdcEnd:after{content:'Encerrar'}.rdc-control#rdcMute.on,.rdc-control#rdcSpeaker.on{background:#d4af37;color:#090806}.rdc-control.end{width:62px;height:62px;background:#d9363e;transform:rotate(135deg)}.rdc-control.end:after{transform:translateX(-50%) rotate(-135deg);top:70px;color:#fff}.rdc-control.accept{width:62px;height:62px}.rdc-panel.incoming .rdc-control.accept:after,.rdc-panel.incoming .rdc-control.decline:after{top:70px}.rdc-control svg{width:21px;height:21px}.rdc-remote{border-radius:34px}.rdc-local{border-radius:18px}
+      @media(max-width:480px){#rdcLayer{padding:0}.rdc-panel{width:100%;height:100%;min-height:600px;border-radius:0;border:0}.rdc-top{padding-top:calc(28px + env(safe-area-inset-top))}.rdc-stage{inset:145px 0 155px}.rdc-controls{padding-bottom:calc(34px + env(safe-area-inset-bottom))}}
       @media(min-width:700px){.rdc-panel{height:min(86vh,820px)}}
     `;
     document.head.appendChild(style);
@@ -77,12 +85,14 @@
     const controls = byId('rdcControls');
     const mute = makeButton('rdcMute', 'Silenciar microfone', svg.mic, '');
     const camera = makeButton('rdcCamera', 'Desligar câmara', svg.camera, '');
+    const speaker = makeButton('rdcSpeaker', 'Viva-voz', svg.speaker, '');
     const accept = makeButton('rdcAccept', 'Atender chamada', svg.accept, 'accept');
     const decline = makeButton('rdcDecline', 'Recusar chamada', svg.end, 'decline');
     const end = makeButton('rdcEnd', 'Terminar chamada', svg.end, 'end');
-    controls.append(mute, camera, accept, decline, end);
-    ui = { layer, panel, name:byId('rdcName'), state:byId('rdcState'), avatar:byId('rdcAvatar'), remote:byId('rdcRemote'), local:byId('rdcLocal'), audio:byId('rdcAudio'), mute, camera, accept, decline, end };
+    controls.append(mute, speaker, camera, accept, decline, end);
+    ui = { layer, panel, name:byId('rdcName'), state:byId('rdcState'), avatar:byId('rdcAvatar'), remote:byId('rdcRemote'), local:byId('rdcLocal'), audio:byId('rdcAudio'), mute, speaker, camera, accept, decline, end };
     mute.addEventListener('click', toggleMute);
+    speaker.addEventListener('click', toggleSpeaker);
     camera.addEventListener('click', toggleCamera);
     accept.addEventListener('click', acceptCall);
     decline.addEventListener('click', () => finish('rejected'));
@@ -136,6 +146,7 @@
     ui.accept.hidden = !isIncoming; ui.decline.hidden = !isIncoming;
     ui.end.hidden = isIncoming;
     ui.mute.hidden = !connected;
+    ui.speaker.hidden = !connected;
     ui.camera.hidden = !connected || c.media !== 'video';
     ui.mute.classList.toggle('on', !!c.muted);
     ui.camera.classList.toggle('on', !!c.cameraOff);
@@ -152,7 +163,7 @@
     if (!active || !ui) return;
     active.status = 'accepted';
     ui.accept.hidden = true; ui.decline.hidden = true; ui.end.hidden = false;
-    ui.mute.hidden = false; ui.camera.hidden = active.media !== 'video';
+    ui.mute.hidden = false; ui.speaker.hidden = false; ui.camera.hidden = active.media !== 'video';
     ui.state.textContent = timeLabel();
     if (!active.clock) active.clock = setInterval(() => { if (active && active.status === 'accepted') ui.state.textContent = timeLabel(); }, 1000);
     if (!active.heartbeat) {
@@ -406,6 +417,14 @@
     ui.mute.classList.toggle('on', active.muted);
     ui.mute.setAttribute('aria-label', active.muted ? 'Ligar microfone' : 'Silenciar microfone');
     inform(active.muted ? 'Microfone silenciado' : 'Microfone ligado', 1400);
+  }
+  function toggleSpeaker() {
+    if (!active || !ui || active.media === 'video') return;
+    active.speakerOn = !active.speakerOn;
+    if (ui.audio) ui.audio.muted = !active.speakerOn;
+    ui.speaker.classList.toggle('on', active.speakerOn);
+    ui.speaker.setAttribute('aria-label', active.speakerOn ? 'Desligar viva-voz' : 'Ligar viva-voz');
+    inform(active.speakerOn ? 'Viva-voz ligado' : 'Viva-voz desligado', 1400);
   }
   function toggleCamera() {
     if (!active || !active.local) return;
