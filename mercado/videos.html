@@ -211,23 +211,6 @@
     .dnav{ display:flex; }
     .toast{ bottom:40px; }
   }
-
-  /* Descrição mais pequena e mais leve: tapa menos o vídeo */
-  .shade{ height:36%; background:linear-gradient(to top, rgba(0,0,0,.55) 0%, rgba(0,0,0,.18) 55%, transparent); }
-  .info{ padding:8px 10px 7px; border-radius:13px; border:0; border-left:2px solid rgba(212,175,55,.7); background:linear-gradient(110deg,rgba(8,8,8,.34),rgba(8,8,8,.06)); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); box-shadow:none; max-width:min(78%, 420px); }
-  .seller{ gap:7px; margin-bottom:5px; }
-  .seller-avatar{ width:28px; height:28px; flex:0 0 28px; box-shadow:0 0 0 2px rgba(212,175,55,.12); }
-  .seller b{ font-size:12.5px; }
-  .seller .handle, .seller .dt{ font-size:10.5px; }
-  .pcap{ font-size:12.5px; line-height:1.3; }
-  .pcap.open{ max-height:26vh; }
-  .meta{ margin-top:4px; font-size:11px; gap:4px; }
-  .som{ margin-top:5px; font-size:11px; max-width:190px; }
-  .prodlink{ margin-top:6px; padding:3px 8px 3px 3px; gap:7px; font-size:12px; border-radius:9px; }
-  .prodlink .pi{ width:22px; height:22px; border-radius:6px; }
-  .pname{ font-size:14px; line-height:1.2; }
-  .pprice{ margin-top:4px; padding:2px 7px; font-size:13px; border-radius:6px; }
-  .pdesc{ margin-top:4px; font-size:12px; line-height:1.3; }
 </style>
 <link rel="stylesheet" href="../assets/acessibilidade.css">
   <link rel="stylesheet" href="../assets/theme-social-lux.css">
@@ -444,7 +427,7 @@
       console.error(e);
       if(primeira){
         FIM = false;
-        const dbg = `<small style="display:block;margin:10px 16px;opacity:.7;word-break:break-word">${String((e && e.message) || e).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</small>`;
+        const dbg = Q.get('debug') ? `<small style="display:block;margin:10px 16px;opacity:.7;word-break:break-word">${String((e && e.message) || e).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</small>` : '';
         $('feed').innerHTML = `<div class="center"><div><h2>A ligar…</h2>Não conseguimos carregar os vídeos agora. Vamos tentar outra vez sozinhos.${dbg}<br><button class="go" onclick="location.reload()">Tentar agora</button></div></div>`;
         agendarRepeticao();
       }
@@ -466,8 +449,8 @@
     const nome = it.sellerName || it.sellerUser, loja = !(it.sellerId && it.sellerUser);
     const handle = loja ? '3W Oficial' : '@' + esc(it.sellerUser);
     const quando = `<span class="dt">· ${ha(it.created)}</span>`;
-    const av = loja ? `<img src="../assets/logo-small.png" alt="">` : avatarHTML(it.sellerAvatar, nome);
     const dono = loja ? `<span class="seller"><span class="seller-avatar">${av}</span><span class="seller-copy"><span class="seller-name"><b>3W Oficial</b><span class="vf">${IC.check}</span></span><span class="dt">Da comunidade 3W ${quando}</span></span></span>` : `<a class="seller" href="perfil.html?u=${enc(it.sellerUser)}"><span class="seller-avatar">${av}</span><span class="seller-copy"><span class="seller-name"><b>${esc(nome)}</b><span class="handle">@${esc(it.sellerUser)}</span></span><span class="dt">Partilhado ${ha(it.created)}</span></span></a>`;
+    const av = loja ? `<img src="../assets/logo-small.png" alt="">` : avatarHTML(it.sellerAvatar, nome);
     const rav = `<div class="ravw">${loja ? `<span class="rav">${av}</span>` : `<a class="rav" href="perfil.html?u=${enc(it.sellerUser)}" aria-label="Perfil">${av}</a>`}${(!loja && it.sellerId !== ME && !FOLLOWING.has(it.sellerId)) ? `<button class="fplus" data-f="${esc(it.sellerId)}" onclick="seguir('${esc(it.sellerId)}')" aria-label="Seguir">${IC.plus}</button>` : ''}</div>`;
     const disco = `<div class="disc" aria-hidden="true"><span>${av}</span></div>`;
     const som = `<div class="som">${IC.note}<div class="mq"><span>${it.kind === 'v' ? 'Som original' : 'Mercado 3W'} · ${handle}</span></div></div>`;
@@ -638,13 +621,11 @@
       if(on){ LIKED.delete(k); it.likes = Math.max(0, it.likes - 1); } else { LIKED.add(k); it.likes++; }
       pintar(!on); toast('Não foi possível guardar o gosto');
     }
-    if(on && !r.error && window.RDPush) RDPush.notificar('video_gosto', { video_id:it.id });
   }
   async function seguir(uid){
     if(!ME){ irLogin(); return; }
     const r = await sb.from('follows').insert({ follower_id:ME, following_id:uid });
     if(r.error && !/duplicate|23505/.test(r.error.message + (r.error.code||''))){ toast('Não foi possível seguir'); return; }
-    if(!r.error && window.RDPush) RDPush.notificar('novo_seguidor', { target_id:uid });
     FOLLOWING.add(uid); document.querySelectorAll(`.fplus[data-f="${uid}"]`).forEach(b=>b.remove()); toast('A seguir ✓');
   }
   async function fav(i, el){
@@ -725,7 +706,6 @@
     $('cIn').value = ''; COM.lista.unshift(r.data); it.comments++; COM.off++;
     const cc = $('feed').children[COM.i].querySelector('.cc'); if(cc) cc.textContent = fmtN(it.comments);
     desenharComentarios(); $('cList').scrollTop = 0;
-    if(window.RDPush) RDPush.notificar('video_comentario', { comment_id:r.data.id });
   }
   async function apagarComentario(id){
     if(!confirm('Apagar este comentário?')) return;

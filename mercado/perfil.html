@@ -253,6 +253,7 @@
 </style>
 <link rel="stylesheet" href="../assets/acessibilidade.css">
   <link rel="stylesheet" href="../assets/theme-social-lux.css">
+<link rel="stylesheet" href="../assets/seller-monetization.css">
 </head>
 <body>
 <div class="ig" id="app"><div class="center-msg">A carregar…</div></div>
@@ -285,6 +286,7 @@
 <div class="post" id="post"></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="fotoIn" accept="image/*" hidden>
+<script src="../assets/seller-monetization-seller.js"></script>
 <script>
   const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
@@ -530,7 +532,7 @@
           <button class="stat" onclick="abrirLista('following')"><b>${fmtN(P.following)}</b><span>a seguir</span></button>
         </div>
         <div class="btns">${botoes}</div>
-        ${IS_ME ? `<section class="coins-wallet" id="coinsWallet" aria-live="polite"><div class="coins-loading">A carregar a tua carteira 3W…</div></section>` : ''}
+        ${IS_ME ? `<section class="sm-profile" id="sellerPlan" aria-live="polite"><div class="coins-loading">A carregar o teu plano…</div></section><section class="coins-wallet" id="coinsWallet" aria-live="polite"><div class="coins-loading">A carregar a tua carteira 3W…</div></section>` : ''}
         <div class="tabs">
           <button class="tab" data-t="0" onclick="setTab(0)" aria-label="Publicações">${IC.grid}<span>Produtos</span></button>
           <button class="tab" data-t="1" onclick="setTab(1)" aria-label="Vídeos">${IC.reels}<span>Vídeos</span></button>
@@ -541,6 +543,7 @@
       <div id="tabBody"></div>`;
     setTab(TAB);
     if(IS_ME) carregarCarteira3W();
+    if(IS_ME && window.loadSellerPlan) window.loadSellerPlan(ME);
   }
 
   function imagensDe(p){

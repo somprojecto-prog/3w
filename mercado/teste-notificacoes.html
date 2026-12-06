@@ -77,14 +77,7 @@
       await navigator.serviceWorker.ready;
       linha('✅ Service worker registado.','ok');
       var sub = await reg.pushManager.getSubscription();
-      if(sub && reset){
-        var apagar = await fetch('/api/notificar-teste', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+s.access_token }, body:JSON.stringify({ alvo:MANAGER?'manager':'mercado', acao:'remover_endpoint', endpoint:sub.endpoint }) });
-        var apagarTexto = await apagar.text(), apagarDados = {};
-        try{ apagarDados = apagarTexto ? JSON.parse(apagarTexto) : {}; }catch(e){}
-        if(!apagar.ok) throw new Error(apagarDados.error || apagarTexto.slice(0,300) || 'Não foi possível remover a subscrição antiga do servidor.');
-        await sub.unsubscribe(); sub=null;
-        linha('✅ Subscrição antiga removida do servidor e deste aparelho.','ok');
-      }
+      if(sub && reset){ await sub.unsubscribe(); sub=null; linha('Subscrição antiga removida.'); }
       if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64(VAPID) });
       linha('✅ Subscrição criada no aparelho.','ok');
       var j = sub.toJSON(), erro=null;
@@ -108,12 +101,10 @@
     linha('A enviar teste…');
     try{
       var r = await fetch('/api/notificar-teste', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+s.access_token }, body: JSON.stringify({ alvo: MANAGER?'manager':'mercado' }) });
-      var corpoResposta = await r.text();
-      var d = {};
-      try{ d = corpoResposta ? JSON.parse(corpoResposta) : {}; }catch(e){}
+      var d = await r.json().catch(function(){ return {}; });
       if(r.status===500 && d.faltam){ linha('❌ Faltam variáveis na Vercel: '+d.faltam.join(', ')+'\nCria-as em Settings → Environment Variables e faz Redeploy.','er'); return; }
       if(r.status===404){ linha('❌ O servidor não tem /api/notificar-teste. Publica o ficheiro api/notificar-teste.js na Vercel.','er'); return; }
-      if(!r.ok){ linha('❌ O servidor respondeu '+r.status+': '+(d.error||corpoResposta.slice(0,600)||'resposta sem detalhes.'),'er'); return; }
+      if(!r.ok){ linha('❌ O servidor respondeu '+r.status+': '+(d.error||''),'er'); return; }
       if(d.subs===0){ linha('❌ O servidor não tem nenhum aparelho teu guardado. Toca em "Repor" e depois em "2. Enviar teste".','er'); return; }
       if(d.enviados>0) linha('✅ Enviado para '+d.enviados+' aparelho(s). Devia aparecer agora uma notificação com som, mesmo com esta página aberta. Se não aparecer, abre as definições do Android → Apps → Chrome (ou 3W) → Notificações e confirma que estão ativas, com som e importância alta, e tira a poupança de bateria.','ok');
       if(d.falhas>0){

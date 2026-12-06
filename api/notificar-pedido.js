@@ -93,14 +93,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, enviados: 0, aviso: 'Nenhum telemóvel com notificações ativadas.' });
     }
 
-    const rClaim = await fetch(`${base}/rest/v1/orders?id=eq.${ord.id}&manager_push_notified_at=is.null`, {
-      method: 'PATCH',
-      headers: { ...admin, 'Content-Type': 'application/json', Prefer: 'return=representation' },
-      body: JSON.stringify({ manager_push_notified_at: new Date().toISOString() })
-    });
-    const claimed = rClaim.ok ? await rClaim.json() : [];
-    if (!claimed.length) return res.status(200).json({ ok: true, aviso: 'Encomenda já notificada' });
-
 
     const payload = JSON.stringify({
       tipo: 'pedido',

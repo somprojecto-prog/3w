@@ -180,6 +180,7 @@
   }
 </style>
 <link rel="stylesheet" href="../assets/manager-dark.css">
+<link rel="stylesheet" href="../assets/seller-monetization.css">
 <script src="../assets/logo-sync.js"></script>
 <link rel="stylesheet" href="../assets/acessibilidade.css">
 </head>
@@ -228,6 +229,8 @@
       <div class="mgr-nav-group">
         <div class="mgr-nav-label">Sistema</div>
         <a data-tab="equipa" onclick="return mgrTab(event,'equipa')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M2 20c.8-3.2 3.5-5 7-5s6.2 1.8 7 5"/><path d="M16 4.2a3 3 0 0 1 0 5.8M19.5 20c-.3-1.6-1-3-2.3-4"/></svg></span> Equipa</a>
+        <a data-tab="seller-monetization" onclick="mgrTab(event,'seller-monetization'); smLoad(); return false;"><span class="ic">Kz</span> SELLER MONETIZATION</a>
+
       </div>
     </nav>
     <div class="mgr-signout">
@@ -602,6 +605,48 @@
         </div>
       </div>
 
+      <!-- ========== SELLER MONETIZATION ========== -->
+      <div class="mgr-panel" id="mgr-seller-monetization">
+        <h1>SELLER MONETIZATION</h1><p class="mgr-sub">Gere planos, métodos, referências e pagamentos dos vendedores. As alterações não apagam produtos nem alteram as definições de 3W Coins.</p>
+        <div class="panel" style="border-color:var(--gold);margin-bottom:16px;"><strong id="sm-enabled-label">COBRANÇA DESLIGADA</strong><p class="mgr-sub" style="margin:8px 0 0;">Por segurança, começa desligada. Não são armazenadas credenciais de gateway. Pagamentos por referência permanecem pendentes até verificação.</p><p id="smStatus" class="upload-status">A carregar…</p></div>
+        <div class="rewards-grid" id="sm-kpis"></div>
+        <div class="panel" style="margin-bottom:16px;">
+          <h3>Controlo geral</h3><label class="toggle-row"><input id="sm-enabled" type="checkbox" style="width:auto;"> Ativar controlo de cobrança para novas publicações</label>
+          <div class="field-row"><label>Limite gratuito (vazio = sem limite)</label><input id="sm-free-limit" type="number" min="0" placeholder="Sem limite"></div>
+          <button class="btn btn-gold" onclick="smSaveSettings()">Guardar definições</button><p id="sm-config-status" class="upload-status"></p>
+        </div>
+        <div class="panel" style="margin-bottom:16px;">
+          <h3>Criar ou editar plano</h3><input type="hidden" id="sm-plan-id">
+          <div class="field-row"><label>Nome</label><input id="sm-plan-name" maxlength="100" placeholder="Ex.: Vendedor Inicial"></div>
+          <div class="field-row"><label>Descrição / condições</label><textarea id="sm-plan-desc" rows="2" placeholder="Explica claramente o que inclui"></textarea></div>
+          <div class="field-row"><label>Modalidade</label><select id="sm-plan-mode"><option value="free">Gratuito</option><option value="per_product">Por produto</option><option value="package">Pacote de créditos</option><option value="monthly">Mensal</option><option value="quarterly">Trimestral</option><option value="annual">Anual</option></select></div>
+          <div class="field-row"><label>Preço em Kz</label><input id="sm-plan-price" type="number" min="0" step="1" value="0"></div>
+          <div class="field-row"><label>Máximo de produtos (vazio = ilimitado)</label><input id="sm-plan-limit" type="number" min="0"></div>
+          <div class="field-row"><label>Créditos de publicação (pacote)</label><input id="sm-plan-credits" type="number" min="0"></div>
+          <div class="field-row"><label>Duração em dias (vazio = sem expiração)</label><input id="sm-plan-days" type="number" min="1"></div>
+          <h3 style="margin-top:20px">Promoção (opcional)</h3>
+          <div class="field-row"><label>Nome</label><input id="sm-plan-promo-name"></div><div class="field-row"><label>Preço promocional em Kz</label><input id="sm-plan-promo-price" type="number" min="0"></div>
+          <div class="field-row"><label>Início da promoção</label><input id="sm-plan-promo-start" type="datetime-local"></div><div class="field-row"><label>Fim da promoção</label><input id="sm-plan-promo-end" type="datetime-local"></div>
+          <label class="toggle-row"><input id="sm-plan-active" type="checkbox" style="width:auto;"> Plano visível/ativo</label>
+          <button class="btn btn-gold" onclick="smSavePlan()">Guardar plano</button> <button class="btn btn-outline" onclick="smNewPlan()">Limpar</button><p id="sm-plan-status" class="upload-status"></p>
+        </div>
+        <div class="panel" style="padding:0;overflow-x:auto;margin-bottom:16px;"><h3 style="padding:18px 20px 0">Planos</h3><table class="mgr-table"><thead><tr><th>Plano</th><th>Modalidade</th><th>Preço</th><th>Limite</th><th>Créditos</th><th>Duração</th><th></th></tr></thead><tbody id="sm-plans"></tbody></table></div>
+        <div class="panel" style="margin-bottom:16px;">
+          <h3>Métodos de pagamento para vendedores</h3><p class="mgr-sub">Inclui pagamentos por referência e canais locais. Não introduzas chaves secretas ou dados de cartões aqui. “Ativo” apenas mostra o método; não confirma pagamentos automaticamente.</p>
+          <div class="field-row"><label>Atalho de método angolano</label><select id="sm-method-preset" onchange="smPreset()"><option value="">Escolher / preencher manualmente…</option><option value="appypay_ref">Referência Multicaixa — AppyPay (API documentada; contrato bancário)</option><option value="paypay_ref">Referência Multicaixa — PayPay Africa (API; mínimo documentado &gt; 1.000 Kz)</option><option value="emis_express">MULTICAIXA Express — EMIS GPO (contrato/certificação por confirmar)</option><option value="appypay_express">MULTICAIXA Express — AppyPay (contrato bancário)</option><option value="unitel_appy">UNITEL Money — via AppyPay (API do gateway)</option><option value="bank_manual">Transferência bancária — verificação manual</option><option value="afrimoney_manual">Afrimoney — comerciante / manual; API não confirmada</option><option value="generic">Outro banco/provedor — configurar manualmente</option></select></div>
+          <div class="field-row"><label>Nome apresentado</label><input id="sm-method-name" placeholder="Ex.: Referência Multicaixa via provedor"></div>
+          <div class="field-row"><label>Tipo</label><select id="sm-method-type"><option value="payment_reference">Pagamento por referência</option><option value="multicaixa_express">MULTICAIXA Express</option><option value="bank_transfer">Transferência bancária</option><option value="card">Cartão</option><option value="mobile_money">Carteira móvel</option><option value="cash">Numerário/presencial</option><option value="other">Outro</option></select></div>
+          <div class="field-row"><label>Fornecedor / banco</label><input id="sm-method-provider" placeholder="EMIS, AppyPay, PayPay, banco…"></div>
+          <div class="field-row"><label>Instruções públicas</label><textarea id="sm-method-instructions" rows="2" placeholder="Informação de pagamento a mostrar ao vendedor"></textarea></div>
+          <label class="toggle-row"><input id="sm-method-ref" type="checkbox" style="width:auto;"> Requer referência / código atribuído à transação</label>
+          <label class="toggle-row"><input id="sm-method-active" type="checkbox" style="width:auto;"> Disponibilizar aos vendedores</label>
+          <p class="upload-status">Confirmação automática: bloqueada até existir integração contratada e webhook verificado.</p><button class="btn btn-gold" onclick="smSaveMethod()">Adicionar método</button><p id="sm-method-status" class="upload-status"></p>
+        </div>
+        <div class="panel" style="padding:0;overflow-x:auto;margin-bottom:16px;"><h3 style="padding:18px 20px 0">Métodos configurados</h3><table class="mgr-table"><thead><tr><th>Nome</th><th>Tipo</th><th>Referência</th><th>Confirmação</th><th>Estado</th><th></th></tr></thead><tbody id="sm-methods"></tbody></table></div>
+        <div class="panel" style="margin-bottom:16px;"><h3>Isenções de vendedor</h3><p class="mgr-sub">Usa o UUID de auth.users para isentar. A isenção não apaga nem pausa produtos.</p><div class="field-row"><label>UUID do vendedor</label><input id="sm-exempt-user" placeholder="UUID do vendedor"></div><div class="field-row"><label>Nota</label><input id="sm-exempt-note" placeholder="Motivo / referência interna"></div><div class="field-row"><label>Expira em (opcional)</label><input id="sm-exempt-expiry" type="datetime-local"></div><button class="btn btn-gold" onclick="smSaveExemption()">Guardar isenção</button><div id="sm-exemptions" style="margin-top:12px"></div></div>
+        <div class="panel" style="padding:0;overflow-x:auto;"><h3 style="padding:18px 20px 0">Pagamentos e subscrições</h3><p class="mgr-sub" style="padding:0 20px">Confirma manualmente só depois de verificar no banco/provedor. A confirmação regista a transação e ativa o plano; não faz um débito.</p><table class="mgr-table"><thead><tr><th>Pagamento</th><th>Vendedor</th><th>Valor</th><th>Estado</th><th>Referência</th><th>ID provedor</th><th>Ação/data</th></tr></thead><tbody id="sm-payments"></tbody></table></div>
+      </div>
+
       <!-- ========== EQUIPA ========== -->
       <div class="mgr-panel" id="mgr-equipa">
         <h1>Equipa</h1><p class="mgr-sub">Contas com acesso ao painel. Só o Admin pode alterar funções.</p>
@@ -760,7 +805,15 @@
         if(!error){ const el = document.getElementById('notificacoesStatus'); if(el){ el.style.color=''; el.textContent = '✅ Notificações ativadas neste telemóvel.'; } }
       };
       if(Notification.permission === 'granted'){ await guardar(); return; }
-      // Permissão default: aguarda o clique no botão próprio de ativação.
+      let feito = false;
+      const evs = ['click','touchend','keydown'];
+      const pedir = async ()=>{
+        if(feito) return; feito = true;
+        evs.forEach(e=> document.removeEventListener(e, pedir, true));
+        const p = await Notification.requestPermission();
+        if(p === 'granted') await guardar();
+      };
+      evs.forEach(e=> document.addEventListener(e, pedir, true));
     }catch(e){ console.warn('autoPush:', e); }
   }
 
@@ -817,7 +870,6 @@
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(()=>{});
     navigator.serviceWorker.addEventListener('message', (event) => {
-      if(event.data && event.data.tipo === 'push-renovar'){ autoPush(); return; }
       if(event.data && event.data.tipo === 'notificacao'){
         tocarSomAviso();
         showToast('🔔 ' + ((event.data.dados && event.data.dados.title) || 'Nova notificação'));
@@ -974,13 +1026,6 @@
     } else if(!confirm('Aprovar este produto? Fica logo à venda no mercado.')) return;
     const r = await supabase.rpc('moderate_product', { p_id: id, p_status: estado, p_note: nota, p_strike: !!aviso });
     if(r.error){ modErro(r.error); return; }
-    if(estado === 'approved'){
-      supabase.auth.getSession().then(({ data:{ session } })=>{
-        if(session) fetch('/api/notificar-evento', { method:'POST', keepalive:true,
-          headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token },
-          body:JSON.stringify({ tipo:'produto_publicado', product_id:String(id) }) }).catch(()=>{});
-      }).catch(()=>{});
-    }
     showToast(estado === 'approved' ? 'Produto aprovado.' : 'Produto recusado.');
     modProdutos(); modBadges();
   }
@@ -2106,8 +2151,7 @@
   }
   async function mudarEstadoEncomenda(id, status){
     if(!supabase || modoDemo){ showToast('Liga o Supabase para guardar alterações.'); return; }
-    const atualizacao = await supabase.from('orders').update({ status }).eq('id', id).select('id,status').maybeSingle();
-    if(atualizacao.error || !atualizacao.data){ showToast('Não foi possível atualizar o estado da encomenda.', 4000); carregarEncomendas(); return; }
+    await supabase.from('orders').update({ status }).eq('id', id);
     // avisa o cliente da mudança de estado (notificação push)
     try{
       const { data:{ session } } = await supabase.auth.getSession();
@@ -2502,5 +2546,6 @@
 </script>
 
 <script src="../assets/manager-comunidade.js"></script>
+<script src="../assets/seller-monetization-manager.js"></script>
 </body>
 </html>

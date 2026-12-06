@@ -578,7 +578,6 @@
     try{
       const r = await sb.from('status_views').upsert({ status_id:s.id, viewer_id:ME, liked:on }, { onConflict:'status_id,viewer_id' });
       if(r.error) throw r.error;
-      if(on && window.RDPush) RDPush.notificar('status_gosto', { status_id:s.id });
     }catch(e){ on ? LIKED.delete(s.id) : LIKED.add(s.id); aviso('Não foi possível guardar o gosto'); }
   }
   async function contarVistas(s){

@@ -199,7 +199,16 @@
     if(!PMS.length) return erro('Adiciona uma forma de pagamento nas Definições antes de publicar.');
     if(!pmIds.length) return erro('Escolhe pelo menos uma forma de pagamento.');
     if(!$('fRegras').checked) return erro('Aceita as regras da comunidade para publicar.');
-    const b = $('btnPub'); b.disabled = true; $('msg').className = 'msg'; 
+    const b = $('btnPub'); b.disabled = true; $('msg').className = 'msg';
+    // Pré-verificação para evitar uploads inúteis. O trigger SQL continua a ser
+    // a barreira autoritativa contra bypass e publicações concorrentes.
+    try{
+      const quota = await sb.rpc('seller_monetization_check_product', { p_seller_id:ME });
+      if(!quota.error && quota.data && quota.data.allowed === false){
+        b.disabled = false;
+        return erro('Atingiste o limite de publicações ou não tens créditos disponíveis. Abre o teu perfil → Meu Plano para consultar as opções.');
+      }
+    }catch(_){ /* Migração ainda não aplicada: manter o fluxo gratuito existente. */ }
     // avaliação antes de enviar: produtos proibidos nem chegam a ser publicados
     const tri = await Conduta.triagem(sb, nome + ' ' + $('fDesc').value);
     if(tri && tri.verdict === 'block'){
@@ -240,8 +249,6 @@
             headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token },
             body: JSON.stringify({ tipo:'produto_novo', product_id: String(r.data.id) }) }).catch(()=>{});
         }catch(e){}
-      }else if(st !== 'rejected' && window.RDPush){
-        RDPush.notificar('produto_publicado', { product_id:String(r.data.id) });
       }
       if(st === 'pending'){
         $('wrap').innerHTML = `<div class="done"><div class="big">🕵️</div><h2>Produto em análise</h2><p>A nossa equipa vai verificar o teu produto antes de ele aparecer no mercado. Costuma demorar pouco. Vais receber um aviso quando for aprovado.</p>
@@ -256,7 +263,8 @@
     }catch(e){
       console.error(e);
       const t = String(e && e.message || e);
-      if(/CONTA_SUSPENSA|LIMITE:|PRECO_INVALIDO/.test(t)){ erro(Conduta.msg(e)); b.disabled = false; return; }
+      if(/CONTA_SUSPENSA|LIMITE:|PRECO_INVALIDO|SELLER_MONETIZATION_/.test(t)){
+        if(/SELLER_MONETIZATION_/.test(t)){ erro('Não foi possível publicar: atingiste o limite do teu plano ou precisas de créditos. Consulta Meu Plano no perfil.'); b.disabled = false; return; } erro(Conduta.msg(e)); b.disabled = false; return; }
       erro(/delivers|delivery_fee/i.test(t) ? 'Falta ativar as entregas: corre o ficheiro supabase/vendas-e-entregas.sql no Supabase.' : /payout_methods/i.test(t) ? 'Falta ativar as formas de pagamento: corre o ficheiro supabase/definicoes.sql no Supabase.' : /seller_id|column|schema/i.test(t) ? 'O mercado ainda não está ativo: corre o ficheiro supabase/marketplace.sql no Supabase.' : /row-level|policy|permission/i.test(t) ? 'Sem permissão para publicar. Verifica se corriste o marketplace.sql.' : 'Não foi possível publicar. Tenta outra vez.');
       b.disabled = false;
     }
