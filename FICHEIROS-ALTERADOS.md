@@ -9,6 +9,7 @@
 ## Ficheiros
 - `api/notificar-evento.js`
 - `assets/chamadas-webrtc.js`
+- `assets/chamada-toque.mp3`
 - `mercado/mensagens.html`
 - `mercado/conta.html`
 - `mercado/sw-mercado.js`

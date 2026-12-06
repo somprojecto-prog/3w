@@ -102,31 +102,21 @@
   function inform(text, ms) { try { if (typeof aviso === 'function') aviso(text, ms); } catch (_) {} }
   function stopRingtone() {
     if (!ringAudio) return;
-    try { clearInterval(ringAudio.timer); ringAudio.nodes.forEach(n => { try { n.stop(); } catch (_) {} }); ringAudio.ctx.close(); } catch (_) {}
+    try { ringAudio.pause(); ringAudio.currentTime = 0; ringAudio.src = ''; } catch (_) {}
     ringAudio = null;
   }
   function startRingtone() {
     stopRingtone();
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const nodes = [];
-      const ringBurst = (at, length = .42) => {
-        const mix = ctx.createGain(); mix.gain.value = .0001; mix.connect(ctx.destination);
-        [440, 480].forEach(freq => {
-          const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
-          osc.connect(mix); osc.start(at); osc.stop(at + length + .04); nodes.push(osc);
-        });
-        mix.gain.exponentialRampToValueAtTime(.13, at + .025);
-        mix.gain.exponentialRampToValueAtTime(.0001, at + length);
-      };
-      const ring = () => {
-        const at = ctx.currentTime + .02;
-        ringBurst(at, .42); ringBurst(at + .62, .42);
-      };
-      ring();
-      const timer = setInterval(ring, 3000);
-      ringAudio = {ctx, nodes, timer};
-      ctx.resume().catch(() => {});
+      const audio = new Audio('/assets/chamada-toque.mp3');
+      audio.preload = 'auto';
+      audio.loop = true;
+      audio.volume = .92;
+      ringAudio = audio;
+      const tocar = audio.play();
+      if (tocar && tocar.catch) tocar.catch(() => {
+        // Alguns navegadores bloqueiam áudio sem gesto; a vibração/notificação continua ativa.
+      });
     } catch (_) {}
   }
   function me() { try { return getMe && getMe(); } catch (_) { return null; } }
