@@ -39,10 +39,29 @@ export default async function handler(req, res) {
     if (!limite(`${'notificar-teste'}:${user.id}`, 30, 60000)) return res.status(429).json({ error: 'Muitos pedidos. Espera um minuto.' });
 
     const manager = (req.body && req.body.alvo) === 'manager';
-    let subs;
     if (manager) {
       const perfil = (await json(await rest(`profiles?id=eq.${user.id}&select=role`)))[0];
       if (!perfil || !['admin', 'gestor'].includes(perfil.role)) return res.status(403).json({ error: 'Não autorizado' });
+    }
+
+    if (req.body && req.body.acao === 'remover_endpoint') {
+      const endpoint = String(req.body.endpoint || '');
+      if (!/^https:\/\//i.test(endpoint) || endpoint.length > 4096) return res.status(400).json({ error: 'Subscrição inválida' });
+      const filtro = manager
+        ? `push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`
+        : `chat_push_subscriptions?user_id=eq.${user.id}&endpoint=eq.${encodeURIComponent(endpoint)}`;
+      const apagada = await fetch(`${base}/rest/v1/${filtro}`, { method: 'DELETE', headers: { ...admin, Prefer: 'return=representation' } });
+      if (!apagada.ok) {
+        const detalhe = (await apagada.text().catch(() => '')).slice(0, 200);
+        console.error('notificar-teste: falha ao remover subscrição antiga:', apagada.status, detalhe);
+        return res.status(500).json({ error: 'Não foi possível remover a subscrição antiga do servidor.' });
+      }
+      const removidas = await apagada.json().catch(() => []);
+      return res.status(200).json({ ok: true, removidas: removidas.length });
+    }
+
+    let subs;
+    if (manager) {
       subs = await json(await rest('push_subscriptions?select=id,endpoint,p256dh,auth'));
     } else {
       subs = await json(await rest(`chat_push_subscriptions?user_id=eq.${user.id}&select=id,endpoint,p256dh,auth`));

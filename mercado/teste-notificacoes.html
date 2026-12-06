@@ -77,7 +77,14 @@
       await navigator.serviceWorker.ready;
       linha('✅ Service worker registado.','ok');
       var sub = await reg.pushManager.getSubscription();
-      if(sub && reset){ await sub.unsubscribe(); sub=null; linha('Subscrição antiga removida.'); }
+      if(sub && reset){
+        var apagar = await fetch('/api/notificar-teste', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+s.access_token }, body:JSON.stringify({ alvo:MANAGER?'manager':'mercado', acao:'remover_endpoint', endpoint:sub.endpoint }) });
+        var apagarTexto = await apagar.text(), apagarDados = {};
+        try{ apagarDados = apagarTexto ? JSON.parse(apagarTexto) : {}; }catch(e){}
+        if(!apagar.ok) throw new Error(apagarDados.error || apagarTexto.slice(0,300) || 'Não foi possível remover a subscrição antiga do servidor.');
+        await sub.unsubscribe(); sub=null;
+        linha('✅ Subscrição antiga removida do servidor e deste aparelho.','ok');
+      }
       if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64(VAPID) });
       linha('✅ Subscrição criada no aparelho.','ok');
       var j = sub.toJSON(), erro=null;
