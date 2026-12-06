@@ -70,7 +70,7 @@ export default async function handler(req, res) {
     const enviados = resultados.filter((r) => r.status === 'fulfilled').length;
     return res.status(200).json({ ok: true, subs: subs.length, enviados, falhas: subs.length - enviados, erros, expirados: expirados.length });
   } catch (err) {
-    console.error('notificar-teste: erro interno.');
-    return res.status(500).json({ error: 'Erro interno' });
+    console.error('notificar-teste: erro interno.', err && (err.stack || err));
+    return res.status(500).json({ error: 'Erro interno; consulta os logs de Functions na Vercel.' });
   }
 }

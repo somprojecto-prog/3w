@@ -101,10 +101,12 @@
     linha('A enviar teste…');
     try{
       var r = await fetch('/api/notificar-teste', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+s.access_token }, body: JSON.stringify({ alvo: MANAGER?'manager':'mercado' }) });
-      var d = await r.json().catch(function(){ return {}; });
+      var corpoResposta = await r.text();
+      var d = {};
+      try{ d = corpoResposta ? JSON.parse(corpoResposta) : {}; }catch(e){}
       if(r.status===500 && d.faltam){ linha('❌ Faltam variáveis na Vercel: '+d.faltam.join(', ')+'\nCria-as em Settings → Environment Variables e faz Redeploy.','er'); return; }
       if(r.status===404){ linha('❌ O servidor não tem /api/notificar-teste. Publica o ficheiro api/notificar-teste.js na Vercel.','er'); return; }
-      if(!r.ok){ linha('❌ O servidor respondeu '+r.status+': '+(d.error||''),'er'); return; }
+      if(!r.ok){ linha('❌ O servidor respondeu '+r.status+': '+(d.error||corpoResposta.slice(0,600)||'resposta sem detalhes.'),'er'); return; }
       if(d.subs===0){ linha('❌ O servidor não tem nenhum aparelho teu guardado. Toca em "Repor" e depois em "2. Enviar teste".','er'); return; }
       if(d.enviados>0) linha('✅ Enviado para '+d.enviados+' aparelho(s). Devia aparecer agora uma notificação com som, mesmo com esta página aberta. Se não aparecer, abre as definições do Android → Apps → Chrome (ou 3W) → Notificações e confirma que estão ativas, com som e importância alta, e tira a poupança de bateria.','ok');
       if(d.falhas>0){
