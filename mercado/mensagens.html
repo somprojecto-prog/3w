@@ -235,6 +235,39 @@
   .call-icon.video{transform:none}
   .call-card strong,.call-card span{display:block}.call-card strong{font-size:14px}.call-card span{font-size:11.5px;margin-top:2px;opacity:.72}
   .b.them .call-icon{background:var(--gold-ghost);color:var(--gold-light)}
+
+  /* ===== Estilo 3W de referência: conversa com chamadas ===== */
+  #vChat>.bar{gap:11px;padding-bottom:12px;background:#000;border-bottom:1px solid rgba(212,175,55,.16);box-shadow:none}
+  #vChat>.bar #btnBack{width:34px;color:#fff}
+  #vChat>.bar .ttl b{font-size:17px;font-weight:700;color:#fff}
+  #vChat>.bar .ttl small{font-size:12px;color:#d4af37}
+  #vChat>.bar .call-action{width:42px;height:42px;border:1.5px solid rgba(212,175,55,.85);background:transparent;color:#e8c45a;border-radius:50%}
+  #vChat>.bar .call-action:hover,#vChat>.bar .call-action:active{background:rgba(212,175,55,.16)}
+  .chat-bg{background:#000}
+  .pin{display:flex;align-items:center;gap:12px;align-self:center;width:calc(100% - 24px);max-width:736px;margin:10px 12px 0;padding:10px 12px;background:#121212;border:1px solid rgba(255,255,255,.08);border-radius:16px;text-align:left;color:#fff}
+  .pin[hidden]{display:none}
+  .pin .pi{width:52px;height:52px;flex:none;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#1d1b16;font-size:24px}
+  .pin .pi img{width:100%;height:100%;object-fit:cover}
+  .pin .pt{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+  .pin .pn{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pin .pp{font-size:14px;font-weight:700;color:#e8c45a}
+  .pin:after{content:"\203A";color:#8f8975;font-size:26px;line-height:1}
+  .msgs{padding:10px 14px 6px}
+  .day{background:transparent;border:0;color:#8f8a7b}
+  .b{font-size:14.5px;line-height:1.38;padding:9px 12px 6px;border-radius:16px}
+  .b.me{background:linear-gradient(145deg,#a8842a,#8d6d1b);border:0;color:#fffaf0;border-bottom-right-radius:5px}
+  .b.me.cont{border-top-right-radius:5px}
+  .b.them{background:#1b1b1d;border:0;color:#f3f1ea;border-bottom-left-radius:5px;margin-left:34px}
+  .b.them.cont{border-top-left-radius:5px}
+  .b .t{font-size:10px;opacity:.65}
+  .b.me .t .tk,.b.me .t .tk.read{color:#fff7dc;opacity:1}
+  .b .mav{position:absolute;left:-34px;bottom:0;width:26px;height:26px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2a2417;color:#e8c45a;font-size:11px;font-weight:700}
+  .b .mav img{width:100%;height:100%;object-fit:cover}
+  .comp{gap:10px;align-items:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#000}
+  .comp #btnPlus{width:44px;height:44px;background:#161616!important;border:1px solid rgba(255,255,255,.1)!important;color:#e8c45a}
+  .comp .box{background:#161616;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:3px 6px 3px 16px;box-shadow:none}
+  .comp .send{width:46px;height:46px;background:linear-gradient(145deg,#f0d780,#c9a227);box-shadow:none}
+  .quick button{background:#161616;border-color:rgba(212,175,55,.35)}
 </style>
 <link rel="stylesheet" href="../assets/acessibilidade.css">
   <link rel="stylesheet" href="../assets/theme-social-lux.css">
@@ -272,12 +305,13 @@
   </div>
   <div class="chat-bg">
     <div class="safe" id="safeBox"><span>🔒</span><span><b>Segurança:</b> paga sempre pelo 3W e nunca partilhes códigos, IBAN ou dados do cartão. Ameaças, ofensas ou golpes levam a aviso ou banimento.</span><button id="safeX" aria-label="Fechar aviso">✕</button></div>
+    <button class="pin" id="pinProd" type="button" hidden aria-label="Ver produto desta conversa"><span class="pi" id="pinImg"></span><span class="pt"><span class="pn" id="pinNome"></span><span class="pp" id="pinPreco"></span></span></button>
     <div class="msgs wrap" id="msgs"></div>
     <div class="wrap quick" id="quick"></div>
     <div class="comp wrap">
       <button class="ib" id="btnPlus" aria-label="Anexar" style="background:var(--surface);border:1px solid var(--line);width:46px;height:46px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <div class="box">
-        <textarea id="txt" rows="1" placeholder="Mensagem"></textarea>
+        <textarea id="txt" rows="1" placeholder="Digite uma mensagem..."></textarea>
         <button class="ib" id="btnFile" aria-label="Foto ou vídeo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
       </div>
       <button class="send" id="btnSend" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z"/></svg></button>
@@ -555,9 +589,23 @@
     }
     else { const c = corpoTexto(m.body, eu); corpo = c.html; }
     const tk = eu ? `<span class="tk ${m.read_at?'read':''}">${m.read_at?'✓✓':'✓'}</span>` : '';
-    return `<div class="b ${eu?'me':'them'}${extra}${cont?' cont':''}" data-mid="${esc(m.id)}">${corpo}<div class="t">${esc(hora(m.created_at))}${tk}</div></div>`;
+    const mav = (!eu && !cont) ? `<span class="mav" aria-hidden="true">${avInner(m.sender_id, nameCache[m.sender_id] || '')}</span>` : '';
+    return `<div class="b ${eu?'me':'them'}${extra}${cont?' cont':''}" data-mid="${esc(m.id)}">${mav}${corpo}<div class="t">${esc(hora(m.created_at))}${tk}</div></div>`;
   }
+  function atualizarPin(){
+    const el = $('pinProd'); if(!el) return;
+    let p = null;
+    for(let i = MSGS.length - 1; i >= 0; i--){ if(MSGS[i].kind === 'product' && MSGS[i].product){ p = MSGS[i].product; break; } }
+    if(!p){ el.hidden = true; el.dataset.id = ''; return; }
+    const img = safeUrl(p.image);
+    $('pinImg').innerHTML = img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : esc(p.emoji || '📦');
+    $('pinNome').textContent = p.name || 'Produto';
+    $('pinPreco').textContent = p.price != null ? RD.formatKz(p.price) : '';
+    el.dataset.id = p.id || ''; el.hidden = false;
+  }
+  $('pinProd').addEventListener('click', ()=>{ const id = $('pinProd').dataset.id; if(id) location.href = 'produto.html?id=' + encodeURIComponent(id); });
   function desenharMensagens(forcarFundo){
+    atualizarPin();
     const box = $('msgs');
     const perto = forcarFundo || (box.scrollHeight - box.scrollTop - box.clientHeight < 140);
     if(!MSGS.length){
@@ -616,7 +664,7 @@
     CUR = { id, name: nameCache[id] };
     MSGS = []; SIG = '';
     $('msgs').innerHTML = '';
-    cabecalho();
+    cabecalho(); atualizarPin();
     $('vList').classList.remove('on'); $('vChat').classList.add('on'); $('fabNovo').style.display = 'none';
     history.replaceState(null,'','mensagens.html?com='+encodeURIComponent(id));
     await carregarMensagens(true);
@@ -835,7 +883,7 @@
     const { data:{ session } } = await sb.auth.getSession();
     if(!session){ location.href = 'conta.html?next=' + encodeURIComponent('mensagens.html' + location.search); return; }
     ME = session.user.id;
-    if(window.RDCalls) RDCalls.iniciar({ supabase:sb, getMe:()=>ME, getPeer:()=>CUR, aviso:aviso, onCallLogged:()=>{ if(CUR) carregarMensagens(true); else carregarConversas(); } });
+    if(window.RDCalls) RDCalls.iniciar({ supabase:sb, getMe:()=>ME, getPeer:()=>CUR, getAvatar:(id,nm)=>avInner(id,nm), aviso:aviso, onCallLogged:()=>{ if(CUR) carregarMensagens(true); else carregarConversas(); } });
     await Promise.all([carregarEtiquetas(), carregarStatus()]);
     await carregarConversas();
     ligarTempoReal();
