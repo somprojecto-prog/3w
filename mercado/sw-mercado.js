@@ -1,6 +1,6 @@
 // mercado/sw-mercado.js — service worker do mercado 3W (PWA + notificações).
 // Mantém a página offline, cache de rede e entrega push em segundo plano.
-const VERSAO = 'v4-chamadas';
+const VERSAO = 'v5-chamadas-push';
 const CACHE_BASE = '3w-base-' + VERSAO;
 const CACHE_RUN  = '3w-run-' + VERSAO;
 const MAX_RUN = 120;
