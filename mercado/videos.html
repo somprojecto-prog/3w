@@ -638,6 +638,7 @@
       if(on){ LIKED.delete(k); it.likes = Math.max(0, it.likes - 1); } else { LIKED.add(k); it.likes++; }
       pintar(!on); toast('Não foi possível guardar o gosto');
     }
+    if(on && !r.error && window.RDPush) RDPush.notificar('video_gosto', { video_id:it.id });
   }
   async function seguir(uid){
     if(!ME){ irLogin(); return; }
@@ -724,6 +725,7 @@
     $('cIn').value = ''; COM.lista.unshift(r.data); it.comments++; COM.off++;
     const cc = $('feed').children[COM.i].querySelector('.cc'); if(cc) cc.textContent = fmtN(it.comments);
     desenharComentarios(); $('cList').scrollTop = 0;
+    if(window.RDPush) RDPush.notificar('video_comentario', { comment_id:r.data.id });
   }
   async function apagarComentario(id){
     if(!confirm('Apagar este comentário?')) return;

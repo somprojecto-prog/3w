@@ -61,10 +61,11 @@ self.addEventListener('push', (event) => {
 
     const alvo = new URL(d.url || '/mercado/mensagens.html', self.location.origin);
     if (alvo.origin !== self.location.origin) alvo.href = new URL('/mercado/', self.location.origin).href;
+    const social = ['mensagem','teste','seguidor','amizade','gosto','comentario','avaliacao'].includes(tipo);
     const opcoes = {
       body:d.body || '',
-      icon:d.icon || (tipo === 'mensagem' || tipo === 'teste' || tipo === 'seguidor' || tipo === 'amizade' ? '/assets/notif-mensagem.png' : '/assets/notif-encomenda.png'),
-      badge:d.badge || (tipo === 'mensagem' || tipo === 'teste' || tipo === 'seguidor' || tipo === 'amizade' ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
+      icon:d.icon || (social ? '/assets/notif-mensagem.png' : '/assets/notif-encomenda.png'),
+      badge:d.badge || (social ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
       tag:d.tag || tipo,
       renotify:true,
       // Evita tocar duas vezes quando o 3W está em primeiro plano; o som da página toca aí.

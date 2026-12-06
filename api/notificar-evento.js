@@ -166,6 +166,72 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, ...(await enviarAUtilizadores([alvo], payloadSocial('amizade', 'Novo pedido de amizade', `${autor.full_name || 'Alguém'} quer adicionar-te como amigo.`, `amizade-${row.id}`, '/mercado/conta.html'))) });
     }
 
+    // Gosto num vídeo -> avisar o autor do vídeo (uma vez por gosto).
+    if (tipo === 'video_gosto') {
+      const id = String(corpo.video_id || '');
+      if (!UUID.test(id)) return res.status(400).json({ error: 'Vídeo inválido' });
+      const gosto = (await json(await rest(`video_likes?video_id=eq.${id}&user_id=eq.${user.id}&select=video_id,user_id,created_at,push_notified_at`)))[0];
+      if (!gosto || !recente(gosto.created_at, 10 * 60 * 1000)) return res.status(404).json({ error: 'Gosto não encontrado' });
+      const video = (await json(await rest(`videos?id=eq.${id}&select=id,user_id`)))[0];
+      if (!video) return res.status(404).json({ error: 'Vídeo não encontrado' });
+      if (video.user_id === user.id) return res.status(200).json({ ok: true, aviso: 'Gosto próprio' });
+      if (!(await reservarEvento('video_likes', { video_id: id, user_id: user.id }, 'push_notified_at')).length) return res.status(200).json({ ok: true, aviso: 'Já notificada' });
+      const autor = await nomeCliente(user.id), nome = autor.username ? '@' + autor.username : autor.full_name || 'Alguém';
+      return res.status(200).json({ ok: true, ...(await enviarAUtilizadores([video.user_id], payloadSocial('gosto', `❤️ ${nome} gostou do teu vídeo`, 'Abre o 3W para ver a publicação.', `video-gosto-${id}-${user.id}`, `/mercado/videos.html?v=${id}`))) });
+    }
+
+    // Comentário num vídeo -> avisar o autor, com uma pré-visualização curta.
+    if (tipo === 'video_comentario') {
+      const id = String(corpo.comment_id || '');
+      if (!UUID.test(id)) return res.status(400).json({ error: 'Comentário inválido' });
+      const comentario = (await json(await rest(`video_comments?id=eq.${id}&select=id,video_id,user_id,body,created_at,push_notified_at`)))[0];
+      if (!comentario || comentario.user_id !== user.id) return res.status(404).json({ error: 'Comentário não encontrado' });
+      if (!recente(comentario.created_at, 10 * 60 * 1000)) return res.status(200).json({ ok: true, aviso: 'Comentário antigo' });
+      const video = (await json(await rest(`videos?id=eq.${comentario.video_id}&select=id,user_id`)))[0];
+      if (!video) return res.status(404).json({ error: 'Vídeo não encontrado' });
+      if (video.user_id === user.id) return res.status(200).json({ ok: true, aviso: 'Comentário no próprio vídeo' });
+      if (!(await reservarEvento('video_comments', { id }, 'push_notified_at')).length) return res.status(200).json({ ok: true, aviso: 'Já notificada' });
+      const autor = await nomeCliente(user.id), nome = autor.username ? '@' + autor.username : autor.full_name || 'Alguém';
+      return res.status(200).json({ ok: true, ...(await enviarAUtilizadores([video.user_id], payloadSocial('comentario', `💬 ${nome} comentou no teu vídeo`, `“${corta(comentario.body, 130)}”`, `video-comentario-${id}`, `/mercado/videos.html?v=${video.id}`))) });
+    }
+
+    // Gosto num Status -> avisar o autor, apenas enquanto o Status está activo.
+    if (tipo === 'status_gosto') {
+      const id = String(corpo.status_id || '');
+      if (!UUID.test(id)) return res.status(400).json({ error: 'Status inválido' });
+      const status = (await json(await rest(`statuses?id=eq.${id}&select=id,user_id,expires_at`)))[0];
+      if (!status || new Date(status.expires_at).getTime() <= Date.now()) return res.status(404).json({ error: 'Status expirado' });
+      const vista = (await json(await rest(`status_views?status_id=eq.${id}&viewer_id=eq.${user.id}&select=status_id,viewer_id,liked,like_push_notified_at`)))[0];
+      if (!vista || vista.liked !== true) return res.status(404).json({ error: 'Gosto não encontrado' });
+      if (status.user_id === user.id) return res.status(200).json({ ok: true, aviso: 'Gosto próprio' });
+      if (!(await reservarEvento('status_views', { status_id: id, viewer_id: user.id, liked: true }, 'like_push_notified_at')).length) return res.status(200).json({ ok: true, aviso: 'Já notificada' });
+      const autor = await nomeCliente(user.id), nome = autor.username ? '@' + autor.username : autor.full_name || 'Alguém';
+      return res.status(200).json({ ok: true, ...(await enviarAUtilizadores([status.user_id], payloadSocial('gosto', `❤️ ${nome} gostou do teu Status`, 'Abre o 3W para ver quem reagiu.', `status-gosto-${id}-${user.id}`, `/mercado/status.html?u=${status.user_id}`))) });
+    }
+
+    // Avaliação de produto -> avisar o vendedor; a avaliação continua também a avisar os gestores.
+    if (tipo === 'avaliacao_vendedor') {
+      const id = String(corpo.review_id || '');
+      if (!UUID.test(id)) return res.status(400).json({ error: 'Avaliação inválida' });
+      const rev = (await json(await rest(`product_reviews?id=eq.${id}&select=id,product_id,customer_id,rating,comment,created_at`)))[0];
+      if (!rev) return res.status(404).json({ error: 'Avaliação não encontrada' });
+      const cli = (await json(await rest(`customers?id=eq.${rev.customer_id}&select=auth_user_id,full_name,username`)))[0];
+      if (!cli || cli.auth_user_id !== user.id) return res.status(403).json({ error: 'Não autorizado' });
+      if (!recente(rev.created_at, 10 * 60 * 1000)) return res.status(200).json({ ok: true, aviso: 'Avaliação antiga' });
+      const produto = (await json(await rest(`products?id=eq.${encodeURIComponent(rev.product_id)}&select=id,name,seller_id`)))[0];
+      if (!produto || !produto.seller_id) return res.status(404).json({ error: 'Vendedor não encontrado' });
+      if (produto.seller_id === user.id) return res.status(200).json({ ok: true, aviso: 'Avaliação própria' });
+      if (!(await reservarEvento('product_reviews', { id }, 'seller_push_notified_at')).length) return res.status(200).json({ ok: true, aviso: 'Já notificada' });
+      const estrelas = Math.max(1, Math.min(5, Number(rev.rating) || 1));
+      const nome = cli.username ? '@' + cli.username : cli.full_name || 'Um cliente';
+      const trecho = rev.comment ? ` — “${corta(rev.comment, 90)}”` : '';
+      return res.status(200).json({ ok: true, ...(await enviarAUtilizadores([produto.seller_id], {
+        ...ICONES.avaliacao, tipo: 'avaliacao', title: `⭐ Nova avaliação · ${estrelas}/5`,
+        body: `${nome} avaliou ${corta(produto.name || 'o teu produto', 55)}${trecho}`,
+        tag: `avaliacao-vendedor-${id}`, url: `/mercado/produto.html?id=${encodeURIComponent(produto.id)}`
+      })) });
+    }
+
     // Produto aprovado/publicado -> seguidores do vendedor.
     if (tipo === 'produto_publicado') {
       const pid = String(corpo.product_id || '');

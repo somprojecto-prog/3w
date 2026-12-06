@@ -598,6 +598,9 @@
         fetch('/api/notificar-evento', { method:'POST', keepalive:true,
           headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token },
           body: JSON.stringify({ tipo:'avaliacao_nova', review_id: rid }) }).catch(()=>{});
+        fetch('/api/notificar-evento', { method:'POST', keepalive:true,
+          headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token },
+          body: JSON.stringify({ tipo:'avaliacao_vendedor', review_id: rid }) }).catch(()=>{});
       }
     }catch(e){}
     RD.showToast('Avaliação publicada!');

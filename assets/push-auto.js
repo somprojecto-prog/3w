@@ -45,6 +45,7 @@
     ['pointerdown','touchstart','keydown','click'].forEach(function(e){ document.addEventListener(e, desbloquear, true); });
     var NOTAS = {
       mensagem:[1174.7,1568], seguidor:[880,1174.7], amizade:[698.5,880,1174.7],
+      gosto:[659.3,880,1318.5], comentario:[784,988,1318.5],
       produto:[784,988,1318.5], popular:[659.3,880,1174.7,1568],
       pedido:[1046.5,1318.5,1568,2093], estado:[784,988,1174.7],
       conta:[880,1174.7], avaliacao:[988,1318.5], teste:[523.3,784,1046.5,1568], padrao:[880,1174.7]
