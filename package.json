@@ -1,35 +1,10 @@
 {
-  "name": "app-vidro",
+  "name": "roque-digital",
   "version": "1.0.0",
   "private": true,
-  "main": "index.js",
-  "scripts": {
-    "start": "expo start",
-    "ios": "expo run:ios",
-    "android": "expo run:android",
-    "prebuild": "expo prebuild",
-    "doctor": "expo-doctor"
-  },
-  "expo": {
-    "doctor": {
-      "reactNativeDirectoryCheck": {
-        "exclude": ["react-native-callkeep"]
-      }
-    }
-  },
+  "type": "module",
+  "description": "Serverless Functions do site 3W (notificações push)",
   "dependencies": {
-    "@expo/vector-icons": "*",
-    "expo": "~57.0.0",
-    "expo-blur": "~57.0.3",
-    "expo-constants": "~57.0.25",
-    "expo-device": "~57.0.2",
-    "expo-font": "~57.0.4",
-    "expo-glass-effect": "~57.0.5",
-    "expo-notifications": "~57.0.26",
-    "expo-status-bar": "~57.0.1",
-    "react": "19.2.3",
-    "react-native": "0.86.3",
-    "react-native-callkeep": "^4.6.1",
-    "react-native-safe-area-context": "~5.7.0"
+    "web-push": "^3.6.7"
   }
 }

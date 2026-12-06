@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { BlurTargetView } from 'expo-blur';
 import { StatusBar } from 'expo-status-bar';
@@ -7,8 +7,6 @@ import BarraSuperior from './src/components/BarraSuperior';
 import BarraInferior from './src/components/BarraInferior';
 import Pagina from './src/components/Pagina';
 import { AlvoDesfoque } from './src/components/Vidro';
-import { prepararChamadasNativas } from './src/servicos/chamadasNativas';
-import { prepararNotificacoesNativas } from './src/servicos/notificacoesNativas';
 
 const SEPARADORES = [
   { id: 'inicio', titulo: 'Início', icone: 'home' },
@@ -28,18 +26,6 @@ export default function App() {
   const [ativo, setAtivo] = useState('inicio');
   const alvo = useRef(null);
   const atual = SEPARADORES.find((s) => s.id === ativo);
-
-  useEffect(() => {
-    prepararChamadasNativas().then((resultado) => {
-      console.log('[3W] Chamadas nativas:', resultado);
-    });
-    prepararNotificacoesNativas().then((resultado) => {
-      console.log('[3W] Notificações nativas:', resultado);
-    }).catch((erro) => {
-      console.warn('[3W] Falha ao preparar notificações:', erro);
-    });
-  }, []);
-
   return (
     <SafeAreaProvider>
       <StatusBar style="auto" />

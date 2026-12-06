@@ -1,49 +1,11 @@
 {
   "expo": {
-    "name": "3W",
-    "slug": "3w-mobile",
+    "name": "Meu App",
+    "slug": "meu-app-vidro",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "scheme": "tresw",
-    "plugins": [
-      [
-        "expo-notifications",
-        {
-          "icon": "./assets/icon-notification.png",
-          "color": "#c9a227",
-          "sounds": [
-            "./assets/chamada-toque.mp3"
-          ]
-        }
-      ],
-      "expo-font",
-      "expo-status-bar"
-    ],
-    "ios": {
-      "supportsTablet": false,
-      "bundleIdentifier": "com.tresw.app",
-      "infoPlist": {
-        "UIBackgroundModes": [
-          "audio",
-          "voip",
-          "remote-notification"
-        ],
-        "NSMicrophoneUsageDescription": "A 3W precisa do microfone para chamadas de voz e vídeo.",
-        "NSCameraUsageDescription": "A 3W precisa da câmara para chamadas de vídeo."
-      }
-    },
-    "android": {
-      "package": "com.tresw.app",
-      "permissions": [
-        "RECORD_AUDIO",
-        "CAMERA",
-        "POST_NOTIFICATIONS",
-        "FOREGROUND_SERVICE",
-        "FOREGROUND_SERVICE_MICROPHONE",
-        "FOREGROUND_SERVICE_CAMERA",
-        "USE_FULL_SCREEN_INTENT"
-      ]
-    }
+    "ios": { "supportsTablet": false, "bundleIdentifier": "com.meuapp.vidro" },
+    "android": { "package": "com.meuapp.vidro" }
   }
 }
