@@ -51,19 +51,22 @@
   .ig-top .dot[hidden]{ display:none; }
 
   /* cabeçalho — capa + cartão do vendedor */
-  .head{ padding:0 0 4px; }
-  .cover{ height:96px; background:radial-gradient(120% 140% at 15% 0%, rgba(241,215,122,.34), rgba(212,175,55,.10) 48%, #0A0A0A 100%); border-bottom:1px solid var(--gold-dim); }
-  .who{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 20px; margin-top:-48px; }
-  .av-wrap{ position:relative; width:96px; height:96px; flex:0 0 auto; }
-  .av{ width:96px; height:96px; border-radius:26px; overflow:hidden; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; display:grid; place-items:center;
-       font-size:38px; font-weight:800; border:3px solid #000; box-shadow:0 0 0 1px var(--gold-dim); }
+  .head{ padding:0 0 4px; position:relative; max-width:600px; margin:0 auto; }
+  /* brilho dourado suave por trás do cabeçalho (como no novo desenho) */
+  .head::before{ content:""; position:absolute; left:0; right:0; top:0; height:230px; pointer-events:none;
+                 background:radial-gradient(70% 90% at 22% 0%, rgba(241,215,122,.20), rgba(212,175,55,.06) 55%, transparent 100%); }
+  .cover{ display:none; }
+  .who{ position:relative; display:flex; flex-direction:column; align-items:flex-start; text-align:left; padding:18px 16px 0; }
+  .av-wrap{ position:relative; width:104px; height:104px; flex:0 0 auto; }
+  .av{ width:104px; height:104px; border-radius:50%; overflow:hidden; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; display:grid; place-items:center;
+       font-size:40px; font-weight:800; border:3px solid #000; box-shadow:0 0 0 2.5px var(--gold), 0 0 22px rgba(212,175,55,.35); }
   .av img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .av-plus{ position:absolute; right:-8px; bottom:-8px; width:32px; height:32px; border-radius:10px; background:var(--ig-btn); color:var(--gold-light);
-            border:1px solid var(--gold-dim); display:grid; place-items:center; }
-  .dname{ margin-top:12px; font-family:'Fraunces',serif; font-size:26px; font-weight:700; line-height:1.15; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .av-plus{ position:absolute; right:-2px; bottom:-2px; width:32px; height:32px; border-radius:50%; background:#0A0A0A; color:var(--gold-light);
+            border:1.5px solid var(--gold); display:grid; place-items:center; }
+  .dname{ margin-top:14px; font-family:'Fraunces',serif; font-size:25px; font-weight:700; line-height:1.15; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .handle{ margin-top:2px; font-size:14px; color:var(--ig-mut); }
-  .cat{ margin-top:10px; display:inline-block; padding:5px 12px; border-radius:999px; border:1px solid var(--gold-dim); font-size:13px; font-weight:600; color:var(--gold-light); background:var(--ig-btn); }
-  .bio{ margin-top:10px; max-width:460px; font-size:15px; line-height:1.4; white-space:pre-line; word-break:break-word; color:var(--ig-txt); }
+  .cat{ margin-top:10px; display:inline-block; padding:5px 12px; border-radius:999px; border:1px solid var(--gold-dim); font-size:13px; font-weight:600; color:var(--gold-light); background:rgba(212,175,55,.07); }
+  .bio{ margin-top:10px; max-width:460px; font-size:14.5px; line-height:1.45; white-space:pre-line; word-break:break-word; color:var(--ig-txt); }
 
   /* aviso (antiga nota de 24 h) */
   .note-strip{ display:flex; align-items:center; gap:10px; width:calc(100% - 32px); max-width:560px; margin:16px auto 0; padding:11px 14px; border-radius:14px; text-align:left;
@@ -73,7 +76,7 @@
   .note-strip.mute .nt{ color:var(--ig-mut); }
 
   /* números num cartão */
-  .stats{ display:grid; grid-template-columns:repeat(3,1fr); width:calc(100% - 32px); max-width:560px; margin:16px auto 0; border:1px solid var(--ig-line); border-radius:16px; background:#0A0A0A; overflow:hidden; }
+  .stats{ position:relative; display:grid; grid-template-columns:repeat(3,1fr); width:calc(100% - 32px); max-width:560px; margin:16px auto 0; border:1px solid var(--gold-dim); border-radius:16px; background:linear-gradient(180deg,#101008,#080808); overflow:hidden; }
   .stat{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 4px; line-height:1.15; text-align:center; }
   .stat + .stat{ border-left:1px solid var(--ig-line); }
   .stat b{ font-family:'Fraunces',serif; font-size:21px; font-weight:700; color:var(--gold-light); }
@@ -92,6 +95,8 @@
         display:flex; align-items:center; justify-content:center; gap:6px; }
   .btn:active{ background:var(--ig-btn-2); }
   .btn.blue{ background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#B8932A); color:#000; border-color:transparent; font-weight:800; }
+  .btns{ position:relative; }
+  .btn{ height:44px; border-radius:12px; font-size:14.5px; }
   .btn.sq{ flex:0 0 46px; }
   .btn.wide{ flex:1 1 100%; }
 
@@ -125,6 +130,42 @@
   .coins-progress{margin-top:13px;padding:12px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.07)}.coins-progressline{display:flex;justify-content:space-between;gap:10px;font-size:12px}.coins-progressline b{color:#fff}.coins-track{height:7px;margin-top:9px;border-radius:99px;background:#2a281f;overflow:hidden}.coins-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9b6939,#f1d77a);transition:width .3s}.coins-note{margin-top:8px;color:var(--ig-mut);font-size:12px;line-height:1.4}
   .coins-ref{display:flex;align-items:center;gap:8px;margin-top:11px;padding:10px;border:1px solid rgba(212,175,55,.2);border-radius:13px;background:rgba(212,175,55,.045)}.coins-refcopy{min-width:0;flex:1}.coins-refcopy small{display:block;color:var(--ig-mut);font-size:10px}.coins-refcopy b{display:block;margin-top:2px;color:var(--gold-light);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.coins-copy{flex:none;padding:8px 10px;border-radius:10px;background:rgba(212,175,55,.15);color:var(--gold-light);font-size:11px;font-weight:800}
   .coins-history{margin-top:15px}.coins-history h4{margin:0 0 7px;font-size:12px;color:#f1ead5}.coins-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:11px}.coins-row .desc{min-width:0;color:#e9e4d7}.coins-row .meta{display:block;margin-top:2px;color:var(--ig-mut);font-size:10px}.coins-row .amount{flex:none;color:var(--gold-light);font-weight:800}.coins-empty,.coins-loading{padding:9px 0;color:var(--ig-mut);font-size:11px;line-height:1.45}.coins-status{color:#d9c991}.coins-alert{padding:10px;border:1px solid rgba(212,175,55,.2);border-radius:12px;color:#cbc4b0;font-size:12px;line-height:1.45}
+  /* Desafio 3W — versão reduzida */
+  .coins-wallet{padding:12px 13px;border-radius:16px;margin-top:12px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+  .coins-wallet .coins-title{font-size:16px;margin:2px 0 0}
+  .coins-wallet .coins-kicker{font-size:9.5px}
+  .coins-wallet .coins-lema{display:none}
+  .coins-wallet .coins-mark{width:auto;height:auto;padding:6px 10px;border-radius:10px;font-size:11px;font-weight:800;letter-spacing:.02em;border:0;cursor:pointer;display:flex;align-items:center;gap:5px}
+  .coins-wallet .coins-grid{margin-top:10px;gap:6px}
+  .coins-wallet .coins-coin{padding:7px 4px;border-radius:11px}
+  .coins-wallet .coins-coin b{font-size:16px}
+  .coins-wallet .coins-coin span{margin-top:3px;font-size:9px}
+  .coins-wallet .coins-progress{margin-top:9px;padding:8px 10px;border-radius:11px}
+  .coins-wallet .coins-progressline{font-size:11px}
+  .coins-wallet .coins-track{height:5px;margin-top:6px}
+  .coins-wallet .coins-note{margin-top:5px;font-size:10.5px;line-height:1.35}
+  .coins-wallet .coins-ref{margin-top:8px;padding:7px 9px;border-radius:11px}
+  .coins-wallet .coins-refcopy small{font-size:9px;line-height:1.25}
+  .coins-wallet .coins-refcopy b{font-size:12px}
+  .coins-wallet .coins-copy{padding:6px 9px;font-size:10.5px}
+  .coins-acc{margin-top:8px;border:1px solid rgba(255,255,255,.08);border-radius:11px;background:rgba(255,255,255,.025);overflow:hidden}
+  .coins-acc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;font-size:12px;font-weight:700;color:#f1ead5;cursor:pointer}
+  .coins-acc>summary::-webkit-details-marker{display:none}
+  .coins-acc>summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--gold-light);border-bottom:2px solid var(--gold-light);transform:rotate(45deg);margin-right:3px;transition:transform .2s}
+  .coins-acc[open]>summary::after{transform:rotate(-135deg)}
+  .coins-acc .acc-body{padding:0 11px 11px}
+  .coins-acc .coins-history{margin-top:10px}
+  .how-intro{margin:0 0 10px;font-size:12px;line-height:1.5;color:#d9d3c2}
+  .how-h{margin:12px 0 6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--gold-light);text-transform:uppercase}
+  .how-list{list-style:none;margin:0;padding:0}
+  .how-list li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px;color:#e9e4d7;line-height:1.35}
+  .how-list li:first-child{border-top:0}
+  .how-list li b{flex:none;color:var(--gold-light);font-weight:800;white-space:nowrap}
+  .how-steps{margin:0;padding:0;list-style:none;counter-reset:s}
+  .how-steps li{counter-increment:s;position:relative;padding:6px 0 6px 28px;font-size:12px;line-height:1.45;color:#d9d3c2}
+  .how-steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:19px;height:19px;border-radius:50%;background:rgba(212,175,55,.16);border:1px solid var(--gold-dim);color:var(--gold-light);font-size:10.5px;font-weight:800;display:grid;place-items:center}
+  .how-steps li b{color:#fff}
+  .how-note{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.18);font-size:11px;line-height:1.45;color:#cbc4b0}
   @media (min-width:700px){ .grid{ grid-template-columns:repeat(3,1fr); } }
   @media (max-width:390px){.coins-wallet{padding:13px}.coins-grid{gap:5px}.coins-coin{padding:9px 3px}.coins-coin b{font-size:19px}.coins-coin span{font-size:9px}}
   .empty{ padding:54px 28px; text-align:center; color:var(--ig-mut); }
@@ -367,6 +408,7 @@
     try{ await navigator.clipboard.writeText(el.dataset.link); toast('Link de convite copiado'); }
     catch(e){ const t=document.createElement('textarea'); t.value=el.dataset.link; document.body.appendChild(t); t.select(); try{document.execCommand('copy');toast('Link de convite copiado');}catch(_){toast('Não foi possível copiar o link');} t.remove(); }
   }
+  function abrirComoFunciona(){ const d=$('coinsComo'); if(!d) return; d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'}); }
   async function carregarCarteira3W(){
     const box=$('coinsWallet'); if(!box || !ME || !sb) return;
     try{
@@ -406,14 +448,39 @@
       const code=!codeResult.error && codeResult.data ? String(codeResult.data) : '';
       const invite=code ? new URL('conta.html?ref='+encodeURIComponent(code),location.href).href : '';
       const remaining=Math.max(0,10-tost), progress=Math.min(100,Math.round(tost*10));
-      box.innerHTML=`<div class="coins-head"><div><span class="coins-kicker">3W COINS — WE WILL WIN</span><h2 class="coins-title">A Minha Carteira 3W</h2><div class="coins-lema">Quatro moedas. Uma conquista de cada vez.</div></div><div class="coins-mark">3W</div></div>
+      const COMO = `
+          <p class="how-intro">O <b>Desafio 3W</b> recompensa quem participa de verdade no 3W. Cada atividade válida rende <b>Tostões</b>; com 10 Tostões ganhas uma moeda especial, e com as três moedas <b>WE + WILL + WIN</b> desbloqueias um presente.</p>
+          <div class="how-h">Como ganhar Tostões</div>
+          <ul class="how-list">
+            <li><span>Primeira compra concluída (entregue)</span><b>+2</b></li>
+            <li><span>Compras seguintes concluídas</span><b>+1</b></li>
+            <li><span>Venda concluída</span><b>+2</b></li>
+            <li><span>Produto teu aprovado pelo Manager</span><b>+5</b></li>
+            <li><span>Amigo convidado faz a primeira compra</span><b>+2</b></li>
+            <li><span>5 avaliações verificadas</span><b>+2</b></li>
+            <li><span>Chegar a 20 seguidores</span><b>+1</b></li>
+            <li><span>Conversar em 3 dias diferentes</span><b>+1</b></li>
+          </ul>
+          <div class="how-h">Passo a passo</div>
+          <ol class="how-steps">
+            <li>Faz uma atividade da lista. Ela fica como <b>Pendente</b> em “Conquistas e validações”.</li>
+            <li>O Manager valida e os Tostões entram na tua carteira.</li>
+            <li>Cada <b>10 Tostões</b> convertem-se numa moeda, por esta ordem: <b>WE → WILL → WIN</b>.</li>
+            <li>Com <b>WE + WILL + WIN</b> desbloqueias um <b>presente especial</b> (produto ou código de desconto), atribuído pelo Manager.</li>
+            <li>Depois de receberes a recompensa, o ciclo recomeça.</li>
+          </ol>
+          <div class="how-note">Cada atividade conta uma só vez. Os Tostões só são atribuídos depois da validação do Manager, e contas com atividade suspeita podem ter os pedidos recusados ou investigados. Um código de desconto tem validade e só pode ser usado uma vez, no checkout.</div>`;
+      box.innerHTML=`<div class="coins-head"><div><span class="coins-kicker">DESAFIO 3W · WE WILL WIN</span><h2 class="coins-title">A Minha Carteira 3W</h2></div><button type="button" class="coins-mark" onclick="abrirComoFunciona()" aria-label="Como funciona o Desafio 3W">ⓘ Como funciona</button></div>
         <div class="coins-grid"><div class="coins-coin tostao"><b>${fmtN(tost)}/10</b><span>● TOSTÕES</span></div><div class="coins-coin we"><b>${fmtN(earned.we)}</b><span>◈ WE</span></div><div class="coins-coin will"><b>${fmtN(earned.will)}</b><span>✦ WILL</span></div><div class="coins-coin win"><b>${fmtN(earned.win)}</b><span>✚ WIN</span></div></div>
         <div class="coins-progress"><div class="coins-progressline"><span>Progresso para <b>${esc(alvo)}</b></span><b>${fmtN(tost)}/10 Tostões</b></div><div class="coins-track"><i style="width:${progress}%"></i></div><div class="coins-note">${remaining===0?'Conversão em processamento.':`Faltam ${remaining} ${remaining===1?'Tostão':'Tostões'} para conquistares a próxima moeda.`} Os Tostões só são atribuídos após validação do Manager.</div></div>
         ${code?`<div class="coins-ref"><div class="coins-refcopy"><small>CONVIDA UM AMIGO · GANHA 2 TOSTÕES APÓS A PRIMEIRA COMPRA VALIDADA</small><b id="coinsReferralLink" data-link="${esc(invite)}">${esc(code)}</b></div><button class="coins-copy" onclick="copiarConvite3W()">Copiar link</button></div>`:''}
-        <div class="coins-history"><h4>Movimentos e conversões</h4>${histLedger}</div>
-        <div class="coins-history"><h4>Conquistas e validações</h4>${histActs}</div>
-        <div class="coins-history"><h4>As minhas recompensas</h4>${histRewards}</div>
-        ${notices?`<div class="coins-history"><h4>Notificações recentes</h4>${notices}</div>`:''}`;
+        <details class="coins-acc" id="coinsComo"><summary>Como funciona o Desafio 3W</summary><div class="acc-body">${COMO}</div></details>
+        <details class="coins-acc"><summary>Movimentos, conquistas e recompensas</summary><div class="acc-body">
+          <div class="coins-history"><h4>Movimentos e conversões</h4>${histLedger}</div>
+          <div class="coins-history"><h4>Conquistas e validações</h4>${histActs}</div>
+          <div class="coins-history"><h4>As minhas recompensas</h4>${histRewards}</div>
+          ${notices?`<div class="coins-history"><h4>Notificações recentes</h4>${notices}</div>`:''}
+        </div></details>`;
     }catch(e){console.warn('Carteira 3W',e);box.innerHTML='<div class="coins-alert">Não foi possível carregar a carteira agora. Tenta novamente mais tarde.</div>';}
   }
   function verPontoVermelho(){ const h = pedidosN() === 0; ['redDot','chipDot'].forEach(i=>{ const d = $(i); if(d) d.hidden = h; }); }
@@ -437,9 +504,9 @@
       <button class="ico" onclick="abrirMenu()" aria-label="Mais">${S('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',{w:24})}</button>`;
 
     const botoes = IS_ME ? `
-      <button class="btn" onclick="abrirEditar()">Editar perfil</button>
+      <button class="btn blue" onclick="abrirEditar()">Editar perfil</button>
       <button class="btn" onclick="partilharPerfil()">Partilhar perfil</button>
-      <a class="btn blue" href="pedidos.html" style="flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px">🧾 Vendas e pedidos<span id="vendasN"></span></a>`
+      <a class="btn" href="pedidos.html" style="flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px">🧾 Vendas e pedidos<span id="vendasN"></span></a>`
     : `
       <button class="btn ${FOLLOWING?'':'blue'}" id="btnSeguir" onclick="seguir()">${FOLLOWING ? 'A seguir' : 'Seguir'}</button>
       <button class="btn" onclick="falarVendedor()">Mensagem</button>
