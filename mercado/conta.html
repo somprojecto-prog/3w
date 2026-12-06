@@ -986,9 +986,11 @@
     try{
       if(!('Notification' in window)){ alert('Este navegador não suporta notificações. No iPhone, adiciona o site ao ecrã principal e abre-o a partir desse ícone.'); return; }
       const p = await Notification.requestPermission();
-      if(p === 'granted' && window.RDPush){ try{ await RDPush.guardar(); }catch(e){} }
-      else if(p === 'denied'){ alert('As notificações estão bloqueadas. Ativa-as nas definições do navegador (cadeado ao lado do endereço).'); }
-    }catch(e){}
+      if(p === 'granted' && window.RDPush){
+        try{ await RDPush.guardar(); alert('Notificações ativadas neste dispositivo.'); }
+        catch(e){ alert('A permissão foi dada, mas falta ativar a subscrição no servidor. Executa supabase/push-notificacoes.sql e publica novamente.'); }
+      } else if(p === 'denied'){ alert('As notificações estão bloqueadas. Ativa-as nas definições do navegador (cadeado ao lado do endereço).'); }
+    }catch(e){ alert('Não foi possível ativar as notificações neste dispositivo.'); }
     desenharInicio();
     if($('panel-seguranca').classList.contains('active')) desenharSeguranca();
   }

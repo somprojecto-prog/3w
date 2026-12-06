@@ -14,3 +14,4 @@
 - `mercado/conta.html`
 - `mercado/sw-mercado.js`
 - `supabase/chamadas-voz-video.sql`
+- `supabase/push-notificacoes.sql`
