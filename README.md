@@ -109,7 +109,7 @@ Depois corre também `supabase/corrigir-autoria-e-status.sql`: o autor de um ví
 
 ## Notificações push da comunidade
 - Corre uma vez `supabase/notificacoes-comunidade.sql` no SQL Editor do Supabase. A migração é aditiva e acrescenta marcas para impedir avisos duplicados.
-- Os push do mercado abrangem mensagens, novos seguidores, pedidos de amizade, produtos publicados/aprovados, produtos que atinjam cinco unidades vendidas, estados de encomenda e notificações de venda já existentes.
+- Os push do mercado abrangem mensagens (uma notificação por mensagem, sem substituir a anterior), novos seguidores, pedidos de amizade, produtos publicados/aprovados, produtos que atinjam cinco unidades vendidas, estados de encomenda e notificações de venda já existentes.
 - O painel da conta permite ativar notificações e ligar/desligar/testar o som. O browser só pede permissão depois de a pessoa escolher ativar (ou durante o registo, que já explica esse pedido).
 - Com a página aberta, o 3W toca um som curto por categoria. Com a página fechada/em segundo plano, o som é controlado pelo sistema operativo e pelas definições do browser; uma página web não consegue substituir esse toque do sistema.
 - Para receber push no iPhone/iPad, é necessário adicionar o 3W ao ecrã principal e abrir a aplicação instalada. Em computador/Android, o browser tem de permitir notificações e a subscrição tem de ser guardada na conta.

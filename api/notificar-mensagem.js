@@ -89,7 +89,8 @@ export default async function handler(req, res) {
       tipo: 'mensagem',
       icon: '/assets/notif-mensagem.png',
       badge: '/assets/badge-mensagem.png',
-      tag: `msg-${user.id}`,
+      // Uma tag por mensagem: com a tag do remetente, o browser substituía o aviso anterior.
+      tag: `msg-${messageId}`,
       from: user.id,
       url: `/mercado/mensagens.html?com=${user.id}`
     });

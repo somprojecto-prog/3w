@@ -20,6 +20,9 @@ alter table public.orders
   add column if not exists seller_push_notified_at timestamptz,
   add column if not exists status_notified text;
 
+alter table public.chat_messages
+  add column if not exists push_sent_at timestamptz;
+
 alter table public.customers
   add column if not exists welcome_notified_at timestamptz;
 
@@ -42,6 +45,8 @@ comment on column public.orders.seller_push_notified_at is
   'Marca o push de nova venda ao vendedor.';
 comment on column public.orders.status_notified is
   'Último estado da encomenda já comunicado por push ao cliente.';
+comment on column public.chat_messages.push_sent_at is
+  'Marca o envio do push para esta mensagem, sem impedir avisos de mensagens seguintes.';
 comment on column public.customers.welcome_notified_at is
   'Marca o push de nova conta comunicado aos gestores.';
 comment on column public.product_reviews.push_sent_at is
