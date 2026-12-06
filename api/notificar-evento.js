@@ -161,11 +161,13 @@ export default async function handler(req, res) {
       const autor = await nomeCliente(user.id);
       const nome = autor.username ? '@' + autor.username : autor.full_name || 'Alguém';
       const video = call.media_type === 'video';
-      return res.status(200).json({ ok: true, ...(await enviar(subs, 'chat_push_subscriptions', payloadSocial(
-        'chamada', video ? '📹 Chamada de vídeo recebida' : '📞 Chamada de voz recebida',
-        `${nome} está a ligar-te agora. Toca para atender no 3W.`, `chamada-${id}`,
+      const payload = payloadSocial(
+        'chamada', `${nome} está a ligar-te`,
+        `${video ? '📹 Chamada de vídeo' : '📞 Chamada de voz'} · Toca para atender no 3W`, `chamada-${id}`,
         `/mercado/mensagens.html?com=${encodeURIComponent(user.id)}&call=${encodeURIComponent(id)}`
-      )) ) });
+      );
+      if (autor.avatar_url && /^https?:\/\//i.test(autor.avatar_url)) payload.icon = autor.avatar_url;
+      return res.status(200).json({ ok: true, ...(await enviar(subs, 'chat_push_subscriptions', payload)) });
     }
 
     // Novo seguidor -> avisar a pessoa que foi seguida.

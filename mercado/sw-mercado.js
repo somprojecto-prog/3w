@@ -1,6 +1,6 @@
 // mercado/sw-mercado.js — service worker do mercado 3W (PWA + notificações).
 // Mantém a página offline, cache de rede e entrega push em segundo plano.
-const VERSAO = 'v6-chamadas-toque';
+const VERSAO = 'v7-notificacao-chamada';
 const CACHE_BASE = '3w-base-' + VERSAO;
 const CACHE_RUN  = '3w-run-' + VERSAO;
 const MAX_RUN = 120;
@@ -68,14 +68,16 @@ self.addEventListener('push', (event) => {
       badge:d.badge || (social ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
       tag:d.tag || tipo,
       renotify:true,
-      silent:false,
-      // Evita tocar duas vezes quando o 3W está em primeiro plano; o som da página toca aí.
-      silent:conversaAberta || (noEcra && tipo !== 'teste'),
+      // Em segundo plano o som é escolhido pelo sistema operativo; nunca silenciar uma chamada.
+      silent:tipo === 'chamada' ? false : (conversaAberta || (noEcra && tipo !== 'teste')),
       timestamp:Date.now(),
-      actions:tipo === 'chamada' ? [{ action:'abrir', title:'Atender chamada' }] : [{ action:'abrir', title:'Abrir' }],
+      actions:tipo === 'chamada' ? [{ action:'abrir', title:'Atender' }] : [{ action:'abrir', title:'Abrir' }],
       data:{ url:alvo.href }
     };
-    if (!conversaAberta) { opcoes.vibrate = tipo === 'pedido' || tipo === 'popular' ? [180,70,260] : [90,45,110]; opcoes.requireInteraction = true; }
+    if (!conversaAberta || tipo === 'chamada') {
+      opcoes.vibrate = tipo === 'chamada' ? [420,180,420,1100,420,180,420,1800] : (tipo === 'pedido' || tipo === 'popular' ? [180,70,260] : [90,45,110]);
+      opcoes.requireInteraction = true;
+    }
     // Web Push exige uma notificação visível; em segundo plano o som é controlado pelo sistema.
     await self.registration.showNotification(d.title || 'Nova notificação 3W', opcoes);
     if (conversaAberta) {
