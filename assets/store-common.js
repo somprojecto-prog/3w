@@ -521,7 +521,7 @@ const RD = {
 
 document.addEventListener('DOMContentLoaded', ()=> RD.updateBadges());
 
-// Pede as notificações automaticamente (ver assets/push-auto.js)
+// Carrega o módulo Push, que apresenta um convite explícito a utilizadores autenticados.
 (function(){
   try{
     var base = (document.currentScript && document.currentScript.src) || '';

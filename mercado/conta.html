@@ -650,9 +650,6 @@
     if(!(okNome && okUser && okEmail && okTel && okPass && okPass2)){ msg.className='auth-msg error'; msg.textContent='Verifica os campos assinalados.'; return; }
     if(!aceitou){ msg.className='auth-msg error'; msg.textContent='Para criar conta tens de aceitar os Termos, a Política de Privacidade e as Regras da comunidade.'; return; }
 
-    // Pede já a permissão de notificações (tem de acontecer no toque do botão)
-    const permissao = window.RDPush ? RDPush.pedirPermissao() : Promise.resolve('unsupported');
-
     btn.disabled = true; btn.textContent = 'A criar conta…';
     msg.className = 'auth-msg'; msg.textContent = '';
 
@@ -680,10 +677,7 @@
     const primeiro = nome.split(' ')[0];
     if(data.session){
       msg.className='auth-msg ok'; msg.textContent = 'Conta criada! Bem-vindo(a), ' + primeiro + '.' + (setor === 'vendedor' ? ' Já podes publicar o teu primeiro produto em "Vender".' : setor === 'influencer' ? ' Já podes publicar o teu primeiro vídeo.' : '');
-      // guarda este telemóvel para receber notificações e avisa o painel da nova conta
-      permissao.then(async p=>{
-        if(p === 'granted' && window.RDPush){ try{ await RDPush.guardar(); }catch(e){} }
-      }).catch(()=>{});
+      // A ativação Push é apresentada depois de iniciar sessão, com uma ação explícita.
       fetch('/api/notificar-evento', { method:'POST', keepalive:true,
         headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + data.session.access_token },
         body: JSON.stringify({ tipo:'conta_nova' }) }).catch(()=>{});
