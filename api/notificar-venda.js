@@ -55,6 +55,14 @@ export default async function handler(req, res) {
     const subs = rSubs.ok ? await rSubs.json() : [];
     if (!subs.length) return res.status(200).json({ ok: true, enviados: 0, aviso: 'O vendedor não tem notificações ativadas' });
 
+    const rClaim = await fetch(`${base}/rest/v1/orders?id=eq.${ord.id}&seller_push_notified_at=is.null`, {
+      method: 'PATCH',
+      headers: { ...admin, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify({ seller_push_notified_at: new Date().toISOString() })
+    });
+    const claimed = rClaim.ok ? await rClaim.json() : [];
+    if (!claimed.length) return res.status(200).json({ ok: true, aviso: 'Venda já notificada' });
+
     // 4) Mensagem
     const corta = (t, n) => { t = String(t == null ? '' : t); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
     const nome = corta(ord.buyer_name || 'Um cliente', 40);

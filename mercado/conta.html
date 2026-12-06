@@ -307,7 +307,7 @@
         <label class="check-row"><input type="checkbox" id="suTerms"><span>Li e aceito os <a href="termos.html" target="_blank">Termos</a>, a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e as <a href="regras.html" target="_blank">Regras da comunidade</a> (sem produtos ilegais, burlas ou ofensas — quem não cumprir é banido).</span></label>
         <button class="btn btn-gold" id="signupBtn" onclick="fazerRegisto()">Criar conta</button>
         <div class="auth-msg" id="signupMsg"></div>
-        <p class="auth-terms">🔔 Ao criar conta vamos pedir permissão para te enviar notificações (mensagens e estado das encomendas).</p>
+        <p class="auth-terms">🔔 Ao criar conta vamos pedir permissão para mensagens, seguidores, amizades, produtos e encomendas.</p>
       </div>
     </div>
   </div>
@@ -474,6 +474,12 @@
         <div class="row2"><span>Nome</span><span id="segNome">—</span></div>
         <div class="row2"><span>@ utilizador</span><span id="segUser">—</span></div>
         <div class="row2"><span>Notificações</span><span id="segNotif">—</span></div>
+        <p style="font-size:12.8px;color:var(--text-soft);margin:12px 0;line-height:1.5">Recebe avisos de mensagens, seguidores, pedidos de amizade, produtos, vendas e estado das encomendas. O toque enquanto a página está aberta pode ser personalizado; em segundo plano usa-se o som configurado no dispositivo.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-gold" onclick="ativarNotificacoes()">Ativar notificações</button>
+          <button type="button" class="btn" id="btnSomNotif" onclick="alternarSomNotificacao()">🔊 Som: ligado</button>
+          <button type="button" class="btn" onclick="testarSomNotificacao()">Testar som</button>
+        </div>
       </div>
 
       <div class="card-sec">
@@ -962,7 +968,7 @@
       { ok: !!c.username, t: 'Escolher o teu @ único', d: 'Os amigos encontram-te por ele.', acao: ()=>'irParaEscolherUser()' },
       { ok: !!c.avatar_url, t: 'Adicionar uma foto de perfil', d: 'Ajuda os amigos a reconhecer-te.', acao: ()=>"mudarAbaPerfil('perfil')" },
       { ok: !!(c.phone && c.phone.trim()), t: 'Guardar o teu telefone', d: 'Fica pronto para as tuas encomendas.', acao: ()=>"mudarAbaPerfil('perfil')" },
-      { ok: notifOk, t: 'Ativar as notificações', d: 'Mensagens e estado das encomendas.', acao: ()=>'ativarNotificacoes()' }
+      { ok: notifOk, t: 'Ativar as notificações', d: 'Mensagens, seguidores, amizades, produtos e encomendas.', acao: ()=>'ativarNotificacoes()' }
     ];
     const feitos = passos.filter(p=>p.ok).length;
     $('segTitulo').textContent = feitos === passos.length ? '✅ Conta totalmente configurada' : feitos + ' de ' + passos.length + ' passos feitos';
@@ -972,11 +978,12 @@
         <span class="tx">${escH(p.t)}<small>${escH(p.d)}</small></span>
         ${p.ok ? '' : `<button type="button" class="go" onclick="${p.acao()}">Fazer</button>`}
       </div>`).join('');
+    sincronizarSomNotificacao();
   }
 
   async function ativarNotificacoes(){
     try{
-      if(!('Notification' in window)){ alert('Este navegador não suporta notificações. No iPhone, adiciona o site ao ecrã principal.'); return; }
+      if(!('Notification' in window)){ alert('Este navegador não suporta notificações. No iPhone, adiciona o site ao ecrã principal e abre-o a partir desse ícone.'); return; }
       const p = await Notification.requestPermission();
       if(p === 'granted' && window.RDPush){ try{ await RDPush.guardar(); }catch(e){} }
       else if(p === 'denied'){ alert('As notificações estão bloqueadas. Ativa-as nas definições do navegador (cadeado ao lado do endereço).'); }
@@ -984,6 +991,19 @@
     desenharInicio();
     if($('panel-seguranca').classList.contains('active')) desenharSeguranca();
   }
+
+  function sincronizarSomNotificacao(){
+    const b = $('btnSomNotif'); if(!b) return;
+    const on = window.RDSom ? RDSom.ligado() : true;
+    b.textContent = on ? '🔊 Som: ligado' : '🔇 Som: desligado';
+  }
+  function alternarSomNotificacao(){
+    const atual = window.RDSom ? RDSom.ligado() : true;
+    if(window.RDSom) RDSom.definir(!atual);
+    sincronizarSomNotificacao();
+    if(!atual && window.RDSom) RDSom.testar();
+  }
+  function testarSomNotificacao(){ if(window.RDSom) RDSom.testar(); }
 
   async function carregarContadores(){
     try{
@@ -1097,6 +1117,7 @@
     const uid = currentCustomer.auth_user_id;
     const { error } = await supabase.from('friendships').insert({ requester_id: uid, addressee_id: userId });
     if(error && !/duplicate|23505/.test(error.message + (error.code||''))) alert('Não foi possível enviar o pedido.');
+    else if(!error && window.RDPush) RDPush.notificar('pedido_amizade', { target_id:userId });
     await carregarAmigos();
     procurarAmigos(true);
   }

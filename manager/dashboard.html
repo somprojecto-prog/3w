@@ -760,15 +760,7 @@
         if(!error){ const el = document.getElementById('notificacoesStatus'); if(el){ el.style.color=''; el.textContent = '✅ Notificações ativadas neste telemóvel.'; } }
       };
       if(Notification.permission === 'granted'){ await guardar(); return; }
-      let feito = false;
-      const evs = ['click','touchend','keydown'];
-      const pedir = async ()=>{
-        if(feito) return; feito = true;
-        evs.forEach(e=> document.removeEventListener(e, pedir, true));
-        const p = await Notification.requestPermission();
-        if(p === 'granted') await guardar();
-      };
-      evs.forEach(e=> document.addEventListener(e, pedir, true));
+      // Permissão default: aguarda o clique no botão próprio de ativação.
     }catch(e){ console.warn('autoPush:', e); }
   }
 
@@ -825,6 +817,7 @@
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(()=>{});
     navigator.serviceWorker.addEventListener('message', (event) => {
+      if(event.data && event.data.tipo === 'push-renovar'){ autoPush(); return; }
       if(event.data && event.data.tipo === 'notificacao'){
         tocarSomAviso();
         showToast('🔔 ' + ((event.data.dados && event.data.dados.title) || 'Nova notificação'));
@@ -981,6 +974,13 @@
     } else if(!confirm('Aprovar este produto? Fica logo à venda no mercado.')) return;
     const r = await supabase.rpc('moderate_product', { p_id: id, p_status: estado, p_note: nota, p_strike: !!aviso });
     if(r.error){ modErro(r.error); return; }
+    if(estado === 'approved'){
+      supabase.auth.getSession().then(({ data:{ session } })=>{
+        if(session) fetch('/api/notificar-evento', { method:'POST', keepalive:true,
+          headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token },
+          body:JSON.stringify({ tipo:'produto_publicado', product_id:String(id) }) }).catch(()=>{});
+      }).catch(()=>{});
+    }
     showToast(estado === 'approved' ? 'Produto aprovado.' : 'Produto recusado.');
     modProdutos(); modBadges();
   }
@@ -2106,7 +2106,8 @@
   }
   async function mudarEstadoEncomenda(id, status){
     if(!supabase || modoDemo){ showToast('Liga o Supabase para guardar alterações.'); return; }
-    await supabase.from('orders').update({ status }).eq('id', id);
+    const atualizacao = await supabase.from('orders').update({ status }).eq('id', id).select('id,status').maybeSingle();
+    if(atualizacao.error || !atualizacao.data){ showToast('Não foi possível atualizar o estado da encomenda.', 4000); carregarEncomendas(); return; }
     // avisa o cliente da mudança de estado (notificação push)
     try{
       const { data:{ session } } = await supabase.auth.getSession();

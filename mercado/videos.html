@@ -643,6 +643,7 @@
     if(!ME){ irLogin(); return; }
     const r = await sb.from('follows').insert({ follower_id:ME, following_id:uid });
     if(r.error && !/duplicate|23505/.test(r.error.message + (r.error.code||''))){ toast('Não foi possível seguir'); return; }
+    if(!r.error && window.RDPush) RDPush.notificar('novo_seguidor', { target_id:uid });
     FOLLOWING.add(uid); document.querySelectorAll(`.fplus[data-f="${uid}"]`).forEach(b=>b.remove()); toast('A seguir ✓');
   }
   async function fav(i, el){

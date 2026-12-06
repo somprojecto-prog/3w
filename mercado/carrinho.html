@@ -233,6 +233,16 @@
     })).catch(err => console.warn('Não foi possível notificar o vendedor.', err));
   }
 
+  function verificarProdutoPopular(orderNumber){
+    supabase.auth.getSession().then(({ data:{ session } })=>{
+      if(!session) return;
+      fetch('/api/notificar-evento', { method:'POST', keepalive:true,
+        headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token },
+        body:JSON.stringify({ tipo:'venda_registada', order_number:String(orderNumber).replace(/\D/g,'') })
+      }).catch(()=>{});
+    }).catch(()=>{});
+  }
+
   // ---------- Estado ----------
   let ME = null;            // utilizador com sessão
   let INFO = {};            // dados atuais de cada produto (vendedor, entrega, pagamento)
@@ -537,6 +547,7 @@
         const ri = await supabase.from('order_items').insert(items);
         if(ri.error){ console.warn('Itens da encomenda recusados', ri.error); falhou(Conduta.msg(ri.error)); return; }
       }
+      verificarProdutoPopular(order.order_number);
 
       if(coinsCode){
         try{

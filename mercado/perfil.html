@@ -621,7 +621,7 @@
       if(!r.error){ FOLLOWING = false; P.followers--; }
     } else {
       const r = await sb.from('follows').insert({ follower_id:ME, following_id:P.user_id });
-      if(!r.error){ FOLLOWING = true; P.followers++; }
+      if(!r.error){ FOLLOWING = true; P.followers++; if(window.RDPush) RDPush.notificar('novo_seguidor', { target_id:P.user_id }); }
     }
     b.disabled = false; b.textContent = FOLLOWING ? 'A seguir' : 'Seguir'; b.classList.toggle('blue', !FOLLOWING);
     $('stFol').textContent = fmtN(P.followers);
@@ -786,6 +786,7 @@
   async function adicionarAmigo(userId){
     const r = await sb.from('friendships').insert({ requester_id:ME, addressee_id:userId });
     if(r.error && !/duplicate|23505/.test(r.error.message + (r.error.code||''))) toast('Não foi possível enviar o pedido');
+    else if(!r.error && window.RDPush) RDPush.notificar('pedido_amizade', { target_id:userId });
     await carregarFR(); await desenharAmigos(); if($('amQ')) procurarPessoas();
   }
 
@@ -802,6 +803,7 @@
     if(!f){
       const r = await sb.from('friendships').insert({ requester_id:ME, addressee_id:P.user_id });
       if(r.error){ toast('Não foi possível enviar o pedido'); return; }
+      if(window.RDPush) RDPush.notificar('pedido_amizade', { target_id:P.user_id });
       toast('Pedido de amizade enviado');
     } else if(f.status === 'accepted'){
       if(!confirm('Remover este amigo?')) return;

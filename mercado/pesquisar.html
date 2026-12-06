@@ -334,6 +334,7 @@
     const r = on ? await sb.from('follows').delete().eq('follower_id', ME).eq('following_id', uid)
                  : await sb.from('follows').insert({ follower_id:ME, following_id:uid });
     if(r.error){ toast('Não foi possível concluir'); return; }
+    if(!on && window.RDPush) RDPush.notificar('novo_seguidor', { target_id:uid });
     on ? FOLLOWING.delete(uid) : FOLLOWING.add(uid);
     document.querySelectorAll(`.fbtn[data-u="${uid}"]`).forEach(b=>{ b.textContent = on ? 'Seguir' : 'A seguir'; b.classList.toggle('on', !on); });
   }

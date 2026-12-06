@@ -240,6 +240,8 @@
             headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token },
             body: JSON.stringify({ tipo:'produto_novo', product_id: String(r.data.id) }) }).catch(()=>{});
         }catch(e){}
+      }else if(st !== 'rejected' && window.RDPush){
+        RDPush.notificar('produto_publicado', { product_id:String(r.data.id) });
       }
       if(st === 'pending'){
         $('wrap').innerHTML = `<div class="done"><div class="big">🕵️</div><h2>Produto em análise</h2><p>A nossa equipa vai verificar o teu produto antes de ele aparecer no mercado. Costuma demorar pouco. Vais receber um aviso quando for aprovado.</p>
