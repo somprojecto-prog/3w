@@ -6,17 +6,30 @@
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
-    "android": "expo run:android"
+    "android": "expo run:android",
+    "prebuild": "expo prebuild",
+    "doctor": "expo-doctor"
+  },
+  "expo": {
+    "doctor": {
+      "reactNativeDirectoryCheck": {
+        "exclude": ["react-native-callkeep"]
+      }
+    }
   },
   "dependencies": {
     "@expo/vector-icons": "*",
     "expo": "~57.0.0",
-    "expo-blur": "*",
-    "expo-glass-effect": "*",
-    "expo-status-bar": "*",
-    "web-push": "^3.6.7",
+    "expo-blur": "~57.0.3",
+    "expo-constants": "~57.0.25",
+    "expo-device": "~57.0.2",
+    "expo-font": "~57.0.4",
+    "expo-glass-effect": "~57.0.5",
+    "expo-notifications": "~57.0.26",
+    "expo-status-bar": "~57.0.1",
     "react": "19.2.3",
-    "react-native": "0.86.2",
-    "react-native-safe-area-context": "*"
+    "react-native": "0.86.3",
+    "react-native-callkeep": "^4.6.1",
+    "react-native-safe-area-context": "~5.7.0"
   }
 }
