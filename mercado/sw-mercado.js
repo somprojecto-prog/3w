@@ -1,6 +1,6 @@
 // mercado/sw-mercado.js — service worker do mercado 3W (PWA + notificações).
 // Mantém a página offline, cache de rede e entrega push em segundo plano.
-const VERSAO = 'v3-notificacoes';
+const VERSAO = 'v4-chamadas';
 const CACHE_BASE = '3w-base-' + VERSAO;
 const CACHE_RUN  = '3w-run-' + VERSAO;
 const MAX_RUN = 120;
@@ -61,7 +61,7 @@ self.addEventListener('push', (event) => {
 
     const alvo = new URL(d.url || '/mercado/mensagens.html', self.location.origin);
     if (alvo.origin !== self.location.origin) alvo.href = new URL('/mercado/', self.location.origin).href;
-    const social = ['mensagem','teste','seguidor','amizade','gosto','comentario','avaliacao'].includes(tipo);
+    const social = ['mensagem','teste','seguidor','amizade','gosto','comentario','avaliacao','chamada'].includes(tipo);
     const opcoes = {
       body:d.body || '',
       icon:d.icon || (social ? '/assets/notif-mensagem.png' : '/assets/notif-encomenda.png'),

@@ -144,6 +144,30 @@ export default async function handler(req, res) {
       })) });
     }
 
+    // Chamada recebida -> só o participante que iniciou pode notificar o destinatário da sessão.
+    if (tipo === 'chamada_entrada') {
+      const id = String(corpo.call_id || '');
+      if (!UUID.test(id)) return res.status(400).json({ error: 'Chamada inválida' });
+      const call = (await json(await rest(`call_sessions?id=eq.${id}&select=id,caller_id,receiver_id,media_type,status,created_at,expires_at`)))[0];
+      if (!call || call.caller_id !== user.id) return res.status(403).json({ error: 'Não autorizado' });
+      if (call.status !== 'ringing' || new Date(call.expires_at).getTime() <= Date.now() || !recente(call.created_at, 2 * 60 * 1000)) {
+        return res.status(200).json({ ok: true, aviso: 'Chamada já não está activa' });
+      }
+      const subs = await doCliente(call.receiver_id);
+      if (!subs.length) return res.status(200).json({ ok: true, enviados: 0, aviso: 'Destinatário sem subscrição push' });
+      if (!(await reservarEvento('call_sessions', { id }, 'call_push_notified_at')).length) {
+        return res.status(200).json({ ok: true, aviso: 'Convite já notificado' });
+      }
+      const autor = await nomeCliente(user.id);
+      const nome = autor.username ? '@' + autor.username : autor.full_name || 'Alguém';
+      const video = call.media_type === 'video';
+      return res.status(200).json({ ok: true, ...(await enviar(subs, 'chat_push_subscriptions', payloadSocial(
+        'chamada', video ? 'Chamada de vídeo recebida' : 'Chamada de voz recebida',
+        `${nome} está a ligar-te. Toca para atender no 3W.`, `chamada-${id}`,
+        `/mercado/mensagens.html?com=${encodeURIComponent(user.id)}&call=${encodeURIComponent(id)}`
+      )) ) });
+    }
+
     // Novo seguidor -> avisar a pessoa que foi seguida.
     if (tipo === 'novo_seguidor') {
       const alvo = String(corpo.target_id || '');

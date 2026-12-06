@@ -116,3 +116,9 @@ Depois corre também `supabase/corrigir-autoria-e-status.sql`: o autor de um ví
 - Para receber push no iPhone/iPad, é necessário adicionar o 3W ao ecrã principal e abrir a aplicação instalada. Em computador/Android, o browser tem de permitir notificações e a subscrição tem de ser guardada na conta.
 - As funções Vercel usam as variáveis server-side já existentes para Web Push (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`). Nunca coloques a chave `service_role` no frontend.
 - A migração SQL, por si só, não activa o envio: publica também os ficheiros do projecto na Vercel e confirma que as duas chaves VAPID correspondem à chave pública usada pelo site. Depois abre `/mercado/teste-notificacoes.html`, toca em **Ativar e guardar** e em **Enviar teste**; a página indica se falta uma variável, uma subscrição ou se o envio foi recusado.
+
+## Chamadas de voz e vídeo
+- Corre `supabase/chamadas-voz-video.sql` no SQL Editor do Supabase. Esta migração cria sessões e sinais WebRTC com RLS limitada aos participantes e activa a publicação Realtime.
+- Publica na Vercel os ficheiros alterados, incluindo `assets/chamadas-webrtc.js`, `mercado/mensagens.html`, `mercado/sw-mercado.js` e `api/notificar-evento.js`. Os botões de voz e vídeo ficam no cabeçalho de cada conversa; os convites também podem chegar por push a quem tenha subscrição activa.
+- O site tem de estar em HTTPS e cada pessoa tem de autorizar o microfone (e a câmara, para vídeo). Quem inicia tem de manter o 3W aberto durante a chamada; quem recebe pode tocar no push para abrir a conversa e atender. Isto não transforma o site numa aplicação telefónica em segundo plano.
+- A ligação usa WebRTC com STUN, sem servidor TURN configurado. Algumas redes empresariais, móveis ou com NAT restritivo podem exigir um serviço TURN para estabelecer a chamada; sem TURN, a ligação não é garantida em todas as redes.
