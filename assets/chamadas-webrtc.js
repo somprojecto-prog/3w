@@ -30,11 +30,11 @@
       @keyframes rdcIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
       .rdc-panel:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(130deg,rgba(255,255,255,.08),transparent 32%)}
       .rdc-top{z-index:2;width:100%;padding:25px 20px 10px;text-align:center}
-      .rdc-label{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#cfbd7b}
+      .rdc-label{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#cfbd7b;display:inline-flex;align-items:center;gap:7px}.rdc-label:before{content:'●';font-size:8px;color:#54d98a;animation:rdcBlink 1.1s ease-in-out infinite}@keyframes rdcBlink{50%{opacity:.3}}
       .rdc-name{margin-top:9px;font:700 clamp(23px,6vw,32px)/1.1 'Inter',system-ui,sans-serif;color:#fff}
       .rdc-state{margin-top:8px;color:#b5b1a5;font-size:14px}
       .rdc-stage{position:absolute;inset:110px 0 135px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-      .rdc-avatar{width:clamp(110px,31vw,170px);height:clamp(110px,31vw,170px);border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 58px 'Inter',system-ui,sans-serif;color:#171204;background:linear-gradient(145deg,#f4dfa0,#bd982e 68%,#755811);box-shadow:0 0 0 12px rgba(212,175,55,.07),0 0 75px rgba(212,175,55,.13);animation:rdcPulse 2.2s ease-in-out infinite}
+      .rdc-avatar{position:relative;width:clamp(110px,31vw,170px);height:clamp(110px,31vw,170px);border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 58px 'Inter',system-ui,sans-serif;color:#171204;background:linear-gradient(145deg,#f4dfa0,#bd982e 68%,#755811);box-shadow:0 0 0 12px rgba(212,175,55,.07),0 0 75px rgba(212,175,55,.13);animation:rdcPulse 2.2s ease-in-out infinite}.rdc-panel.incoming .rdc-avatar:before,.rdc-panel.incoming .rdc-avatar:after{content:'';position:absolute;inset:-18px;border:1px solid rgba(241,215,122,.38);border-radius:50%;animation:rdcWave 2.2s ease-out infinite}.rdc-panel.incoming .rdc-avatar:after{animation-delay:1.1s}@keyframes rdcWave{0%{transform:scale(.78);opacity:.75}100%{transform:scale(1.28);opacity:0}}
       @keyframes rdcPulse{50%{box-shadow:0 0 0 22px rgba(212,175,55,.035),0 0 95px rgba(212,175,55,.2);transform:scale(1.025)}}
       .rdc-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#090909;display:none}
       .rdc-remote.visible{display:block}
@@ -47,9 +47,9 @@
       .rdc-control.on{background:#a68b36;color:#090909}
       .rdc-control.end{width:66px;height:66px;background:#e54445;color:white;transform:rotate(135deg);box-shadow:0 8px 25px rgba(229,68,69,.3)}
       .rdc-control.end:active{transform:rotate(135deg) scale(.94)}
-      .rdc-control.accept{width:66px;height:66px;background:#1ca76b;color:white;transform:rotate(135deg);box-shadow:0 8px 25px rgba(28,167,107,.28)}
+      .rdc-control.accept{width:72px;height:72px;background:#1ca76b;color:white;transform:rotate(135deg);box-shadow:0 8px 25px rgba(28,167,107,.28);animation:rdcAccept 1.4s ease-in-out infinite}.rdc-panel.incoming .rdc-control.accept:after{content:'Atender';position:absolute;transform:rotate(-135deg) translate(0,47px);font-size:10px;font-weight:800;white-space:nowrap}@keyframes rdcAccept{50%{box-shadow:0 0 0 9px rgba(28,167,107,.12),0 8px 25px rgba(28,167,107,.28)}}
       .rdc-control.accept:active{transform:rotate(135deg) scale(.94)}
-      .rdc-control.decline{background:#e54445}
+      .rdc-control.decline{background:#e54445}.rdc-panel.incoming .rdc-control.decline:after{content:'Recusar';position:absolute;transform:rotate(-135deg) translate(0,47px);font-size:10px;font-weight:800;white-space:nowrap}
       .rdc-control[hidden]{display:none}
       .rdc-controls .rdc-spacer{width:12px}
       @media(max-width:480px){#rdcLayer{padding:0}.rdc-panel{width:100%;height:100%;min-height:440px;border:0;border-radius:0}.rdc-top{padding-top:calc(28px + env(safe-area-inset-top))}.rdc-stage{inset:125px 0 125px}.rdc-controls{padding-bottom:calc(30px + env(safe-area-inset-bottom))}}
@@ -100,18 +100,22 @@
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const nodes = [];
-      const ring = () => {
-        [0, .16, .32].forEach(delay => {
-          const osc = ctx.createOscillator(), gain = ctx.createGain();
-          osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
-          osc.frequency.linearRampToValueAtTime(660, ctx.currentTime + delay + .12);
-          gain.gain.setValueAtTime(.0001, ctx.currentTime + delay);
-          gain.gain.exponentialRampToValueAtTime(.07, ctx.currentTime + delay + .025);
-          gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + delay + .13);
-          osc.connect(gain).connect(ctx.destination); osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + .15); nodes.push(osc);
+      const ringBurst = (at, length = .42) => {
+        const mix = ctx.createGain(); mix.gain.value = .0001; mix.connect(ctx.destination);
+        [440, 480].forEach(freq => {
+          const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
+          osc.connect(mix); osc.start(at); osc.stop(at + length + .04); nodes.push(osc);
         });
+        mix.gain.exponentialRampToValueAtTime(.13, at + .025);
+        mix.gain.exponentialRampToValueAtTime(.0001, at + length);
       };
-      ring(); const timer = setInterval(ring, 1800); ringAudio = {ctx, nodes, timer};
+      const ring = () => {
+        const at = ctx.currentTime + .02;
+        ringBurst(at, .42); ringBurst(at + .62, .42);
+      };
+      ring();
+      const timer = setInterval(ring, 3000);
+      ringAudio = {ctx, nodes, timer};
       ctx.resume().catch(() => {});
     } catch (_) {}
   }
@@ -121,6 +125,7 @@
     const isIncoming = c.role === 'receiver' && c.status === 'ringing';
     const connected = c.status === 'accepted';
     ui.layer.hidden = false;
+    ui.panel.classList.toggle('incoming', isIncoming);
     ui.name.textContent = c.peerName || 'Utilizador 3W';
     ui.avatar.textContent = (c.peerName || '3W').trim().charAt(0).toUpperCase() || '3W';
     ui.avatar.style.display = 'flex';

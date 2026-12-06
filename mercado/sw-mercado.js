@@ -1,6 +1,6 @@
 // mercado/sw-mercado.js — service worker do mercado 3W (PWA + notificações).
 // Mantém a página offline, cache de rede e entrega push em segundo plano.
-const VERSAO = 'v5-chamadas-push';
+const VERSAO = 'v6-chamadas-toque';
 const CACHE_BASE = '3w-base-' + VERSAO;
 const CACHE_RUN  = '3w-run-' + VERSAO;
 const MAX_RUN = 120;
@@ -68,10 +68,11 @@ self.addEventListener('push', (event) => {
       badge:d.badge || (social ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
       tag:d.tag || tipo,
       renotify:true,
+      silent:false,
       // Evita tocar duas vezes quando o 3W está em primeiro plano; o som da página toca aí.
       silent:conversaAberta || (noEcra && tipo !== 'teste'),
       timestamp:Date.now(),
-      actions:[{ action:'abrir', title:'Abrir' }],
+      actions:tipo === 'chamada' ? [{ action:'abrir', title:'Atender chamada' }] : [{ action:'abrir', title:'Abrir' }],
       data:{ url:alvo.href }
     };
     if (!conversaAberta) { opcoes.vibrate = tipo === 'pedido' || tipo === 'popular' ? [180,70,260] : [90,45,110]; opcoes.requireInteraction = true; }

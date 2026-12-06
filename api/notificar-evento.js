@@ -162,8 +162,8 @@ export default async function handler(req, res) {
       const nome = autor.username ? '@' + autor.username : autor.full_name || 'Alguém';
       const video = call.media_type === 'video';
       return res.status(200).json({ ok: true, ...(await enviar(subs, 'chat_push_subscriptions', payloadSocial(
-        'chamada', video ? 'Chamada de vídeo recebida' : 'Chamada de voz recebida',
-        `${nome} está a ligar-te. Toca para atender no 3W.`, `chamada-${id}`,
+        'chamada', video ? '📹 Chamada de vídeo recebida' : '📞 Chamada de voz recebida',
+        `${nome} está a ligar-te agora. Toca para atender no 3W.`, `chamada-${id}`,
         `/mercado/mensagens.html?com=${encodeURIComponent(user.id)}&call=${encodeURIComponent(id)}`
       )) ) });
     }
