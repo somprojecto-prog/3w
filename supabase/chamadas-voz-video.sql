@@ -4,6 +4,28 @@
 -- Sinalização apenas; o áudio/vídeo é transmitido entre os aparelhos via WebRTC.
 -- =====================================================================
 
+-- Registo das chamadas no histórico da conversa.
+-- A migração torna a chamada num tipo de mensagem próprio, sem guardar áudio/vídeo.
+do $$
+declare c record;
+begin
+  for c in select conname from pg_constraint
+    where conrelid = 'public.chat_messages'::regclass and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%kind%'
+  loop
+    execute format('alter table public.chat_messages drop constraint if exists %I', c.conname);
+  end loop;
+exception when undefined_table then null;
+end $$;
+do $$
+begin
+  if to_regclass('public.chat_messages') is not null and not exists (
+    select 1 from pg_constraint where conrelid='public.chat_messages'::regclass and conname='chat_messages_kind_check'
+  ) then
+    alter table public.chat_messages add constraint chat_messages_kind_check check (kind in ('text','image','video','product','call'));
+  end if;
+end $$;
+
 create table if not exists public.call_sessions (
   id                  uuid primary key default gen_random_uuid(),
   caller_id           uuid not null references auth.users(id) on delete cascade,
@@ -159,6 +181,15 @@ begin
     update public.call_sessions set status='ended', ended_at=now() where id=p_call_id;
   else
     raise exception 'INVALID_CALL_TRANSITION';
+  end if;
+  if p_status in ('rejected','cancelled','missed','ended') then
+    if not exists (select 1 from public.chat_messages where kind='call' and body like '%"call_id":"' || p_call_id::text || '"%') then
+      insert into public.chat_messages (sender_id, receiver_id, kind, body)
+      values (c.caller_id, c.receiver_id, 'call', jsonb_build_object(
+        'call_id', c.id, 'media_type', c.media_type, 'status', p_status,
+        'duration', case when c.accepted_at is null then 0 else greatest(0, extract(epoch from (coalesce(c.ended_at, now()) - c.accepted_at))::integer) end
+      )::text);
+    end if;
   end if;
   return p_status;
 end $$;

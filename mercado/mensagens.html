@@ -207,6 +207,12 @@
   .btn-ghost{ margin:4px 16px 0; padding:13px; border-radius:14px; background:var(--surface); font-weight:700; font-size:14.5px; color:var(--text-soft); }
   .toast2{ position:fixed; left:50%; bottom:100px; transform:translateX(-50%); background:#1b1b1b; border:1px solid var(--gold-dim); color:var(--text); padding:10px 16px; border-radius:999px; font-size:13px; z-index:99; display:none; max-width:90vw; text-align:center; }
   @media (min-width:900px){ .bar{ padding-left:24px; padding-right:24px; } }
+  .call-bubble{padding:8px 12px 9px!important;min-width:225px}
+  .call-card{display:flex;align-items:center;gap:11px}
+  .call-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.16);font-size:22px;font-weight:800;transform:rotate(-22deg)}
+  .call-icon.video{transform:none}
+  .call-card strong,.call-card span{display:block}.call-card strong{font-size:14px}.call-card span{font-size:11.5px;margin-top:2px;opacity:.72}
+  .b.them .call-icon{background:var(--gold-ghost);color:var(--gold-light)}
 </style>
 <link rel="stylesheet" href="../assets/acessibilidade.css">
   <link rel="stylesheet" href="../assets/theme-social-lux.css">
@@ -333,6 +339,7 @@
   function previa(m){
     if(m.kind==='image') return '📷 Foto';
     if(m.kind==='video') return '🎥 Vídeo';
+    if(m.kind==='call'){ const c=callData(m); return (c.status==='missed'?'📵 Chamada não atendida':c.media_type==='video'?'📹 Chamada de vídeo':'📞 Chamada de voz'); }
     if(m.kind==='product') return '🛍️ ' + ((m.product&&m.product.name)||'Produto');
     const b = m.body || '';
     if(b.startsWith(PARCERIA)) return '🤝 Proposta de parceria';
@@ -489,6 +496,10 @@
   }
 
   /* ===================== CONVERSA ===================== */
+  function callData(m){
+    try { const c=JSON.parse(m.body||'{}'); return c && c.call_id ? c : {}; } catch(e){ return {}; }
+  }
+  function callStatus(c){ return {ended:'Chamada terminada', rejected:'Chamada recusada', cancelled:'Chamada cancelada', missed:'Chamada não atendida'}[c.status] || 'Chamada'; }
   function corpoTexto(body, eu){
     let b = String(body||'');
     if(b.startsWith(PARCERIA)){
@@ -504,7 +515,12 @@
   function bolha(m, cont){
     const eu = m.sender_id===ME;
     let corpo = '', extra = '';
-    if(m.kind==='image'){ extra=' media'; const u=safeUrl(m.media_url); corpo = `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt="Foto"></a>`; }
+    if(m.kind==='call'){
+      extra=' call-bubble'; const c=callData(m); const video=c.media_type==='video';
+      const duration=Number(c.duration||0); const min=String(Math.floor(duration/60)).padStart(2,'0'), sec=String(duration%60).padStart(2,'0');
+      corpo = `<div class="call-card"><div class="call-icon ${video?'video':''}">${video?'▣':'⌕'}</div><div><strong>${esc(video?'Chamada de vídeo':'Chamada de voz')}</strong><span>${esc(callStatus(c))}${duration ? ' · '+min+':'+sec : ''}</span></div></div>`;
+    }
+    else if(m.kind==='image'){ extra=' media'; const u=safeUrl(m.media_url); corpo = `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt="Foto"></a>`; }
     else if(m.kind==='video'){ extra=' media'; corpo = `<video src="${esc(safeUrl(m.media_url))}" controls playsinline preload="metadata"></video>`; }
     else if(m.kind==='product'){
       extra=' media';
@@ -797,7 +813,7 @@
     const { data:{ session } } = await sb.auth.getSession();
     if(!session){ location.href = 'conta.html?next=' + encodeURIComponent('mensagens.html' + location.search); return; }
     ME = session.user.id;
-    if(window.RDCalls) RDCalls.iniciar({ supabase:sb, getMe:()=>ME, getPeer:()=>CUR, aviso:aviso });
+    if(window.RDCalls) RDCalls.iniciar({ supabase:sb, getMe:()=>ME, getPeer:()=>CUR, aviso:aviso, onCallLogged:()=>{ if(CUR) carregarMensagens(true); else carregarConversas(); } });
     await Promise.all([carregarEtiquetas(), carregarStatus()]);
     await carregarConversas();
     ligarTempoReal();

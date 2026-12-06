@@ -6,7 +6,8 @@
   const RING_MS = 45000;
   let sb = null, getMe = null, getPeer = null, aviso = null;
   let inbox = null, callChannel = null, active = null, started = false;
-  let ui = null;
+  let ui = null, onCallLogged = null;
+  let ringAudio = null;
 
   const byId = (id) => document.getElementById(id);
   const svg = {
@@ -25,7 +26,9 @@
       .call-action:disabled{opacity:.35;cursor:not-allowed}
       #rdcLayer{position:fixed;inset:0;z-index:120;background:radial-gradient(ellipse at 50% 18%,rgba(212,175,55,.18),transparent 48%),rgba(3,3,3,.97);display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));backdrop-filter:blur(18px)}
       #rdcLayer[hidden]{display:none}
-      .rdc-panel{position:relative;width:min(100%,620px);height:min(100%,860px);min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;border:1px solid rgba(212,175,55,.22);border-radius:30px;background:linear-gradient(180deg,rgba(24,22,16,.8),rgba(5,5,5,.96));box-shadow:0 30px 100px rgba(0,0,0,.55)}
+      .rdc-panel{position:relative;width:min(100%,620px);height:min(100%,860px);min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;border:1px solid rgba(212,175,55,.22);border-radius:30px;background:linear-gradient(180deg,rgba(24,22,16,.8),rgba(5,5,5,.96));box-shadow:0 30px 100px rgba(0,0,0,.55);animation:rdcIn .28s cubic-bezier(.2,.8,.2,1)}
+      @keyframes rdcIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+      .rdc-panel:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(130deg,rgba(255,255,255,.08),transparent 32%)}
       .rdc-top{z-index:2;width:100%;padding:25px 20px 10px;text-align:center}
       .rdc-label{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#cfbd7b}
       .rdc-name{margin-top:9px;font:700 clamp(23px,6vw,32px)/1.1 'Inter',system-ui,sans-serif;color:#fff}
@@ -87,6 +90,31 @@
   }
 
   function inform(text, ms) { try { if (typeof aviso === 'function') aviso(text, ms); } catch (_) {} }
+  function stopRingtone() {
+    if (!ringAudio) return;
+    try { clearInterval(ringAudio.timer); ringAudio.nodes.forEach(n => { try { n.stop(); } catch (_) {} }); ringAudio.ctx.close(); } catch (_) {}
+    ringAudio = null;
+  }
+  function startRingtone() {
+    stopRingtone();
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const nodes = [];
+      const ring = () => {
+        [0, .16, .32].forEach(delay => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
+          osc.frequency.linearRampToValueAtTime(660, ctx.currentTime + delay + .12);
+          gain.gain.setValueAtTime(.0001, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(.07, ctx.currentTime + delay + .025);
+          gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + delay + .13);
+          osc.connect(gain).connect(ctx.destination); osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + .15); nodes.push(osc);
+        });
+      };
+      ring(); const timer = setInterval(ring, 1800); ringAudio = {ctx, nodes, timer};
+      ctx.resume().catch(() => {});
+    } catch (_) {}
+  }
   function me() { try { return getMe && getMe(); } catch (_) { return null; } }
   function show(c) {
     ensureUi();
@@ -166,7 +194,7 @@
       const name = await resolveName(row.caller_id);
       if (active) return;
       active = { id:row.id, role:'receiver', peerId:row.caller_id, peerName:name, media:row.media_type, status:'ringing', createdAt:row.created_at, candidates:[], seen:new Set(), local:null, pc:null };
-      show(active); startRingTimeout(active);
+      show(active); startRingtone(); startRingTimeout(active);
       if (navigator.vibrate) { try { navigator.vibrate([180,100,180]); } catch (_) {} }
       await attachCallChannel(active);
     })();
@@ -342,12 +370,14 @@
 
   async function finish(status) {
     const c = active; if (!c) return;
+    stopRingtone();
     try { await transition(c.id, status); }
     catch (err) {
       console.warn('3W call transition failed', err && err.message);
       if (status !== 'ended') { try { await transition(c.id, 'ended'); } catch (_) {} }
     }
     cleanup();
+    if (typeof onCallLogged === 'function' && ['rejected','cancelled','missed','ended'].includes(status)) { try { onCallLogged(c.id, status); } catch (_) {} }
   }
   function endCall() {
     if (!active) return;
@@ -389,6 +419,7 @@
     clearTimeout(c.ringTimer); clearInterval(c.clock); clearInterval(c.heartbeat);
     if (c.pc) { try { c.pc.ontrack = null; c.pc.onicecandidate = null; c.pc.close(); } catch (_) {} }
     if (c.local) c.local.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+    stopRingtone();
     if (ui) {
       ui.layer.hidden = true; ui.remote.srcObject = null; ui.local.srcObject = null; ui.audio.srcObject = null;
       ui.remote.classList.remove('visible'); ui.local.classList.remove('visible');
@@ -398,7 +429,7 @@
 
   function init(options) {
     if (started || !options || !options.supabase) return;
-    started = true; sb = options.supabase; getMe = options.getMe; getPeer = options.getPeer; aviso = options.aviso;
+    started = true; sb = options.supabase; getMe = options.getMe; getPeer = options.getPeer; aviso = options.aviso; onCallLogged = options.onCallLogged;
     ensureUi();
     const voice = byId('btnCallVoice'), video = byId('btnCallVideo');
     if (voice) voice.addEventListener('click', () => startCall('voice'));
