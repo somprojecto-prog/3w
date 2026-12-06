@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   const faltam = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter((k) => !env[k]);
   if (faltam.length) {
     console.error('notificar-teste: variáveis em falta:', faltam.join(', '));
-    return res.status(500).json({ error: 'Configuração do servidor incompleta' });
+    return res.status(500).json({ error: 'Configuração do servidor incompleta', faltam });
   }
 
   try {
