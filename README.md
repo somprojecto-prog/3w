@@ -106,3 +106,11 @@ Depois corre também `supabase/corrigir-autoria-e-status.sql`: o autor de um ví
 - Fotos são reduzidas para 1280 px e guardadas em WebP; vídeos: máx. 1 min e 20 MB; Status: máx. 30 s e 10 MB (a gravação na app já ajusta a qualidade a 720p).
 - Corre `supabase/limites-armazenamento.sql` para o próprio Supabase recusar ficheiros grandes demais (vídeos 20 MB, status 10 MB, anúncios 10 MB).
 - `api/limpar-status.js` apaga todos os dias (3h) os ficheiros e linhas dos Status expirados. Na Vercel, cria a variável `CRON_SECRET` (um texto secreto qualquer) além de `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
+
+## Notificações push da comunidade
+- Corre uma vez `supabase/notificacoes-comunidade.sql` no SQL Editor do Supabase. A migração é aditiva e acrescenta marcas para impedir avisos duplicados.
+- Os push do mercado abrangem mensagens, novos seguidores, pedidos de amizade, produtos publicados/aprovados, produtos que atinjam cinco unidades vendidas, estados de encomenda e notificações de venda já existentes.
+- O painel da conta permite ativar notificações e ligar/desligar/testar o som. O browser só pede permissão depois de a pessoa escolher ativar (ou durante o registo, que já explica esse pedido).
+- Com a página aberta, o 3W toca um som curto por categoria. Com a página fechada/em segundo plano, o som é controlado pelo sistema operativo e pelas definições do browser; uma página web não consegue substituir esse toque do sistema.
+- Para receber push no iPhone/iPad, é necessário adicionar o 3W ao ecrã principal e abrir a aplicação instalada. Em computador/Android, o browser tem de permitir notificações e a subscrição tem de ser guardada na conta.
+- As funções Vercel usam as variáveis server-side já existentes para Web Push (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`). Nunca coloques a chave `service_role` no frontend.
