@@ -360,6 +360,49 @@
     .hero-copy{ padding:32px 22px 28px; max-width:100%; }
     .hero h1{ font-size:32px; }
   }
+
+  /* Feed de publicações da comunidade — mantém os cartões e cores atuais do 3W. */
+  .social-feed{max-width:820px;margin:0 auto 42px;}
+  .social-feed-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px;}
+  .social-feed-head h2{font-size:23px;}
+  .social-feed-link,.social-see-more{color:var(--gold-light);font-weight:700;font-size:12px;text-decoration:none;}
+  .social-post{display:block;width:100%;height:auto;flex:none;margin:0 0 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;scroll-snap-align:none;}
+  .social-post:hover{transform:none;box-shadow:var(--shadow);}
+  .social-post-head{display:flex;align-items:center;gap:10px;padding:14px 16px;}
+  .social-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold-light),#80651d);color:#111;font-size:14px;font-weight:800;}
+  .social-avatar img{width:100%;height:100%;object-fit:cover;}
+  .social-author{font-weight:700;font-size:12px;color:var(--text);}
+  .social-meta{display:block;margin-top:3px;color:var(--text-soft);font-size:10.5px;}
+  .social-caption{padding:0 16px 12px;color:var(--text);font-size:13px;line-height:1.55;}
+  .social-product-card{display:grid;grid-template-columns:minmax(180px,42%) 1fr;margin:0 14px 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg-2);}
+  .social-product-image{position:relative;min-height:220px;background:#171717;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  .social-product-image img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;}
+  .social-product-copy{position:relative;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;}
+  .social-product-copy .g-cat{position:static;}
+  .social-product-title{font-size:15px;font-weight:700;color:#fff;line-height:1.35;}
+  .social-product-copy .g-desc{color:var(--text-soft);font-size:12px;line-height:1.5;}
+  .social-product-copy .prod-price{margin-top:auto;padding:8px 0 2px;font-size:15px;}
+  .social-product-copy .prod-add{width:auto;height:auto;border-radius:9px;padding:9px 14px;font-size:12px;}
+  .social-video-wrap{padding:0 14px 12px;display:flex;justify-content:center;}
+  .social-video{display:block;width:min(100%,360px);height:auto;aspect-ratio:9 / 16;object-fit:cover;border-radius:13px;background:#080808;}
+  .social-actions{display:flex;gap:22px;padding:11px 16px;border-top:1px solid var(--line);color:var(--text-soft);font-size:11px;}
+  .social-actions .social-like{color:var(--gold-light);}
+  .social-see-more{display:block;text-align:center;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--bg-2);}
+  .home-featured-ad{margin-bottom:25px;}
+  @media(max-width:620px){
+    .social-feed{margin-bottom:30px;}
+    .social-feed-head h2{font-size:21px;}
+    .social-product-card{grid-template-columns:42% 1fr;margin:0 10px 10px;}
+    .social-product-image{min-height:180px;}
+    .social-product-copy{padding:12px;}
+    .social-product-title{font-size:13px;}
+    .social-product-copy .g-desc{font-size:11px;}
+    .social-video-wrap{padding:0 10px 10px;}
+    .social-video{width:min(100%,360px);}
+    .social-actions{gap:15px;font-size:10.5px;}
+    .social-see-more{margin:0 10px;}
+  }
+
 </style>
 <link rel="stylesheet" href="../assets/theme-black-gold.css">
 <script src="../assets/logo-sync.js"></script>
@@ -384,13 +427,22 @@
 </header>
 
 <main class="store">
-  <section class="hero reveal">
-    <div class="hero-bg" id="heroBg"><img class="js-hero-image active" src="../assets/hero-illustration.webp" alt=""></div>
-    <div class="hero-copy">
-      <h1 class="js-hero-titulo">Compra, vende e <span class="accent">diverte-te.</span></h1>
-      <p class="js-hero-descricao">O 3W é o mercado onde qualquer pessoa vende e compra com segurança — nós somos o intermediário. E é também o lugar para amigos e famílias: vídeos, status e conversas, porque o lucro também pode vir do entretenimento.</p>
-      <a href="#produtos" class="btn btn-gold"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg> Explorar o mercado →</a>
-      <div class="hero-dots" id="heroDots"><span></span></div>
+  <section class="highlight-section reveal">
+    <div class="highlight-video-box">
+      <button class="hl-arrow hl-prev" id="hlPrev" type="button" aria-label="Destaque anterior" onclick="RD.destaqueMover(-1)" hidden>‹</button>
+      <button class="hl-arrow hl-next" id="hlNext" type="button" aria-label="Destaque seguinte" onclick="RD.destaqueMover(1)" hidden>›</button>
+      <div class="hl-dots" id="hlDots"></div>
+      <video id="highlightVideo" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" autoplay loop muted playsinline></video>
+      <button class="highlight-sound-btn is-muted" id="highlightSoundBtn" onclick="alternarSomDestaque()" aria-label="Ativar som">
+        <svg class="sound-icon icon-muted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+        <svg class="sound-icon icon-unmuted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.2 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.2a9.5 9.5 0 0 1 0 13.6"></path></svg>
+      </button>
+    </div>
+    <div class="highlight-info">
+      <p class="section-eyebrow" style="margin-bottom:2px;">Anúncio</p>
+      <h2 class="js-destaque-titulo">iPhone 17 Pro</h2>
+      <p class="js-destaque-descricao">Titânio, câmara profissional e o chip mais rápido já criado pela Apple. A perfeição, redesenhada.</p>
+      <div class="price js-destaque-preco">1 450 000 Kz</div>
     </div>
   </section>
 
@@ -425,6 +477,15 @@
         </a>
       </div>
     </div>
+  </section>
+
+  <section class="social-feed reveal" id="feedSocial">
+    <div class="social-feed-head">
+      <div><p class="section-eyebrow">Comunidade 3W</p><h2>Publicações</h2></div>
+      <a href="videos.html" class="social-feed-link">Ver vídeos →</a>
+    </div>
+    <div id="socialFeedList" aria-live="polite"><p class="empty-state">A carregar publicações…</p></div>
+    <a class="social-see-more" href="videos.html">Ver mais vídeos →</a>
   </section>
 
   <section id="produtos" class="carousel-wrap reveal">
@@ -544,24 +605,7 @@
     </div>
   </section>
 
-  <section class="highlight-section reveal">
-    <div class="highlight-video-box">
-      <button class="hl-arrow hl-prev" id="hlPrev" type="button" aria-label="Destaque anterior" onclick="RD.destaqueMover(-1)" hidden>‹</button>
-      <button class="hl-arrow hl-next" id="hlNext" type="button" aria-label="Destaque seguinte" onclick="RD.destaqueMover(1)" hidden>›</button>
-      <div class="hl-dots" id="hlDots"></div>
-      <video id="highlightVideo" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" autoplay loop muted playsinline></video>
-      <button class="highlight-sound-btn is-muted" id="highlightSoundBtn" onclick="alternarSomDestaque()" aria-label="Ativar som">
-        <svg class="sound-icon icon-muted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
-        <svg class="sound-icon icon-unmuted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.2 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.2a9.5 9.5 0 0 1 0 13.6"></path></svg>
-      </button>
-    </div>
-    <div class="highlight-info">
-      <p class="section-eyebrow" style="margin-bottom:2px;">Anúncio</p>
-      <h2 class="js-destaque-titulo">iPhone 17 Pro</h2>
-      <p class="js-destaque-descricao">Titânio, câmara profissional e o chip mais rápido já criado pela Apple. A perfeição, redesenhada.</p>
-      <div class="price js-destaque-preco">1 450 000 Kz</div>
-    </div>
-  </section>
+
 
   <section class="collage-duo reveal" id="collageDuo"></section>
   <div class="combo-why reveal">
@@ -643,7 +687,7 @@
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
 
   let supabase = null;
-  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); carregarProdutos(); RD.applySiteSettings(supabase); RD.loadHomeCategories(supabase); RD.loadTestimonials(supabase); atualizarLinkConta(); }
+  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); carregarProdutos(); carregarVideosFeed(); RD.applySiteSettings(supabase); RD.loadHomeCategories(supabase); RD.loadTestimonials(supabase); atualizarLinkConta(); }
   catch(e){ console.log("Supabase não ligado — a usar produtos de exemplo."); configurarDestaquesInfinito(); }
 
   async function atualizarLinkConta(){
@@ -697,9 +741,11 @@
       window.__rdProducts.push({
         id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag,
         image:p.image_url, imageHover:p.image_url_hover, category:p.category || '', rating:p.rating || null,
+        description:p.description || '', video_url:p.video_url || '', created_at:p.created_at || '',
         seller_id:p.seller_id, seller_name:p.seller_name, seller_username:p.seller_username, seller_avatar:p.seller_avatar
       });
     });
+    renderizarFeedSocial();
   }
 
   async function carregarProdutos(){
@@ -904,6 +950,45 @@
     v.muted = !v.muted;
     btn.classList.toggle('is-muted', v.muted);
     btn.setAttribute('aria-label', v.muted ? 'Ativar som' : 'Silenciar vídeo');
+  }
+
+
+  // Publicações da página inicial: produtos e vídeos no mesmo feed.
+  window.__rdHomeVideos = window.__rdHomeVideos || [];
+  function escaparFeed(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function urlFeed(v){ return /^https?:\/\//i.test(String(v || '')) ? escaparFeed(v) : ''; }
+  function autorFeed(nome, avatar, username){
+    const foto=urlFeed(avatar), rotulo=escaparFeed(nome || (username ? '@'+username : '3W'));
+    return `<div class="social-avatar">${foto?`<img src="${foto}" alt="" loading="lazy">`:escaparFeed(rotulo.charAt(0).toUpperCase())}</div><div><span class="social-author">${rotulo}</span><span class="social-meta">${username?'@'+escaparFeed(username)+' · ':''}Publicação</span></div>`;
+  }
+  function postProdutoFeed(p){
+    const img=urlFeed(p.image), nome=escaparFeed(p.name || 'Produto'), preco=Number(p.price||0).toLocaleString('pt-PT'), id=encodeURIComponent(p.id);
+    const user=p.seller_name || p.seller_username || '3W Store';
+    const desc=escaparFeed((p.description || p.brand || 'Descobre este produto no mercado 3W.').slice(0,150));
+    return `<article class="prod-card social-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${autorFeed(user,p.seller_avatar,p.seller_username)}<span style="margin-left:auto;color:var(--text-soft)">⋯</span></div><p class="social-caption">${desc}</p><div class="social-product-card"><a class="social-product-image" href="produto.html?id=${id}" aria-label="Ver ${nome}">${img?`<img src="${img}" alt="${nome}" loading="lazy" decoding="async">`:'<span>📦</span>'}<span class="prod-fav" onclick="event.preventDefault();toggleFav(this)">♡</span></a><div class="social-product-copy"><span class="g-cat">${p.category?escaparFeed(p.category):'Produto'}</span><a class="social-product-title" href="produto.html?id=${id}">${nome}</a><div class="g-desc">${desc}</div><span class="prod-price">${preco} Kz</span><button type="button" class="prod-add" onclick="addToCartFromCard(this)">+ Carrinho</button></div></div><div class="social-actions"><span class="social-like">♡　Gostar</span><span>◯　Comentar</span><span>↗　Partilhar</span></div></article>`;
+  }
+  function postVideoFeed(v){
+    const video=urlFeed(v.video_url), poster=urlFeed(v.poster_url || v.image_url), id=encodeURIComponent(v.id);
+    if(!video) return '';
+    const caption=escaparFeed(v.caption || v.name || 'Vídeo da comunidade 3W');
+    return `<article class="social-post"><div class="social-post-head">${autorFeed(v.seller_name,v.seller_avatar,v.seller_username)}<span style="margin-left:auto;color:var(--text-soft)">⋯</span></div><p class="social-caption">${caption}</p><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} controls playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video></div><div class="social-actions"><span class="social-like">♡　${Number(v.likes||0).toLocaleString('pt-PT')}</span><span>◯　Comentar</span><span>↗　Partilhar</span></div><a class="social-see-more" href="videos.html?v=${id}">Ver este vídeo →</a></article>`;
+  }
+  function renderizarFeedSocial(){
+    const box=document.getElementById('socialFeedList'); if(!box) return;
+    const produtos=(window.__rdProducts||[]).filter(p=>p && p.id).map(p=>({kind:'produto',at:p.created_at||'',data:p}));
+    const videos=(window.__rdHomeVideos||[]).filter(v=>v && v.video_url).map(v=>({kind:'video',at:v.created_at||'',data:v}));
+    const itens=produtos.concat(videos).sort((a,b)=>new Date(b.at||0)-new Date(a.at||0)).slice(0,8);
+    if(!itens.length){ box.innerHTML='<p class="empty-state">Ainda não há publicações disponíveis. Volta mais tarde para ver as novidades.</p>'; return; }
+    box.innerHTML=itens.map(x=>x.kind==='video'?postVideoFeed(x.data):postProdutoFeed(x.data)).join('');
+    document.querySelectorAll('#socialFeedList .prod-card[data-id]').forEach(card=>{ if(RD.isFavorite(card.dataset.id)){ const fav=card.querySelector('.prod-fav'); if(fav) fav.textContent='❤️'; } });
+  }
+  async function carregarVideosFeed(){
+    if(!supabase) return;
+    try{
+      const {data,error}=await supabase.from('videos').select('*').order('created_at',{ascending:false}).limit(6);
+      if(error){ console.warn('Vídeos do feed indisponíveis',error.message); return; }
+      window.__rdHomeVideos=data||[]; renderizarFeedSocial();
+    }catch(e){ console.warn('Vídeos do feed indisponíveis',e); }
   }
 
   // ---------- Carrossel (Destaques/Novidades): scroll infinito nos dois sentidos + swipe ----------
