@@ -367,7 +367,10 @@
   .social-feed-head h2{font-size:23px;}
   .social-feed-link,.social-see-more{color:var(--gold-light);font-weight:700;font-size:12px;text-decoration:none;}
   .social-post{display:block;width:100%;height:auto;flex:none;margin:0 0 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;scroll-snap-align:none;}
-  .social-post:hover{transform:none;box-shadow:var(--shadow);}
+  .social-post:hover{transform:none;box-shadow:var(--shadow);border-color:rgba(218,179,75,.42);}
+  .social-post{box-shadow:0 8px 24px rgba(0,0,0,.14);transition:border-color .2s ease,box-shadow .2s ease;}
+  .social-video-wrap{background:linear-gradient(180deg,transparent,rgba(0,0,0,.12));}
+  .social-video{box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);}
   .social-post-head{display:flex;align-items:center;gap:10px;padding:14px 16px;}
   .social-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold-light),#80651d);color:#111;font-size:14px;font-weight:800;}
   .social-avatar img{width:100%;height:100%;object-fit:cover;}
@@ -979,7 +982,7 @@
     const user=p.seller_name || p.seller_username || '3W Store';
     const desc=escaparFeed((p.description || p.brand || 'Descobre este produto no mercado 3W.').slice(0,150));
     const originais=Array.isArray(p.images)&&p.images.length?p.images:[p.image,p.imageHover];
-    const fotos=[...new Set(originais.filter(u=>/^https?:\/\//i.test(String(u||''))).map(u=>String(u)))].slice(0,6);
+    const fotos=[...new Set(originais.filter(u=>/^https?:\/\//i.test(String(u||''))).map(u=>String(u)))];
     const src=fotos.length?urlFeed(fotos[0]):'';
     const thumbs=fotos.length>1?`<div class="social-gallery-thumbs" aria-label="Outras fotografias">${fotos.map((foto,i)=>`<button type="button" class="social-gallery-thumb${i===0?' active':''}" onclick="feedFotoSelecionar(event,this,${i})" aria-label="Ver fotografia ${i+1}"><img src="${urlFeed(foto)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`:'';
     const controls=fotos.length>1?`<button type="button" class="social-gallery-arrow prev" onclick="feedFotoPasso(event,this,-1)" aria-label="Fotografia anterior">‹</button><button type="button" class="social-gallery-arrow next" onclick="feedFotoPasso(event,this,1)" aria-label="Fotografia seguinte">›</button><span class="social-gallery-count">1 / ${fotos.length}</span>`:'';
@@ -1009,7 +1012,7 @@
     const video=urlFeed(v.video_url), poster=urlFeed(v.poster_url || v.image_url), id=encodeURIComponent(v.id);
     if(!video) return '';
     const caption=escaparFeed(v.caption || v.name || 'Vídeo da comunidade 3W');
-    return `<article class="social-post"><div class="social-post-head">${autorFeed(v.seller_name,v.seller_avatar,v.seller_username)}<span style="margin-left:auto;color:var(--text-soft)">⋯</span></div><p class="social-caption">${caption}</p><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} controls playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video></div><div class="social-actions"><span class="social-like">♡　${Number(v.likes||0).toLocaleString('pt-PT')}</span><span>◯　Comentar</span><span>↗　Partilhar</span></div><a class="social-see-more" href="videos.html?v=${id}">Ver este vídeo →</a></article>`;
+    return `<article class="social-post"><div class="social-post-head">${autorFeed(v.seller_name,v.seller_avatar,v.seller_username)}<span style="margin-left:auto;color:var(--text-soft)">⋯</span></div><p class="social-caption">${caption}</p><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay muted loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video></div><div class="social-actions"><span class="social-like">♡　${Number(v.likes||0).toLocaleString('pt-PT')}</span><span>◯　Comentar</span><span>↗　Partilhar</span></div><a class="social-see-more" href="videos.html?v=${id}">Ver este vídeo →</a></article>`;
   }
   function renderizarFeedSocial(){
     const box=document.getElementById('socialFeedList'); if(!box) return;
@@ -1018,7 +1021,7 @@
     const videos=porMaisRecentes((window.__rdHomeVideos||[]).filter(v=>v && v.video_url).map(v=>({kind:'video',at:v.created_at||'',data:v})));
     // Ritmo do feed: dois produtos e um vídeo, repetindo enquanto houver ambos.
     const itens=[]; let ip=0,iv=0,produtosDesdeVideo=0;
-    while(itens.length<8 && (ip<produtos.length || iv<videos.length)){
+    while(ip<produtos.length || iv<videos.length){
       if(iv<videos.length && (produtosDesdeVideo>=2 || ip>=produtos.length)){
         itens.push(videos[iv++]); produtosDesdeVideo=0;
       }else if(ip<produtos.length){
@@ -1028,16 +1031,68 @@
       }
     }
     if(!itens.length){ box.innerHTML='<p class="empty-state">Ainda não há publicações disponíveis. Volta mais tarde para ver as novidades.</p>'; return; }
-    box.innerHTML=itens.map(x=>x.kind==='video'?postVideoFeed(x.data):postProdutoFeed(x.data)).join('');
+    box.innerHTML=itens.map(x=>x.kind==='video'?postVideoFeed(x.data):postProdutoFeed(x.data)).join('') + '<div id="feedLoadSentinel" aria-hidden="true" style="height:1px"></div><p id="feedLoadingMessage" class="empty-state" hidden>A carregar mais publicações…</p>';
     document.querySelectorAll('#socialFeedList .prod-card[data-id]').forEach(card=>{ if(RD.isFavorite(card.dataset.id)){ const fav=card.querySelector('.prod-fav'); if(fav) fav.textContent='❤️'; } });
+    observarVideosFeed(); observarMaisFeed();
+  }
+
+  let __feedVideoObserver=null, __feedMoreObserver=null, __feedLoading=false;
+  let __feedProductOffset=0, __feedVideoOffset=6, __feedProductsDone=false, __feedVideosDone=false;
+  function observarVideosFeed(){
+    if(__feedVideoObserver) __feedVideoObserver.disconnect();
+    const players=[...document.querySelectorAll('#socialFeedList video.social-video')];
+    if(!('IntersectionObserver' in window)) return;
+    __feedVideoObserver=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        const video=entry.target;
+        if(entry.isIntersecting && entry.intersectionRatio>=0.6 && !document.hidden){
+          players.forEach(other=>{if(other!==video) other.pause();});
+          const play=video.play(); if(play && play.catch) play.catch(()=>{});
+        }else video.pause();
+      });
+    },{threshold:[0,0.6,1]});
+    players.forEach(video=>__feedVideoObserver.observe(video));
+  }
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) document.querySelectorAll('#socialFeedList video').forEach(v=>v.pause()); else observarVideosFeed(); });
+  function observarMaisFeed(){
+    if(__feedMoreObserver) __feedMoreObserver.disconnect();
+    const sentinel=document.getElementById('feedLoadSentinel');
+    if(!sentinel || !('IntersectionObserver' in window)) return;
+    __feedMoreObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)) carregarMaisFeed();},{rootMargin:'700px 0px'});
+    __feedMoreObserver.observe(sentinel);
+  }
+  async function carregarMaisFeed(){
+    if(!supabase || __feedLoading || (__feedProductsDone && __feedVideosDone)) return;
+    __feedLoading=true;
+    const msg=document.getElementById('feedLoadingMessage'); if(msg) msg.hidden=false;
+    let changed=false;
+    try{
+      if(!__feedProductsDone){
+        const from=__feedProductOffset, to=from+19;
+        const {data,error}=await supabase.from('products').select('*').eq('active',true).order('created_at',{ascending:false}).range(from,to);
+        if(error) throw error;
+        const rows=data||[]; __feedProductOffset+=rows.length; if(rows.length<20) __feedProductsDone=true;
+        if(rows.length){ registarProdutos(rows); changed=true; }
+      }
+      if(!__feedVideosDone){
+        const from=__feedVideoOffset, to=from+9;
+        const {data,error}=await supabase.from('videos').select('*').order('created_at',{ascending:false}).range(from,to);
+        if(error) throw error;
+        const rows=data||[]; __feedVideoOffset+=rows.length; if(rows.length<10) __feedVideosDone=true;
+        const have=new Set((window.__rdHomeVideos||[]).map(v=>String(v.id)));
+        const fresh=rows.filter(v=>!have.has(String(v.id))); window.__rdHomeVideos.push(...fresh); if(fresh.length) changed=true;
+      }
+      if(!changed && __feedProductsDone && __feedVideosDone){const sentinel=document.getElementById('feedLoadSentinel');if(sentinel)sentinel.remove();}
+    }catch(e){console.warn('Não foi possível carregar mais publicações',e);}
+    finally{__feedLoading=false;const current=document.getElementById('feedLoadingMessage');if(current)current.hidden=true;}
   }
   async function carregarVideosFeed(){
     if(!supabase) return;
     try{
-      const {data,error}=await supabase.from('videos').select('*').order('created_at',{ascending:false}).limit(6);
-      if(error){ console.warn('Vídeos do feed indisponíveis',error.message); return; }
-      window.__rdHomeVideos=data||[]; renderizarFeedSocial();
-    }catch(e){ console.warn('Vídeos do feed indisponíveis',e); }
+      const {data,error}=await supabase.from('videos').select('*').order('created_at',{ascending:false}).range(0,5);
+      if(error){ console.warn('Vídeos do feed indisponíveis',error.message); __feedVideosDone=true; return; }
+      window.__rdHomeVideos=data||[]; if(window.__rdHomeVideos.length<6) __feedVideosDone=true; renderizarFeedSocial();
+    }catch(e){ console.warn('Vídeos do feed indisponíveis',e); __feedVideosDone=true; }
   }
 
   // ---------- Carrossel (Destaques/Novidades): scroll infinito nos dois sentidos + swipe ----------
