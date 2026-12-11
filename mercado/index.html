@@ -468,6 +468,68 @@
 <script src="../assets/desktop-nav.js"></script>
 <link rel="stylesheet" href="../assets/acessibilidade.css">
   <link rel="stylesheet" href="../assets/theme-social-lux.css">
+  <style id="home-social-style">
+    /* Acabamento social 3W: usa os elementos existentes e conserva preto/dourado. */
+    body{background:radial-gradient(ellipse at 50% 260px,rgba(212,175,55,.055),transparent 43%),#000;}
+    .client-header{background:rgba(0,0,0,.92);border-bottom:1px solid rgba(212,175,55,.14);backdrop-filter:blur(16px);box-shadow:0 5px 22px rgba(0,0,0,.28);}
+    .brand .logo-circle{border:1px solid rgba(241,215,122,.35);box-shadow:0 0 0 3px rgba(212,175,55,.07);}
+    .header-user{box-shadow:none;border:1px solid rgba(241,215,122,.45);}
+    main.store{max-width:1240px;padding-top:24px;}
+    .highlight-section{padding:13px;border:1px solid rgba(212,175,55,.16);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.008));gap:28px;}
+    .highlight-video-box{border-radius:17px;border-color:rgba(241,215,122,.18);box-shadow:0 18px 46px rgba(0,0,0,.45);}
+    .highlight-info{padding:8px 12px 8px 0;}
+    .highlight-info .section-eyebrow{display:inline-flex;padding:6px 10px;border:1px solid rgba(212,175,55,.3);border-radius:999px;background:rgba(212,175,55,.08);}
+    .feature-pill{border:1px solid rgba(212,175,55,.13);background:linear-gradient(90deg,rgba(212,175,55,.045),rgba(255,255,255,.018),rgba(212,175,55,.045));padding:17px 0;margin-bottom:31px;}
+    .feature-item .fi-ic{border:1px solid rgba(212,175,55,.18);}
+    .categories-social{margin-bottom:24px;}
+    .categories-social .section-head{align-items:center;margin-bottom:11px;}
+    .categories-social .section-head h2{font-family:'Inter',sans-serif;font-size:18px;font-weight:750;letter-spacing:-.02em;}
+    .categories-social .cat-grid{gap:19px;padding:9px 8px 17px;margin-bottom:4px;}
+    .categories-social .cat-card[style*="background-image"]{width:88px;height:88px;min-height:88px;padding:0;margin:5px 3px 25px;border:2px solid #090909;border-radius:50%;outline:1px solid var(--gold);outline-offset:3px;background-position:center;background-size:cover;overflow:visible;transition:transform .2s,outline-color .2s,box-shadow .2s;}
+    .categories-social .cat-card[style*="background-image"]:hover{transform:translateY(-2px);outline-color:var(--gold-light);box-shadow:0 0 0 5px rgba(212,175,55,.09);}
+    .categories-social .cat-card[style*="background-image"]::after{inset:0;border-radius:50%;background:linear-gradient(145deg,rgba(0,0,0,.05),rgba(0,0,0,.36));}
+    .categories-social .cat-card-name{left:50%;right:auto;bottom:-23px;transform:translateX(-50%);width:120px;color:var(--text);font-size:11px;text-align:center;white-space:nowrap;}
+    #produtos.carousel-wrap{padding-top:2px;}
+    #produtos .section-head{margin-bottom:7px;}
+    #produtos .section-head h2{font-family:'Inter',sans-serif;font-size:20px;font-weight:750;}
+    #produtos .destaques-track .prod-card{border:1px solid rgba(212,175,55,.13);box-shadow:0 8px 22px rgba(0,0,0,.22);}
+    .social-feed{margin-top:9px;}
+    .social-feed-head{max-width:980px;margin-left:auto;margin-right:auto;padding-bottom:13px;border-bottom:1px solid rgba(212,175,55,.14);}
+    .social-feed-head h2{font-family:'Inter',sans-serif;font-size:21px;font-weight:750;}
+    .social-post{border-color:rgba(212,175,55,.13);box-shadow:0 10px 30px rgba(0,0,0,.23);}
+    .social-post-head{padding-top:15px;padding-bottom:15px;}
+    .social-avatar{box-shadow:0 0 0 2px #090909,0 0 0 3px rgba(212,175,55,.5);}
+    .social-product-post{border-color:rgba(212,175,55,.18);}
+    .social-product-image{background:radial-gradient(ellipse at 50% 46%,#282317 0%,#15130f 42%,#090909 100%);}
+    .social-actions,.social-product-actions{background:rgba(255,255,255,.012);}
+    .social-see-more{border-radius:999px;transition:border-color .2s,background .2s;}
+    .social-see-more:hover{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06);}
+    .carousel-arrow{border:1px solid rgba(212,175,55,.23);}
+    .bottom-nav{border-top:1px solid rgba(212,175,55,.14);background:rgba(0,0,0,.93);backdrop-filter:blur(16px);}
+    .bottom-nav a.active{background:rgba(212,175,55,.08);}
+    @media(min-width:900px){
+      main.store{padding-left:28px;padding-right:28px;}
+      .categories-social .cat-grid{gap:24px;padding-left:11px;}
+      .categories-social .cat-card[style*="background-image"]{width:96px;height:96px;min-height:96px;}
+      .categories-social .cat-card-name{font-size:11.5px;}
+      .highlight-section{padding:16px;}
+      .social-post{border-radius:19px;}
+    }
+    @media(max-width:620px){
+      main.store{padding:17px 13px 38px;}
+      .highlight-section{padding:8px;border-radius:18px;gap:14px;}
+      .highlight-video-box{border-radius:13px;}
+      .highlight-info{padding:4px 7px 9px;}
+      .highlight-info h2{font-size:24px;margin:7px 0;}
+      .highlight-info p{font-size:12.5px;line-height:1.55;margin-bottom:10px;}
+      .feature-pill{margin-bottom:25px;padding:14px 0;}
+      .categories-social .cat-grid{gap:15px;padding-left:7px;padding-right:7px;}
+      .categories-social .cat-card[style*="background-image"]{width:72px;height:72px;min-height:72px;margin-bottom:23px;}
+      .categories-social .cat-card-name{font-size:10px;bottom:-21px;}
+      .social-feed-head{padding:0 3px 11px;}
+    }
+    @media(prefers-reduced-motion:reduce){.categories-social .cat-card[style*="background-image"]{transition:none;}}
+  </style>
 </head>
 <body>
 
@@ -519,7 +581,7 @@
     </div>
   </div>
 
-  <section class="carousel-wrap reveal">
+  <section class="carousel-wrap reveal categories-social">
     <div class="section-head"><h2>Categorias</h2></div>
     <div class="carousel-inner">
       <button class="carousel-arrow left" onclick="scrollCarousel('catGrid', -180)">‹</button>
