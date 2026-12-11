@@ -599,6 +599,123 @@
     }
 
   </style>
+<style id="home-3w-mock">
+/* ===== Página inicial 3W — layout da proposta visual mobile ===== */
+:root{--g:#E6B93E;--g2:#F1D77A;--ring:rgba(212,175,55,.75);--card-line:#262626}
+body{background:#000}
+body main.store{max-width:560px !important;margin:0 auto;padding:12px 16px 36px !important}
+
+/* Cabeçalho */
+body .client-header{padding:12px 16px !important;background:#000;border-bottom:0;position:sticky;top:0}
+body .client-header .header-row{max-width:560px;gap:10px}
+body .client-header .brand{flex:1;min-width:0;gap:10px;align-items:center}
+body .client-header .brand .logo-circle{width:40px;height:40px;border:1.5px solid var(--g);border-radius:50%;box-shadow:none;background:#000}
+body .client-header .brand-name{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:700;color:#fff;line-height:1}
+body .client-header .brand-tag{display:block !important;margin-top:3px;font-size:7.5px;letter-spacing:.07em;color:var(--g);font-weight:800;text-transform:uppercase;white-space:normal;line-height:1.2}
+body .client-header .header-user:not(.is-logged-in){height:34px;padding:0 18px;border:0;border-radius:999px;background:var(--g);color:#000;font-size:13px;font-weight:800}
+
+/* Pesquisa */
+.home-search{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;margin:2px 0 14px;border:1px solid var(--ring);border-radius:14px;background:#050505;color:#b9b4a6;font-size:14px;text-decoration:none}
+.home-search svg{flex:0 0 auto;color:#d8d2c0}
+
+/* Anúncio: vídeo à esquerda, texto à direita */
+body .highlight-section{display:grid;grid-template-columns:1.18fr 1fr;gap:12px;align-items:center;margin:0 0 18px;padding:0}
+body .highlight-video-box{aspect-ratio:2.05/1;border-radius:10px;border:0;box-shadow:none}
+body .highlight-video-box::after{display:none}
+body .highlight-video-box .hl-arrow{width:22px;height:22px;font-size:15px;line-height:1;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.65);border:0}
+body .highlight-video-box .hl-prev{left:6px}body .highlight-video-box .hl-next{right:6px}
+body .highlight-video-box .hl-dots{display:none}
+body .highlight-sound-btn{width:20px;height:20px;bottom:6px;right:6px;border:0;background:rgba(0,0,0,.6)}
+body .highlight-sound-btn svg{width:11px;height:11px}
+body .highlight-info{padding:0}
+body .highlight-info .section-eyebrow{display:inline-block !important;margin:0 0 6px !important;padding:3px 9px;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:transparent;color:#fff;font-size:8px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+body .highlight-info h2{font-family:'Fraunces',Georgia,serif;font-size:21px;line-height:1.1;font-weight:800;margin:0 0 5px;color:#fff}
+body .highlight-info p{font-size:11.5px;line-height:1.45;color:#b9b4a6;margin:0 0 4px}
+body .highlight-info .price{font-size:12px;color:var(--g)}
+body .feature-pill{display:none}
+
+/* Categorias */
+body .categories-social{max-width:none;margin:0 0 18px}
+body .categories-social .section-head{margin:0 0 10px;padding:0}
+body .categories-social .carousel-inner{padding:0;margin:0}
+body .categories-social .section-head h2{font-family:'Inter',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:0}
+body .categories-social .carousel-arrow{display:none !important}
+.categories-social #catGrid{display:flex;gap:14px;overflow-x:auto;padding:2px 0 4px;margin:0;scrollbar-width:none;scroll-snap-type:x proximity}
+.categories-social #catGrid::-webkit-scrollbar{display:none}
+.categories-social #catGrid a.cat-card{flex:0 0 66px;width:66px;height:auto;min-height:0;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;scroll-snap-align:start;text-decoration:none}
+.categories-social #catGrid a.cat-card:hover{transform:none;box-shadow:none}
+.categories-social #catGrid .cat-thumb,.categories-social #catGrid .emoji{width:60px;height:60px;flex:0 0 60px;margin:0;border:0;border-radius:50%;outline:1.5px solid var(--g);outline-offset:2px;object-fit:cover;background:#0d0d0d;display:grid;place-items:center;font-size:24px}
+.categories-social #catGrid .label{display:none}
+.categories-social #catGrid a.cat-card::after{content:'Ver produtos' !important;display:block;margin:0 !important;font-size:9.5px !important;font-weight:600;color:var(--g);white-space:nowrap;line-height:1}
+body .carousel-wrap,body .highlight-section,body .social-feed{padding-top:0;padding-bottom:0;border:0}
+
+/* Feed */
+body .social-feed{width:100%;max-width:none;margin:0 0 30px}
+body .social-feed-head{margin:0 0 10px;padding:0;border:0}
+body .social-feed-head h2{font-family:'Inter',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:0}
+body .social-post{border:0;border-radius:0;background:transparent;margin:0 0 22px}
+body .social-post-head{padding:0 0 10px;gap:10px}
+body .social-post-head .social-avatar{width:36px;height:36px;flex-basis:36px;border:0;background:#f3e9e1;color:#b07a52;font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:600}
+body .sp-who{flex:1;min-width:0}
+body .sp-who .social-author{display:block;font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .sp-who .social-meta{margin-top:2px;font-size:11px;color:#b9b4a6}
+.sp-follow{flex:0 0 auto;height:28px;padding:0 16px;border:1px solid var(--g);border-radius:999px;background:transparent;color:#fff;font:600 12px Inter,sans-serif;cursor:pointer}
+.sp-follow.on{color:var(--g);opacity:.85}
+.sp-more{flex:0 0 auto;display:grid;place-items:center;width:26px;height:28px;color:#fff;text-decoration:none}
+body .social-product-gallery{display:block;background:transparent;position:relative}
+body .social-product-image{aspect-ratio:2.2/1;height:auto;border-radius:6px;overflow:hidden;background:#101010;position:relative}
+body .social-product-image img{width:100%;height:100%;object-fit:cover;padding:0}
+body .social-product-image a{display:block;width:100%;height:100%}
+body .social-gallery-thumbs{display:none}
+body .social-gallery-count{top:8px;right:8px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.62);font-size:11px;font-weight:600}
+body .social-gallery-arrow{width:26px;height:26px;font-size:18px;background:rgba(0,0,0,.55);border:0}
+body .social-product-detail{display:none}
+.sp-actions{display:grid !important;grid-template-columns:repeat(4,1fr);gap:0;padding:12px 0 4px !important;border:0 !important;background:transparent}
+.sa-item{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;color:#fff;font:500 10.5px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.sa-ico{position:relative;display:grid;place-items:center;width:26px;height:26px;color:#fff}
+.sa-ico svg{width:24px;height:24px}
+.sa-ico.is-fav{color:#ff5a6e}.sa-ico.is-fav svg{fill:currentColor}
+.sa-badge{position:absolute;top:-4px;right:-8px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--g);color:#000;font:800 9px Inter,sans-serif;font-style:normal;display:grid;place-items:center}
+.sp-buyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 8px}
+.sp-stats{font-size:11.5px;color:#d8d2c0;display:flex;gap:8px;align-items:center;min-width:0}
+.sp-price{color:#fff;font-weight:800;font-size:13px}
+.sp-rate{color:#d8d2c0}
+.sp-buy{flex:0 0 auto;height:30px;padding:0 14px;border:1px solid var(--g);border-radius:999px;background:transparent;color:#fff;font:600 12px Inter,sans-serif;cursor:pointer}
+.sp-caption{margin:0;font-size:12.5px;line-height:1.5;color:#e8e3d4;word-break:break-word}
+.sp-caption b{color:#fff;margin-right:2px}
+.sp-tag{color:var(--g);text-decoration:none}
+body .sp-video .social-video-wrap{padding:0;position:relative}
+body .sp-video .social-video{width:100%;max-height:70vh;border-radius:6px;background:#000}
+body .sp-video .social-sound-btn{right:10px;bottom:10px}
+.sp-video .sp-actions{padding-top:12px}
+
+/* Sugestões de reels — formato Instagram */
+.reels-strip{margin:4px -16px 24px;padding:0}
+.reels-head{display:flex;align-items:center;justify-content:space-between;padding:0 16px 12px}
+.reels-head h3{margin:0;font:700 18px Inter,sans-serif;color:#fff;letter-spacing:0}
+.reels-more{display:grid;place-items:center;width:30px;height:30px;color:#fff;text-decoration:none}
+.reels-track{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scroll-padding-left:16px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.reels-track::-webkit-scrollbar{display:none}
+.reel-card{position:relative;flex:0 0 41%;max-width:230px;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#161616;scroll-snap-align:start;display:block}
+.reel-card video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.reel-dots{position:absolute;top:8px;right:6px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7));display:grid;place-items:center;width:24px;height:24px}
+.reel-dots svg{width:18px;height:18px}
+
+/* Barra inferior */
+body .bottom-nav.home-nav{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;z-index:60;display:flex;align-items:flex-end;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#000;border-top:1px solid #1f1f1f;border-radius:0;box-shadow:none;flex-direction:row;gap:0;backdrop-filter:none}
+body .bottom-nav.home-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:0;padding:4px 0;background:transparent;border-radius:0;color:#c9c4b4;font:600 10.5px Inter,sans-serif;text-decoration:none}
+body .bottom-nav.home-nav a.active{color:var(--g);background:transparent}
+body .bottom-nav.home-nav a.nav-plus{flex:0 0 74px;padding:0;margin-top:-18px}
+body .bottom-nav.home-nav a.nav-plus b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#dc944f;color:#fff;box-shadow:0 4px 14px rgba(220,148,79,.35)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important;padding-left:0 !important}
+body .status-float{bottom:calc(98px + env(safe-area-inset-bottom))}
+
+@media(min-width:1024px){
+  body .bottom-nav.home-nav{display:none !important}
+  body{padding-bottom:24px !important}
+}
+@media(max-width:360px){.highlight-info h2{font-size:18px}.sa-item{font-size:10px}}
+</style>
 </head>
 <body>
 
@@ -609,7 +726,7 @@
       <div class="logo-circle"><img src="../assets/logo.png" alt="3W"></div>
       <div class="brand-text">
         <div class="brand-name js-site-name">3W</div>
-        <div class="brand-tag js-site-slogan">Mercado &amp; Entretenimento</div>
+        <div class="brand-tag js-site-slogan">Som, o ritmo que nos conecta.</div>
       </div>
     </div>
     <a href="perfil.html" class="header-user" id="headerAccountLink">Entrar</a>
@@ -617,6 +734,11 @@
 </header>
 
 <main class="store">
+  <a class="home-search" href="pesquisar.html" onclick="return abrirPesquisa(event)" aria-label="Pesquisar na 3W">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <span>Pesquisar na 3W</span>
+  </a>
+
   <section class="highlight-section reveal">
     <div class="highlight-video-box">
       <button class="hl-arrow hl-prev" id="hlPrev" type="button" aria-label="Destaque anterior" onclick="RD.destaqueMover(-1)" hidden>‹</button>
@@ -653,24 +775,23 @@
   <section class="carousel-wrap reveal categories-social">
     <div class="section-head"><h2>Categorias</h2></div>
     <div class="carousel-inner">
-      <button class="carousel-arrow left" onclick="scrollCarousel('catGrid', -180)">‹</button>
-      <button class="carousel-arrow right" onclick="scrollCarousel('catGrid', 180)">›</button>
-      <div class="cat-grid" id="catGrid">
-        <a href="categoria.html?id=dispositivos" class="cat-card" style="background-image:url('../assets/cat-dispositivos.jpg')">
-          <span class="cat-card-name">Dispositivos</span>
-        </a>
-        <a href="categoria.html?id=cosmeticos" class="cat-card" style="background-image:url('../assets/cat-cosmeticos.jpg')">
-          <span class="cat-card-name">Cosméticos</span>
-        </a>
-        <a href="categoria.html?id=moda" class="cat-card" style="background-image:url('../assets/cat-moda.jpg')">
-          <span class="cat-card-name">Moda</span>
-        </a>
+            <div class="cat-grid" id="catGrid">
+        <a href="categoria.html?id=dispositivos" class="cat-card"><img class="cat-thumb" src="../assets/cat-dispositivos.jpg" alt="Dispositivos"><div class="label">Dispositivos</div></a>
+        <a href="categoria.html?id=cosmeticos" class="cat-card"><img class="cat-thumb" src="../assets/cat-cosmeticos.jpg" alt="Cosméticos"><div class="label">Cosméticos</div></a>
+        <a href="categoria.html?id=moda" class="cat-card"><img class="cat-thumb" src="../assets/cat-moda.jpg" alt="Moda"><div class="label">Moda</div></a>
       </div>
     </div>
   </section>
 
 
 
+  <section class="social-feed reveal" id="feedSocial">
+    <div class="social-feed-head">
+      <h2>Publicações em destaque</h2>
+    </div>
+    <div id="socialFeedList" aria-live="polite"><p class="empty-state">A carregar publicações…</p></div>
+    <a class="social-see-more" href="videos.html">Ver mais vídeos →</a>
+  </section>
   <section id="produtos" class="carousel-wrap reveal">
     <div class="section-head">
       <div><h2 id="secTitle-destaques">Destaques</h2></div>
@@ -712,14 +833,6 @@
   </section>
 
 
-  <section class="social-feed reveal" id="feedSocial">
-    <div class="social-feed-head">
-      <div><p class="section-eyebrow">Comunidade 3W</p><h2>Publicações</h2></div>
-      <a href="videos.html" class="social-feed-link">Ver vídeos →</a>
-    </div>
-    <div id="socialFeedList" aria-live="polite"><p class="empty-state">A carregar publicações…</p></div>
-    <a class="social-see-more" href="videos.html">Ver mais vídeos →</a>
-  </section>
   <section class="produtos-section reveal">
     <div class="produtos-head">
       <h2>Produtos</h2>
@@ -832,26 +945,25 @@
 </a>
 <script src="../assets/status-float.js" defer></script>
 
-<nav class="bottom-nav">
+<nav class="bottom-nav home-nav" aria-label="Menu principal">
   <a href="#" class="active" onclick="return goHome(event)">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V9.5"/></svg>
-    Início
-  </a>
-  <a href="carrinho.html" style="position:relative;">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"/><circle cx="9.5" cy="20.5" r="1.5"/><circle cx="17.5" cy="20.5" r="1.5"/></svg>
-    Carrinho<span class="nav-badge" data-cart-badge style="display:none;">0</span>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span>Início</span>
   </a>
   <a href="secao.html?slug=todos">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-    Produtos
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+    <span>Mercado</span>
+  </a>
+  <a href="vender.html" class="nav-plus" aria-label="Publicar">
+    <b aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></b>
   </a>
   <a href="videos.html">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l3 5.5M15 3l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5z" fill="currentColor"/></svg>
-    Vídeos
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z"/></svg>
+    <span>Vídeos</span>
   </a>
-  <a href="pesquisar.html">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    Pesquisar
+  <a href="perfil.html">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    <span>Perfil</span>
   </a>
 </nav>
 
@@ -879,7 +991,7 @@
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
 
   let supabase = null;
-  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); carregarProdutos(); carregarVideosFeed(); RD.applySiteSettings(supabase); RD.loadHomeCategories(supabase); RD.loadTestimonials(supabase); atualizarLinkConta(); }
+  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); carregarProdutos(); carregarVideosFeed(); carregarSeguidosFeed(); RD.applySiteSettings(supabase); RD.loadHomeCategories(supabase); RD.loadTestimonials(supabase); atualizarLinkConta(); }
   catch(e){ console.log("Supabase não ligado — a usar produtos de exemplo."); configurarDestaquesInfinito(); }
 
   async function atualizarLinkConta(){
@@ -1154,6 +1266,61 @@
     const foto=urlFeed(avatar), rotulo=escaparFeed(nome || (username ? '@'+username : '3W'));
     return `<div class="social-avatar">${foto?`<img src="${foto}" alt="" loading="lazy">`:escaparFeed(rotulo.charAt(0).toUpperCase())}</div><div><span class="social-author">${rotulo}</span><span class="social-meta">${username?'@'+escaparFeed(username)+' · ':''}Publicação</span></div>`;
   }
+  // ---- Ícones e auxiliares do novo cartão de publicação ----
+  const ICO={
+    more:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>',
+    heart:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20.5s-7.8-4.7-9.3-9.6C1.7 7.600 3.800 4.500 7 4.500c2 0 3.700 1.100 5 3 1.300-1.900 3-3 5-3 3.200 0 5.300 3.100 4.300 6.400-1.500 4.900-9.300 9.600-9.300 9.600z"/></svg>',
+    star:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/></svg>',
+    send:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 3 3 10.500l6.500 2.500L12 20z"/><path d="m21 3-11.500 10"/></svg>',
+    cart:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.200l2.300 11.200a1.800 1.800 0 0 0 1.800 1.400H17a1.800 1.800 0 0 0 1.800-1.400L20 8H6"/><circle cx="9.500" cy="20" r="1.300"/><circle cx="17" cy="20" r="1.300"/></svg>',
+    comment:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 11.500a8.500 8.500 0 0 1-12.600 7.400L3 20.500l1.700-5A8.500 8.500 0 1 1 21 11.500z"/></svg>'
+  };
+  function avatarFeed(nome, avatar){
+    const foto=urlFeed(avatar), rotulo=escaparFeed(nome||'3W');
+    return `<div class="social-avatar">${foto?`<img src="${foto}" alt="" loading="lazy">`:rotulo.charAt(0).toUpperCase()}</div>`;
+  }
+  function favFeed(btn){ const ic=btn.querySelector('.prod-fav'); if(ic) toggleFav(ic); }
+  const __seguindo=new Set();
+  async function carregarSeguidosFeed(){
+    try{
+      if(!supabase) return;
+      const {data:u}=await supabase.auth.getUser(); const me=u&&u.user&&u.user.id; if(!me) return;
+      const {data}=await supabase.from('follows').select('following_id').eq('follower_id',me);
+      (data||[]).forEach(r=>__seguindo.add(String(r.following_id)));
+      marcarSeguidosFeed();
+    }catch(e){}
+  }
+  function marcarSeguidosFeed(){
+    document.querySelectorAll('.sp-follow[data-seller]').forEach(b=>{
+      if(__seguindo.has(b.dataset.seller)){ b.textContent='A seguir'; b.classList.add('on'); }
+    });
+  }
+  async function seguirFeed(btn){
+    const alvo=btn.dataset.seller; if(!alvo||!supabase) return;
+    try{
+      const {data:u}=await supabase.auth.getUser(); const me=u&&u.user&&u.user.id;
+      if(!me){ location.href='perfil.html'; return; }
+      if(me===alvo){ RD.showToast('Esta publicação é tua.'); return; }
+      if(__seguindo.has(alvo)){
+        await supabase.from('follows').delete().eq('follower_id',me).eq('following_id',alvo); __seguindo.delete(alvo);
+        document.querySelectorAll('.sp-follow[data-seller="'+alvo+'"]').forEach(b=>{b.textContent='Seguir';b.classList.remove('on');});
+        return;
+      }
+      const r=await supabase.from('follows').insert({follower_id:me,following_id:alvo});
+      if(r.error && !/duplicate|23505/.test(r.error.message+(r.error.code||''))){ RD.showToast('Não foi possível seguir.'); return; }
+      __seguindo.add(alvo); marcarSeguidosFeed(); RD.showToast('A seguir ✓');
+    }catch(e){ RD.showToast('Não foi possível seguir.'); }
+  }
+  // Sugestões de reels — mesmo formato do Instagram: tira horizontal de cartões verticais 9:16
+  function reelsFeed(){
+    const lista=(window.__rdHomeVideos||[]).filter(v=>v && urlFeed(v.video_url)).slice(0,12);
+    if(!lista.length) return '';
+    const cartoes=lista.map(v=>{
+      const video=urlFeed(v.video_url), poster=urlFeed(v.poster_url||v.image_url), id=encodeURIComponent(v.id), cap=escaparFeed(v.caption||'Reel');
+      return `<a class="reel-card" href="videos.html?v=${id}" aria-label="Ver reel: ${cap}"><video src="${video}${poster?'':'#t=0.1'}" ${poster?`poster="${poster}"`:''} muted playsinline preload="metadata" tabindex="-1"></video><span class="reel-dots" aria-hidden="true">${ICO.more}</span></a>`;
+    }).join('');
+    return `<section class="reels-strip" aria-label="Sugestões de reels"><div class="reels-head"><h3>Sugestões de reels</h3><a class="reels-more" href="videos.html" aria-label="Ver todos os reels">${ICO.more}</a></div><div class="reels-track">${cartoes}</div></section>`;
+  }
   function postProdutoFeed(p){
     const nome=escaparFeed(p.name || 'Produto'), preco=Number(p.price||0).toLocaleString('pt-PT'), id=encodeURIComponent(p.id);
     const user=p.seller_name || p.seller_username || '3W Store';
@@ -1162,10 +1329,13 @@
     const fotos=[...new Set(originais.filter(u=>/^https?:\/\//i.test(String(u||''))).map(u=>String(u)))];
     const src=fotos.length?urlFeed(fotos[0]):'';
     const thumbs=fotos.length>1?`<div class="social-gallery-thumbs" aria-label="Outras fotografias">${fotos.map((foto,i)=>`<button type="button" class="social-gallery-thumb${i===0?' active':''}" onclick="feedFotoSelecionar(event,this,${i})" aria-label="Ver fotografia ${i+1}"><img src="${urlFeed(foto)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`:'';
-    const controls=fotos.length>1?`<button type="button" class="social-gallery-arrow prev" onclick="feedFotoPasso(event,this,-1)" aria-label="Fotografia anterior">‹</button><button type="button" class="social-gallery-arrow next" onclick="feedFotoPasso(event,this,1)" aria-label="Fotografia seguinte">›</button><span class="social-gallery-count">1 / ${fotos.length}</span>`:'';
+    const controls=fotos.length>1?`<button type="button" class="social-gallery-arrow prev" onclick="feedFotoPasso(event,this,-1)" aria-label="Fotografia anterior">‹</button><button type="button" class="social-gallery-arrow next" onclick="feedFotoPasso(event,this,1)" aria-label="Fotografia seguinte">›</button><span class="social-gallery-count">1/${fotos.length}</span>`:'';
     const gallery=`<div class="social-product-gallery" data-images="${escaparFeed(JSON.stringify(fotos))}" data-index="0"><div class="social-product-image">${src?`<a href="produto.html?id=${id}" aria-label="Ver ${nome}"><img data-gallery-main src="${src}" alt="${nome}" loading="lazy" decoding="async"></a>`:'<span class="social-product-empty">📦</span>'}${controls}</div>${thumbs}</div>`;
     const categoria=p.category?escaparFeed(p.category):'Produto';
-    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${autorFeed(user,p.seller_avatar,p.seller_username)}<span class="social-post-brand">3W</span></div>${gallery}<div class="social-product-detail"><div class="social-product-actions"><button type="button" class="social-post-icon prod-fav" onclick="toggleFav(this)" aria-label="Guardar nos favoritos">♡</button><a class="social-review-link" href="produto.html?id=${id}#reviewFormWrap" aria-label="Avaliar ${nome}"><span aria-hidden="true">☆</span> Avaliar</a><button type="button" class="social-share-button" onclick="partilharProdutoFeed(event,'${id}')"><span aria-hidden="true">↗</span> Partilhar</button></div><div class="social-product-copy"><span class="g-cat">${categoria}</span><a class="social-product-title" href="produto.html?id=${id}">${nome}</a><p class="social-caption social-product-caption">${desc}</p><div class="social-product-buy"><span class="prod-price">${preco} Kz</span><button type="button" class="prod-add" onclick="addToCartFromCard(this)">+ Carrinho</button></div></div></div></article>`;
+    const sid=p.seller_id?escaparFeed(p.seller_id):'';
+    const avaliacao=p.rating?`<span class="sp-rate">★ ${escaparFeed(String(p.rating).replace('.',','))}</span>`:'';
+    const tag=categoria.replace(/[^\p{L}\p{N}]+/gu,'');
+    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${avatarFeed(user,p.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(user)}</span><span class="social-meta">${categoria}</span></div>${sid?`<button type="button" class="sp-follow" data-seller="${sid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="produto.html?id=${id}" aria-label="Mais opções">${ICO.more}</a></div>${gallery}<div class="social-product-actions sp-actions"><button type="button" class="sa-item" onclick="favFeed(this)"><span class="prod-fav sa-ico" data-svg>${ICO.heart}</span><span>Favoritos</span></button><a class="sa-item" href="produto.html?id=${id}#reviewFormWrap"><span class="sa-ico">${ICO.star}</span><span>Avaliação</span></a><button type="button" class="sa-item" onclick="partilharProdutoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><a class="sa-item" href="carrinho.html"><span class="sa-ico">${ICO.cart}<em class="sa-badge" data-cart-badge style="display:none">0</em></span><span>Carrinho</span></a></div><div class="sp-buyrow"><div class="sp-stats"><b class="sp-price">${preco} Kz</b>${avaliacao}</div><button type="button" class="sp-buy" onclick="addToCartFromCard(this)">Colocar no carrinho</button></div><p class="sp-caption"><b>${escaparFeed(user)}</b> ${desc} ${tag?`<a class="sp-tag" href="produto.html?id=${id}">#${escaparFeed(tag.toLowerCase())}</a>`:''}</p></article>`;
   }
   async function partilharProdutoFeed(event, encodedId){
     if(event){event.preventDefault();event.stopPropagation();}
@@ -1186,7 +1356,7 @@
     galeria.dataset.index=String(atual);
     const img=galeria.querySelector('[data-gallery-main]');
     if(img){img.src=fotos[atual];img.alt=`Fotografia ${atual+1} de ${fotos.length}`;}
-    const contador=galeria.querySelector('.social-gallery-count'); if(contador) contador.textContent=`${atual+1} / ${fotos.length}`;
+    const contador=galeria.querySelector('.social-gallery-count'); if(contador) contador.textContent=`${atual+1}/${fotos.length}`;
     galeria.querySelectorAll('.social-gallery-thumb').forEach((b,i)=>b.classList.toggle('active',i===atual));
   }
   function feedFotoPasso(e, botao, direcao){
@@ -1201,7 +1371,8 @@
     const video=urlFeed(v.video_url), poster=urlFeed(v.poster_url || v.image_url), id=encodeURIComponent(v.id);
     if(!video) return '';
     const caption=escaparFeed(v.caption || v.name || 'Vídeo da comunidade 3W');
-    return `<article class="social-post"><div class="social-post-head">${autorFeed(v.seller_name,v.seller_avatar,v.seller_username)}<span style="margin-left:auto;color:var(--text-soft)">⋯</span></div><p class="social-caption">${caption}</p><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Ativar som">Ativar som</button></div><div class="social-actions"><span class="social-like">♡　${Number(v.likes||0).toLocaleString('pt-PT')}</span><span>◯　Comentar</span><span>↗　Partilhar</span></div><a class="social-see-more" href="videos.html?v=${id}">Ver este vídeo →</a></article>`;
+    const vsid=v.user_id?escaparFeed(v.user_id):'';
+    return `<article class="social-post sp-video"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Ativar som">Ativar som</button></div><div class="social-actions sp-actions"><a class="sa-item" href="videos.html?v=${id}"><span class="sa-ico">${ICO.heart}</span><span>${Number(v.likes||0).toLocaleString('pt-PT')} gostos</span></a><a class="sa-item" href="videos.html?v=${id}&c=1"><span class="sa-ico">${ICO.comment}</span><span>Comentar</span></a><a class="sa-item" href="videos.html?v=${id}"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></a><a class="sa-item" href="carrinho.html"><span class="sa-ico">${ICO.cart}</span><span>Carrinho</span></a></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
   }
   function renderizarFeedSocial(){
     const box=document.getElementById('socialFeedList'); if(!box) return;
@@ -1220,9 +1391,9 @@
       }
     }
     if(!itens.length){ box.innerHTML='<p class="empty-state">Ainda não há publicações disponíveis. Volta mais tarde para ver as novidades.</p>'; observarVideosFeed(); observarMaisFeed(); return; }
-    box.innerHTML=itens.map(x=>x.kind==='video'?postVideoFeed(x.data):postProdutoFeed(x.data)).join('') + '<div id="feedLoadSentinel" aria-hidden="true" style="height:1px"></div><p id="feedLoadingMessage" class="empty-state" hidden>A carregar mais publicações…</p>';
-    document.querySelectorAll('#socialFeedList .prod-card[data-id]').forEach(card=>{ if(RD.isFavorite(card.dataset.id)){ const fav=card.querySelector('.prod-fav'); if(fav) fav.textContent='❤️'; } });
-    observarVideosFeed(); observarMaisFeed();
+    const htmlItens=itens.map(x=>x.kind==='video'?postVideoFeed(x.data):postProdutoFeed(x.data)); htmlItens.splice(1,0,reelsFeed()); box.innerHTML=htmlItens.join('') + '<div id="feedLoadSentinel" aria-hidden="true" style="height:1px"></div><p id="feedLoadingMessage" class="empty-state" hidden>A carregar mais publicações…</p>';
+    document.querySelectorAll('#socialFeedList .prod-card[data-id]').forEach(card=>{ if(RD.isFavorite(card.dataset.id)){ const fav=card.querySelector('.prod-fav'); if(fav){ if(fav.hasAttribute('data-svg')) fav.classList.add('is-fav'); else fav.textContent='❤️'; } } });
+    marcarSeguidosFeed(); observarVideosFeed(); observarMaisFeed();
   }
 
   let __feedVideoObserver=null, __feedMoreObserver=null, __feedLoading=false;
@@ -1467,7 +1638,7 @@
     const ok = await RD.requireAccount(supabase, { type:'toggle-fav', product });
     if(!ok) return;
     const isFav = RD.toggleFavorite(product);
-    el.textContent = isFav ? '❤️' : '♡';
+    if(el.hasAttribute('data-svg')) el.classList.toggle('is-fav', isFav); else el.textContent = isFav ? '❤️' : '♡';
     RD.showToast(isFav ? 'Adicionado aos favoritos' : 'Removido dos favoritos');
   }
 
