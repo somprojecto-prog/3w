@@ -576,6 +576,81 @@
       .social-product-actions{gap:16px;}
     }
     @media(prefers-reduced-motion:reduce){.categories-social .cat-card[style*="background-image"]{transition:none;}}
+    /* Composição do protótipo: pesquisa, categorias/stories, destaques e publicações. */
+    main.store{display:flex;flex-direction:column;}
+    main.store>*{width:100%;}
+    main.store>.categories-social{order:1;}
+    main.store>#produtos{order:2;}
+    main.store>.feature-pill{order:3;}
+    main.store>.highlight-section{order:4;}
+    main.store>#feedSocial{order:5;}
+    main.store>.produtos-section{order:6;}
+    main.store>#comunidade{order:7;}
+    main.store>.testimonials{order:8;}
+    main.store>.collage-duo{order:9;}
+    main.store>.combo-why{order:10;}
+    main.store>section[aria-label="Partilhar a 3W"],main.store>section[aria-label="Partilhar o 3W"]{order:11;}
+    .home-header-actions{display:flex;align-items:center;gap:7px;margin-left:auto;}
+    .home-header-action{position:relative;width:36px;height:36px;display:grid;place-items:center;color:var(--text);border-radius:50%;}
+    .home-header-action:hover{background:#111;color:var(--gold-light);}
+    .home-cart-badge{position:absolute;top:0;right:-2px;width:auto;min-width:15px;height:15px;padding:0 3px;border-radius:50%;font-size:9px;}
+    .home-search-shortcut{display:flex;align-items:center;gap:10px;width:min(100%,630px);height:40px;margin:0 auto 18px;padding:0 13px;border:1px solid #303030;border-radius:8px;background:#090909;color:var(--text-soft);font-size:12px;}
+    .home-search-shortcut svg{color:var(--gold-light);flex:0 0 auto;}
+    .home-search-shortcut span{flex:1;}
+    .home-search-shortcut:hover{border-color:#5a4b25;color:var(--text);}
+    .social-product-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:4px;padding:9px 8px 5px;}
+    .social-product-actions .social-post-icon,.social-product-actions .social-review-link,.social-product-actions .social-share-button,.social-product-actions .social-cart-action{position:static;display:flex;width:auto;height:auto;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 2px;border:0;border-radius:6px;background:transparent;color:var(--text-soft);font:500 11px/1.2 Inter,Arial,sans-serif;text-decoration:none;cursor:pointer;}
+    .social-product-actions .prod-fav{font-size:20px;line-height:1;color:var(--text-soft);}
+    .social-product-actions .prod-fav span,.social-product-actions .social-review-link>span,.social-product-actions .social-share-button>span{font-size:21px;line-height:1;color:inherit;}
+    .social-product-actions small{font:inherit;font-size:10px;color:var(--text-soft);}
+    .social-product-actions .social-cart-action{font-size:11px;color:var(--text-soft);}
+    .social-product-actions .social-cart-action svg{color:inherit;}
+    .social-product-actions .social-post-icon:hover,.social-product-actions .social-review-link:hover,.social-product-actions .social-share-button:hover,.social-product-actions .social-cart-action:hover{background:#101010;color:var(--gold-light);}
+    .social-product-copy{padding-top:5px;}
+    .social-product-buy{border-top:0;padding-top:3px;margin-top:2px;}
+    .social-product-post .social-gallery-count{background:rgba(0,0,0,.8);border:1px solid #333;}
+    .nav-create{position:relative;}
+    @media(min-width:1024px){
+      main.store{max-width:1080px;}
+      .home-header-actions{display:none;}
+      .home-search-shortcut{margin-bottom:22px;}
+      .highlight-section{width:min(100%,630px);display:flex;flex-direction:column;gap:0;padding:0;margin:0 auto 20px;border:1px solid #262626;border-radius:8px;overflow:hidden;}
+      .highlight-video-box{width:100%;aspect-ratio:4/3;border:0;border-radius:0;}
+      .highlight-info{width:100%;padding:13px 15px 16px;}
+      .highlight-info h2{font-size:19px;margin:8px 0;}
+      .highlight-info p{font-size:12px;margin-bottom:10px;}
+      .social-feed{margin-top:0;}
+    }
+    @media(max-width:1023px){
+      .home-header-actions{margin-left:auto;}
+      .client-header{padding:10px 13px;}
+      .client-header .header-row{gap:8px;}
+      .brand{gap:8px;}
+      .brand .logo-circle{width:37px;height:37px;}
+      .brand-name{font-size:18px;}
+      .brand-tag{font-size:8px;letter-spacing:.08em;}
+      .header-user{min-width:36px;height:34px;padding:0 9px;font-size:11px;}
+      .home-search-shortcut{margin-top:0;margin-bottom:14px;height:38px;border-radius:7px;}
+      .bottom-nav{height:62px;align-items:center;justify-content:space-around;padding:5px 7px calc(5px + env(safe-area-inset-bottom));border-radius:0;border-top:1px solid #262626;}
+      .bottom-nav a{min-width:0;gap:2px;padding:4px 3px;font-size:9px;}
+      .bottom-nav a svg{width:19px;height:19px;}
+      .bottom-nav a.nav-create{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--gold);color:#000;}
+      .bottom-nav a.nav-create svg{width:24px;height:24px;}
+      .social-feed{width:min(100%,630px);}
+    }
+    @media(max-width:1023px){
+      .client-header .mob-actions,.client-header .header-user{display:none !important;}
+      .bottom-nav{gap:0;padding-left:3px;padding-right:3px;}
+      .bottom-nav>a{flex:1 1 0;width:auto;font-size:8px;letter-spacing:-.02em;}
+      .bottom-nav>a.nav-create{flex:0 0 42px;width:42px;}
+    }
+    @media(max-width:440px){
+      .brand-tag{display:none;}
+      .header-row .brand{flex:0 1 auto;}
+      .home-header-actions{gap:2px;}
+      .home-header-action{width:31px;height:34px;}
+    }
+
     /* O script partilhado cria .desk-nav apenas no index; estes overrides ficam locais. */
     @media(min-width:1024px){
       body.has-desk-nav{padding-left:76px !important;padding-bottom:0 !important;}
@@ -612,11 +687,16 @@
         <div class="brand-tag js-site-slogan">Mercado &amp; Entretenimento</div>
       </div>
     </div>
+    <div class="home-header-actions" aria-label="Atalhos">
+      <a href="pesquisar.html" class="home-header-action" aria-label="Pesquisar" title="Pesquisar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg></a>
+      <a href="carrinho.html" class="home-header-action" aria-label="Carrinho" title="Carrinho"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"></path><circle cx="9.5" cy="20.5" r="1.5"></circle><circle cx="17.5" cy="20.5" r="1.5"></circle></svg><span class="home-cart-badge nav-badge" data-cart-badge style="display:none;">0</span></a>
+    </div>
     <a href="perfil.html" class="header-user" id="headerAccountLink">Entrar</a>
   </div>
 </header>
 
 <main class="store">
+  <a href="pesquisar.html" class="home-search-shortcut" aria-label="Pesquisar na 3W"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg><span>Pesquisar na 3W</span></a>
   <section class="highlight-section reveal">
     <div class="highlight-video-box">
       <button class="hl-arrow hl-prev" id="hlPrev" type="button" aria-label="Destaque anterior" onclick="RD.destaqueMover(-1)" hidden>‹</button>
@@ -714,7 +794,7 @@
 
   <section class="social-feed reveal" id="feedSocial">
     <div class="social-feed-head">
-      <div><p class="section-eyebrow">Comunidade 3W</p><h2>Publicações</h2></div>
+      <div><p class="section-eyebrow">Comunidade 3W</p><h2>Publicações em destaque</h2></div>
       <a href="videos.html" class="social-feed-link">Ver vídeos →</a>
     </div>
     <div id="socialFeedList" aria-live="polite"><p class="empty-state">A carregar publicações…</p></div>
@@ -833,26 +913,13 @@
 <script src="../assets/status-float.js" defer></script>
 
 <nav class="bottom-nav">
-  <a href="#" class="active" onclick="return goHome(event)">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V9.5"/></svg>
-    Início
-  </a>
-  <a href="carrinho.html" style="position:relative;">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"/><circle cx="9.5" cy="20.5" r="1.5"/><circle cx="17.5" cy="20.5" r="1.5"/></svg>
-    Carrinho<span class="nav-badge" data-cart-badge style="display:none;">0</span>
-  </a>
-  <a href="secao.html?slug=todos">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-    Produtos
-  </a>
-  <a href="videos.html">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l3 5.5M15 3l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5z" fill="currentColor"/></svg>
-    Vídeos
-  </a>
-  <a href="pesquisar.html">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    Pesquisar
-  </a>
+  <a href="#" class="active" onclick="return goHome(event)" aria-label="Início"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V9.5"/></svg>Início</a>
+  <a href="secao.html?slug=todos" aria-label="Mercado"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Mercado</a>
+  <a href="mensagens.html" aria-label="Mensagens"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4H12a8 8 0 0 1 8 7.5Z"/></svg>Mensagens</a>
+  <a href="vender.html" class="nav-create" aria-label="Criar publicação" title="Criar publicação"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>
+  <a href="videos.html" aria-label="Vídeos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l3 5.5M15 3l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5z" fill="currentColor"/></svg>Vídeos</a>
+  <a href="pedidos.html" aria-label="Vendas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1 14H5L4 7Z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>Vendas</a>
+  <a href="perfil.html" aria-label="Perfil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</a>
 </nav>
 
 <div class="search-overlay" id="searchOverlay">
@@ -1165,7 +1232,7 @@
     const controls=fotos.length>1?`<button type="button" class="social-gallery-arrow prev" onclick="feedFotoPasso(event,this,-1)" aria-label="Fotografia anterior">‹</button><button type="button" class="social-gallery-arrow next" onclick="feedFotoPasso(event,this,1)" aria-label="Fotografia seguinte">›</button><span class="social-gallery-count">1 / ${fotos.length}</span>`:'';
     const gallery=`<div class="social-product-gallery" data-images="${escaparFeed(JSON.stringify(fotos))}" data-index="0"><div class="social-product-image">${src?`<a href="produto.html?id=${id}" aria-label="Ver ${nome}"><img data-gallery-main src="${src}" alt="${nome}" loading="lazy" decoding="async"></a>`:'<span class="social-product-empty">📦</span>'}${controls}</div>${thumbs}</div>`;
     const categoria=p.category?escaparFeed(p.category):'Produto';
-    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${autorFeed(user,p.seller_avatar,p.seller_username)}<span class="social-post-brand">3W</span></div>${gallery}<div class="social-product-detail"><div class="social-product-actions"><button type="button" class="social-post-icon prod-fav" onclick="toggleFav(this)" aria-label="Guardar nos favoritos">♡</button><a class="social-review-link" href="produto.html?id=${id}#reviewFormWrap" aria-label="Avaliar ${nome}"><span aria-hidden="true">☆</span> Avaliar</a><button type="button" class="social-share-button" onclick="partilharProdutoFeed(event,'${id}')"><span aria-hidden="true">↗</span> Partilhar</button></div><div class="social-product-copy"><span class="g-cat">${categoria}</span><a class="social-product-title" href="produto.html?id=${id}">${nome}</a><p class="social-caption social-product-caption">${desc}</p><div class="social-product-buy"><span class="prod-price">${preco} Kz</span><button type="button" class="prod-add" onclick="addToCartFromCard(this)">+ Carrinho</button></div></div></div></article>`;
+    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${autorFeed(user,p.seller_avatar,p.seller_username)}<span class="social-post-brand">3W</span></div>${gallery}<div class="social-product-detail"><div class="social-product-actions"><button type="button" class="social-post-icon prod-fav" onclick="toggleFav(this)" aria-label="Guardar nos favoritos"><span aria-hidden="true">♡</span><small>Favoritos</small></button><a class="social-review-link" href="produto.html?id=${id}#reviewFormWrap" aria-label="Avaliar ${nome}"><span aria-hidden="true">☆</span><small>Avaliação</small></a><button type="button" class="social-share-button" onclick="partilharProdutoFeed(event,'${id}')"><span aria-hidden="true">↗</span><small>Partilhar</small></button><button type="button" class="social-cart-action prod-add" onclick="addToCartFromCard(this)" aria-label="Colocar no carrinho"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"></path><circle cx="9.5" cy="20.5" r="1.5"></circle><circle cx="17.5" cy="20.5" r="1.5"></circle></svg><small>Carrinho</small></button></div><div class="social-product-copy"><span class="g-cat">${categoria}</span><a class="social-product-title" href="produto.html?id=${id}">${nome}</a><p class="social-caption social-product-caption">${desc}</p><div class="social-product-buy"><span class="prod-price">${preco} Kz</span></div></div></div></article>`;
   }
   async function partilharProdutoFeed(event, encodedId){
     if(event){event.preventDefault();event.stopPropagation();}
