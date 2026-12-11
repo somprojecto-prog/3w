@@ -1013,9 +1013,20 @@
   }
   function renderizarFeedSocial(){
     const box=document.getElementById('socialFeedList'); if(!box) return;
-    const produtos=(window.__rdProducts||[]).filter(p=>p && p.id).map(p=>({kind:'produto',at:p.created_at||'',data:p}));
-    const videos=(window.__rdHomeVideos||[]).filter(v=>v && v.video_url).map(v=>({kind:'video',at:v.created_at||'',data:v}));
-    const itens=produtos.concat(videos).sort((a,b)=>new Date(b.at||0)-new Date(a.at||0)).slice(0,8);
+    const porMaisRecentes=(lista)=>lista.sort((a,b)=>(Date.parse(b.at||'')||0)-(Date.parse(a.at||'')||0));
+    const produtos=porMaisRecentes((window.__rdProducts||[]).filter(p=>p && p.id).map(p=>({kind:'produto',at:p.created_at||'',data:p})));
+    const videos=porMaisRecentes((window.__rdHomeVideos||[]).filter(v=>v && v.video_url).map(v=>({kind:'video',at:v.created_at||'',data:v})));
+    // Ritmo do feed: dois produtos e um vídeo, repetindo enquanto houver ambos.
+    const itens=[]; let ip=0,iv=0,produtosDesdeVideo=0;
+    while(itens.length<8 && (ip<produtos.length || iv<videos.length)){
+      if(iv<videos.length && (produtosDesdeVideo>=2 || ip>=produtos.length)){
+        itens.push(videos[iv++]); produtosDesdeVideo=0;
+      }else if(ip<produtos.length){
+        itens.push(produtos[ip++]); produtosDesdeVideo++;
+      }else if(iv<videos.length){
+        itens.push(videos[iv++]); produtosDesdeVideo=0;
+      }
+    }
     if(!itens.length){ box.innerHTML='<p class="empty-state">Ainda não há publicações disponíveis. Volta mais tarde para ver as novidades.</p>'; return; }
     box.innerHTML=itens.map(x=>x.kind==='video'?postVideoFeed(x.data):postProdutoFeed(x.data)).join('');
     document.querySelectorAll('#socialFeedList .prod-card[data-id]').forEach(card=>{ if(RD.isFavorite(card.dataset.id)){ const fav=card.querySelector('.prod-fav'); if(fav) fav.textContent='❤️'; } });
