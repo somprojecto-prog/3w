@@ -404,12 +404,32 @@
   .social-actions{display:flex;gap:22px;padding:11px 16px;border-top:1px solid var(--line);color:var(--text-soft);font-size:11px;}
   .social-actions .social-like{color:var(--gold-light);}
   .social-see-more{display:block;text-align:center;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--bg-2);}
+  .social-product-post{border-radius:16px;}
+  .social-post-brand{margin-left:auto;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--gold-light);font-size:10px;font-weight:800;letter-spacing:.08em;}
+  .social-product-card{display:block;margin:0;border:0;border-radius:0;background:transparent;}
+  .social-product-gallery{display:block;background:#0b0b0b;}
+  .social-product-image{height:auto;min-height:0;aspect-ratio:1/1;background:radial-gradient(ellipse at 50% 46%,#252116 0%,#15130f 42%,#090909 100%);}
+  .social-product-image>a{display:grid;place-items:center;width:100%;height:100%;}
+  .social-product-image img{width:100%;height:100%;max-height:none;object-fit:contain;padding:18px;}
+  .social-product-copy{padding:12px 16px 16px;gap:8px;}
+  .social-product-copy .g-cat{font-size:10px;letter-spacing:.08em;text-transform:uppercase;}
+  .social-product-title{font-size:17px;}
+  .social-product-caption{padding:0;color:var(--text-soft);font-size:12px;}
+  .social-product-actions{display:flex;align-items:center;gap:17px;padding:10px 16px 2px;border-top:1px solid var(--line);}
+  .social-post-icon,.social-review-link,.social-share-button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 0;border:0;background:none;color:var(--text-soft);font:600 12px Inter,Arial,sans-serif;text-decoration:none;cursor:pointer;}
+  .social-post-icon{font-size:23px;line-height:1;color:var(--gold-light);}
+  .social-post-icon:hover,.social-review-link:hover,.social-share-button:hover{color:#fff;}
+  .social-review-link span{font-size:18px;color:var(--gold-light);}
+  .social-share-button{margin-left:auto;}
+  .social-product-buy{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;margin-top:3px;padding-top:10px;border-top:1px solid var(--line);}
+  .social-product-copy .prod-price{margin:0;padding:0;font-size:16px;color:var(--gold-light);font-weight:800;}
+  .social-product-copy .prod-add{width:auto;height:auto;min-height:38px;border-radius:9px;padding:9px 14px;font-size:12px;}
   .home-featured-ad{margin-bottom:25px;}
   @media(max-width:620px){
     .social-feed{margin-bottom:30px;}
     .social-feed-head h2{font-size:21px;}
     .social-product-card{grid-template-columns:42% 1fr;margin:0 10px 10px;}
-    .social-product-image{height:190px;min-height:170px;}
+    .social-product-image{height:auto;min-height:0;aspect-ratio:1/1;}
     .social-gallery-thumb{flex-basis:34px;width:34px;height:34px;}
     .social-product-copy{padding:12px;}
     .social-product-title{font-size:13px;}
@@ -991,7 +1011,19 @@
     const thumbs=fotos.length>1?`<div class="social-gallery-thumbs" aria-label="Outras fotografias">${fotos.map((foto,i)=>`<button type="button" class="social-gallery-thumb${i===0?' active':''}" onclick="feedFotoSelecionar(event,this,${i})" aria-label="Ver fotografia ${i+1}"><img src="${urlFeed(foto)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`:'';
     const controls=fotos.length>1?`<button type="button" class="social-gallery-arrow prev" onclick="feedFotoPasso(event,this,-1)" aria-label="Fotografia anterior">‹</button><button type="button" class="social-gallery-arrow next" onclick="feedFotoPasso(event,this,1)" aria-label="Fotografia seguinte">›</button><span class="social-gallery-count">1 / ${fotos.length}</span>`:'';
     const gallery=`<div class="social-product-gallery" data-images="${escaparFeed(JSON.stringify(fotos))}" data-index="0"><div class="social-product-image">${src?`<a href="produto.html?id=${id}" aria-label="Ver ${nome}"><img data-gallery-main src="${src}" alt="${nome}" loading="lazy" decoding="async"></a>`:'<span class="social-product-empty">📦</span>'}${controls}</div>${thumbs}</div>`;
-    return `<article class="prod-card social-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${autorFeed(user,p.seller_avatar,p.seller_username)}<span style="margin-left:auto;color:var(--text-soft)">⋯</span></div><p class="social-caption">${desc}</p><div class="social-product-card">${gallery}<div class="social-product-copy"><span class="g-cat">${p.category?escaparFeed(p.category):'Produto'}</span><a class="social-product-title" href="produto.html?id=${id}">${nome}</a><div class="g-desc">${desc}</div><span class="prod-price">${preco} Kz</span><button type="button" class="prod-add" onclick="addToCartFromCard(this)">+ Carrinho</button></div></div><div class="social-actions"><span class="social-like">♡　Gostar</span><span>◯　Comentar</span><span>↗　Partilhar</span></div></article>`;
+    const categoria=p.category?escaparFeed(p.category):'Produto';
+    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${autorFeed(user,p.seller_avatar,p.seller_username)}<span class="social-post-brand">3W</span></div>${gallery}<div class="social-product-actions"><button type="button" class="social-post-icon prod-fav" onclick="toggleFav(this)" aria-label="Guardar nos favoritos">♡</button><a class="social-review-link" href="produto.html?id=${id}#reviewFormWrap" aria-label="Avaliar ${nome}"><span aria-hidden="true">☆</span> Avaliar</a><button type="button" class="social-share-button" onclick="partilharProdutoFeed(event,'${id}')"><span aria-hidden="true">↗</span> Partilhar</button></div><div class="social-product-copy"><span class="g-cat">${categoria}</span><a class="social-product-title" href="produto.html?id=${id}">${nome}</a><p class="social-caption social-product-caption">${desc}</p><div class="social-product-buy"><span class="prod-price">${preco} Kz</span><button type="button" class="prod-add" onclick="addToCartFromCard(this)">+ Carrinho</button></div></div></article>`;
+  }
+  async function partilharProdutoFeed(event, encodedId){
+    if(event){event.preventDefault();event.stopPropagation();}
+    const id=decodeURIComponent(encodedId), produto=(window.__rdProducts||[]).find(x=>String(x.id)===id);
+    if(!produto) return;
+    const link=new URL('produto.html?id='+encodeURIComponent(id),location.href).href;
+    try{
+      if(navigator.share){await navigator.share({title:produto.name||'Produto 3W',text:`Vê ${produto.name||'este produto'} na 3W`,url:link});return;}
+      await navigator.clipboard.writeText(link);
+      RD.showToast('Link do produto copiado para partilhares');
+    }catch(err){if(err && err.name==='AbortError') return; RD.showToast('Não foi possível partilhar este produto.');}
   }
   function feedFotoAtual(galeria, indice){
     if(!galeria) return;
@@ -1300,7 +1332,7 @@
   // Toca num cartão de produto (fora do ♡ e do +) para abrir a ficha
   // completa do produto.
   document.addEventListener('click', function(e){
-    if(e.target.closest('.prod-fav, .prod-add, .prod-seller')) return;
+    if(e.target.closest('.prod-fav, .prod-add, .prod-seller, .social-review-link, .social-share-button')) return;
     const card = e.target.closest('.prod-card[data-id]');
     if(card) window.location.href = 'produto.html?id=' + encodeURIComponent(card.dataset.id);
   });
