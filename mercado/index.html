@@ -375,8 +375,18 @@
   .social-meta{display:block;margin-top:3px;color:var(--text-soft);font-size:10.5px;}
   .social-caption{padding:0 16px 12px;color:var(--text);font-size:13px;line-height:1.55;}
   .social-product-card{display:grid;grid-template-columns:minmax(180px,42%) 1fr;margin:0 14px 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg-2);}
-  .social-product-image{position:relative;min-height:220px;background:#171717;overflow:hidden;display:flex;align-items:center;justify-content:center;}
-  .social-product-image img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;}
+  .social-product-gallery{min-width:0;display:flex;flex-direction:column;background:#111;}
+  .social-product-image{position:relative;height:250px;min-height:210px;background:#171717;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  .social-product-image>a{width:100%;height:100%;display:grid;place-items:center;}
+  .social-product-image img{display:block;width:100%;height:100%;max-height:300px;object-fit:contain;padding:6px;}
+  .social-product-empty{font-size:38px;color:var(--text-soft);}
+  .social-gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;padding:0;z-index:2;}
+  .social-gallery-arrow.prev{left:9px}.social-gallery-arrow.next{right:9px}
+  .social-gallery-count{position:absolute;right:9px;top:9px;background:rgba(0,0,0,.72);color:#fff;border-radius:12px;padding:4px 8px;font-size:10px;z-index:2;}
+  .social-gallery-thumbs{display:flex;gap:6px;overflow-x:auto;padding:8px;scrollbar-width:thin;}
+  .social-gallery-thumb{flex:0 0 42px;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:6px;background:#090909;overflow:hidden;opacity:.72;}
+  .social-gallery-thumb.active{border-color:var(--gold);opacity:1;}
+  .social-gallery-thumb img{width:100%;height:100%;object-fit:contain;}
   .social-product-copy{position:relative;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;}
   .social-product-copy .g-cat{position:static;}
   .social-product-title{font-size:15px;font-weight:700;color:#fff;line-height:1.35;}
@@ -393,7 +403,8 @@
     .social-feed{margin-bottom:30px;}
     .social-feed-head h2{font-size:21px;}
     .social-product-card{grid-template-columns:42% 1fr;margin:0 10px 10px;}
-    .social-product-image{min-height:180px;}
+    .social-product-image{height:190px;min-height:170px;}
+    .social-gallery-thumb{flex-basis:34px;width:34px;height:34px;}
     .social-product-copy{padding:12px;}
     .social-product-title{font-size:13px;}
     .social-product-copy .g-desc{font-size:11px;}
@@ -479,14 +490,7 @@
     </div>
   </section>
 
-  <section class="social-feed reveal" id="feedSocial">
-    <div class="social-feed-head">
-      <div><p class="section-eyebrow">Comunidade 3W</p><h2>Publicações</h2></div>
-      <a href="videos.html" class="social-feed-link">Ver vídeos →</a>
-    </div>
-    <div id="socialFeedList" aria-live="polite"><p class="empty-state">A carregar publicações…</p></div>
-    <a class="social-see-more" href="videos.html">Ver mais vídeos →</a>
-  </section>
+
 
   <section id="produtos" class="carousel-wrap reveal">
     <div class="section-head">
@@ -528,6 +532,15 @@
     <div class="carousel-dots" id="destaquesDots"></div>
   </section>
 
+
+  <section class="social-feed reveal" id="feedSocial">
+    <div class="social-feed-head">
+      <div><p class="section-eyebrow">Comunidade 3W</p><h2>Publicações</h2></div>
+      <a href="videos.html" class="social-feed-link">Ver vídeos →</a>
+    </div>
+    <div id="socialFeedList" aria-live="polite"><p class="empty-state">A carregar publicações…</p></div>
+    <a class="social-see-more" href="videos.html">Ver mais vídeos →</a>
+  </section>
   <section class="produtos-section reveal">
     <div class="produtos-head">
       <h2>Produtos</h2>
@@ -740,7 +753,7 @@
       if(window.__rdProducts.some(x=>x.id===p.id)) return;
       window.__rdProducts.push({
         id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag,
-        image:p.image_url, imageHover:p.image_url_hover, category:p.category || '', rating:p.rating || null,
+        image:p.image_url, imageHover:p.image_url_hover, images:Array.isArray(p.images)?p.images:[p.image_url,p.image_url_hover].filter(Boolean), category:p.category || '', rating:p.rating || null,
         description:p.description || '', video_url:p.video_url || '', created_at:p.created_at || '',
         seller_id:p.seller_id, seller_name:p.seller_name, seller_username:p.seller_username, seller_avatar:p.seller_avatar
       });
@@ -962,10 +975,35 @@
     return `<div class="social-avatar">${foto?`<img src="${foto}" alt="" loading="lazy">`:escaparFeed(rotulo.charAt(0).toUpperCase())}</div><div><span class="social-author">${rotulo}</span><span class="social-meta">${username?'@'+escaparFeed(username)+' · ':''}Publicação</span></div>`;
   }
   function postProdutoFeed(p){
-    const img=urlFeed(p.image), nome=escaparFeed(p.name || 'Produto'), preco=Number(p.price||0).toLocaleString('pt-PT'), id=encodeURIComponent(p.id);
+    const nome=escaparFeed(p.name || 'Produto'), preco=Number(p.price||0).toLocaleString('pt-PT'), id=encodeURIComponent(p.id);
     const user=p.seller_name || p.seller_username || '3W Store';
     const desc=escaparFeed((p.description || p.brand || 'Descobre este produto no mercado 3W.').slice(0,150));
-    return `<article class="prod-card social-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${autorFeed(user,p.seller_avatar,p.seller_username)}<span style="margin-left:auto;color:var(--text-soft)">⋯</span></div><p class="social-caption">${desc}</p><div class="social-product-card"><a class="social-product-image" href="produto.html?id=${id}" aria-label="Ver ${nome}">${img?`<img src="${img}" alt="${nome}" loading="lazy" decoding="async">`:'<span>📦</span>'}<span class="prod-fav" onclick="event.preventDefault();toggleFav(this)">♡</span></a><div class="social-product-copy"><span class="g-cat">${p.category?escaparFeed(p.category):'Produto'}</span><a class="social-product-title" href="produto.html?id=${id}">${nome}</a><div class="g-desc">${desc}</div><span class="prod-price">${preco} Kz</span><button type="button" class="prod-add" onclick="addToCartFromCard(this)">+ Carrinho</button></div></div><div class="social-actions"><span class="social-like">♡　Gostar</span><span>◯　Comentar</span><span>↗　Partilhar</span></div></article>`;
+    const originais=Array.isArray(p.images)&&p.images.length?p.images:[p.image,p.imageHover];
+    const fotos=[...new Set(originais.filter(u=>/^https?:\/\//i.test(String(u||''))).map(u=>String(u)))].slice(0,6);
+    const src=fotos.length?urlFeed(fotos[0]):'';
+    const thumbs=fotos.length>1?`<div class="social-gallery-thumbs" aria-label="Outras fotografias">${fotos.map((foto,i)=>`<button type="button" class="social-gallery-thumb${i===0?' active':''}" onclick="feedFotoSelecionar(event,this,${i})" aria-label="Ver fotografia ${i+1}"><img src="${urlFeed(foto)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`:'';
+    const controls=fotos.length>1?`<button type="button" class="social-gallery-arrow prev" onclick="feedFotoPasso(event,this,-1)" aria-label="Fotografia anterior">‹</button><button type="button" class="social-gallery-arrow next" onclick="feedFotoPasso(event,this,1)" aria-label="Fotografia seguinte">›</button><span class="social-gallery-count">1 / ${fotos.length}</span>`:'';
+    const gallery=`<div class="social-product-gallery" data-images="${escaparFeed(JSON.stringify(fotos))}" data-index="0"><div class="social-product-image">${src?`<a href="produto.html?id=${id}" aria-label="Ver ${nome}"><img data-gallery-main src="${src}" alt="${nome}" loading="lazy" decoding="async"></a>`:'<span class="social-product-empty">📦</span>'}${controls}</div>${thumbs}</div>`;
+    return `<article class="prod-card social-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${autorFeed(user,p.seller_avatar,p.seller_username)}<span style="margin-left:auto;color:var(--text-soft)">⋯</span></div><p class="social-caption">${desc}</p><div class="social-product-card">${gallery}<div class="social-product-copy"><span class="g-cat">${p.category?escaparFeed(p.category):'Produto'}</span><a class="social-product-title" href="produto.html?id=${id}">${nome}</a><div class="g-desc">${desc}</div><span class="prod-price">${preco} Kz</span><button type="button" class="prod-add" onclick="addToCartFromCard(this)">+ Carrinho</button></div></div><div class="social-actions"><span class="social-like">♡　Gostar</span><span>◯　Comentar</span><span>↗　Partilhar</span></div></article>`;
+  }
+  function feedFotoAtual(galeria, indice){
+    if(!galeria) return;
+    let fotos=[]; try{fotos=JSON.parse(galeria.dataset.images||'[]')}catch(e){}
+    if(!fotos.length) return;
+    const atual=(indice+fotos.length)%fotos.length;
+    galeria.dataset.index=String(atual);
+    const img=galeria.querySelector('[data-gallery-main]');
+    if(img){img.src=fotos[atual];img.alt=`Fotografia ${atual+1} de ${fotos.length}`;}
+    const contador=galeria.querySelector('.social-gallery-count'); if(contador) contador.textContent=`${atual+1} / ${fotos.length}`;
+    galeria.querySelectorAll('.social-gallery-thumb').forEach((b,i)=>b.classList.toggle('active',i===atual));
+  }
+  function feedFotoPasso(e, botao, direcao){
+    if(e){e.preventDefault();e.stopPropagation();}
+    const galeria=botao.closest('.social-product-gallery'); if(galeria) feedFotoAtual(galeria,Number(galeria.dataset.index||0)+direcao);
+  }
+  function feedFotoSelecionar(e, botao, indice){
+    if(e){e.preventDefault();e.stopPropagation();}
+    const galeria=botao.closest('.social-product-gallery'); if(galeria) feedFotoAtual(galeria,indice);
   }
   function postVideoFeed(v){
     const video=urlFeed(v.video_url), poster=urlFeed(v.poster_url || v.image_url), id=encodeURIComponent(v.id);
