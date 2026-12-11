@@ -371,6 +371,9 @@
   .social-post{box-shadow:0 8px 24px rgba(0,0,0,.14);transition:border-color .2s ease,box-shadow .2s ease;}
   .social-video-wrap{background:linear-gradient(180deg,transparent,rgba(0,0,0,.12));}
   .social-video{box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);}
+  .social-video-wrap{position:relative;}
+  .social-sound-btn{position:absolute;right:23px;bottom:23px;z-index:3;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 12px;background:rgba(0,0,0,.72);color:#fff;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);}
+  .social-sound-btn[hidden]{display:none;}
   .social-post-head{display:flex;align-items:center;gap:10px;padding:14px 16px;}
   .social-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold-light),#80651d);color:#111;font-size:14px;font-weight:800;}
   .social-avatar img{width:100%;height:100%;object-fit:cover;}
@@ -964,6 +967,7 @@
     const btn = document.getElementById('highlightSoundBtn');
     if(!v) return;
     v.muted = !v.muted;
+    window.__rdSoundEnabled = !v.muted;
     btn.classList.toggle('is-muted', v.muted);
     btn.setAttribute('aria-label', v.muted ? 'Ativar som' : 'Silenciar vídeo');
   }
@@ -1012,7 +1016,7 @@
     const video=urlFeed(v.video_url), poster=urlFeed(v.poster_url || v.image_url), id=encodeURIComponent(v.id);
     if(!video) return '';
     const caption=escaparFeed(v.caption || v.name || 'Vídeo da comunidade 3W');
-    return `<article class="social-post"><div class="social-post-head">${autorFeed(v.seller_name,v.seller_avatar,v.seller_username)}<span style="margin-left:auto;color:var(--text-soft)">⋯</span></div><p class="social-caption">${caption}</p><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay muted loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video></div><div class="social-actions"><span class="social-like">♡　${Number(v.likes||0).toLocaleString('pt-PT')}</span><span>◯　Comentar</span><span>↗　Partilhar</span></div><a class="social-see-more" href="videos.html?v=${id}">Ver este vídeo →</a></article>`;
+    return `<article class="social-post"><div class="social-post-head">${autorFeed(v.seller_name,v.seller_avatar,v.seller_username)}<span style="margin-left:auto;color:var(--text-soft)">⋯</span></div><p class="social-caption">${caption}</p><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Ativar som">Ativar som</button></div><div class="social-actions"><span class="social-like">♡　${Number(v.likes||0).toLocaleString('pt-PT')}</span><span>◯　Comentar</span><span>↗　Partilhar</span></div><a class="social-see-more" href="videos.html?v=${id}">Ver este vídeo →</a></article>`;
   }
   function renderizarFeedSocial(){
     const box=document.getElementById('socialFeedList'); if(!box) return;
@@ -1030,7 +1034,7 @@
         itens.push(videos[iv++]); produtosDesdeVideo=0;
       }
     }
-    if(!itens.length){ box.innerHTML='<p class="empty-state">Ainda não há publicações disponíveis. Volta mais tarde para ver as novidades.</p>'; return; }
+    if(!itens.length){ box.innerHTML='<p class="empty-state">Ainda não há publicações disponíveis. Volta mais tarde para ver as novidades.</p>'; observarVideosFeed(); observarMaisFeed(); return; }
     box.innerHTML=itens.map(x=>x.kind==='video'?postVideoFeed(x.data):postProdutoFeed(x.data)).join('') + '<div id="feedLoadSentinel" aria-hidden="true" style="height:1px"></div><p id="feedLoadingMessage" class="empty-state" hidden>A carregar mais publicações…</p>';
     document.querySelectorAll('#socialFeedList .prod-card[data-id]').forEach(card=>{ if(RD.isFavorite(card.dataset.id)){ const fav=card.querySelector('.prod-fav'); if(fav) fav.textContent='❤️'; } });
     observarVideosFeed(); observarMaisFeed();
@@ -1038,22 +1042,42 @@
 
   let __feedVideoObserver=null, __feedMoreObserver=null, __feedLoading=false;
   let __feedProductOffset=0, __feedVideoOffset=6, __feedProductsDone=false, __feedVideosDone=false;
+  window.__rdSoundEnabled = window.__rdSoundEnabled || false;
   function observarVideosFeed(){
     if(__feedVideoObserver) __feedVideoObserver.disconnect();
-    const players=[...document.querySelectorAll('#socialFeedList video.social-video')];
+    const players=[...document.querySelectorAll('#socialFeedList video.social-video, #highlightVideo')];
     if(!('IntersectionObserver' in window)) return;
     __feedVideoObserver=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
-        const video=entry.target;
-        if(entry.isIntersecting && entry.intersectionRatio>=0.6 && !document.hidden){
+        const video=entry.target, inView=entry.isIntersecting && entry.intersectionRatio>=0.6 && !document.hidden;
+        video.dataset.feedVisible=inView?'true':'false';
+        if(inView){
           players.forEach(other=>{if(other!==video) other.pause();});
-          const play=video.play(); if(play && play.catch) play.catch(()=>{});
+          video.muted=!window.__rdSoundEnabled;
+          const play=video.play();
+          if(play && play.catch) play.catch(()=>{
+            // Browsadores bloqueiam autoplay audível até à primeira interação.
+            video.muted=true;
+            const sound=video.closest('.social-video-wrap')?.querySelector('.social-sound-btn');
+            if(sound) sound.hidden=false;
+            const retry=video.play(); if(retry && retry.catch) retry.catch(()=>{});
+          });
         }else video.pause();
       });
     },{threshold:[0,0.6,1]});
     players.forEach(video=>__feedVideoObserver.observe(video));
   }
-  document.addEventListener('visibilitychange',()=>{ if(document.hidden) document.querySelectorAll('#socialFeedList video').forEach(v=>v.pause()); else observarVideosFeed(); });
+  function ativarSomPublicacao(button){
+    window.__rdSoundEnabled=true;
+    document.querySelectorAll('#socialFeedList video.social-video, #highlightVideo').forEach(video=>{
+      if(video.dataset.feedVisible==='true'){
+        video.muted=false;
+        const play=video.play(); if(play && play.catch) play.catch(()=>{video.muted=true;});
+      }
+    });
+    if(button) button.hidden=true;
+  }
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) document.querySelectorAll('#socialFeedList video, #highlightVideo').forEach(v=>v.pause()); else observarVideosFeed(); });
   function observarMaisFeed(){
     if(__feedMoreObserver) __feedMoreObserver.disconnect();
     const sentinel=document.getElementById('feedLoadSentinel');
