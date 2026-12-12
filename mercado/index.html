@@ -773,17 +773,6 @@ body main.store .highlight-video-box video{transition:opacity .25s}
 </header>
 
 <main class="store">
-  <section class="carousel-wrap reveal categories-social">
-    <div class="section-head"><h2>Categorias</h2></div>
-    <div class="carousel-inner">
-            <div class="cat-grid" id="catGrid">
-        <a href="categoria.html?id=dispositivos" class="cat-card"><img class="cat-thumb" src="../assets/cat-dispositivos.jpg" alt="Dispositivos"><div class="label">Dispositivos</div></a>
-        <a href="categoria.html?id=cosmeticos" class="cat-card"><img class="cat-thumb" src="../assets/cat-cosmeticos.jpg" alt="Cosméticos"><div class="label">Cosméticos</div></a>
-        <a href="categoria.html?id=moda" class="cat-card"><img class="cat-thumb" src="../assets/cat-moda.jpg" alt="Moda"><div class="label">Moda</div></a>
-      </div>
-    </div>
-  </section>
-
   <section class="highlight-section reveal">
     <div class="highlight-video-box">
       <button class="hl-arrow hl-prev" id="hlPrev" type="button" aria-label="Destaque anterior" onclick="RD.destaqueMover(-1)" hidden>‹</button>
@@ -1301,6 +1290,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     heart:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20.5s-7.8-4.7-9.3-9.6C1.7 7.600 3.800 4.500 7 4.500c2 0 3.700 1.100 5 3 1.300-1.900 3-3 5-3 3.200 0 5.300 3.100 4.300 6.400-1.500 4.900-9.300 9.600-9.300 9.600z"/></svg>',
     star:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/></svg>',
     send:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 3 3 10.500l6.500 2.500L12 20z"/><path d="m21 3-11.500 10"/></svg>',
+    save:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.500 3h11a1 1 0 0 1 1 1v17l-6.500-4.500L5.500 21V4a1 1 0 0 1 1-1z"/></svg>',
     cart:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.200l2.300 11.200a1.800 1.800 0 0 0 1.800 1.400H17a1.800 1.800 0 0 0 1.800-1.400L20 8H6"/><circle cx="9.500" cy="20" r="1.300"/><circle cx="17" cy="20" r="1.300"/></svg>',
     comment:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 11.500a8.500 8.500 0 0 1-12.600 7.400L3 20.500l1.700-5A8.500 8.500 0 1 1 21 11.500z"/></svg>'
   };
@@ -1401,7 +1391,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     if(!video) return '';
     const caption=escaparFeed(v.caption || v.name || 'Vídeo da comunidade 3W');
     const vsid=v.user_id?escaparFeed(v.user_id):'';
-    return `<article class="social-post sp-video"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button></div><div class="social-actions sp-actions"><a class="sa-item" href="videos.html?v=${id}"><span class="sa-ico">${ICO.heart}</span><span>${Number(v.likes||0).toLocaleString('pt-PT')} gostos</span></a><a class="sa-item" href="carrinho.html"><span class="sa-ico">${ICO.cart}</span><span>Guarda</span></a><a class="sa-item" href="videos.html?v=${id}"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></a><a class="sa-item" href="videos.html?v=${id}&c=1"><span class="sa-ico">${ICO.comment}</span><span>Comentar</span></a></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
+    return `<article class="social-post sp-video"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button></div><div class="social-actions sp-actions"><a class="sa-item" href="videos.html?v=${id}"><span class="sa-ico">${ICO.heart}</span><span>${Number(v.likes||0).toLocaleString('pt-PT')} gostos</span></a><a class="sa-item" href="carrinho.html"><span class="sa-ico">${ICO.save}</span><span>Guarda</span></a><a class="sa-item" href="videos.html?v=${id}"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></a><a class="sa-item" href="videos.html?v=${id}&c=1"><span class="sa-ico">${ICO.comment}</span><span>Comentar</span></a></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
   }
   function renderizarFeedSocial(){
     const box=document.getElementById('socialFeedList'); if(!box) return;

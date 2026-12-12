@@ -47,6 +47,7 @@
   .cat-head h1{ font-size:26px; color:#fff; }
   .cat-count{ font-size:13px; color:var(--text-soft); margin-top:6px; }
 
+
   .prod-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
   @media (min-width: 700px){ .prod-grid{ grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; } }
   .prod-card{ background:var(--surface); border:1.5px solid var(--gold); border-radius:16px; overflow:hidden; position:relative; transition:box-shadow .2s, border-color .2s; cursor:pointer; }
@@ -78,6 +79,19 @@
 <script src="../assets/desktop-nav.js"></script>
 <link rel="stylesheet" href="../assets/acessibilidade.css">
   <link rel="stylesheet" href="../assets/theme-social-lux.css">
+<style id="categorias-produtos">
+.cats-produtos{display:none;margin:0 0 26px}
+.cats-produtos.on{display:block}
+.cats-produtos h2{font:700 16px Inter,sans-serif;color:#fff;margin:0 0 12px}
+.cats-produtos #catGrid{display:flex;gap:16px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.cats-produtos #catGrid::-webkit-scrollbar{display:none}
+.cats-produtos a.cat-card{border:0;border-radius:0;background:none;box-shadow:none;padding:0;min-height:0;height:auto;flex:0 0 76px;width:76px;display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;scroll-snap-align:start}
+.cats-produtos .cat-thumb,.cats-produtos .emoji{width:70px;height:70px;flex:0 0 70px;border-radius:50%;outline:1.5px solid #E6B93E;outline-offset:2px;object-fit:contain;background:#0d0d0d;display:grid;place-items:center;font-size:26px;transition:transform .18s,outline-color .18s}
+.cats-produtos .label{display:none}
+.cats-produtos a.cat-card::after{content:'Ver produtos';font:600 11px Inter,sans-serif;color:#E6B93E;white-space:nowrap;line-height:1}
+.cats-produtos a.cat-card:hover .cat-thumb,.cats-produtos a.cat-card:hover .emoji{transform:translateY(-3px);outline-color:#F1D77A}
+@media(min-width:1024px){.cats-produtos #catGrid{gap:22px}.cats-produtos a.cat-card{flex-basis:92px;width:92px}.cats-produtos .cat-thumb,.cats-produtos .emoji{width:84px;height:84px;flex-basis:84px}}
+</style>
 </head>
 <body>
 
@@ -92,6 +106,15 @@
 </header>
 
 <main class="cat-main">
+  <section class="cats-produtos" id="catsProdutos" aria-label="Categorias">
+    <h2>Categorias</h2>
+    <div id="catGrid">
+      <a href="categoria.html?id=dispositivos" class="cat-card"><img class="cat-thumb" src="../assets/cat-dispositivos.jpg" alt="Dispositivos"><div class="label">Dispositivos</div></a>
+      <a href="categoria.html?id=cosmeticos" class="cat-card"><img class="cat-thumb" src="../assets/cat-cosmeticos.jpg" alt="Cosméticos"><div class="label">Cosméticos</div></a>
+      <a href="categoria.html?id=moda" class="cat-card"><img class="cat-thumb" src="../assets/cat-moda.jpg" alt="Moda"><div class="label">Moda</div></a>
+    </div>
+  </section>
+
   <div class="cat-head">
     <p id="secEyebrow">3W</p>
     <h1 id="catTitle">A carregar…</h1>
@@ -122,6 +145,11 @@
 
   async function carregar(){
     const conf = CONFIG[slug] || CONFIG.destaques;
+    if(slug === 'todos'){
+      const cp = document.getElementById('catsProdutos');
+      if(cp) cp.classList.add('on');
+      if(supabase && window.RD && RD.loadHomeCategories) RD.loadHomeCategories(supabase);
+    }
     document.getElementById('secEyebrow').textContent = conf.eyebrow;
     document.getElementById('catTitle').textContent = conf.titulo;
 
