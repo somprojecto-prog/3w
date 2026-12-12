@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<script src="../assets/splash.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardados — 3W</title>
+<link rel="apple-touch-icon" href="../assets/pwa/apple-touch-icon.png">
+<link rel="manifest" href="/mercado/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3W">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="application-name" content="3W">
+<script src="../assets/pwa.js" defer></script>
+<link rel="icon" type="image/png" href="../assets/logo-small.png">
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<style>
+  :root{ --bg:#000000; --bg-2:#0D0D0D; --surface:#161616; --brown:#0D0D0D; --brown-light:#2B2616; --brown-deep:#000000; --gold:#D4AF37; --gold-light:#F1D77A; --text:#F5F1E6; --text-soft:#A9A394; --line:#2B2616; --shadow:0 14px 34px -14px rgba(0,0,0,0.6); }
+  *{box-sizing:border-box;margin:0;padding:0;} body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(70px + env(safe-area-inset-bottom));}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;} a{color:inherit;text-decoration:none;} button{font-family:inherit;cursor:pointer;border:none;}
+
+  /* ===================== RD:BASE:HEADER-FOOTER-NAV (CSS) ===================== */
+
+  /* ---------- Toast ---------- */
+  .toast{ position:fixed; bottom:86px; left:50%; transform:translate(-50%,20px); background:var(--gold); color:var(--text); font-weight:700; font-size:13px; padding:11px 20px; border-radius:999px; box-shadow:0 10px 24px rgba(0,0,0,.4); opacity:0; transition:all .3s ease; pointer-events:none; z-index:400; }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+  /* ---------- Cabeçalho ---------- */
+  .client-header{ background:var(--brown-deep); border-bottom:1.5px solid var(--gold); position:sticky; top:0; z-index:100; padding:16px 22px; }
+  .header-row{ max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+  .brand{ display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
+  .brand .logo-circle{ width:48px; height:48px; border-radius:50%; overflow:hidden; border:2px solid var(--gold); flex-shrink:0; background:var(--surface); }
+  .brand .logo-circle img{ width:100%; height:100%; object-fit:cover; }
+  .brand-text{ min-width:0; }
+  .brand-name{ font-family:'Fraunces',serif; font-weight:700; font-size:20px; color:var(--text); line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand-tag{ font-family:'Inter',sans-serif; font-weight:700; font-size:11px; letter-spacing:0.12em; color:var(--gold); margin-top:2px; text-transform:uppercase; }
+  .header-user{ min-width:42px; height:38px; padding:0 14px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:6px; color:var(--text); font-size:13.5px; font-weight:700; flex-shrink:0; transition:.2s; border:1.5px solid var(--gold); }
+  .header-user:hover{ background:var(--surface); }
+  .header-user.is-logged-in{ width:42px; height:42px; padding:0; border-radius:50%; font-size:19px; border:none; }
+
+  /* ---------- Rodapé ---------- */
+  footer.store-footer{ background:var(--brown-deep); color:var(--text-soft); padding:40px 22px 30px; border-top:1.5px solid var(--gold); text-align:center; }
+  .trust-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:760px; margin:0 auto 26px; padding-bottom:26px; border-bottom:1px solid var(--line); text-align:left; }
+  .trust-card{ display:flex; gap:12px; align-items:flex-start; padding:16px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,0.02); color:var(--text-soft); transition:.2s; }
+  .trust-card:hover{ border-color:var(--gold); transform:translateY(-2px); }
+  .trust-card svg{ flex:0 0 auto; color:var(--gold-light); margin-top:1px; }
+  .trust-card b{ display:block; color:var(--text); font-size:14px; margin-bottom:4px; }
+  .trust-card span{ font-size:12.5px; line-height:1.55; }
+  @media (max-width:520px){ .trust-grid{ grid-template-columns:1fr; } }
+  .trust-row{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; font-size:12px; color:var(--text-soft); margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid var(--line); max-width:900px; margin-left:auto; margin-right:auto; }
+  .trust-row span{ display:inline-flex; align-items:center; gap:6px; }
+  .social-row{ display:flex; justify-content:center; gap:12px; margin:14px 0 18px; }
+  .footer-eyebrow{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-soft); opacity:.7; }
+
+  /* ---------- Navegação inferior ---------- */
+  .bottom-nav{ position:fixed; bottom:0; left:0; right:0; z-index:200; background:rgba(0,0,0,0.97); backdrop-filter:blur(8px); border-top:1.5px solid var(--gold); display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .bottom-nav a{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px; border-radius:10px; color:var(--text-soft); font-size:10.5px; font-weight:600; transition:.15s; position:relative; }
+  .bottom-nav a svg{ flex-shrink:0; }
+  .bottom-nav a.active{ color:var(--gold-light); }
+  .bottom-nav a .nav-badge{ position:absolute; top:0; right:22%; background:var(--gold); color:var(--text); font-size:9px; font-weight:800; width:15px; height:15px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+
+  /* ---------- Link "Voltar ao mercado" ---------- */
+  .back-link{ display:inline-flex; align-items:center; gap:6px; color:var(--text-soft); font-size:13px; font-weight:600; margin-bottom:18px; transition:color .15s; }
+  .back-link:hover{ color:var(--gold-light); }
+
+  /* ===================== RD:CONTA1:CSS ===================== */
+  /* ---------- Hero da categoria ---------- */
+  .cat-hero{
+    position:relative; height:240px; border-radius:18px; overflow:hidden;
+    margin-bottom:28px; background:var(--bg-2);
+  }
+  .cat-hero-img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    opacity:0; transition:opacity .4s ease;
+  }
+  .cat-hero-img.is-loaded{ opacity:1; }
+  .cat-hero-overlay{
+    position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.92) 10%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.15) 100%);
+  }
+  .cat-hero-content{ position:absolute; left:0; right:0; bottom:0; padding:20px 22px; }
+  .cat-hero-content h1{ font-size:26px; color:#fff; margin-bottom:4px; }
+  .cat-hero-content p{ font-size:13px; color:var(--text-soft); }
+  @media (min-width:900px){ .cat-hero{ height:320px; } .cat-hero-content h1{ font-size:34px; } }
+
+
+  .prod-card{ flex:0 0 auto; width:190px; height:250px; scroll-snap-align:center; border-radius:16px; overflow:hidden; position:relative; background:var(--bg-2); will-change:transform, opacity; transition:box-shadow .2s, transform .2s; }
+  .prod-card:hover{ box-shadow:var(--shadow); transform:translateY(-2px); }
+  .prod-img{ position:absolute; inset:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:42px; overflow:hidden; }
+  .prod-img-main, .prod-img-hover{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .35s ease; }
+  .prod-img-hover{ opacity:0; }
+  .prod-img:hover .prod-img-hover{ opacity:1; }
+  .prod-img:hover .prod-img-main{ opacity:0; }
+  .prod-tag{ position:absolute; top:9px; left:9px; background:rgba(0,0,0,0.65); color:var(--gold-light); font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; transition:.2s; z-index:2; }
+  .prod-body{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:34px 12px 12px; background:linear-gradient(to top, rgba(0,0,0,0.94) 15%, rgba(0,0,0,0.55) 60%, transparent 100%); }
+  .prod-name{ font-size:13.5px; font-weight:700; margin-bottom:3px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prod-brand{ font-size:11px; color:rgba(255,255,255,0.65); margin-bottom:8px; }
+  .prod-price-row{ display:flex; align-items:center; justify-content:space-between; }
+  .prod-price{ font-weight:700; font-size:14px; color:var(--gold-light); }
+  .prod-add{ width:29px; height:29px; border-radius:50%; background:var(--gold); color:var(--brown-deep); font-size:15px; font-weight:800; display:flex; align-items:center; justify-content:center; transition:.2s; flex-shrink:0; border:none; }
+  .prod-add:hover{ background:var(--gold-light); transform:scale(1.08); }
+  .empty-state{ padding:30px 10px; text-align:center; color:var(--text-soft); font-size:13px; }
+
+  /* ===================== RD:CONTA2:CSS ===================== */
+  /* .novidades-wrap é grid (não flex) para o botão "Ver mais" ter, como
+     contentor de posicionamento, a secção inteira — só assim o
+     position:sticky tem margem para colar durante o scroll de cada grade. */
+  .novidades-wrap{
+    position:relative;
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:start;
+    column-gap:12px;
+    margin-bottom:40px;
+  }
+  .novidades-wrap .novidades-title{ grid-column:1; font-size:21px; margin-bottom:16px; }
+
+  .novidades-grid{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .novidades-grid .prod-card{ width:100%; height:250px; }
+  .novidades-grid .prod-card.novidade-hidden{ display:none; }
+  .novidades-grid .prod-card.novidade-enter{ opacity:0; transform:translateY(18px); transition:opacity .45s ease, transform .45s ease; }
+  .novidades-grid .prod-card.novidade-enter.novidade-enter-active{ opacity:1; transform:translateY(0); }
+
+  .btn-ver-mais{
+    grid-column:2; grid-row:1;
+    padding:9px 20px; font-size:13px; white-space:nowrap;
+    position:sticky; top:88px; z-index:4;
+    transition:opacity .25s ease;
+  }
+  .btn-ver-mais.is-hidden{ opacity:0; pointer-events:none; }
+
+  @media (max-width:640px){
+    .novidades-grid{ grid-template-columns:repeat(2, 1fr); gap:10px; }
+    .novidades-grid .prod-card{ height:210px; }
+    .btn-ver-mais{ padding:8px 14px; font-size:12px; }
+  }
+
+  /* ===================== RD:CONTA3:CSS ===================== */
+  /* NOTA DE INTEGRAÇÃO: removi daqui ".carousel-wrap{ margin-bottom:40px; }" e
+     ".empty-state{ color:var(--text-soft); padding:24px 0; }" — ambos
+     duplicavam (com valores diferentes) regras já definidas em RD:CONTA1:CSS. */
+  .carousel-arrows{ display:flex; gap:8px; }
+
+  .carousel-track--flat{
+    display:flex;
+    gap:14px;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+    scroll-behavior:smooth;
+    padding-bottom:6px;
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+  }
+  .carousel-track--flat::-webkit-scrollbar{ display:none; }
+  .carousel-track--flat > *{
+    flex:0 0 190px;
+    scroll-snap-align:start;
+  }
+
+  .carousel-wrap.no-arrows .carousel-arrows{ display:none; }
+
+  main.store{ max-width:1200px; margin:0 auto; padding:26px 22px 50px; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
+  .reveal{ opacity:1; transform:none; } /* sem efeitos ao carregar */ .reveal.in-view{ opacity:1; transform:translateY(0); }
+</style>
+<meta name="theme-color" content="#000000">
+<style>html{background:#000000;color-scheme:dark}</style>
+
+<style>
+  /* Grelha de produtos da categoria + recomendações */
+  .produtos-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  @media (min-width:700px){ .produtos-grid{ grid-template-columns:repeat(4,1fr); } }
+
+  .prod-card.grid-card{ width:auto; height:auto; flex:none; background:var(--surface); border:1px solid var(--line); display:flex; flex-direction:column; }
+  .prod-card.grid-card:hover{ transform:translateY(-3px); }
+  .grid-card .g-img{ position:relative; aspect-ratio:1/1; background:#1A1A1A; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .grid-card .g-img img{ width:100%; height:100%; object-fit:cover; }
+  .grid-card .g-cat{ position:absolute; top:9px; left:9px; background:rgba(0,0,0,0.75); color:var(--gold-light); font-size:9px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; border:1px solid var(--gold); z-index:2; }
+  .grid-card .g-fav{ position:absolute; top:8px; right:8px; width:25px; height:25px; border-radius:50%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; z-index:2; }
+  .grid-card .g-body{ padding:11px 12px 12px; display:flex; flex-direction:column; gap:5px; flex:1; }
+  .grid-card .g-name{ font-size:13px; font-weight:700; color:#fff; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grid-card .g-desc{ font-size:11px; color:var(--text-soft); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:0; }
+  .grid-card .g-price{ font-weight:800; font-size:14px; color:var(--gold-light); margin-top:auto; padding-top:2px; }
+  .grid-card .g-addbtn{ width:100%; padding:9px; border-radius:9px; background:var(--gold); color:var(--brown-deep); font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:6px; border:none; transition:.2s; }
+  .grid-card .g-addbtn:hover{ background:var(--gold-light); transform:translateY(-1px); }
+  .prod-card.grid-card{ position:relative; overflow:hidden; border-radius:16px; }
+  .cat-reco-grid{ display:flex; gap:12px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:none; -ms-overflow-style:none; }
+  .cat-reco-grid::-webkit-scrollbar{ display:none; }
+  .cat-reco-grid .cat-card{ flex:0 0 150px; position:relative; display:block; min-height:110px; padding:0; background:var(--surface); background-size:cover; background-position:center; overflow:hidden; border-radius:16px; }
+  .cat-reco-grid .cat-card::after{ content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); }
+  .cat-reco-grid .cat-card-name{ position:absolute; left:0; right:0; bottom:10px; z-index:1; font-size:12.5px; font-weight:700; color:#fff; text-align:center; }
+  .cat-reco-grid .cat-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+  .produtos-section{ margin-bottom:36px; }
+  .produtos-section .section-head h2{ font-size:22px; }
+</style>
+<link rel="stylesheet" href="../assets/theme-black-gold.css">
+<script src="../assets/logo-sync.js"></script>
+<script src="../assets/desktop-nav.js"></script>
+<link rel="stylesheet" href="../assets/acessibilidade.css">
+  <link rel="stylesheet" href="../assets/theme-social-lux.css">
+<style>
+  main.store{ max-width:1100px; margin:0 auto; padding:14px 14px 28px; }
+  .gd-count{ color:var(--text-soft); font-size:13px; font-weight:600; }
+  .gd-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  @media (min-width:700px){ .gd-grid{ grid-template-columns:repeat(4,1fr); gap:10px; } }
+  @media (min-width:1024px){ .gd-grid{ grid-template-columns:repeat(5,1fr); } }
+  .gd-tile{ position:relative; aspect-ratio:9/16; border-radius:12px; overflow:hidden; background:#111; border:1px solid #26221a; display:block; }
+  .gd-tile video, .gd-tile img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .gd-tile::after{ content:''; position:absolute; inset:auto 0 0 0; height:46%; background:linear-gradient(transparent,rgba(0,0,0,.82)); pointer-events:none; }
+  .gd-cap{ position:absolute; left:8px; right:8px; bottom:8px; z-index:2; font-size:11.5px; line-height:1.3; color:#fff; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .gd-rm{ position:absolute; top:7px; right:7px; z-index:3; width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,.62); color:var(--gold); display:grid; place-items:center; }
+  .gd-rm svg{ width:16px; height:16px; fill:var(--gold); stroke:var(--gold); }
+  .gd-login{ display:inline-block; margin-top:12px; padding:11px 22px; border-radius:999px; background:linear-gradient(135deg,#F1D77A,#D4AF37); color:#111; font-weight:800; font-size:14px; }
+</style>
+</head>
+<body>
+
+
+<header class="client-header">
+  <div class="header-row">
+    <div class="brand">
+      <div class="logo-circle"><img src="../assets/logo.png" alt="3W"></div>
+      <div class="brand-text">
+        <div class="brand-name js-site-name">3W</div>
+        <div class="brand-tag js-site-slogan">Mercado &amp; Entretenimento</div>
+      </div>
+    </div>
+    <a href="perfil.html" class="header-user" id="headerAccountLink">Entrar</a>
+  </div>
+</header>
+
+<main class="store">
+  <a href="perfil.html" class="back-link">← Voltar ao perfil</a>
+  <section class="produtos-section in-view">
+    <div class="section-head"><h2>Guardados</h2><span id="gdCount" class="gd-count"></span></div>
+    <div class="gd-grid" id="gdGrid"></div>
+    <p class="empty-state" id="gdVazio" hidden></p>
+  </section>
+</main>
+
+<footer class="store-footer">
+  <div class="trust-grid">
+    <a class="trust-card" href="regras.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Compra protegida</b><span>Anúncios moderados e denúncias analisadas. O 3W fica entre quem compra e quem vende.</span></div></a>
+    <a class="trust-card" href="contactos.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div><b>Fala connosco</b><span>Tira dúvidas e recebe atualizações da tua encomenda, passo a passo.</span></div></a>
+  </div>
+  <div class="footer-links">
+    <a href="sobre.html">Sobre nós</a>
+    <a href="contactos.html">Contactos</a>
+    <a href="entregas.html">Entregas</a>
+    <a href="trocas.html">Trocas e devoluções</a>
+    <a href="privacidade.html">Privacidade</a>
+    <a href="cookies.html">Cookies</a>
+    <a href="termos.html">Termos</a>
+    <a href="regras.html">Regras da comunidade</a>
+  </div>
+  <p class="footer-copy" id="footer-copy">© 2026 3W — Todos os direitos reservados.</p>
+</footer>
+
+<a href="status.html" class="status-float" aria-label="Ver status de amigos e vendedores">
+  <span class="sf-ring"><span class="sf-in"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 0 1 9 9"/><path d="M21 12a9 9 0 0 1-9 9" stroke-dasharray="2.6 3"/><path d="M12 21a9 9 0 0 1-9-9" stroke-dasharray="2.6 3"/><path d="M3 12a9 9 0 0 1 9-9" stroke-dasharray="2.6 3"/><circle cx="12" cy="12" r="3.7" fill="currentColor" stroke="none"/></svg></span></span>
+  <span class="sf-badge" hidden>0</span>
+  <span class="sf-label">Status</span>
+</a>
+<script src="../assets/status-float.js" defer></script>
+
+<nav class="bottom-nav">
+  <a href="index.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V9.5"/></svg>
+    Início
+  </a>
+  <a href="mensagens.html" style="position:relative;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Mensagens<span class="nav-badge" data-msg-badge style="display:none;">0</span>
+  </a>
+  <a href="videos.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l3 5.5M15 3l3 5.5"/><path d="m10.5 12.5 4 2.5-4 2.5z" fill="currentColor"/></svg>
+    Vídeos
+  </a>
+  <a href="pesquisar.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    Pesquisar
+  </a>
+</nav>
+
+<script>
+  const SUPABASE_URL = "https://ijbkwdtooypmgngtuwpy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const $ = id => document.getElementById(id);
+  const BOOK = '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11a1 1 0 0 1 1 1v17l-6.5-4.5L5.5 21V4a1 1 0 0 1 1-1z"/></svg>';
+  let total = 0;
+
+  async function atualizarLinkConta(){
+    const link = $('headerAccountLink'); if(!link) return;
+    try{ const logado = await RD.isLoggedIn(supabase); link.textContent = logado ? 'Perfil' : 'Entrar'; }catch(e){}
+  }
+  function vazio(html){ const v = $('gdVazio'); v.innerHTML = html; v.hidden = false; $('gdGrid').innerHTML = ''; $('gdCount').textContent = ''; }
+  function ok(u){ return /^https?:\/\//i.test(String(u||'')) ? String(u).replace(/"/g,'&quot;') : ''; }
+  function tile(v){
+    const video = ok(v.video_url), poster = ok(v.poster_url || v.image_url);
+    const cap = RD.escHTML(v.caption || v.name || 'Vídeo');
+    const media = poster ? `<img src="${poster}" alt="" loading="lazy">` : (video ? `<video src="${video}#t=0.1" muted playsinline preload="metadata"></video>` : '');
+    return `<a class="gd-tile" href="videos.html?v=${encodeURIComponent(v.id)}" data-v="${RD.escHTML(String(v.id))}" aria-label="Abrir vídeo: ${cap}">${media}<button type="button" class="gd-rm" data-rm="${RD.escHTML(String(v.id))}" aria-label="Remover dos guardados">${BOOK}</button><span class="gd-cap">${cap}</span></a>`;
+  }
+  async function remover(id, el){
+    const { data } = await supabase.auth.getSession(); const me = data && data.session && data.session.user.id; if(!me) return;
+    const r = await supabase.from('video_saves').delete().eq('user_id', me).eq('video_id', id);
+    if(r.error){ RD.showToast('Não foi possível remover.'); return; }
+    el.remove(); total = Math.max(0, total - 1);
+    $('gdCount').textContent = total ? total + (total === 1 ? ' vídeo' : ' vídeos') : '';
+    if(!total) vazio('Ainda não guardaste nenhum vídeo.<br>Toca em <b>Guarda</b> num vídeo para o encontrares aqui.');
+    RD.showToast('Removido dos guardados');
+  }
+  $('gdGrid').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-rm]'); if(!b) return;
+    ev.preventDefault(); ev.stopPropagation(); remover(b.dataset.rm, b.closest('.gd-tile'));
+  });
+
+  async function carregar(){
+    try{ RD.applySiteSettings(supabase); }catch(e){}
+    atualizarLinkConta();
+    const { data:s } = await supabase.auth.getSession(); const me = s && s.session && s.session.user.id;
+    if(!me){ vazio('Inicia sessão para veres os vídeos que guardaste.<br><a class="gd-login" href="conta.html?next=guardados.html">Iniciar sessão</a>'); return; }
+    const r = await supabase.from('video_saves').select('video_id, created_at').eq('user_id', me).order('created_at', { ascending:false }).limit(120);
+    if(r.error){ vazio('Não foi possível carregar os guardados.'); return; }
+    const ids = (r.data||[]).map(x => x.video_id);
+    if(!ids.length){ vazio('Ainda não guardaste nenhum vídeo.<br>Toca em <b>Guarda</b> num vídeo para o encontrares aqui.'); return; }
+    const vr = await supabase.from('videos').select('*').in('id', ids);
+    if(vr.error){ vazio('Não foi possível carregar os vídeos.'); return; }
+    const mapa = new Map((vr.data||[]).map(v => [String(v.id), v]));
+    const lista = ids.map(id => mapa.get(String(id))).filter(Boolean);
+    if(!lista.length){ vazio('Os vídeos que guardaste já não estão disponíveis.'); return; }
+    total = lista.length; $('gdCount').textContent = total + (total === 1 ? ' vídeo' : ' vídeos');
+    $('gdGrid').innerHTML = lista.map(tile).join('');
+  }
+  carregar();
+</script>
+<script src="../assets/privacy-consent.js" defer></script>
+</body>
+</html>

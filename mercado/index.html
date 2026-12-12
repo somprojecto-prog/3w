@@ -756,6 +756,8 @@ body main.store .highlight-video-box video{transition:opacity .25s}
 
 /* ===== Interações dentro da página inicial (comentários, avaliações, gostos) ===== */
 .sa-item.liked .sa-ico svg{fill:#e5484d;stroke:#e5484d}
+.sa-item.saved .sa-ico svg{fill:#E6B93E;stroke:#E6B93E}
+.sa-item.saved{color:#fff}
 .sa-item.liked{color:#fff}
 .fx-lock{overflow:hidden}
 .fx-scrim{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:300;opacity:0;transition:opacity .2s}
@@ -1130,6 +1132,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
 
   async function carregarProdutos(){
     RD.applyHomeSectionTitles(supabase);
+    await carregarJanelaAleatoriaFeed();
 
     // "Produtos em destaque" mostra os produtos marcados como destaque na
     // ficha do produto (campo "featured"); se nenhum estiver marcado, mostra
@@ -1410,7 +1413,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     const sid=p.seller_id?escaparFeed(p.seller_id):'';
     const avaliacao=p.rating?`<span class="sp-rate">★ ${escaparFeed(String(p.rating).replace('.',','))}</span>`:'';
     const tag=categoria.replace(/[^\p{L}\p{N}]+/gu,'');
-    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${avatarFeed(user,p.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(user)}</span><span class="social-meta">${categoria}</span></div>${sid?`<button type="button" class="sp-follow" data-seller="${sid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="produto.html?id=${id}" aria-label="Mais opções">${ICO.more}</a></div>${gallery}<div class="social-product-actions sp-actions"><button type="button" class="sa-item" onclick="favFeed(this)"><span class="prod-fav sa-ico" data-svg>${ICO.heart}</span><span>Favoritos</span></button><button type="button" class="sa-item" onclick="abrirAvaliacoesFeed('${id}')"><span class="sa-ico">${ICO.star}</span><span>Avaliação</span></button><button type="button" class="sa-item" onclick="partilharProdutoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><a class="sa-item" href="carrinho.html"><span class="sa-ico">${ICO.cart}<em class="sa-badge" data-cart-badge style="display:none">0</em></span><span>Carrinho</span></a></div><div class="sp-buyrow"><div class="sp-stats"><b class="sp-price">${preco} Kz</b>${avaliacao}</div><button type="button" class="sp-buy" onclick="addToCartFromCard(this)">Colocar no carrinho</button></div><p class="sp-caption"><b>${escaparFeed(user)}</b> ${desc} ${tag?`<a class="sp-tag" href="produto.html?id=${id}">#${escaparFeed(tag.toLowerCase())}</a>`:''}</p></article>`;
+    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${avatarFeed(user,p.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(user)}</span><span class="social-meta">${categoria}</span></div>${sid?`<button type="button" class="sp-follow" data-seller="${sid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="produto.html?id=${id}" aria-label="Mais opções">${ICO.more}</a></div>${gallery}<div class="social-product-actions sp-actions"><button type="button" class="sa-item" onclick="favFeed(this)"><span class="prod-fav sa-ico" data-svg>${ICO.heart}</span><span>Favoritos</span></button><button type="button" class="sa-item" onclick="abrirAvaliacoesFeed('${id}')"><span class="sa-ico">${ICO.star}</span><span>Avaliação</span></button><button type="button" class="sa-item" onclick="partilharProdutoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item" onclick="addToCartFromCard(this)"><span class="sa-ico">${ICO.cart}<em class="sa-badge" data-cart-badge style="display:none">0</em></span><span>Carrinho</span></button></div><div class="sp-buyrow"><div class="sp-stats"><b class="sp-price">${preco} Kz</b>${avaliacao}</div><button type="button" class="sp-buy" onclick="addToCartFromCard(this)">Colocar no carrinho</button></div><p class="sp-caption"><b>${escaparFeed(user)}</b> ${desc} ${tag?`<a class="sp-tag" href="produto.html?id=${id}">#${escaparFeed(tag.toLowerCase())}</a>`:''}</p></article>`;
   }
   async function partilharProdutoFeed(event, encodedId){
     if(event){event.preventDefault();event.stopPropagation();}
@@ -1453,12 +1456,29 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     const caption=escaparFeed(v.caption || v.name || 'Vídeo da comunidade 3W');
     const vsid=v.user_id?escaparFeed(v.user_id):'';
     const nGostos=Number(v.likes||0), nCom=Number(v.comments_count||0);
-    return `<article class="social-post sp-video" data-vid="${escaparFeed(v.id)}"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button></div><div class="social-actions sp-actions"><button type="button" class="sa-item fx-like" onclick="gostoFeed(this,'${id}')"><span class="sa-ico">${ICO.heart}</span><span class="fx-like-n">${rotuloGostos(nGostos)}</span></button><a class="sa-item" href="carrinho.html"><span class="sa-ico">${ICO.save}</span><span>Guarda</span></a><button type="button" class="sa-item" onclick="partilharVideoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item fx-com" onclick="abrirComentariosFeed('${id}')"><span class="sa-ico">${ICO.comment}</span><span class="fx-com-n">${rotuloComentarios(nCom)}</span></button></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
+    return `<article class="social-post sp-video" data-vid="${escaparFeed(v.id)}"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button></div><div class="social-actions sp-actions"><button type="button" class="sa-item fx-like" onclick="gostoFeed(this,'${id}')"><span class="sa-ico">${ICO.heart}</span><span class="fx-like-n">${rotuloGostos(nGostos)}</span></button><button type="button" class="sa-item fx-save" onclick="guardarVideoFeed(this,'${id}')"><span class="sa-ico">${ICO.save}</span><span class="fx-save-n">Guarda</span></button><button type="button" class="sa-item" onclick="partilharVideoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item fx-com" onclick="abrirComentariosFeed('${id}')"><span class="sa-ico">${ICO.comment}</span><span class="fx-com-n">${rotuloComentarios(nCom)}</span></button></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
+  }
+  // Cada vez que a página abre, os produtos aparecem noutra ordem (e com outros produtos).
+  const __seedFeed=Math.random().toString(36).slice(2); window.__ordemFeed=[];
+  function hashFeed(t){ let h=2166136261; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } h^=h>>>16; h=Math.imul(h,0x85ebca6b); h^=h>>>13; h=Math.imul(h,0xc2b2ae35); h^=h>>>16; return h>>>0; }
+  function ordenarAleatorioFeed(lista){
+    const ordem=window.__ordemFeed, vistos=new Set(ordem), mapa=new Map(lista.map(x=>[String(x.data.id),x]));
+    lista.filter(x=>!vistos.has(String(x.data.id))).sort((a,b)=>hashFeed(__seedFeed+a.data.id)-hashFeed(__seedFeed+b.data.id)).forEach(x=>ordem.push(String(x.data.id)));
+    return ordem.map(id=>mapa.get(id)).filter(Boolean);
+  }
+  async function carregarJanelaAleatoriaFeed(){
+    try{
+      const c=await supabase.from('products').select('id',{count:'exact',head:true}).eq('active',true);
+      const total=Number(c&&c.count)||0; if(total<=12) return;
+      const off=Math.floor(Math.random()*Math.max(1,total-19));
+      const r=await supabase.from('products').select('*').eq('active',true).order('created_at',{ascending:false}).range(off,off+19);
+      if(!r.error && r.data && r.data.length) registarProdutos(r.data);
+    }catch(e){}
   }
   function renderizarFeedSocial(){
     const box=document.getElementById('socialFeedList'); if(!box) return;
     const porMaisRecentes=(lista)=>lista.sort((a,b)=>(Date.parse(b.at||'')||0)-(Date.parse(a.at||'')||0));
-    const produtos=porMaisRecentes((window.__rdProducts||[]).filter(p=>p && p.id).map(p=>({kind:'produto',at:p.created_at||'',data:p})));
+    const produtos=ordenarAleatorioFeed(porMaisRecentes((window.__rdProducts||[]).filter(p=>p && p.id).map(p=>({kind:'produto',at:p.created_at||'',data:p}))));
     const videos=porMaisRecentes((window.__rdHomeVideos||[]).filter(v=>v && v.video_url).map(v=>({kind:'video',at:v.created_at||'',data:v})));
     // Ritmo do feed: dois produtos e um vídeo, repetindo enquanto houver ambos.
     const itens=[]; let ip=0,iv=0,produtosDesdeVideo=0;
@@ -1961,7 +1981,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
    ========================================================== */
 (function(){
   'use strict';
-  const FX = { liked:new Set(), checked:new Set(), sheet:null, scrim:null };
+  const FX = { liked:new Set(), checked:new Set(), saved:new Set(), savedChecked:new Set(), sheet:null, scrim:null };
   const e = v => escaparFeed(v);
 
 
@@ -2035,6 +2055,32 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     document.querySelectorAll('.sp-video[data-vid]').forEach(el => {
       const b = el.querySelector('.fx-like'); if(b) b.classList.toggle('liked', FX.liked.has(el.dataset.vid));
     });
+    try{
+      const vids = (window.__rdHomeVideos||[]).map(v => String(v.id)).filter(i => !FX.savedChecked.has(i));
+      if(vids.length){
+        const r = await supabase.from('video_saves').select('video_id').eq('user_id', me).in('video_id', vids);
+        if(!r.error){ vids.forEach(i => FX.savedChecked.add(i)); (r.data||[]).forEach(x => FX.saved.add(String(x.video_id))); }
+      }
+      document.querySelectorAll('.sp-video[data-vid]').forEach(el => {
+        const b = el.querySelector('.fx-save'); if(!b) return; const on = FX.saved.has(el.dataset.vid);
+        b.classList.toggle('saved', on); const t = b.querySelector('.fx-save-n'); if(t) t.textContent = on ? 'Guardado' : 'Guarda';
+      });
+    }catch(x){}
+  };
+
+  // ---------- guardar vídeo (página "Guardados") ----------
+  window.guardarVideoFeed = async function(btn, encId){
+    const id = decodeURIComponent(encId), me = await eu();
+    if(!me){ location.href = linkLogin(); return; }
+    const on = !btn.classList.contains('saved'), rot = btn.querySelector('.fx-save-n');
+    const pintar = lig => { btn.classList.toggle('saved', lig); if(rot) rot.textContent = lig ? 'Guardado' : 'Guarda'; };
+    pintar(on);
+    const r = on ? await supabase.from('video_saves').insert({ user_id:me, video_id:id })
+                 : await supabase.from('video_saves').delete().eq('user_id', me).eq('video_id', id);
+    if(r.error && !/duplicate|23505/.test((r.error.message||'') + (r.error.code||''))){
+      pintar(!on); aviso('Não foi possível guardar o vídeo.'); return;
+    }
+    aviso(on ? 'Vídeo guardado ✓' : 'Removido dos guardados');
   };
 
   // ---------- partilhar vídeo ----------

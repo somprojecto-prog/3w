@@ -318,6 +318,7 @@
     bag:     S('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>', {w:24}),
     user:    S('<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>', {w:24}),
     cart:    S('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 12h11l2-8H6"/>', {w:24}),
+    mark:    S('<path d="M6.5 3h11a1 1 0 0 1 1 1v17l-6.5-4.5L5.5 21V4a1 1 0 0 1 1-1z"/>', {w:24}),
     heartS:  S('<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/>', {w:24}),
     box:     S('<path d="m21 8-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>', {w:24}),
     gear:    S('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', {w:24, sw:1.7}),
@@ -653,6 +654,7 @@
         <button class="item" onclick="abrirAmigos()">${IC.users.replace('width="22" height="22"','width="24" height="24"')} Amigos${pn?`<span class="bd">${pn}</span>`:''}</button>
         <button class="item" onclick="location.href='pedidos.html'">${IC.bag} Vendas e pedidos</button>
         <button class="item" onclick="location.href='favoritos.html'">${IC.heartS} Favoritos</button>
+        <button class="item" onclick="location.href='guardados.html'">${IC.mark} Guardados</button>
         <button class="item" onclick="location.href='carrinho.html'">${IC.cart} Carrinho</button>
         <button class="item" onclick="location.href='vender.html'">${IC.bag} Vender um produto</button>
         <button class="item" onclick="location.href='conta.html?definicoes=1'">${IC.gear} Definições da conta</button>
