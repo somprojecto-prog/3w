@@ -131,10 +131,10 @@
     var alvo = header.querySelector('.header-row, .header-top') || header;
     var itens = [
       {k:'home', t:'Início',    h:'index.html',                ic:'home'},
-      {k:'cart', t:'Carrinho',  h:'carrinho.html',             ic:'cart',  badge:'data-cart-badge'},
+      {k:'msg',  t:'Mensagens', h:'mensagens.html',            ic:'msg',   badge:'data-msg-badge'},
       {k:'prod', t:'Produtos',  h:'secao.html?slug=todos',     ic:'grid'},
       {k:'vid',  t:'Vídeos',    h:'videos.html',               ic:'play'},
-      {k:'msg',  t:'Mensagens', h:'mensagens.html',            ic:'msg',   badge:'data-msg-badge'},
+      {k:'cart', t:'Carrinho',  h:'carrinho.html',             ic:'cart',  badge:'data-cart-badge'},
       {k:'vendas',t:'Vendas',   h:'pedidos.html',              ic:'bag',   badge:'data-vendas-badge'},
       {k:'busca',t:'Pesquisar', h:'pesquisar.html',            ic:'search'}
     ];
@@ -157,9 +157,9 @@
       {k:'busca', t:'Pesquisar',  h:'pesquisar.html',        ic:'search'},
       {k:'prod',  t:'Produtos',   h:'secao.html?slug=todos', ic:'grid'},
       {k:'vid',   t:'Vídeos',     h:'videos.html',           ic:'play'},
-      {k:'msg',   t:'Mensagens',  h:'mensagens.html',        ic:'msg',  badge:'data-msg-badge'},
-      {k:'vendas', t:'Vendas',     h:'pedidos.html',          ic:'bag',  badge:'data-vendas-badge'},
       {k:'cart',  t:'Carrinho',   h:'carrinho.html',         ic:'cart', badge:'data-cart-badge'},
+      {k:'vendas', t:'Vendas',     h:'pedidos.html',          ic:'bag',  badge:'data-vendas-badge'},
+      {k:'msg',   t:'Mensagens',  h:'mensagens.html',        ic:'msg',  badge:'data-msg-badge'},
       {k:'status',t:'Status',     h:'status.html',           ic:'status'},
       {k:'perfil',t:'Perfil',     h:'perfil.html',           ic:'user'},
       {k:'pub',   t:'Publicar produto', h:'vender.html',     ic:'plus', cls:'pub'}
@@ -208,7 +208,7 @@
     if(document.querySelector('.bottom-nav')){ document.body.classList.add('has-bnav-own'); return; }
     var itens = [
       {k:'home', t:'Início',    h:'index.html',            ic:'home'},
-      {k:'cart', t:'Carrinho',  h:'carrinho.html',         ic:'cart', badge:'data-cart-badge'},
+      {k:'msg',  t:'Mensagens', h:'mensagens.html',        ic:'msg',  badge:'data-msg-badge'},
       {k:'prod', t:'Produtos',  h:'secao.html?slug=todos', ic:'grid'},
       {k:'vid',  t:'Vídeos',    h:'videos.html',           ic:'play'},
       {k:'busca',t:'Pesquisar', h:'pesquisar.html',        ic:'search'}
@@ -250,9 +250,10 @@
     box.className = 'mob-actions';
     function ic(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg>'; }
     box.innerHTML =
-      '<a class="mob-btn" href="mensagens.html" aria-label="Mensagens">'+ic('msg')+'<em class="mob-badge" data-msg-badge style="display:none">0</em></a>';
+      '<a class="mob-btn" href="carrinho.html" aria-label="Carrinho">'+ic('cart')+'<em class="mob-badge" data-cart-badge style="display:none">0</em></a>';
     var user = alvo.querySelector('.header-user');
     if(user){ alvo.insertBefore(box, user); } else { alvo.appendChild(box); }
+    try{ if(window.RD && RD.updateBadges) RD.updateBadges(); }catch(e){}
   }
 
   /* ---- Ícone "Vendas e pedidos" (com bolinha de vendas novas) em todos os cabeçalhos ---- */

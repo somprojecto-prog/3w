@@ -721,6 +721,38 @@ body main.store .highlight-info .section-eyebrow{display:inline-block !important
 body main.store .highlight-info h2{font-family:'Fraunces',Georgia,serif;font-size:26px;line-height:1.15;font-weight:800;margin:0 0 8px;color:#f6efe0}
 body main.store .highlight-info p{font-size:14px;line-height:1.5;color:#9a958a;margin:0 0 6px}
 body main.store .highlight-info .price{font-size:15px;color:var(--g);font-weight:800}
+
+/* ===== Melhorias telemóvel e computador ===== */
+body .client-header{z-index:60;background:#000}
+body .client-header .mob-btn{width:44px;height:44px}
+body .client-header .mob-btn svg{width:25px;height:25px}
+body .bottom-nav a{min-height:52px;justify-content:center}
+body .bottom-nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+body main.store .highlight-video-box video{transition:opacity .25s}
+@media(max-width:620px){
+  body main.store{padding:10px 14px calc(96px + env(safe-area-inset-bottom)) !important}
+  .categories-social #catGrid{gap:16px;padding:2px 2px 6px}
+  .categories-social #catGrid a.cat-card{flex:0 0 76px;width:76px;gap:8px}
+  .categories-social #catGrid .cat-thumb,.categories-social #catGrid .emoji{width:70px;height:70px;flex:0 0 70px}
+  .categories-social #catGrid a.cat-card::after{font-size:11px !important}
+  body main.store .highlight-info h2{font-size:24px}
+  body main.store .highlight-info p{font-size:14px}
+}
+@media(min-width:1024px){
+  body main.store{max-width:640px !important;padding-top:20px !important}
+  body .client-header .header-row{max-width:640px}
+  .categories-social #catGrid{gap:22px;justify-content:flex-start}
+  .categories-social #catGrid a.cat-card{flex:0 0 92px;width:92px;gap:9px}
+  .categories-social #catGrid .cat-thumb,.categories-social #catGrid .emoji{width:84px;height:84px;flex:0 0 84px;transition:transform .18s,outline-color .18s}
+  .categories-social #catGrid a.cat-card:hover .cat-thumb{transform:translateY(-3px);outline-color:var(--g2)}
+  .categories-social #catGrid a.cat-card::after{font-size:11.5px !important}
+  body main.store .highlight-video-box{border-radius:18px}
+  body main.store .highlight-info h2{font-size:30px}
+  body main.store .highlight-info p{font-size:15px}
+  body main.store .highlight-video-box .hl-arrow{opacity:.85;transition:opacity .2s,background .2s}
+  body main.store .highlight-video-box .hl-arrow:hover{opacity:1;background:rgba(60,50,38,.95)}
+  body .social-post{margin-bottom:30px}
+}
 @media(max-width:360px){.highlight-info h2{font-size:18px}.sa-item{font-size:10px}}
 </style>
 </head>
@@ -953,9 +985,9 @@ body main.store .highlight-info .price{font-size:15px;color:var(--g);font-weight
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V9.5"/></svg>
     Início
   </a>
-  <a href="carrinho.html" style="position:relative;">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.36 17H18a2 2 0 0 0 1.98-1.7L21 8H6"/><circle cx="9.5" cy="20.5" r="1.5"/><circle cx="17.5" cy="20.5" r="1.5"/></svg>
-    Carrinho<span class="nav-badge" data-cart-badge style="display:none;">0</span>
+  <a href="mensagens.html" style="position:relative;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Mensagens<span class="nav-badge" data-msg-badge style="display:none;">0</span>
   </a>
   <a href="secao.html?slug=todos">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
