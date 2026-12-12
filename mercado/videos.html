@@ -222,7 +222,7 @@
   <a class="sell" href="criar-video.html" aria-label="Criar vídeo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Criar</span></a>
 </header>
 <button class="vol" id="vol" aria-label="Som" onclick="alternarSom()" hidden></button>
-<div class="somHint" id="somHint" hidden>🔇 Toca no vídeo para ativar o som</div>
+<div class="somHint" id="somHint" hidden>🔇 Toca no ecrã para ativar o som</div>
 <div class="feed" id="feed"><div class="center">A carregar…</div></div>
 <div class="dnav" aria-label="Mudar de vídeo">
   <button onclick="irPara(-1)" aria-label="Vídeo anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
@@ -275,10 +275,11 @@
   const Q = new URLSearchParams(location.search);
   const PAGE = 8;
 
-  let ITEMS = [], ME = null, MYC = null, SOM = false, FEED = 'parati', FIM = false, CARREGANDO = false, ATIVO = -1;
+  let ITEMS = [], ME = null, MYC = null, SOM = true, FEED = 'parati', FIM = false, CARREGANDO = false, ATIVO = -1;
   let CUR = { v:0, p:0 };
   const LIKED = new Set(), FOLLOWING = new Set();
   let FOLLOW_IDS = [];
+  let BLOQ = false, _desbl = 0, START = { v:0, p:0 }, WRAPPED = false;   // BLOQ = o browser não deixou tocar com som
 
   const svg = (d, o={}) => `<svg width="${o.w||24}" height="${o.w||24}" viewBox="0 0 24 24" fill="${o.fill||'none'}" stroke="${o.stroke||'currentColor'}" stroke-width="${o.sw||2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const IC = {
@@ -364,7 +365,10 @@
     const vids = rv.error ? [] : (rv.data || []), prods = rp.error ? [] : (rp.data || []);
     if(!(falhou(rv) && falhou(rp))){
       CUR.v += vids.length; CUR.p += prods.length;
-      if(vids.length < PAGE && prods.length < PAGE) FIM = true;
+      if(vids.length < PAGE && prods.length < PAGE){
+        // começámos a meio da lista: chegado ao fim, volta ao início para mostrar também os mais recentes
+        if(!WRAPPED && (START.v > 0 || START.p > 0)){ WRAPPED = true; CUR.v = 0; CUR.p = 0; } else FIM = true;
+      }
     }
     if(falhou(rv) && falhou(rp) && !ITEMS.length){
       // sem ligação: mostra o último feed guardado, se houver; senão, deixa a repetição automática tratar
@@ -375,6 +379,9 @@
     }
     const lote = vids.map(mapV).concat(prods.map(mapP)).filter(x => x.video).sort((a, b) => new Date(b.created) - new Date(a.created));
     if(!ITEMS.length && FEED === 'parati' && lote.length) guardarCache(lote);
+    if(!ITEMS.length && FEED === 'parati' && !Q.get('v') && !Q.get('p')){
+      for(let k = lote.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [lote[k], lote[j]] = [lote[j], lote[k]]; }
+    }
     return lote;
   }
 
@@ -384,6 +391,18 @@
     if(ME){
       try{ const r = await sb.from('customers').select('*').eq('auth_user_id', ME).maybeSingle(); MYC = r.data || null; }catch(e){}
       try{ const f = await sb.from('follows').select('following_id').eq('follower_id', ME); (f.data||[]).forEach(x=>{ FOLLOWING.add(x.following_id); FOLLOW_IDS.push(x.following_id); }); }catch(e){}
+    }
+    // cada vez que a página abre, começa noutro ponto da lista (a não ser que venha de um link partilhado)
+    if(FEED === 'parati' && !Q.get('v') && !Q.get('p')){
+      try{
+        const [cv, cp] = await Promise.all([
+          sb.from('videos').select('id', { count:'exact', head:true }),
+          sb.from('products').select('id', { count:'exact', head:true }).eq('active', true).not('video_url', 'is', null)
+        ]);
+        const rnd = n => Math.floor(Math.random() * (n + 1));
+        START = { v: rnd(Math.max(0, (cv.count || 0) - PAGE)), p: rnd(Math.max(0, (cp.count || 0) - PAGE)) };
+        CUR = { v:START.v, p:START.p };
+      }catch(e){}
     }
     await carregarMais(true);
   }
@@ -419,7 +438,7 @@
       TENT = 0;
       renderizar(ini); sincronizarContagens(ini);
       if(primeira){
-        $('vol').hidden = false; $('vol').innerHTML = IC.off; $('somHint').hidden = false; setTimeout(()=>{ $('somHint').hidden = true; }, 4500);
+        $('vol').hidden = false; atualizarVol();
         if(ME){ const ids = ITEMS.filter(x=>x.kind==='v').map(x=>x.id); if(ids.length) try{ const l = await sb.from('video_likes').select('video_id').eq('user_id', ME).in('video_id', ids); (l.data||[]).forEach(x=>LIKED.add(String(x.video_id))); atualizarGostos(); }catch(e){} }
         if(Q.get('c') === '1' && ITEMS[0] && ITEMS[0].kind === 'v') abrirComentarios(0);
       }
@@ -439,7 +458,7 @@
     if(f === FEED) return;
     if(f === 'seguindo' && !ME){ irLogin(); return; }
     FEED = f; $('tSeg').classList.toggle('on', f==='seguindo'); $('tPar').classList.toggle('on', f==='parati');
-    pararTudo(); ITEMS = []; CUR = { v:0, p:0 }; FIM = false; ATIVO = -1; $('feed').innerHTML = '<div class="center">A carregar…</div>';
+    pararTudo(); ITEMS = []; CUR = { v:0, p:0 }; START = { v:0, p:0 }; WRAPPED = false; FIM = false; ATIVO = -1; $('feed').innerHTML = '<div class="center">A carregar…</div>';
     carregarMais(true);
   }
 
@@ -552,7 +571,11 @@
     ATIVO = i; const r = reels[i]; if(!r) return;
     r.classList.add('ativo'); const v = r.querySelector('video'); carregarSrc(v, 'auto');
     r.querySelector('.playbig').hidden = true; v.muted = !SOM;
-    const p = v.play(); if(p && p.catch) p.catch(()=>{});
+    const p = v.play();
+    if(p && p.catch) p.catch(err=>{
+      // o browser pode não deixar começar com som: toca sem som e liga ao primeiro toque
+      if(SOM && !v.muted && err && err.name === 'NotAllowedError'){ BLOQ = true; document.querySelectorAll('.reel video').forEach(x=>{ x.muted = true; }); atualizarVol(); const q = v.play(); if(q && q.catch) q.catch(()=>{}); }
+    });
     if(i >= ITEMS.length - 3) carregarMais(false);
   }
   // quando um vídeo acaba passa ao seguinte; depois do último volta ao primeiro
@@ -570,8 +593,21 @@
   function pararTudo(){ document.querySelectorAll('.reel video').forEach(v=>{ v.pause(); v.removeAttribute('src'); v.load(); }); clearTimeout(_vt); }
   function tentarOutraVez(i){ const r = $('feed').children[i], v = r.querySelector('video'); r.querySelector('.verr').hidden = true; v.removeAttribute('src'); v.load(); v.src = v.dataset.src; r.querySelector('.spin').hidden = false; v.play().catch(()=>{}); }
 
+  function atualizarVol(){ $('vol').innerHTML = (SOM && !BLOQ) ? IC.on : IC.off; $('somHint').hidden = !BLOQ; }
+  function desbloquearSom(){
+    BLOQ = false; SOM = true; _desbl = Date.now();
+    document.querySelectorAll('.reel video').forEach(v=>{ v.muted = false; });
+    const a = $('feed').children[ATIVO];
+    if(a){ const v = a.querySelector('video'); const p = v.play(); if(p && p.catch) p.catch(()=>{ v.muted = true; BLOQ = true; atualizarVol(); v.play().catch(()=>{}); }); }
+    atualizarVol();
+  }
+  // primeiro toque no ecrã: liga o som que o browser tinha bloqueado
+  ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev, e=>{
+    if(!BLOQ) return; if(e.target && e.target.closest && e.target.closest('#vol')) return; desbloquearSom();
+  }, { capture:true, passive:true }));
   function alternarSom(forcar){
-    SOM = typeof forcar === 'boolean' ? forcar : !SOM; $('vol').innerHTML = SOM ? IC.on : IC.off; $('somHint').hidden = SOM;
+    if(forcar === undefined && BLOQ){ desbloquearSom(); return; }
+    SOM = typeof forcar === 'boolean' ? forcar : !SOM; if(SOM) BLOQ = false; atualizarVol();
     document.querySelectorAll('.reel video').forEach(v=>{ v.muted = !SOM; });
     const a = $('feed').children[ATIVO]; if(a){ const v = a.querySelector('video'); if(v.paused && !a.dataset.pausado) v.play().catch(()=>{}); }
   }
@@ -588,6 +624,7 @@
     _tap.i = i; _tap.t = setTimeout(()=>{ _tap.t = null; tocar(i); }, 260);
   });
   function tocar(i){
+    if(Date.now() - _desbl < 900) return;   // este toque só serviu para ligar o som
     const reel = $('feed').children[i], v = reel.querySelector('video');
     if(!SOM){ alternarSom(true); if(!v.paused) return; }
     if(v.paused){ reel.dataset.pausado = ''; v.play().catch(()=>{}); reel.querySelector('.playbig').hidden = true; }

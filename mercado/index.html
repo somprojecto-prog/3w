@@ -757,6 +757,9 @@ body main.store .highlight-video-box video{transition:opacity .25s}
 /* ===== Interações dentro da página inicial (comentários, avaliações, gostos) ===== */
 .sa-item.liked .sa-ico svg{fill:#e5484d;stroke:#e5484d}
 .sa-item.saved .sa-ico svg{fill:#E6B93E;stroke:#E6B93E}
+.sv-end{position:absolute;top:0;left:14px;right:14px;bottom:12px;z-index:4;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.62);border-radius:14px}
+.is-ended .sv-end{display:flex}
+.sv-more{display:inline-block;padding:13px 26px;border-radius:999px;background:linear-gradient(135deg,#F1D77A,#D4AF37);color:#111;font:800 15px Inter,sans-serif;text-decoration:none;box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .sa-item.saved{color:#fff}
 .sa-item.liked{color:#fff}
 .fx-lock{overflow:hidden}
@@ -1456,7 +1459,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     const caption=escaparFeed(v.caption || v.name || 'Vídeo da comunidade 3W');
     const vsid=v.user_id?escaparFeed(v.user_id):'';
     const nGostos=Number(v.likes||0), nCom=Number(v.comments_count||0);
-    return `<article class="social-post sp-video" data-vid="${escaparFeed(v.id)}"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button></div><div class="social-actions sp-actions"><button type="button" class="sa-item fx-like" onclick="gostoFeed(this,'${id}')"><span class="sa-ico">${ICO.heart}</span><span class="fx-like-n">${rotuloGostos(nGostos)}</span></button><button type="button" class="sa-item fx-save" onclick="guardarVideoFeed(this,'${id}')"><span class="sa-ico">${ICO.save}</span><span class="fx-save-n">Guarda</span></button><button type="button" class="sa-item" onclick="partilharVideoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item fx-com" onclick="abrirComentariosFeed('${id}')"><span class="sa-ico">${ICO.comment}</span><span class="fx-com-n">${rotuloComentarios(nCom)}</span></button></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
+    return `<article class="social-post sp-video" data-vid="${escaparFeed(v.id)}"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button><div class="sv-end"><a class="sv-more" href="videos.html">Ver mais vídeos</a></div></div><div class="social-actions sp-actions"><button type="button" class="sa-item fx-like" onclick="gostoFeed(this,'${id}')"><span class="sa-ico">${ICO.heart}</span><span class="fx-like-n">${rotuloGostos(nGostos)}</span></button><button type="button" class="sa-item fx-save" onclick="guardarVideoFeed(this,'${id}')"><span class="sa-ico">${ICO.save}</span><span class="fx-save-n">Guarda</span></button><button type="button" class="sa-item" onclick="partilharVideoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item fx-com" onclick="abrirComentariosFeed('${id}')"><span class="sa-ico">${ICO.comment}</span><span class="fx-com-n">${rotuloComentarios(nCom)}</span></button></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
   }
   // Cada vez que a página abre, os produtos aparecem noutra ordem (e com outros produtos).
   const __seedFeed=Math.random().toString(36).slice(2); window.__ordemFeed=[];
@@ -1509,8 +1512,10 @@ body main.store .highlight-video-box video{transition:opacity .25s}
       entries.forEach(entry=>{
         const video=entry.target, inView=entry.isIntersecting && entry.intersectionRatio>=0.6 && !document.hidden;
         video.dataset.feedVisible=inView?'true':'false';
+        // O anúncio continua a passar quando sais de cima dele — só deixa de se ver e fica sem som.
+        if(video.id==='highlightVideo' && !inView){ video.muted=true; const pa=video.play(); if(pa && pa.catch) pa.catch(()=>{}); return; }
         if(inView){
-          players.forEach(other=>{if(other!==video) other.pause();});
+          players.forEach(other=>{if(other!==video && other.id!=='highlightVideo') other.pause();});
           video.muted=!window.__rdSoundEnabled;
           const play=video.play();
           if(play && play.catch) play.catch(()=>{
@@ -1552,6 +1557,9 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     if(h&&hb){ hb.classList.toggle('is-muted',h.muted); hb.setAttribute('aria-label',h.muted?'Ativar som':'Silenciar vídeo'); }
   }
   document.addEventListener('volumechange',sincronizarBotoesSom,true);
+  // Quando um vídeo da página inicial acaba, aparece "Ver mais vídeos" no centro.
+  document.addEventListener('ended',ev=>{ const v=ev.target; if(v && v.classList && v.classList.contains('social-video')){ const w=v.closest('.social-video-wrap'); if(w) w.classList.add('is-ended'); } },true);
+  document.addEventListener('playing',ev=>{ const v=ev.target; if(v && v.classList && v.classList.contains('social-video')){ const w=v.closest('.social-video-wrap'); if(w) w.classList.remove('is-ended'); } },true);
   // Primeiro toque/tecla na página: liberta o som dos vídeos que o browser tinha deixado mudos.
   ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,function(e){
     if(!window.__rdSoundEnabled) return;
