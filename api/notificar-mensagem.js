@@ -89,7 +89,7 @@ export default async function handler(req, res) {
       tipo: 'mensagem',
       icon: '/assets/notif-mensagem.png',
       badge: '/assets/badge-mensagem.png',
-      tag: `msg-${user.id}`,
+      tag: `msg-${user.id}-${Date.now()}`,
       from: user.id,
       url: `/mercado/mensagens.html?com=${user.id}`
     });
@@ -97,7 +97,7 @@ export default async function handler(req, res) {
     const expirados = [];
     const resultados = await Promise.allSettled(
       subs.map((s) =>
-        webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { urgency: 'high', TTL: 86400 })
+        webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { urgency: 'high', TTL: 2419200 })
           .catch((err) => {
             if (err && (err.statusCode === 404 || err.statusCode === 410)) expirados.push(s.id);
             throw err;

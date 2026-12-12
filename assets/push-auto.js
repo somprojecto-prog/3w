@@ -70,8 +70,10 @@
     ['pointerdown','touchstart','keydown','click'].forEach(function(e){document.addEventListener(e,desbloquear,true);});
     var NOTAS={mensagem:[659.25,880,1174.66],pedido:[784,988,1174.66,1568],estado:[659.25,784,988],conta:[698.46,880,1046.5],avaliacao:[698.46,880,1046.5],produto:[698.46,880,1046.5],novo_seguidor:[659.25,880,1174.66],pedido_amizade:[659.25,880,1174.66],chamada:[523.25,659.25,783.99,1046.5],padrao:[659.25,880,1174.66]};
     function nota(c,f,t,d,v){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05);}
-    function tocar(tipo){try{if(!ligado())return;var c=obter();if(!c)return;var arr=NOTAS[tipo]||NOTAS.padrao;var v=tipo==='chamada'?.36:.26;var passo=tipo==='chamada'?.15:.12;var fazer=function(){var t=c.currentTime+.02;arr.forEach(function(f,i){nota(c,f,t+i*passo,tipo==='chamada'?.28:.25,v);});if(tipo==='chamada')arr.forEach(function(f,i){nota(c,f,t+1.05+i*passo,.28,v);});};if(c.state==='suspended')c.resume().then(fazer).catch(function(){});else fazer();if(navigator.vibrate)navigator.vibrate(tipo==='chamada'?[300,120,300,120,500]:[120,60,120]);}catch(e){}}
-    return{tocar:tocar};
+    var TOQUES={'3w':null,sino:[1046.5,1318.5,1568,2093],gota:[880,1318.5],alerta:[784,784,1046.5,784,1046.5],suave:[523.25,659.25,783.99]};
+    function escolhido(tipo,previa){if(previa)return TOQUES[previa]||NOTAS[tipo]||NOTAS.padrao;var k='3w';try{k=localStorage.getItem('3w_toque')||'3w';}catch(e){}return TOQUES[k]||NOTAS[tipo]||NOTAS.padrao;}
+    function tocar(tipo,previa){try{if(!previa&&!ligado())return;var c=obter();if(!c)return;var arr=escolhido(tipo,previa);var v=tipo==='chamada'?.36:.26;var passo=tipo==='chamada'?.15:.12;var fazer=function(){var t=c.currentTime+.02;arr.forEach(function(f,i){nota(c,f,t+i*passo,tipo==='chamada'?.28:.25,v);});if(tipo==='chamada')arr.forEach(function(f,i){nota(c,f,t+1.05+i*passo,.28,v);});};if(c.state==='suspended')c.resume().then(fazer).catch(function(){});else fazer();if(navigator.vibrate)navigator.vibrate(tipo==='chamada'?[300,120,300,120,500]:[120,60,120]);}catch(e){}}
+    return{tocar:tocar,toques:Object.keys(TOQUES),prever:function(k){tocar('padrao',k);}};
   })();
   window.RDSom=Som;
   function primeiraLinha(t){return String(t||'').split('\n')[0];}

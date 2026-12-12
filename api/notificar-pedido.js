@@ -111,7 +111,7 @@ export default async function handler(req, res) {
         webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           payload,
-          { urgency: 'high', TTL: 86400 }
+          { urgency: 'high', TTL: 2419200 }
         ).catch((err) => {
           console.warn(`notificar-pedido: falha push ${i + 1} (HTTP ${Number(err && err.statusCode) || 0})`);
           // 404/410 = subscrição expirada ou revogada pelo navegador -> limpar da base de dados

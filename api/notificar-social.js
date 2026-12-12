@@ -47,6 +47,16 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, aviso: 'O acontecimento já não é recente.' });
     }
 
+    // Reserva partilhada com o envio automático da base de dados (push-atividade-automatico.sql):
+    // quem chegar primeiro envia, o outro vê que já foi enviado.
+    const chave = body.tipo === 'novo_seguidor' ? `follow:${user.id}:${target}` : `friendship:${user.id}:${target}`;
+    const rReserva = await rest(`user_notifications?event_key=eq.${encodeURIComponent(chave)}&push_sent_at=is.null`,
+      { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ push_sent_at: new Date().toISOString() }) });
+    if (rReserva.ok && !(await rReserva.json()).length) {
+      const existe = await json(await rest(`user_notifications?event_key=eq.${encodeURIComponent(chave)}&select=id`));
+      if (existe.length) return res.status(200).json({ ok: true, enviados: 0, aviso: 'Já notificado' });
+    }
+
     const [subs, emissores] = await Promise.all([
       json(await rest(`chat_push_subscriptions?user_id=eq.${target}&select=id,endpoint,p256dh,auth`)),
       json(await rest(`customers?auth_user_id=eq.${user.id}&select=full_name,username`))
@@ -69,7 +79,7 @@ export default async function handler(req, res) {
     const expirados = [];
     const resultados = await Promise.allSettled(subs.map(s => webpush.sendNotification(
       { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload,
-      { urgency: 'high', TTL: 86400 }
+      { urgency: 'high', TTL: 2419200 }
     ).catch(err => { if (err && (err.statusCode === 404 || err.statusCode === 410)) expirados.push(s.id); throw err; })));
     if (expirados.length) await rest(`chat_push_subscriptions?id=in.(${expirados.join(',')})`, { method: 'DELETE' }).catch(() => {});
     const enviados = resultados.filter(r => r.status === 'fulfilled').length;
