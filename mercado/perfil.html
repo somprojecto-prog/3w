@@ -43,9 +43,9 @@
   /* barra de cima */
   .ig-top{ position:sticky; top:0; z-index:20; background:#000; border-bottom:1px solid var(--gold-dim); display:flex; align-items:center; gap:10px;
            height:60px; padding:0 14px; padding-top:env(safe-area-inset-top); }
-  .ig-top .ico{ width:40px; height:40px; border-radius:12px; border:1px solid var(--gold-dim); background:var(--ig-btn); display:grid; place-items:center; flex:0 0 auto; position:relative; }
+  .ig-top .ico{ width:36px; height:36px; border-radius:50%; border:1px solid #292929; background:#050505; display:grid; place-items:center; flex:0 0 auto; position:relative; }
   .ig-top .ico:active{ background:var(--ig-btn-2); }
-  .ig-top .uname{ flex:1; min-width:0; display:block; text-align:left; font-family:'Fraunces',serif; font-size:21px; font-weight:700; letter-spacing:.1px; }
+  .ig-top .uname{ flex:1; min-width:0; display:block; text-align:left; font-family:var(--ig-font); font-size:19px; font-weight:800; letter-spacing:0; }
   .ig-top .uname span.t{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
   .ig-top .dot{ position:absolute; top:5px; right:5px; width:10px; height:10px; border-radius:50%; background:var(--ig-red); border:2px solid #000; }
   .ig-top .dot[hidden]{ display:none; }
@@ -54,19 +54,20 @@
   .head{ padding:0 0 4px; position:relative; max-width:600px; margin:0 auto; }
   /* brilho dourado suave por trás do cabeçalho (como no novo desenho) */
   .head::before{ content:""; position:absolute; left:0; right:0; top:0; height:230px; pointer-events:none;
-                 background:radial-gradient(70% 90% at 22% 0%, rgba(241,215,122,.20), rgba(212,175,55,.06) 55%, transparent 100%); }
+                 background:radial-gradient(60% 85% at 82% 0%, rgba(241,215,122,.12), rgba(212,175,55,.025) 58%, transparent 100%); }
   .cover{ display:none; }
-  .who{ position:relative; display:flex; flex-direction:column; align-items:flex-start; text-align:left; padding:18px 16px 0; }
-  .av-wrap{ position:relative; width:104px; height:104px; flex:0 0 auto; }
-  .av{ width:104px; height:104px; border-radius:50%; overflow:hidden; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; display:grid; place-items:center;
-       font-size:40px; font-weight:800; border:3px solid #000; box-shadow:0 0 0 2.5px var(--gold), 0 0 22px rgba(212,175,55,.35); }
+  .who{ position:relative; display:flex; flex-direction:row; align-items:center; gap:16px; text-align:left; padding:12px 16px 0; }
+  .identity{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;}
+  .av-wrap{ position:relative; width:82px; height:82px; flex:0 0 auto; }
+  .av{ width:82px; height:82px; border-radius:50%; overflow:hidden; background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; display:grid; place-items:center;
+       font-size:34px; font-weight:800; border:3px solid #000; box-shadow:0 0 0 2.5px var(--gold), 0 0 18px rgba(212,175,55,.24); }
   .av img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .av-plus{ position:absolute; right:-2px; bottom:-2px; width:32px; height:32px; border-radius:50%; background:#0A0A0A; color:var(--gold-light);
+  .av-plus{ position:absolute; right:-2px; bottom:-2px; width:26px; height:26px; border-radius:50%; background:#0A0A0A; color:var(--gold-light);
             border:1.5px solid var(--gold); display:grid; place-items:center; }
-  .dname{ margin-top:14px; font-family:'Fraunces',serif; font-size:25px; font-weight:700; line-height:1.15; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .handle{ margin-top:2px; font-size:14px; color:var(--ig-mut); }
-  .cat{ margin-top:10px; display:inline-block; padding:5px 12px; border-radius:999px; border:1px solid var(--gold-dim); font-size:13px; font-weight:600; color:var(--gold-light); background:rgba(212,175,55,.07); }
-  .bio{ margin-top:10px; max-width:460px; font-size:14.5px; line-height:1.45; white-space:pre-line; word-break:break-word; color:var(--ig-txt); }
+  .dname{ margin-top:0; font-family:var(--ig-font); font-size:18px; font-weight:800; line-height:1.2; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .handle{ margin-top:3px; font-size:12px; color:#b8b8b8; }
+  .cat{ margin-top:6px; display:inline-block; padding:4px 9px; border-radius:999px; border:1px solid var(--gold-dim); font-size:11px; font-weight:600; color:var(--gold-light); background:rgba(212,175,55,.07); }
+  .bio{ margin-top:5px; max-width:460px; font-size:12px; line-height:1.4; white-space:pre-line; word-break:break-word; color:var(--ig-txt); }
 
   /* aviso (antiga nota de 24 h) */
   .note-strip{ display:flex; align-items:center; gap:10px; width:calc(100% - 32px); max-width:560px; margin:16px auto 0; padding:11px 14px; border-radius:14px; text-align:left;
@@ -76,11 +77,11 @@
   .note-strip.mute .nt{ color:var(--ig-mut); }
 
   /* números num cartão */
-  .stats{ position:relative; display:grid; grid-template-columns:repeat(3,1fr); width:calc(100% - 32px); max-width:560px; margin:16px auto 0; border:1px solid var(--gold-dim); border-radius:16px; background:linear-gradient(180deg,#101008,#080808); overflow:hidden; }
-  .stat{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 4px; line-height:1.15; text-align:center; }
-  .stat + .stat{ border-left:1px solid var(--ig-line); }
-  .stat b{ font-family:'Fraunces',serif; font-size:21px; font-weight:700; color:var(--gold-light); }
-  .stat span{ font-size:12.5px; color:var(--ig-mut); white-space:nowrap; }
+  .stats{ position:relative; display:grid; grid-template-columns:repeat(3,1fr); width:calc(100% - 32px); max-width:560px; margin:15px auto 0; border:0; border-radius:0; background:transparent; overflow:hidden; }
+  .stat{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:2px 4px 4px; line-height:1.15; text-align:center; }
+  .stat + .stat{ border-left:1px solid rgba(212,175,55,.55); }
+  .stat b{ font-family:var(--ig-font); font-size:19px; font-weight:800; color:#fff; }
+  .stat span{ font-size:10.5px; color:#e1e1e1; white-space:nowrap; }
   button.stat:active{ background:var(--ig-btn-2); }
 
   .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
@@ -90,30 +91,50 @@
   .chip span.lbl{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .chip .x{ color:var(--ig-mut); font-size:16px; margin-left:2px; }
 
-  .btns{ display:flex; flex-wrap:wrap; gap:10px; width:calc(100% - 32px); max-width:560px; margin:16px auto 0; }
+  .btns{ display:flex; flex-wrap:wrap; gap:8px; width:calc(100% - 32px); max-width:560px; margin:11px auto 0; }
   .btn{ flex:1 1 140px; height:46px; border-radius:14px; background:var(--ig-btn); border:1px solid var(--gold-dim); font-size:15px; font-weight:600;
         display:flex; align-items:center; justify-content:center; gap:6px; }
   .btn:active{ background:var(--ig-btn-2); }
   .btn.blue{ background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#B8932A); color:#000; border-color:transparent; font-weight:800; }
   .btns{ position:relative; }
+  .owner-btns{display:flex;flex-direction:column;gap:7px}
+  .btn.profile-primary{width:100%;height:38px;flex:none;border-radius:11px;font-size:13px}
+  .profile-action-row{display:flex;gap:8px;width:100%}
+  .profile-action-row .btn{height:36px;min-width:0;flex:1;border-radius:11px;border-color:#2a2a2a;background:#111;font-size:11.5px;font-weight:600}
+  .profile-orders{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 32px);max-width:560px;height:39px;margin:8px auto 0;padding:0 13px;border:1px solid #292929;border-radius:12px;background:#090909;font-size:11.5px;font-weight:700}
+  .profile-orders .ord-label{display:flex;align-items:center;gap:8px}
+  .profile-orders .ord-chevron{color:#eee}
+  .profile-mini-cards{display:grid;grid-template-columns:1fr 1fr;width:calc(100% - 32px);max-width:560px;min-height:45px;margin:8px auto 0;border:1px solid #242424;border-radius:12px;background:#0a0a0a;overflow:hidden}
+  .profile-mini-card{display:flex;align-items:center;gap:7px;min-width:0;padding:6px 9px;text-align:left}
+  .profile-mini-card+.profile-mini-card{border-left:1px solid rgba(212,175,55,.58)}
+  .profile-mini-card:active{background:#18150b}
+  .profile-mini-icon{display:grid;place-items:center;flex:0 0 27px;color:#e8bd50}
+  .profile-mini-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+  .profile-mini-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d7c88e;font-size:8.5px;line-height:1.1}
+  .profile-mini-copy b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:10.5px;line-height:1.2}
+  .profile-mini-next{flex:0 0 14px;color:#ddd}
+  .profile-details{width:calc(100% - 32px);max-width:560px;margin:10px auto 0}
+  .profile-details[hidden]{display:none!important}
+  .profile-post-heading{margin:12px 15px 8px;color:#fff;font-size:15px;font-weight:800}
+  .owner-create-icon{width:19px;height:19px;display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:50%}
   .btn{ height:44px; border-radius:12px; font-size:14.5px; }
   .btn.sq{ flex:0 0 46px; }
   .btn.wide{ flex:1 1 100%; }
 
   /* separadores — botões com nome */
-  .tabs{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:20px 16px 0; }
-  .tab{ height:58px; padding:0 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-radius:14px; border:1px solid var(--ig-line); color:var(--ig-mut); font-size:12.5px; font-weight:600; }
+  .tabs{ display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:11px 10px 0; border-bottom:1px solid #202020; }
+  .tab{ height:53px; padding:0 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:0; border:0; border-bottom:2px solid transparent; color:#b8b8b8; font-size:10px; font-weight:600; }
   .tab svg{ width:20px; height:20px; }
-  .tab.on{ background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#000; border-color:transparent; }
+  .tab.on{ background:transparent; color:var(--gold-light); border-color:var(--gold); }
 
   /* montra de produtos — 2 colunas, nome e preço por baixo */
-  #tabBody{ padding:0 16px; }
-  .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; padding:16px 0 8px; }
-  .cell{ display:flex; flex-direction:column; width:100%; text-align:left; background:#0D0D0D; border:1px solid var(--ig-line); border-radius:16px; overflow:hidden; }
-  .cell .thumb{ position:relative; aspect-ratio:4/5; background:#101010; overflow:hidden; }
+  #tabBody{ padding:0; }
+  .grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; padding:0 10px 10px; }
+  .cell{ display:flex; flex-direction:column; width:100%; min-width:0;text-align:left; background:#080808; border:0; border-radius:0; overflow:hidden; }
+  .cell .thumb{ position:relative; aspect-ratio:1/1; background:#101010; overflow:hidden; }
   .cell .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
   .cell .ph{ width:100%; height:100%; display:grid; place-items:center; font-size:34px; color:var(--ig-mut); }
-  .cell .meta{ padding:10px 12px 12px; }
+  .cell .meta{ display:none; padding:10px 12px 12px; }
   .cell .nm{ font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .cell .pr{ margin-top:3px; font-size:15px; font-weight:800; color:var(--gold-light); }
   .cell .views{ position:absolute; left:8px; bottom:8px; display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; padding:3px 8px; border-radius:8px; background:rgba(0,0,0,.62); }
@@ -166,7 +187,7 @@
   .how-steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:19px;height:19px;border-radius:50%;background:rgba(212,175,55,.16);border:1px solid var(--gold-dim);color:var(--gold-light);font-size:10.5px;font-weight:800;display:grid;place-items:center}
   .how-steps li b{color:#fff}
   .how-note{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.18);font-size:11px;line-height:1.45;color:#cbc4b0}
-  @media (min-width:700px){ .grid{ grid-template-columns:repeat(3,1fr); } }
+  @media (min-width:700px){ .grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
   @media (max-width:390px){.coins-wallet{padding:13px}.coins-grid{gap:5px}.coins-coin{padding:9px 3px}.coins-coin b{font-size:19px}.coins-coin span{font-size:9px}}
   .empty{ padding:54px 28px; text-align:center; color:var(--ig-mut); }
   .empty .ring{ width:62px; height:62px; margin:0 auto 14px; border:2px solid var(--gold); border-radius:50%; display:grid; place-items:center; color:var(--gold-light); }
@@ -249,7 +270,7 @@
   .toast.on{ opacity:1; transform:translateX(-50%); }
   .center-msg{ padding:90px 24px; text-align:center; color:var(--ig-mut); line-height:1.5; }
   .center-msg a{ color:var(--gold-light); font-weight:700; }
-  @media (min-width:700px){ .cover{ height:130px; } .who{ margin-top:-56px; } .av-wrap{ width:112px; height:112px; } .av{ width:112px; height:112px; font-size:44px; border-radius:30px; } }
+  @media (min-width:700px){ .cover{ height:0; } .head{max-width:600px}.who{margin-top:0}.av-wrap{width:82px;height:82px}.av{width:82px;height:82px;font-size:34px;border-radius:50%} }
 </style>
 <link rel="stylesheet" href="../assets/acessibilidade.css">
   <link rel="stylesheet" href="../assets/theme-social-lux.css">
@@ -318,7 +339,11 @@
     bag:     S('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>', {w:24}),
     user:    S('<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>', {w:24}),
     cart:    S('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 12h11l2-8H6"/>', {w:24}),
+    wallet:  S('<path d="M4 6h15a2 2 0 0 1 2 2v11H5a2 2 0 0 1-2-2V7a1 1 0 0 1 1-1z"/><path d="M3 9h18"/><path d="M15 14h4"/><circle cx="14" cy="14" r=".5" fill="currentColor"/>', {w:25}),
+    crown:   S('<path d="m3 8 4.5 4 4.5-7 4.5 7L21 8l-2 12H5L3 8z"/><path d="M5 17h14"/>', {w:24}),
+    next:    S('<path d="m9 18 6-6-6-6"/>', {w:17,sw:2.2}),
     mark:    S('<path d="M6.5 3h11a1 1 0 0 1 1 1v17l-6.5-4.5L5.5 21V4a1 1 0 0 1 1-1z"/>', {w:24}),
+    note:    S('<path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M8 12h8M8 16h8"/>', {w:24}),
     heartS:  S('<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/>', {w:24}),
     box:     S('<path d="m21 8-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>', {w:24}),
     gear:    S('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', {w:24, sw:1.7}),
@@ -418,6 +443,7 @@
       const codeResult=await sb.rpc('coins_get_referral_code');
       const wr=await sb.from('coins_wallets').select('*').eq('user_id',ME).maybeSingle();
       if(wr.error){
+        const resumoTostoes=$('profileTostoesValue'); if(resumoTostoes) resumoTostoes.textContent='—/10';
         box.innerHTML=`<div class="coins-head"><div><span class="coins-kicker">3W COINS — WE WILL WIN</span><h2 class="coins-title">A Minha Carteira 3W</h2><div class="coins-lema">Conquista. Registo. Recompensa.</div></div><div class="coins-mark">3W</div></div><div class="coins-alert" style="margin-top:13px">A carteira será ativada depois de aplicares a migração <b>supabase/3w-coins.sql</b> no teu projeto Supabase. Não é preciso criar outra conta nem substituir a autenticação.</div>`;
         return;
       }
@@ -429,6 +455,7 @@
         sb.from('coins_notifications').select('*').eq('user_id',ME).order('created_at',{ascending:false}).limit(4)
       ]);
       const tost=Number(w.balance)||0, step=Number(w.cycle_step)||0, cycles=Number(w.completed_cycles)||0;
+      const resumoTostoes=$('profileTostoesValue'); if(resumoTostoes) resumoTostoes.textContent=fmtN(tost)+'/10';
       const earned={we:cycles+(step>=1?1:0),will:cycles+(step>=2?1:0),win:cycles};
       const alvo=step===1?'WILL':step===2?'WIN':'WE';
       const histLedger=(lr.data||[]).map(x=>{
@@ -484,7 +511,7 @@
           <div class="coins-history"><h4>As minhas recompensas</h4>${histRewards}</div>
           ${notices?`<div class="coins-history"><h4>Notificações recentes</h4>${notices}</div>`:''}
         </div></details>`;
-    }catch(e){console.warn('Carteira 3W',e);box.innerHTML='<div class="coins-alert">Não foi possível carregar a carteira agora. Tenta novamente mais tarde.</div>';}
+    }catch(e){const resumoTostoes=$('profileTostoesValue');if(resumoTostoes)resumoTostoes.textContent='—/10';console.warn('Carteira 3W',e);box.innerHTML='<div class="coins-alert">Não foi possível carregar a carteira agora. Tenta novamente mais tarde.</div>';}
   }
   function verPontoVermelho(){ const h = pedidosN() === 0; ['redDot','chipDot'].forEach(i=>{ const d = $(i); if(d) d.hidden = h; }); }
 
@@ -492,14 +519,14 @@
   function render(){
     const nome = P.full_name || P.username;
     const note = P.note;
-    const noteHTML = IS_ME
-      ? `<button class="note-strip ${note?'':'mute'}" onclick="abrirNota()"><span class="nl">Nota</span><span class="nt">${note ? esc(note) : 'Nota…'}</span></button>`
-      : (note ? `<div class="note-strip"><span class="nl">Nota</span><span class="nt">${esc(note)}</span></div>` : '');
+    const noteHTML = note
+      ? (IS_ME ? `<button class="note-strip" onclick="abrirNota()"><span class="nl">Nota</span><span class="nt">${esc(note)}</span></button>` : `<div class="note-strip"><span class="nl">Nota</span><span class="nt">${esc(note)}</span></div>`)
+      : '';
     const plus = IS_ME ? `<button class="av-plus" onclick="$('fotoIn').click()" aria-label="Alterar foto">${S('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',{w:16, sw:2.2})}</button>` : '';
     const topBar = IS_ME ? `
       <div class="uname"><span class="t">O meu perfil</span></div>
       <a class="ico" href="pedidos.html" aria-label="Vendas e pedidos">${IC.bag}<span class="dot" id="vendasDot" hidden></span></a>
-      <a class="ico" href="mensagens.html" aria-label="Mensagens">${IC.send}</a>
+      <a class="ico" href="carrinho.html" aria-label="Carrinho">${IC.cart}</a>
       <button class="ico" onclick="abrirMenu()" aria-label="Menu">${IC.menu.replace('width="30" height="30"','width="24" height="24"')}<span class="dot" id="redDot" hidden></span></button>`
     : `
       <button class="ico" onclick="history.length>1?history.back():location.href='index.html'" aria-label="Voltar">${IC.back.replace('width="28" height="28"','width="22" height="22"')}</button>
@@ -507,9 +534,8 @@
       <button class="ico" onclick="abrirMenu()" aria-label="Mais">${S('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',{w:24})}</button>`;
 
     const botoes = IS_ME ? `
-      <button class="btn blue" onclick="abrirEditar()">Editar perfil</button>
-      <button class="btn" onclick="partilharPerfil()">Partilhar perfil</button>
-      <a class="btn" href="pedidos.html" style="flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px">🧾 Vendas e pedidos<span id="vendasN"></span></a>`
+      <button class="btn blue profile-primary" onclick="abrirCriarPublicacao()"><span class="owner-create-icon">${IC.plus.replace('width="28" height="28"','width="13" height="13"')}</span>Criar publicação</button>
+      <div class="profile-action-row"><button class="btn" onclick="abrirEditar()">Editar perfil</button><button class="btn" onclick="partilharPerfil()">Partilhar perfil</button></div>`
     : `
       <button class="btn ${FOLLOWING?'':'blue'}" id="btnSeguir" onclick="seguir()">${FOLLOWING ? 'A seguir' : 'Seguir'}</button>
       <button class="btn" onclick="falarVendedor()">Mensagem</button>
@@ -521,10 +547,10 @@
         <div class="cover"></div>
         <div class="who">
           <div class="av-wrap"><div class="av">${avatarHTML(P.avatar_url, nome)}</div>${plus}</div>
-          <div class="dname">${esc(nome)}</div>
+          <div class="identity"><div class="dname">${esc(nome)}</div>
           <div class="handle">@${esc(P.username)}</div>
           ${P.category_label ? `<div class="cat">${esc(P.category_label)}</div>` : ''}
-          ${P.bio ? `<div class="bio">${esc(P.bio)}</div>` : ''}
+          ${P.bio ? `<div class="bio">${esc(P.bio)}</div>` : ''}</div>
         </div>
         ${noteHTML}
         <div class="stats">
@@ -532,8 +558,14 @@
           <button class="stat" onclick="abrirLista('followers')"><b id="stFol">${fmtN(P.followers)}</b><span>seguidores</span></button>
           <button class="stat" onclick="abrirLista('following')"><b>${fmtN(P.following)}</b><span>a seguir</span></button>
         </div>
-        <div class="btns">${botoes}</div>
-        ${IS_ME ? `<section class="sm-profile" id="sellerPlan" aria-live="polite"><div class="coins-loading">A carregar o teu plano…</div></section><section class="coins-wallet" id="coinsWallet" aria-live="polite"><div class="coins-loading">A carregar a tua carteira 3W…</div></section>` : ''}
+        <div class="btns ${IS_ME?'owner-btns':''}">${botoes}</div>
+        ${IS_ME ? `<a class="profile-orders" href="pedidos.html"><span class="ord-label">${IC.box}<span>Vendas e pedidos<span id="vendasN"></span></span></span><span class="ord-chevron">${IC.next}</span></a>
+        <div class="profile-mini-cards">
+          <button type="button" class="profile-mini-card" aria-controls="coinsWallet" aria-expanded="false" onclick="abrirDetalhePerfil('tostoes')"><span class="profile-mini-icon">${IC.wallet}</span><span class="profile-mini-copy"><small>A Minha Carteira 3W</small><b><span id="profileTostoesValue">0/10</span> Tostões</b></span><span class="profile-mini-next">${IC.next}</span></button>
+          <button type="button" class="profile-mini-card" aria-controls="sellerPlan" aria-expanded="false" onclick="abrirDetalhePerfil('plano')"><span class="profile-mini-icon">${IC.crown}</span><span class="profile-mini-copy"><small>Meu Plano</small><b id="profilePlanValue">Gratuito</b></span><span class="profile-mini-next">${IC.next}</span></button>
+        </div>
+        <section class="sm-profile profile-details" id="sellerPlan" aria-live="polite" hidden><div class="coins-loading">A carregar o teu plano…</div></section>
+        <section class="coins-wallet profile-details" id="coinsWallet" aria-live="polite" hidden><div class="coins-loading">A carregar a tua carteira 3W…</div></section>` : ''}
         <div class="tabs">
           <button class="tab" data-t="0" onclick="setTab(0)" aria-label="Publicações">${IC.grid}<span>Produtos</span></button>
           <button class="tab" data-t="1" onclick="setTab(1)" aria-label="Vídeos">${IC.reels}<span>Vídeos</span></button>
@@ -604,13 +636,13 @@
         : (EXTRAS && EXTRAS.favorites_public ? { t:'Ainda sem favoritos', p:'Esta pessoa ainda não guardou produtos.' } : { t:'Favoritos privados', p:'Só a própria pessoa vê os seus favoritos.' });
     }
     LIST = items;
-    const pub = (IS_ME && n <= 1)
-      ? `<a class="pubbar" href="${n === 0 ? 'vender.html' : 'criar-video.html'}">${IC.plus.replace('width="28" height="28"','width="20" height="20"')} ${n === 0 ? 'Publicar produto' : 'Publicar vídeo'}</a>` : '';
+    const tituloTab = n===0 ? 'Publicações' : n===1 ? 'Vídeos' : 'Favoritos';
+    const tituloHTML = `<h2 class="profile-post-heading">${tituloTab}</h2>`;
     if(!items.length){
-      $('tabBody').innerHTML = pub + `<div class="empty"><div class="ring">${[IC.grid,IC.reels,IC.heartTab][n].replace(/width="27" height="27"/,'width="30" height="30"')}</div><h3>${esc(vazio.t)}</h3><p>${esc(vazio.p||'')}</p>${vazio.a||''}</div>`;
+      $('tabBody').innerHTML = tituloHTML + `<div class="empty"><div class="ring">${[IC.grid,IC.reels,IC.heartTab][n].replace(/width="27" height="27"/,'width="30" height="30"')}</div><h3>${esc(vazio.t)}</h3><p>${esc(vazio.p||'')}</p>${vazio.a||''}</div>`;
       return;
     }
-    $('tabBody').innerHTML = pub + `<div class="grid">` + items.map((p,i)=>{
+    $('tabBody').innerHTML = tituloHTML + `<div class="grid">` + items.map((p,i)=>{
       if(favs){
         const im = p.image || p.image_url;
         return `<a class="cell" href="produto.html?id=${encodeURIComponent(p.id)}">
@@ -642,6 +674,25 @@
     }).join('') + `</div>`;
   }
 
+  function abrirCriarPublicacao(){
+    abrirFolha(`<h3>Criar publicação</h3>
+      <button class="item" onclick="location.href='vender.html'">${IC.bag} Publicar produto</button>
+      <button class="item" onclick="location.href='criar-video.html'">${IC.reels} Publicar vídeo</button>`);
+  }
+  function abrirDetalhePerfil(tipo){
+    const isWallet=tipo==='tostoes', target=$(isWallet?'coinsWallet':'sellerPlan');
+    if(!target) return;
+    const abrir=target.hidden;
+    ['coinsWallet','sellerPlan'].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
+    document.querySelectorAll('.profile-mini-card').forEach(b=>b.setAttribute('aria-expanded','false'));
+    if(abrir){
+      target.hidden=false;
+      const trigger=document.querySelector(`.profile-mini-card[aria-controls="${isWallet?'coinsWallet':'sellerPlan'}"]`);
+      if(trigger)trigger.setAttribute('aria-expanded','true');
+      requestAnimationFrame(()=>target.scrollIntoView({behavior:'smooth',block:'nearest'}));
+    }
+  }
+
   // ---------- folhas ----------
   function abrirFolha(html){ $('sheet').innerHTML = `<div class="grab"></div>${html}`; $('scrim').classList.add('open'); requestAnimationFrame(()=>$('sheet').classList.add('open')); }
   function fecharFolhas(){ $('sheet').classList.remove('open'); $('scrim').classList.remove('open'); }
@@ -660,6 +711,7 @@
         <button class="item" onclick="location.href='conta.html?definicoes=1'">${IC.gear} Definições da conta</button>
         <button class="item" onclick="fecharFolhas();window.RDPWA&&RDPWA.abrirMenu()">${IC.share.replace('width="26" height="26"','width="24" height="24"')} Partilhar 3W</button>
         <button class="item" onclick="partilharPerfil()">${IC.share.replace('width="26" height="26"','width="24" height="24"')} Partilhar perfil</button>
+        <button class="item" onclick="abrirNota()">${IC.note} Nota do perfil</button>
         <button class="item danger" onclick="sair()">${IC.out} Terminar sessão</button>`);
     } else {
       abrirFolha(`
@@ -1092,6 +1144,8 @@
   }
 
   document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if($('post').classList.contains('open')) fecharPost(); else fecharFolhas(); } });
+  window.abrirCriarPublicacao=abrirCriarPublicacao;
+  window.abrirDetalhePerfil=abrirDetalhePerfil;
   init();
 </script>
 <script src="../assets/desktop-nav.js"></script>
