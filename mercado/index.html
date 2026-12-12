@@ -705,6 +705,7 @@ body .prod-img img,body .prod-img-main,body .prod-img-hover,body .collage-card i
 
 /* ===== Anúncio — imagem grande com setas, etiqueta, título e texto por baixo ===== */
 body main.store .highlight-section{display:block;margin:0 0 22px}
+body main.store .highlight-section[hidden]{display:none!important}
 body main.store .highlight-video-box{aspect-ratio:16/9;border-radius:14px;border:1px solid #2a2418;margin:0 0 16px;background:#000}
 body main.store .highlight-video-box video{object-fit:cover !important}
 body main.store .highlight-video-box .hl-arrow{width:40px;height:40px;font-size:24px;padding:0 0 3px;background:rgba(60,50,38,.72);border:0;color:#fff}
@@ -827,12 +828,12 @@ body main.store .highlight-video-box video{transition:opacity .25s}
 </header>
 
 <main class="store">
-  <section class="highlight-section reveal">
+  <section class="highlight-section reveal" hidden>
     <div class="highlight-video-box">
       <button class="hl-arrow hl-prev" id="hlPrev" type="button" aria-label="Destaque anterior" onclick="RD.destaqueMover(-1)" hidden>‹</button>
       <button class="hl-arrow hl-next" id="hlNext" type="button" aria-label="Destaque seguinte" onclick="RD.destaqueMover(1)" hidden>›</button>
       <div class="hl-dots" id="hlDots"></div>
-      <video id="highlightVideo" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" autoplay loop muted playsinline></video>
+      <video id="highlightVideo" autoplay loop muted playsinline></video>
       <button class="highlight-sound-btn is-muted" id="highlightSoundBtn" onclick="alternarSomDestaque()" aria-label="Ativar som">
         <svg class="sound-icon icon-muted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
         <svg class="sound-icon icon-unmuted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.2 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.2a9.5 9.5 0 0 1 0 13.6"></path></svg>
@@ -840,9 +841,9 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     </div>
     <div class="highlight-info">
       <p class="section-eyebrow" style="margin-bottom:2px;">Anúncio</p>
-      <h2 class="js-destaque-titulo">iPhone 17 Pro</h2>
-      <p class="js-destaque-descricao">Titânio, câmara profissional e o chip mais rápido já criado pela Apple. A perfeição, redesenhada.</p>
-      <div class="price js-destaque-preco">1 450 000 Kz</div>
+      <h2 class="js-destaque-titulo"></h2>
+      <p class="js-destaque-descricao"></p>
+      <div class="price js-destaque-preco"></div>
     </div>
   </section>
 

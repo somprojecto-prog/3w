@@ -321,7 +321,9 @@
   const SEM_TABELA = ['42P01','42703','PGRST200','PGRST204','PGRST205'];
   const ehSemTabela = e => !!e && (SEM_TABELA.includes(e.code) || /does not exist|could not find|schema cache/i.test(e.message || ''));
   const falhou = x => !!(x && x.error) && !ehSemTabela(x.error);   // tabela/coluna em falta = "ainda sem vídeos", não é erro
-  const CACHE_KEY = 'rd_feed_v1';
+  const CACHE_KEY = 'rd_feed_v2';
+  const MAX_CACHE_AGE_MS = 6 * 60 * 60 * 1000;
+  try{ localStorage.removeItem('rd_feed_v1'); }catch(e){}
   let TENT = 0, TIMER = null;
 
   // tenta até 3 vezes (falhas de rede); não repete quando o problema é de permissões/tabela
@@ -338,7 +340,7 @@
     }
     return ult;
   }
-  function lerCache(){ try{ const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return (c && Array.isArray(c.itens)) ? c.itens : []; }catch(e){ return []; } }
+  function lerCache(){ try{ const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if(!c || !Array.isArray(c.itens) || !Number.isFinite(Number(c.t)) || Date.now()-Number(c.t)>MAX_CACHE_AGE_MS || Date.now()<Number(c.t)){ localStorage.removeItem(CACHE_KEY); return []; } return c.itens; }catch(e){ return []; } }
   function guardarCache(l){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify({ t:Date.now(), itens:l.slice(0, 12) })); }catch(e){} }
   function agendarRepeticao(){
     clearTimeout(TIMER);

@@ -3,12 +3,12 @@
 // • Recebe as notificações de mensagens do mercado.
 // No iPhone (iOS 16.4+) o site tem de estar adicionado ao ecrã principal.
 //
-// Atualizações: HTML, JS e CSS usam "rede primeiro" — sempre que há internet o
-// utilizador recebe a versão publicada na Vercel; a cache só serve de reserva
-// quando está offline. Por isso não é preciso mudar versões a cada deploy.
+// Atualizações: HTML, JS, CSS e imagens usam "rede primeiro" — sempre que há
+// internet o utilizador recebe a versão publicada; a cache só serve de reserva
+// quando a rede falha ou demora. Por isso, mude VERSAO ao alterar esta lógica.
 // (Só mude VERSAO se alterar a lógica de cache deste ficheiro.)
 
-const VERSAO = 'v8-perfil-desafio';
+const VERSAO = 'v9-conteudo-atual';
 const CACHE_BASE = '3w-base-' + VERSAO;
 const CACHE_RUN  = '3w-run-' + VERSAO;
 const MAX_RUN = 120;
@@ -102,7 +102,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(redePrimeiro(req));
     return;
   }
-  if (req.destination === 'image' || req.destination === 'font') {
+  if (req.destination === 'image') {
+    event.respondWith(redePrimeiro(req));
+    return;
+  }
+  if (req.destination === 'font') {
     event.respondWith(cacheComRevalidacao(req));
   }
 });

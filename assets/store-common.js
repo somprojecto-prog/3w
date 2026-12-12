@@ -257,10 +257,23 @@ const RD = {
   // rodapé, contactos e links de redes sociais em qualquer página que tenha
   // estas classes no HTML. Chamar depois de criar o cliente `supabase`.
   async applySiteSettings(supabaseClient){
+    const destaqueSection = document.querySelector('.highlight-section');
+    if(destaqueSection) destaqueSection.hidden = true;
     if(!supabaseClient) return;
     try{
       const { data } = await supabaseClient.from('site_settings').select('*').eq('id',1).single();
       if(!data) return;
+      // Para ficheiros públicos do Storage, variar a URL por atualização evita
+      // que o browser/CDN reutilize uma fotografia ou vídeo substituído no mesmo caminho.
+      const mediaAtual = url=>{
+        if(!url || typeof url!=='string') return url;
+        try{
+          const u = new URL(url, location.href);
+          if(/(^|\.)supabase\.co$/i.test(u.hostname) && /\/storage\/v1\/object\/public\//.test(u.pathname) && !u.searchParams.has('token'))
+            u.searchParams.set('3w_rev', String(data.updated_at || Date.now()));
+          return u.href;
+        }catch(e){ return url; }
+      };
       // O 3W é um mercado (não uma loja): textos antigos guardados no painel
       // com "loja"/"store" são trocados automaticamente pela versão de mercado.
       const semLoja = (t)=> typeof t !== 'string' ? t : t
@@ -286,11 +299,11 @@ const RD = {
       const heroDots = document.getElementById('heroDots');
       const imagens = Array.isArray(data.hero_images) && data.hero_images.length ? data.hero_images : (data.hero_url ? [data.hero_url] : null);
       if(heroBg && imagens && imagens.length){
-        heroBg.innerHTML = imagens.map((url,i)=> `<img class="js-hero-image${i===0?' active':''}" src="${url}" alt="">`).join('');
+        heroBg.innerHTML = imagens.map((url,i)=> `<img class="js-hero-image${i===0?' active':''}" src="${mediaAtual(url)}" alt="">`).join('');
         if(heroDots) heroDots.innerHTML = imagens.map((_,i)=> `<span class="${i===0?'active':''}" onclick="RD.heroGoTo(${i})"></span>`).join('');
         if(imagens.length > 1) RD.startHeroCarousel(imagens.length);
       } else if(heroBg && data.hero_url){
-        document.querySelectorAll('.js-hero-image').forEach(el=> el.src = data.hero_url);
+        document.querySelectorAll('.js-hero-image').forEach(el=> el.src = mediaAtual(data.hero_url));
       }
 
       // Vídeo de destaque (secção "Destaque" da página inicial)
@@ -298,15 +311,22 @@ const RD = {
         const f = data.faixa_itens.filter(i=> i && (i.titulo || i.subtitulo));
         if(f.length) this.montarFaixa(f);
       }
-      const listaDestaques = Array.isArray(data.destaques_video) ? data.destaques_video.filter(d=> d && d.video) : [];
+      const listaDestaques = Array.isArray(data.destaques_video)
+        ? data.destaques_video.filter(d=> d && d.video).map(d=>Object.assign({},d,{video:mediaAtual(d.video)})) : [];
+      const temVideoDestaque = listaDestaques.length > 0 || !!data.destaque_video_url;
       if(listaDestaques.length){
         this.montarDestaques(listaDestaques);   // vários destaques, com setas ‹ ›
       } else if(data.destaque_video_url){
-        document.querySelectorAll('#highlightVideo').forEach(el=>{ el.src = data.destaque_video_url; el.load(); });
+        document.querySelectorAll('#highlightVideo').forEach(el=>{ el.src = mediaAtual(data.destaque_video_url); el.load(); });
+      } else {
+        document.querySelectorAll('#highlightVideo').forEach(el=>{ el.pause(); el.removeAttribute('src'); el.load(); });
       }
-      if(!listaDestaques.length && data.destaque_titulo) document.querySelectorAll('.js-destaque-titulo').forEach(el=> el.textContent = data.destaque_titulo);
-      if(!listaDestaques.length && data.destaque_descricao) document.querySelectorAll('.js-destaque-descricao').forEach(el=> el.textContent = data.destaque_descricao);
-      if(!listaDestaques.length && data.destaque_preco) document.querySelectorAll('.js-destaque-preco').forEach(el=> el.textContent = Number(data.destaque_preco).toLocaleString('pt-PT') + ' Kz');
+      if(!listaDestaques.length){
+        document.querySelectorAll('.js-destaque-titulo').forEach(el=> el.textContent = data.destaque_titulo || '');
+        document.querySelectorAll('.js-destaque-descricao').forEach(el=> el.textContent = data.destaque_descricao || '');
+        document.querySelectorAll('.js-destaque-preco').forEach(el=> el.textContent = data.destaque_preco ? Number(data.destaque_preco).toLocaleString('pt-PT') + ' Kz' : '');
+      }
+      if(destaqueSection) destaqueSection.hidden = !temVideoDestaque;
 
       // Cores do site (definidas no painel de gestão, em "Conteúdo do site")
       // O tema Preto & Dourado está fixo no CSS (assets/theme-black-gold.css).
@@ -437,12 +457,15 @@ const RD = {
     if(!grid || !supabaseClient) return;
     try{
       const { data, error } = await supabaseClient.from('categories').select('*').order('name');
-      if(error || !data || !data.length) return; // mantém os cartões fixos como reserva
-      grid.innerHTML = data.map(c=>{
+      if(error || !data || !data.length) return; // mantém o estado vazio sem categorias fictícias
+      const categorias = data.filter(c=>c && c.active !== false);
+      if(!categorias.length){ grid.innerHTML=''; return; }
+      grid.innerHTML = categorias.map(c=>{
+        const nome = this.escHTML(c.name || 'Categoria');
         const imagem = c.image_url
-          ? `<img class="cat-thumb" src="${c.image_url}" alt="${c.name}">`
-          : `<div class="emoji">${c.emoji || '🛍️'}</div>`;
-        return `<a href="categoria.html?id=${c.id}&nome=${encodeURIComponent(c.name)}" class="cat-card">${imagem}<div class="label">${c.name}</div></a>`;
+          ? `<img class="cat-thumb" src="${this.escHTML(c.image_url)}" alt="${nome}">`
+          : `<div class="emoji">${this.escHTML(c.emoji || '🛍️')}</div>`;
+        return `<a href="categoria.html?id=${encodeURIComponent(c.id)}&nome=${encodeURIComponent(c.name || '')}" class="cat-card">${imagem}<div class="label">${nome}</div></a>`;
       }).join('');
     }catch(e){ console.warn('Não foi possível carregar as categorias.', e); }
   },
