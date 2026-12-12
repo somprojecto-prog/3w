@@ -753,6 +753,55 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   body main.store .highlight-video-box .hl-arrow:hover{opacity:1;background:rgba(60,50,38,.95)}
   body .social-post{margin-bottom:30px}
 }
+
+/* ===== Interações dentro da página inicial (comentários, avaliações, gostos) ===== */
+.sa-item.liked .sa-ico svg{fill:#e5484d;stroke:#e5484d}
+.sa-item.liked{color:#fff}
+.fx-lock{overflow:hidden}
+.fx-scrim{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:300;opacity:0;transition:opacity .2s}
+.fx-scrim.on{opacity:1}
+.fx-sheet{position:fixed;left:0;right:0;bottom:0;z-index:310;max-height:84vh;display:flex;flex-direction:column;background:#121212;color:#f5f1e6;border:1px solid #2f2818;border-bottom:0;border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .26s ease;font-family:Inter,sans-serif}
+.fx-sheet.on{transform:none}
+.fx-grab{width:40px;height:4px;border-radius:4px;background:#3a3426;margin:9px auto 0;flex:0 0 auto}
+.fx-head{display:flex;align-items:center;gap:10px;padding:12px 16px 10px;border-bottom:1px solid #26221a;flex:0 0 auto}
+.fx-head h3{margin:0;flex:1;font:700 16px Inter,sans-serif}
+.fx-head small{display:block;font:500 12px Inter,sans-serif;color:#E6B93E;margin-top:2px}
+.fx-x{width:34px;height:34px;border-radius:50%;border:0;background:#1d1a12;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.fx-body{flex:1 1 auto;overflow-y:auto;padding:6px 16px 10px;min-height:120px;-webkit-overflow-scrolling:touch}
+.fx-empty{padding:34px 10px;text-align:center;color:#9a958a;font-size:14px;line-height:1.5}
+.fx-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid #1d1a12}
+.fx-av{width:36px;height:36px;border-radius:50%;flex:0 0 36px;overflow:hidden;background:#2a2418;color:#E6B93E;display:grid;place-items:center;font:700 15px Inter,sans-serif;text-decoration:none}
+.fx-av img{width:100%;height:100%;object-fit:cover}
+.fx-main{min-width:0;flex:1}
+.fx-name{font:600 13px Inter,sans-serif;color:#fff}
+.fx-name span{font-weight:400;color:#8f8a7c}
+.fx-text{margin:3px 0 0;font-size:14px;line-height:1.45;color:#e7e1d1;overflow-wrap:anywhere;white-space:pre-wrap}
+.fx-text a{color:#E6B93E;text-decoration:none}
+.fx-acts{display:flex;gap:16px;margin-top:5px}
+.fx-acts button{background:none;border:0;padding:0;color:#8f8a7c;font:600 12px Inter,sans-serif;cursor:pointer}
+.fx-acts button:hover{color:#E6B93E}
+.fx-stars{color:#E6B93E;letter-spacing:1px;font-size:13px}
+.fx-stars i{font-style:normal;color:#4a4332}
+.fx-more{display:block;margin:10px auto 4px;background:none;border:1px solid #3a3426;color:#E6B93E;border-radius:999px;padding:8px 18px;font:600 13px Inter,sans-serif;cursor:pointer}
+.fx-foot{flex:0 0 auto;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #26221a;background:#121212}
+.fx-form{display:flex;gap:8px;align-items:flex-end}
+.fx-form input,.fx-form textarea{flex:1;min-width:0;background:#1a1810;border:1px solid #3a3426;border-radius:18px;color:#fff;padding:10px 14px;font:14px Inter,sans-serif;outline:0;resize:none}
+.fx-form input:focus,.fx-form textarea:focus{border-color:#E6B93E}
+.fx-send{flex:0 0 auto;border:0;border-radius:999px;background:linear-gradient(135deg,#F1D77A,#D4AF37);color:#111;font:800 13px Inter,sans-serif;padding:11px 18px;cursor:pointer}
+.fx-send:disabled{opacity:.5}
+.fx-login{display:block;text-align:center;padding:12px;border-radius:999px;background:linear-gradient(135deg,#F1D77A,#D4AF37);color:#111;font:800 14px Inter,sans-serif;text-decoration:none}
+.fx-picker{display:flex;gap:4px;margin:0 0 8px}
+.fx-picker button{background:none;border:0;padding:0 2px;font-size:30px;line-height:1;color:#4a4332;cursor:pointer}
+.fx-picker button.on{color:#E6B93E}
+.fx-rform{display:flex;flex-direction:column}
+.fx-rform .fx-form{align-items:stretch}
+.fx-rform textarea{border-radius:14px;min-height:64px}
+.fx-rform .fx-send{align-self:flex-end}
+@media(min-width:700px){
+  .fx-sheet{left:50%;right:auto;bottom:auto;top:50%;width:520px;max-height:80vh;border:1px solid #2f2818;border-radius:20px;transform:translate(-50%,-44%);opacity:0;transition:transform .22s ease,opacity .22s}
+  .fx-sheet.on{transform:translate(-50%,-50%);opacity:1}
+  .fx-grab{display:none}
+}
 @media(max-width:360px){.highlight-info h2{font-size:18px}.sa-item{font-size:10px}}
 </style>
 </head>
@@ -968,6 +1017,8 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   <span class="sf-label">Status</span>
 </a>
 <script src="../assets/status-float.js" defer></script>
+<script src="../assets/conduta.js"></script>
+<script src="../assets/partilha.js"></script>
 
 <nav class="bottom-nav">
   <a href="#" class="active" onclick="return goHome(event)">
@@ -1294,16 +1345,19 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     cart:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.200l2.300 11.200a1.800 1.800 0 0 0 1.800 1.400H17a1.800 1.800 0 0 0 1.800-1.400L20 8H6"/><circle cx="9.500" cy="20" r="1.300"/><circle cx="17" cy="20" r="1.300"/></svg>',
     comment:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 11.500a8.500 8.500 0 0 1-12.600 7.400L3 20.500l1.700-5A8.500 8.500 0 1 1 21 11.500z"/></svg>'
   };
+  function rotuloGostos(n){ n=Number(n)||0; return n>0 ? n.toLocaleString('pt-PT')+(n===1?' gosto':' gostos') : 'Gostar'; }
+  function rotuloComentarios(n){ n=Number(n)||0; return n>0 ? n.toLocaleString('pt-PT')+(n===1?' comentário':' comentários') : 'Comentar'; }
   function avatarFeed(nome, avatar){
     const foto=urlFeed(avatar), rotulo=escaparFeed(nome||'3W');
     return `<div class="social-avatar">${foto?`<img src="${foto}" alt="" loading="lazy">`:rotulo.charAt(0).toUpperCase()}</div>`;
   }
   function favFeed(btn){ const ic=btn.querySelector('.prod-fav'); if(ic) toggleFav(ic); }
-  const __seguindo=new Set();
+  const __seguindo=new Set(); let __euFeed='';
   async function carregarSeguidosFeed(){
     try{
       if(!supabase) return;
       const {data:u}=await supabase.auth.getUser(); const me=u&&u.user&&u.user.id; if(!me) return;
+      __euFeed=String(me);
       const {data}=await supabase.from('follows').select('following_id').eq('follower_id',me);
       (data||[]).forEach(r=>__seguindo.add(String(r.following_id)));
       marcarSeguidosFeed();
@@ -1311,7 +1365,9 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   }
   function marcarSeguidosFeed(){
     document.querySelectorAll('.sp-follow[data-seller]').forEach(b=>{
-      if(__seguindo.has(b.dataset.seller)){ b.textContent='A seguir'; b.classList.add('on'); }
+      const alvo=b.dataset.seller;
+      // Quem já segues (ou és tu) não mostra o botão "Seguir".
+      if(__seguindo.has(alvo) || (__euFeed && alvo===__euFeed)){ b.hidden=true; b.style.display='none'; }
     });
   }
   async function seguirFeed(btn){
@@ -1322,7 +1378,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
       if(me===alvo){ RD.showToast('Esta publicação é tua.'); return; }
       if(__seguindo.has(alvo)){
         await supabase.from('follows').delete().eq('follower_id',me).eq('following_id',alvo); __seguindo.delete(alvo);
-        document.querySelectorAll('.sp-follow[data-seller="'+alvo+'"]').forEach(b=>{b.textContent='Seguir';b.classList.remove('on');});
+        document.querySelectorAll('.sp-follow[data-seller="'+alvo+'"]').forEach(b=>{b.hidden=false;b.style.display='';b.textContent='Seguir';b.classList.remove('on');});
         return;
       }
       const r=await supabase.from('follows').insert({follower_id:me,following_id:alvo});
@@ -1354,13 +1410,18 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     const sid=p.seller_id?escaparFeed(p.seller_id):'';
     const avaliacao=p.rating?`<span class="sp-rate">★ ${escaparFeed(String(p.rating).replace('.',','))}</span>`:'';
     const tag=categoria.replace(/[^\p{L}\p{N}]+/gu,'');
-    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${avatarFeed(user,p.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(user)}</span><span class="social-meta">${categoria}</span></div>${sid?`<button type="button" class="sp-follow" data-seller="${sid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="produto.html?id=${id}" aria-label="Mais opções">${ICO.more}</a></div>${gallery}<div class="social-product-actions sp-actions"><button type="button" class="sa-item" onclick="favFeed(this)"><span class="prod-fav sa-ico" data-svg>${ICO.heart}</span><span>Favoritos</span></button><a class="sa-item" href="produto.html?id=${id}#reviewFormWrap"><span class="sa-ico">${ICO.star}</span><span>Avaliação</span></a><button type="button" class="sa-item" onclick="partilharProdutoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><a class="sa-item" href="carrinho.html"><span class="sa-ico">${ICO.cart}<em class="sa-badge" data-cart-badge style="display:none">0</em></span><span>Carrinho</span></a></div><div class="sp-buyrow"><div class="sp-stats"><b class="sp-price">${preco} Kz</b>${avaliacao}</div><button type="button" class="sp-buy" onclick="addToCartFromCard(this)">Colocar no carrinho</button></div><p class="sp-caption"><b>${escaparFeed(user)}</b> ${desc} ${tag?`<a class="sp-tag" href="produto.html?id=${id}">#${escaparFeed(tag.toLowerCase())}</a>`:''}</p></article>`;
+    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${avatarFeed(user,p.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(user)}</span><span class="social-meta">${categoria}</span></div>${sid?`<button type="button" class="sp-follow" data-seller="${sid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="produto.html?id=${id}" aria-label="Mais opções">${ICO.more}</a></div>${gallery}<div class="social-product-actions sp-actions"><button type="button" class="sa-item" onclick="favFeed(this)"><span class="prod-fav sa-ico" data-svg>${ICO.heart}</span><span>Favoritos</span></button><button type="button" class="sa-item" onclick="abrirAvaliacoesFeed('${id}')"><span class="sa-ico">${ICO.star}</span><span>Avaliação</span></button><button type="button" class="sa-item" onclick="partilharProdutoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><a class="sa-item" href="carrinho.html"><span class="sa-ico">${ICO.cart}<em class="sa-badge" data-cart-badge style="display:none">0</em></span><span>Carrinho</span></a></div><div class="sp-buyrow"><div class="sp-stats"><b class="sp-price">${preco} Kz</b>${avaliacao}</div><button type="button" class="sp-buy" onclick="addToCartFromCard(this)">Colocar no carrinho</button></div><p class="sp-caption"><b>${escaparFeed(user)}</b> ${desc} ${tag?`<a class="sp-tag" href="produto.html?id=${id}">#${escaparFeed(tag.toLowerCase())}</a>`:''}</p></article>`;
   }
   async function partilharProdutoFeed(event, encodedId){
     if(event){event.preventDefault();event.stopPropagation();}
     const id=decodeURIComponent(encodedId), produto=(window.__rdProducts||[]).find(x=>String(x.id)===id);
     if(!produto) return;
     const link=new URL('produto.html?id='+encodeURIComponent(id),location.href).href;
+    if(window.RDShare){
+      const fotos=(Array.isArray(produto.images)&&produto.images.length?produto.images:[produto.image,produto.imageHover]).filter(u=>/^https?:\/\//i.test(String(u||'')));
+      RDShare.abrir({tipo:'produto',id:produto.id,texto:produto.name||'Produto 3W',preco:produto.price,imagemUrl:fotos[0]||'',videoUrl:produto.video_url||'',vendedor:produto.seller_username||'',link});
+      return;
+    }
     try{
       if(navigator.share){await navigator.share({title:produto.name||'Produto 3W',text:`Vê ${produto.name||'este produto'} na 3W`,url:link});return;}
       await navigator.clipboard.writeText(link);
@@ -1391,7 +1452,8 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     if(!video) return '';
     const caption=escaparFeed(v.caption || v.name || 'Vídeo da comunidade 3W');
     const vsid=v.user_id?escaparFeed(v.user_id):'';
-    return `<article class="social-post sp-video"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button></div><div class="social-actions sp-actions"><a class="sa-item" href="videos.html?v=${id}"><span class="sa-ico">${ICO.heart}</span><span>${Number(v.likes||0).toLocaleString('pt-PT')} gostos</span></a><a class="sa-item" href="carrinho.html"><span class="sa-ico">${ICO.save}</span><span>Guarda</span></a><a class="sa-item" href="videos.html?v=${id}"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></a><a class="sa-item" href="videos.html?v=${id}&c=1"><span class="sa-ico">${ICO.comment}</span><span>Comentar</span></a></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
+    const nGostos=Number(v.likes||0), nCom=Number(v.comments_count||0);
+    return `<article class="social-post sp-video" data-vid="${escaparFeed(v.id)}"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay loop playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button></div><div class="social-actions sp-actions"><button type="button" class="sa-item fx-like" onclick="gostoFeed(this,'${id}')"><span class="sa-ico">${ICO.heart}</span><span class="fx-like-n">${rotuloGostos(nGostos)}</span></button><a class="sa-item" href="carrinho.html"><span class="sa-ico">${ICO.save}</span><span>Guarda</span></a><button type="button" class="sa-item" onclick="partilharVideoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item fx-com" onclick="abrirComentariosFeed('${id}')"><span class="sa-ico">${ICO.comment}</span><span class="fx-com-n">${rotuloComentarios(nCom)}</span></button></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
   }
   function renderizarFeedSocial(){
     const box=document.getElementById('socialFeedList'); if(!box) return;
@@ -1413,6 +1475,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     const htmlItens=itens.map(x=>x.kind==='video'?postVideoFeed(x.data):postProdutoFeed(x.data)); htmlItens.splice(1,0,reelsFeed()); box.innerHTML=htmlItens.join('') + '<div id="feedLoadSentinel" aria-hidden="true" style="height:1px"></div><p id="feedLoadingMessage" class="empty-state" hidden>A carregar mais publicações…</p>';
     document.querySelectorAll('#socialFeedList .prod-card[data-id]').forEach(card=>{ if(RD.isFavorite(card.dataset.id)){ const fav=card.querySelector('.prod-fav'); if(fav){ if(fav.hasAttribute('data-svg')) fav.classList.add('is-fav'); else fav.textContent='❤️'; } } });
     marcarSeguidosFeed(); observarVideosFeed(); observarMaisFeed();
+    if(typeof posRenderInteracoes==='function') posRenderInteracoes();
   }
 
   let __feedVideoObserver=null, __feedMoreObserver=null, __feedLoading=false;
@@ -1701,7 +1764,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   // Toca num cartão de produto (fora do ♡ e do +) para abrir a ficha
   // completa do produto.
   document.addEventListener('click', function(e){
-    if(e.target.closest('.prod-fav, .prod-add, .prod-seller, .social-review-link, .social-share-button')) return;
+    if(e.target.closest('button, a, .prod-fav, .prod-add, .prod-seller, .social-review-link, .social-share-button')) return;
     const card = e.target.closest('.prod-card[data-id]');
     if(card) window.location.href = 'produto.html?id=' + encodeURIComponent(card.dataset.id);
   });
@@ -1891,6 +1954,266 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   })();
 </script>
 
+<script id="feed-interacoes">
+/* ==========================================================
+   Interações dentro da página inicial: comentários, avaliações,
+   gostos e partilha — sem sair do feed.
+   ========================================================== */
+(function(){
+  'use strict';
+  const FX = { liked:new Set(), checked:new Set(), sheet:null, scrim:null };
+  const e = v => escaparFeed(v);
+
+
+  async function eu(){
+    try{ if(!supabase) return ''; const r = await supabase.auth.getSession(); return (r && r.data && r.data.session && r.data.session.user.id) || ''; }
+    catch(err){ return ''; }
+  }
+  function erroMsg(err){ try{ if(window.Conduta && Conduta.msg) return Conduta.msg(err); }catch(x){} return 'Não foi possível concluir. Tenta outra vez.'; }
+  function aviso(t){ try{ RD.showToast(t); }catch(x){} }
+  function ha(d){
+    const t = Date.parse(d); if(!t) return '';
+    const s = Math.max(1, Math.floor((Date.now()-t)/1000));
+    if(s < 60) return 'agora'; const m = Math.floor(s/60); if(m < 60) return m + ' min';
+    const h = Math.floor(m/60); if(h < 24) return h + ' h'; const dd = Math.floor(h/24); if(dd < 7) return dd + ' d';
+    return new Date(t).toLocaleDateString('pt-PT');
+  }
+  function avatar(url, nome){
+    const u = urlFeed(url);
+    return u ? `<img src="${u}" alt="" loading="lazy">` : e(String(nome||'?').trim().charAt(0).toUpperCase() || '?');
+  }
+  function estrelas(n){ n = Math.max(0, Math.min(5, Math.round(Number(n)||0))); return '★'.repeat(n) + '<i>' + '★'.repeat(5-n) + '</i>'; }
+  function linkLogin(){ return 'conta.html?next=' + encodeURIComponent('index.html'); }
+
+  // ---------- folha (janela por cima do feed) ----------
+  function fechar(){
+    if(FX.sheet){ const s = FX.sheet, c = FX.scrim; s.classList.remove('on'); if(c) c.classList.remove('on'); setTimeout(()=>{ s.remove(); if(c) c.remove(); }, 230); }
+    FX.sheet = FX.scrim = null; document.documentElement.classList.remove('fx-lock');
+    document.removeEventListener('keydown', teclas);
+  }
+  function teclas(ev){ if(ev.key === 'Escape') fechar(); }
+  function abrir(titulo, sub){
+    fechar();
+    const c = document.createElement('div'); c.className = 'fx-scrim'; c.onclick = fechar;
+    const s = document.createElement('section'); s.className = 'fx-sheet'; s.setAttribute('role','dialog'); s.setAttribute('aria-modal','true'); s.setAttribute('aria-label', titulo);
+    s.innerHTML = `<div class="fx-grab"></div><div class="fx-head"><h3><span class="fx-titulo">${e(titulo)}</span><small class="fx-sub">${sub?e(sub):''}</small></h3><button type="button" class="fx-x" aria-label="Fechar">×</button></div><div class="fx-body"></div><div class="fx-foot"></div>`;
+    s.querySelector('.fx-x').onclick = fechar;
+    document.body.appendChild(c); document.body.appendChild(s);
+    document.documentElement.classList.add('fx-lock'); document.addEventListener('keydown', teclas);
+    FX.sheet = s; FX.scrim = c;
+    requestAnimationFrame(()=>{ c.classList.add('on'); s.classList.add('on'); });
+    return { corpo: s.querySelector('.fx-body'), rodape: s.querySelector('.fx-foot'), titulo: s.querySelector('.fx-titulo'), sub: s.querySelector('.fx-sub') };
+  }
+
+  // ---------- gostos (vídeos) ----------
+  window.gostoFeed = async function(btn, encId){
+    const id = decodeURIComponent(encId), me = await eu();
+    if(!me){ location.href = linkLogin(); return; }
+    const v = (window.__rdHomeVideos||[]).find(x => String(x.id) === id); if(!v) return;
+    const k = String(v.id), on = !FX.liked.has(k), rot = btn.querySelector('.fx-like-n');
+    const pintar = ligado => { btn.classList.toggle('liked', ligado); if(rot) rot.textContent = rotuloGostos(v.likes); };
+    if(on){ FX.liked.add(k); v.likes = (Number(v.likes)||0) + 1; } else { FX.liked.delete(k); v.likes = Math.max(0, (Number(v.likes)||0) - 1); }
+    pintar(on);
+    const r = on ? await supabase.from('video_likes').insert({ video_id:v.id, user_id:me })
+                 : await supabase.from('video_likes').delete().eq('video_id', v.id).eq('user_id', me);
+    if(r.error && !/duplicate|23505/.test((r.error.message||'') + (r.error.code||''))){
+      if(on){ FX.liked.delete(k); v.likes = Math.max(0, v.likes - 1); } else { FX.liked.add(k); v.likes++; }
+      pintar(!on); aviso('Não foi possível guardar o gosto');
+    }
+  };
+
+  window.posRenderInteracoes = async function(){
+    const me = await eu(); if(!me) return;
+    const ids = (window.__rdHomeVideos||[]).map(v => String(v.id)).filter(i => !FX.checked.has(i));
+    if(ids.length){
+      try{
+        const r = await supabase.from('video_likes').select('video_id').eq('user_id', me).in('video_id', ids);
+        ids.forEach(i => FX.checked.add(i));
+        (r.data||[]).forEach(x => FX.liked.add(String(x.video_id)));
+      }catch(x){}
+    }
+    document.querySelectorAll('.sp-video[data-vid]').forEach(el => {
+      const b = el.querySelector('.fx-like'); if(b) b.classList.toggle('liked', FX.liked.has(el.dataset.vid));
+    });
+  };
+
+  // ---------- partilhar vídeo ----------
+  window.partilharVideoFeed = async function(ev, encId){
+    if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+    const id = decodeURIComponent(encId), v = (window.__rdHomeVideos||[]).find(x => String(x.id) === id); if(!v) return;
+    const link = new URL('videos.html?v=' + encodeURIComponent(id), location.href).href;
+    const texto = v.caption || v.name || 'Vídeo 3W';
+    if(window.RDShare){
+      RDShare.abrir({ tipo:'video', id:v.id, texto, videoUrl:v.video_url || '', imagemUrl:v.poster_url || v.image_url || '', vendedor:v.seller_username || '', link });
+      return;
+    }
+    try{
+      if(navigator.share){ await navigator.share({ title:texto, url:link }); return; }
+      await navigator.clipboard.writeText(link); aviso('Link do vídeo copiado');
+    }catch(err){ if(err && err.name === 'AbortError') return; aviso('Não foi possível partilhar este vídeo.'); }
+  };
+
+  // ---------- comentários dos vídeos ----------
+  const C = { v:null, me:'', off:0, fim:false, lista:[], ui:null };
+  function itemComentario(c){
+    const meu = c.user_id === C.me, dono = C.v && C.v.user_id && C.v.user_id === C.me;
+    const user = c.author_username || '';
+    const txt = e(c.body).replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g, '$1<a href="perfil.html?u=$2">@$2</a>');
+    return `<div class="fx-item" data-c="${e(c.id)}">
+      <a class="fx-av" href="${user?'perfil.html?u='+encodeURIComponent(user):'#'}">${avatar(c.author_avatar, c.author_name || user)}</a>
+      <div class="fx-main"><div class="fx-name">${e(user || c.author_name || 'cliente')} <span>· ${ha(c.created_at)}</span></div>
+        <p class="fx-text">${txt}</p>
+        <div class="fx-acts">${user?`<button type="button" data-resp="${e(user)}">Responder</button>`:''}${(meu||dono)?`<button type="button" data-apagar="${e(c.id)}">Apagar</button>`:''}</div></div></div>`;
+  }
+  function desenharComentarios(){
+    const { corpo, titulo } = C.ui;
+    const n = Number(C.v.comments_count)||0;
+    titulo.textContent = n === 1 ? '1 comentário' : n + ' comentários';
+    corpo.innerHTML = C.lista.length
+      ? C.lista.map(itemComentario).join('') + (C.fim ? '' : '<button type="button" class="fx-more" data-mais>Ver mais comentários</button>')
+      : '<div class="fx-empty"><b style="color:#fff">Ainda sem comentários</b><br>Sê o primeiro a comentar.</div>';
+  }
+  async function carregarComentarios(primeira){
+    const v = C.v; if(!v) return;
+    const r = await supabase.from('video_comments').select('*').eq('video_id', v.id).order('created_at', { ascending:false }).range(C.off, C.off + 19);
+    if(C.v !== v) return;
+    if(r.error){ C.ui.corpo.innerHTML = '<div class="fx-empty">Não foi possível carregar os comentários.</div>'; return; }
+    const l = r.data || []; C.off += l.length; if(l.length < 20) C.fim = true;
+    C.lista = primeira ? l : C.lista.concat(l);
+    desenharComentarios();
+  }
+  function atualizarRotuloComentarios(){
+    const n = Number(C.v.comments_count)||0;
+    document.querySelectorAll('.sp-video[data-vid="'+String(C.v.id).replace(/"/g,'')+'"] .fx-com-n').forEach(el => el.textContent = rotuloComentarios(n));
+  }
+  async function enviarComentario(){
+    const inp = C.ui.rodape.querySelector('input'), bt = C.ui.rodape.querySelector('.fx-send');
+    const txt = inp.value.trim(); if(!txt) return;
+    bt.disabled = true;
+    const r = await supabase.from('video_comments').insert({ video_id:C.v.id, user_id:C.me, body:txt.slice(0,500) }).select().single();
+    bt.disabled = false;
+    if(r.error){ aviso(/@|escreve|Escolhe/i.test(r.error.message||'') && !/CONTA_|LIMITE|BLOQUEADA/.test(r.error.message||'') ? r.error.message : erroMsg(r.error)); return; }
+    inp.value = ''; C.lista.unshift(r.data); C.off++; C.v.comments_count = (Number(C.v.comments_count)||0) + 1;
+    desenharComentarios(); C.ui.corpo.scrollTop = 0; atualizarRotuloComentarios();
+  }
+  async function apagarComentario(id){
+    if(!confirm('Apagar este comentário?')) return;
+    const r = await supabase.from('video_comments').delete().eq('id', id);
+    if(r.error){ aviso('Não foi possível apagar'); return; }
+    C.lista = C.lista.filter(c => String(c.id) !== String(id)); C.off = Math.max(0, C.off - 1);
+    C.v.comments_count = Math.max(0, (Number(C.v.comments_count)||0) - 1);
+    desenharComentarios(); atualizarRotuloComentarios();
+  }
+  window.abrirComentariosFeed = async function(encId){
+    const id = decodeURIComponent(encId), v = (window.__rdHomeVideos||[]).find(x => String(x.id) === id);
+    if(!v || !supabase) return;
+    C.v = v; C.off = 0; C.fim = false; C.lista = []; C.me = await eu();
+    const ui = abrir('Comentários'); C.ui = ui;
+    ui.corpo.innerHTML = '<div class="fx-empty">A carregar…</div>';
+    if(v.comments_enabled === false){
+      ui.corpo.innerHTML = '<div class="fx-empty">Os comentários estão desligados neste vídeo.</div>'; return;
+    }
+    if(!C.me){
+      ui.rodape.innerHTML = `<a class="fx-login" href="${linkLogin()}">Inicia sessão para comentar</a>`;
+    }else{
+      ui.rodape.innerHTML = '<div class="fx-form"><input type="text" maxlength="500" placeholder="Adiciona um comentário…" autocomplete="off" enterkeyhint="send"><button type="button" class="fx-send">Enviar</button></div>';
+      const inp = ui.rodape.querySelector('input');
+      ui.rodape.querySelector('.fx-send').onclick = enviarComentario;
+      inp.onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); enviarComentario(); } };
+    }
+    ui.corpo.onclick = ev => {
+      const t = ev.target.closest('button'); if(!t) return;
+      if(t.dataset.mais !== undefined) carregarComentarios(false);
+      else if(t.dataset.apagar) apagarComentario(t.dataset.apagar);
+      else if(t.dataset.resp && C.me){ const inp = ui.rodape.querySelector('input'); if(inp){ inp.value = '@' + t.dataset.resp + ' '; inp.focus(); } }
+    };
+    await carregarComentarios(true);
+  };
+
+  // ---------- avaliações dos produtos (vistas como comentários) ----------
+  const R = { p:null, cliente:null, lista:[], est:0, ui:null };
+  async function clienteAtual(){
+    const me = await eu(); if(!me) return null;
+    try{ const r = await supabase.from('customers').select('*').eq('auth_user_id', me).maybeSingle(); return (r && r.data) || null; }
+    catch(err){ return null; }
+  }
+  function resumo(){
+    if(!R.lista.length) return '';
+    const media = R.lista.reduce((s,r) => s + Number(r.rating||0), 0) / R.lista.length;
+    return '★ ' + media.toFixed(1).replace('.', ',') + ' · ' + R.lista.length + (R.lista.length === 1 ? ' avaliação' : ' avaliações');
+  }
+  function desenharAvaliacoes(){
+    const { corpo, sub } = R.ui;
+    sub.textContent = resumo();
+    corpo.innerHTML = R.lista.length ? R.lista.map(r => {
+      const meu = R.cliente && r.customer_id === R.cliente.id;
+      const nome = (r.customers && r.customers.full_name) || 'Cliente';
+      return `<div class="fx-item"><div class="fx-av">${avatar('', nome)}</div><div class="fx-main">
+        <div class="fx-name">${e(nome)}${meu?' (tu)':''} <span>· ${ha(r.created_at)}</span></div>
+        <div class="fx-stars" aria-label="${Number(r.rating)} estrelas">${estrelas(r.rating)}</div>
+        ${r.comment?`<p class="fx-text">${e(r.comment)}</p>`:''}</div></div>`;
+    }).join('') : '<div class="fx-empty"><b style="color:#fff">Ainda sem avaliações</b><br>Sê a primeira pessoa a avaliar este produto.</div>';
+  }
+  function pintarEstrelas(){
+    R.ui.rodape.querySelectorAll('.fx-picker button').forEach(b => b.classList.toggle('on', Number(b.dataset.n) <= R.est));
+  }
+  function atualizarChipNota(){
+    const media = R.lista.length ? R.lista.reduce((s,r) => s + Number(r.rating||0), 0) / R.lista.length : null;
+    R.p.rating = media ? Math.round(media * 10) / 10 : R.p.rating;
+    document.querySelectorAll('.social-product-post[data-id="'+String(R.p.id).replace(/"/g,'')+'"] .sp-stats').forEach(box => {
+      let chip = box.querySelector('.sp-rate');
+      if(!media){ if(chip) chip.remove(); return; }
+      if(!chip){ chip = document.createElement('span'); chip.className = 'sp-rate'; box.appendChild(chip); }
+      chip.textContent = '★ ' + media.toFixed(1).replace('.', ',');
+    });
+  }
+  async function carregarAvaliacoes(){
+    let r = await supabase.from('product_reviews').select('id, rating, comment, created_at, customer_id, hidden, customers(full_name)').eq('product_id', R.p.id).order('created_at', { ascending:false });
+    if(r.error){ r = await supabase.from('product_reviews').select('id, rating, comment, created_at, customer_id, customers(full_name)').eq('product_id', R.p.id).order('created_at', { ascending:false }); }
+    if(r.error){ R.ui.corpo.innerHTML = '<div class="fx-empty">Não foi possível carregar as avaliações.</div>'; return; }
+    R.lista = (r.data||[]).filter(x => !x.hidden);
+    const minha = R.cliente && R.lista.find(x => x.customer_id === R.cliente.id);
+    if(minha && !R.est){ R.est = Number(minha.rating)||0; const ta = R.ui.rodape.querySelector('textarea'); if(ta && !ta.value) ta.value = minha.comment || ''; pintarEstrelas(); }
+    desenharAvaliacoes(); atualizarChipNota();
+  }
+  async function enviarAvaliacao(){
+    if(!R.cliente) return;
+    if(R.est < 1){ aviso('Escolhe pelo menos 1 estrela'); return; }
+    const ta = R.ui.rodape.querySelector('textarea'), bt = R.ui.rodape.querySelector('.fx-send');
+    bt.disabled = true;
+    const r = await supabase.from('product_reviews').upsert({ product_id:R.p.id, customer_id:R.cliente.id, rating:R.est, comment:ta.value.trim().slice(0,500) }, { onConflict:'product_id,customer_id' }).select('id');
+    bt.disabled = false;
+    if(r.error){ aviso(/CONTA_SUSPENSA|LIMITE:/.test(r.error.message||'') ? erroMsg(r.error) : 'Erro ao publicar: ' + (r.error.message||'tenta outra vez')); return; }
+    const rid = r.data && r.data[0] && r.data[0].id;
+    try{
+      const chk = rid ? await supabase.from('product_reviews').select('hidden').eq('id', rid).maybeSingle() : null;
+      if(chk && chk.data && chk.data.hidden){ aviso('O teu comentário foi removido por violar as regras da comunidade.'); await carregarAvaliacoes(); return; }
+    }catch(x){}
+    try{
+      const s = await supabase.auth.getSession();
+      if(rid && s.data && s.data.session){
+        fetch('/api/notificar-evento', { method:'POST', keepalive:true, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + s.data.session.access_token }, body:JSON.stringify({ tipo:'avaliacao_nova', review_id:rid }) }).catch(()=>{});
+      }
+    }catch(x){}
+    aviso('Avaliação publicada!'); await carregarAvaliacoes(); R.ui.corpo.scrollTop = 0;
+  }
+  window.abrirAvaliacoesFeed = async function(encId){
+    const id = decodeURIComponent(encId), p = (window.__rdProducts||[]).find(x => String(x.id) === id);
+    if(!p || !supabase) return;
+    R.p = p; R.est = 0; R.lista = []; R.cliente = await clienteAtual();
+    const ui = abrir('Avaliações', ''); R.ui = ui;
+    ui.corpo.innerHTML = '<div class="fx-empty">A carregar…</div>';
+    if(!R.cliente){
+      ui.rodape.innerHTML = `<a class="fx-login" href="${linkLogin()}">Inicia sessão para avaliares</a>`;
+    }else{
+      ui.rodape.innerHTML = `<div class="fx-rform"><div class="fx-picker" role="radiogroup" aria-label="Nota">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} estrela${n>1?'s':''}">★</button>`).join('')}</div><div class="fx-form"><textarea maxlength="500" placeholder="Conta a tua experiência (opcional)"></textarea><button type="button" class="fx-send">Publicar</button></div></div>`;
+      ui.rodape.querySelector('.fx-picker').onclick = ev => { const b = ev.target.closest('button'); if(!b) return; R.est = Number(b.dataset.n); pintarEstrelas(); };
+      ui.rodape.querySelector('.fx-send').onclick = enviarAvaliacao;
+    }
+    await carregarAvaliacoes();
+  };
+})();
+</script>
 <script src="../assets/privacy-consent.js" defer></script>
 </body>
 </html>
