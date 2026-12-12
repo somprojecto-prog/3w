@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<script src="../assets/splash.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Atividade — 3W</title>
+<link rel="manifest" href="/mercado/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/pwa/apple-touch-icon.png">
+<meta name="description" content="Vê as tuas notificações e atividade recente no 3W.">
+<link rel="icon" type="image/png" href="../assets/logo-small.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<script src="../assets/supabase.js"></script>
+<script src="../assets/store-common.js"></script>
+<script src="../assets/pwa.js" defer></script>
+<style>
+:root{--bg:#000;--surface:#111;--surface2:#181818;--gold:#D4AF37;--gold2:#F1D77A;--text:#F5F1E6;--soft:#A9A394;--muted:#706B60;--line:#292929;--serif:'Fraunces',Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{min-height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.page{max-width:700px;margin:auto;min-height:100dvh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}.top{height:62px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:2}.back{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}.back:hover,.back:active{background:#191919}.top h1{font:700 22px var(--serif);margin:0;flex:1}.top button.action{font-size:12px;color:var(--gold2);font-weight:700;padding:10px 0}.top button.action:disabled{opacity:.45;cursor:default}
+.filters{display:flex;gap:8px;padding:15px 16px 11px;border-bottom:1px solid #171717}.filter{border:1px solid #333;border-radius:22px;padding:8px 15px;color:var(--soft);font-size:13px;font-weight:650}.filter.active{background:#262114;border-color:#735e20;color:var(--gold2)}.feed{padding:5px 10px 30px}.day{padding:17px 9px 7px;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.04em}.row{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:14px;position:relative;min-height:74px}.row.unread{background:#17150f}.row:active{background:#1e1b13}.avatar{width:48px;height:48px;border-radius:50%;background:#282317;border:1px solid #514320;display:grid;place-items:center;color:var(--gold2);font-size:15px;font-weight:800;flex:none;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.copy{font-size:13px;line-height:1.45;flex:1;min-width:0}.copy b{font-weight:750;color:#fff}.copy .body{color:#ddd}.copy time{display:block;color:var(--muted);font-size:11px;margin-top:4px}.mark{width:8px;height:8px;border-radius:50%;background:#e6b93e;flex:none}.empty,.state{padding:52px 20px;text-align:center;color:var(--soft);font-size:14px;line-height:1.6}.empty strong{display:block;color:var(--text);font-size:16px;margin-bottom:5px}.error{color:#ff9890}.spinner{margin:24px auto;width:24px;height:24px;border:2px solid #383328;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(min-width:760px){body{background:#090909}.page{background:#000;border-left:1px solid #161616;border-right:1px solid #161616}.top{height:68px}.row{padding:13px 14px}.row:hover{background:#151515}.row.unread:hover{background:#1d1a12}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="back" href="index.html" aria-label="Voltar ao início"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></a>
+    <h1>Atividade</h1>
+    <button class="action" id="readAll" type="button">Marcar tudo como lido</button>
+  </header>
+  <div class="filters" role="tablist" aria-label="Filtrar notificações">
+    <button class="filter active" data-filter="all" type="button">Tudo</button>
+    <button class="filter" data-filter="unread" type="button">Não lidas</button>
+  </div>
+  <main class="feed" id="feed" aria-live="polite"><div class="spinner"></div></main>
+</div>
+<script>
+(function(){
+  'use strict';
+  const URL='https://ijbkwdtooypmgngtuwpy.supabase.co';
+  const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q';
+  const sb=window.supabase.createClient(URL,KEY), feed=document.getElementById('feed');
+  let uid='', rows=[], filter='all', channel=null;
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function action(n){if(n.kind==='follow')return'começou a seguir-te.';if(n.kind==='friend_request')return'enviou-te um pedido de amizade.';if(n.kind==='video_like')return'gostou do teu vídeo.';if(n.kind==='video_comment')return`comentou no teu vídeo${n.body?' — “'+n.body+'”':''}.`;if(n.kind==='message')return`enviou-te uma mensagem${n.body?' — “'+n.body+'”':''}.`;return n.body||n.title||'interagiu contigo.';}
+  function ago(value){const d=Math.max(0,Date.now()-new Date(value).getTime()),m=Math.floor(d/60000);if(m<1)return'Agora';if(m<60)return`Há ${m} min`;const h=Math.floor(m/60);if(h<24)return`Há ${h} h`;const days=Math.floor(h/24);if(days<7)return`Há ${days} d`;return new Date(value).toLocaleDateString('pt-PT',{day:'numeric',month:'short'});}
+  function icon(kind){return ({follow:'＋',friend_request:'♧',video_like:'♥',video_comment:'☏',message:'✉'})[kind]||'•';}
+  function draw(){
+    const list=filter==='unread'?rows.filter(x=>!x.read_at):rows;
+    document.getElementById('readAll').disabled=!rows.some(x=>!x.read_at);
+    if(!list.length){feed.innerHTML=`<div class="empty"><strong>${filter==='unread'?'Estás em dia':'Ainda não há atividade'}</strong>${filter==='unread'?'Não tens notificações por ler.':'Quando alguém interagir contigo, vais encontrar aqui as novidades.'}</div>`;return;}
+    let last='';
+    feed.innerHTML=list.map(n=>{
+      const date=new Date(n.created_at), key=date.toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'});
+      const heading=key!==last?`<div class="day">${(last=key,esc(key))}</div>`:'';
+      const name=esc(n.actor_name||'Utilizador 3W'), initials=esc((n.actor_name||'3W').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase());
+      const photo=n.actor_avatar?`<img src="${esc(n.actor_avatar)}" alt="">`:initials;
+      return `${heading}<a class="row ${n.read_at?'':'unread'}" href="${esc(n.target_url||'index.html')}" data-id="${esc(n.id)}"><span class="avatar">${photo}</span><span class="copy"><b>${name}</b> <span class="body">${esc(action(n))}</span><time>${ago(n.created_at)}</time></span>${n.read_at?'':'<span class="mark" aria-label="Não lida"></span>'}</a>`;
+    }).join('');
+  }
+  async function load(){
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session){feed.innerHTML='<div class="empty"><strong>Inicia sessão para veres a tua atividade</strong><a href="perfil.html" style="color:var(--gold2)">Entrar ou criar conta</a></div>';document.getElementById('readAll').disabled=true;return;}
+    uid=session.user.id;
+    const {data,error}=await sb.from('user_notifications').select('id,actor_id,actor_name,actor_avatar,kind,title,body,target_url,read_at,created_at').eq('recipient_id',uid).order('created_at',{ascending:false}).limit(100);
+    if(error){feed.innerHTML='<div class="empty error"><strong>Não foi possível carregar as notificações</strong>Confirma que executaste o script SQL <code>notificacoes-atividade.sql</code> no Supabase e tenta novamente.</div>';document.getElementById('readAll').disabled=true;return;}
+    rows=data||[];draw();
+    channel=sb.channel('atividade-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'recipient_id=eq.'+uid},payload=>{if(payload.new){const i=rows.findIndex(x=>x.id===payload.new.id);if(i<0)rows=[payload.new,...rows].slice(0,100);else rows[i]=payload.new;draw();}}).subscribe();
+  }
+  document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));draw();}));
+  document.getElementById('readAll').addEventListener('click',async()=>{const ids=rows.filter(x=>!x.read_at).map(x=>x.id);if(!ids.length)return;const stamp=new Date().toISOString();const {error}=await sb.from('user_notifications').update({read_at:stamp}).in('id',ids).eq('recipient_id',uid);if(error)return;rows=rows.map(x=>ids.includes(x.id)?{...x,read_at:stamp}:x);draw();});
+  feed.addEventListener('click',async e=>{const row=e.target.closest('[data-id]');if(!row)return;e.preventDefault();const n=rows.find(x=>x.id===row.dataset.id);if(n&&!n.read_at){const stamp=new Date().toISOString();const {error}=await sb.from('user_notifications').update({read_at:stamp}).eq('id',n.id).eq('recipient_id',uid);if(!error)n.read_at=stamp;}location.href=row.href;});
+  window.addEventListener('pagehide',()=>{if(channel)sb.removeChannel(channel);});
+  load().catch(()=>{feed.innerHTML='<div class="empty error">Ocorreu um erro ao carregar a atividade. Tenta novamente.</div>';});
+})();
+</script>
+</body>
+</html>
