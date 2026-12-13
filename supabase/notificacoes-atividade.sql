@@ -15,8 +15,20 @@ create table if not exists public.user_notifications (
   target_url text not null default '/mercado/index.html',
   event_key text not null unique,
   read_at timestamptz,
+  push_sent_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+alter table public.user_notifications
+  add column if not exists push_sent_at timestamptz;
+alter table public.chat_messages
+  add column if not exists push_sent_at timestamptz;
+
+alter table public.follows add column if not exists push_notified_at timestamptz;
+alter table public.friendships add column if not exists push_notified_at timestamptz;
+alter table public.video_likes add column if not exists push_notified_at timestamptz;
+alter table public.video_comments add column if not exists push_notified_at timestamptz;
+alter table public.status_views add column if not exists like_push_notified_at timestamptz;
 
 create index if not exists user_notifications_recipient_created_idx
   on public.user_notifications (recipient_id, created_at desc);
@@ -45,9 +57,13 @@ declare
   v_name text := 'Utilizador 3W';
   v_avatar text;
 begin
-  if p_recipient is null or p_actor is null or p_recipient = p_actor then return; end if;
-  select coalesce(nullif(full_name,''), nullif(username,''), 'Utilizador 3W'), avatar_url
-    into v_name, v_avatar from public.customers where auth_user_id = p_actor limit 1;
+  if p_recipient is null or (p_actor is not null and p_recipient = p_actor) then return; end if;
+  if p_actor is not null then
+    select coalesce(nullif(full_name,''), nullif(username,''), 'Utilizador 3W'), avatar_url
+      into v_name, v_avatar from public.customers where auth_user_id = p_actor limit 1;
+  else
+    v_name := '3W';
+  end if;
   insert into public.user_notifications
     (recipient_id, actor_id, actor_name, actor_avatar, kind, title, body, target_url, event_key)
   values
@@ -139,6 +155,90 @@ drop trigger if exists activity_chat_message_insert on public.chat_messages;
 create trigger activity_chat_message_insert after insert on public.chat_messages
   for each row execute function public.activity_from_message();
 revoke all on function public.activity_from_message() from public, anon, authenticated;
+
+create or replace function public.activity_from_status_like() returns trigger
+language plpgsql security definer set search_path = public
+as $$
+declare v_owner uuid;
+begin
+  if new.liked is not true then return new; end if;
+  if tg_op = 'UPDATE' and old.liked is not distinct from new.liked then return new; end if;
+  select user_id into v_owner from public.statuses where id = new.status_id;
+  perform public.notify_activity(v_owner, new.viewer_id, 'status_like', 'Gostou do teu estado',
+    'gostou do teu estado.', '/mercado/status.html',
+    'status_like:' || new.status_id::text || ':' || new.viewer_id::text);
+  return new;
+end;
+$$;
+drop trigger if exists activity_status_like_change on public.status_views;
+create trigger activity_status_like_change after insert or update of liked on public.status_views
+  for each row execute function public.activity_from_status_like();
+revoke all on function public.activity_from_status_like() from public, anon, authenticated;
+
+create or replace function public.activity_from_order_insert() returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if new.seller_id is not null then
+    perform public.notify_activity(new.seller_id, new.buyer_id, 'sale', 'Nova venda',
+      'fez uma compra na tua loja.', '/mercado/pedidos.html?tab=vendas&o=' || new.id::text,
+      'order_sale:' || new.id::text);
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists activity_order_sale_insert on public.orders;
+create trigger activity_order_sale_insert after insert on public.orders
+  for each row execute function public.activity_from_order_insert();
+revoke all on function public.activity_from_order_insert() from public, anon, authenticated;
+
+create or replace function public.activity_from_order_status() returns trigger
+language plpgsql security definer set search_path = public
+as $$
+declare v_recipient uuid; v_status text;
+begin
+  if new.status is not distinct from old.status then return new; end if;
+  v_recipient := new.buyer_id;
+  if v_recipient is null and new.customer_id is not null then
+    select auth_user_id into v_recipient from public.customers where id = new.customer_id limit 1;
+  end if;
+  v_status := case new.status
+    when 'confirmado' then 'foi confirmada.'
+    when 'em_preparacao' then 'está em preparação.'
+    when 'enviado' then 'foi enviada.'
+    when 'entregue' then 'foi entregue.'
+    when 'cancelado' then 'foi cancelada.'
+    else 'foi atualizada.' end;
+  perform public.notify_activity(v_recipient, null, 'order_status', 'Atualização de encomenda',
+    'A tua encomenda #' || coalesce(new.order_number::text,new.id::text) || ' ' || v_status,
+    '/mercado/pedidos.html?tab=compras&o=' || new.id::text,
+    'order_status:' || new.id::text || ':' || coalesce(new.status::text,'null'));
+  return new;
+end;
+$$;
+drop trigger if exists activity_order_status_update on public.orders;
+create trigger activity_order_status_update after update of status on public.orders
+  for each row execute function public.activity_from_order_status();
+revoke all on function public.activity_from_order_status() from public, anon, authenticated;
+
+create or replace function public.activity_from_product_review() returns trigger
+language plpgsql security definer set search_path = public
+as $$
+declare v_seller uuid; v_actor uuid; v_name text;
+begin
+  select seller_id, name into v_seller, v_name from public.products where id::text = new.product_id::text limit 1;
+  select auth_user_id into v_actor from public.customers where id = new.customer_id limit 1;
+  perform public.notify_activity(v_seller, v_actor, 'product_review', 'Nova avaliação',
+    'avaliou ' || coalesce(v_name,'o teu produto') || ' (' || coalesce(new.rating::text,'') || '/5).',
+    '/mercado/produto.html?id=' || new.product_id::text,
+    'product_review:' || new.id::text);
+  return new;
+end;
+$$;
+drop trigger if exists activity_product_review_insert on public.product_reviews;
+create trigger activity_product_review_insert after insert on public.product_reviews
+  for each row execute function public.activity_from_product_review();
+revoke all on function public.activity_from_product_review() from public, anon, authenticated;
 
 -- Permite receber INSERTs em tempo real pela página Atividade.
 do $$

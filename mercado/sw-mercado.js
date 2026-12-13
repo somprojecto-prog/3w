@@ -144,12 +144,12 @@ self.addEventListener('push', (event) => {
       badge: d.badge || (t === 'mensagem' || t === 'teste' ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
       tag: tag,
       renotify: true,
-      silent: conversaAberta,               // só fica sem som se já estás a ver essa conversa
+      silent: visiveis.length > 0,           // com o site aberto, usa o toque 3W da página e evita som duplicado do sistema
       timestamp: Date.now(),
       actions: [{ action: 'abrir', title: 'Abrir' }],
       data: { url: alvo }
     };
-    if (!conversaAberta) {
+    if (!visiveis.length) {
       // silent:false = o telemóvel toca o som de notificação; vibração forte e o aviso fica até tocares
       opcoes.vibrate = [250, 120, 250, 120, 400];
       opcoes.requireInteraction = true;

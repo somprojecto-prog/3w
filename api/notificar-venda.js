@@ -10,6 +10,7 @@
 
 import webpush from 'web-push';
 import { origemValida, limite } from './_seguranca.js';
+import { claimActivityPush } from './_activity-push.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -27,6 +28,7 @@ export default async function handler(req, res) {
   try {
     const base = SUPABASE_URL.replace(/\/+$/, '');
     const admin = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` };
+    const rest = (path, options = {}) => fetch(`${base}/rest/v1/${path}`, { ...options, headers: { ...admin, ...(options.headers || {}) } });
 
     // 1) Quem está a pedir?
     const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -49,6 +51,9 @@ export default async function handler(req, res) {
     if (dono !== user.id) return res.status(403).json({ error: 'Não autorizado' });
     if (Date.now() - new Date(ord.created_at).getTime() > 10 * 60 * 1000) return res.status(403).json({ error: 'Pedido demasiado antigo' });
     if (!ord.seller_id) return res.status(200).json({ ok: true, aviso: 'Encomenda do 3W (sem vendedor)' });
+
+    const coordinated = await claimActivityPush(rest, `order_sale:${ord.id}`);
+    if (coordinated.present && !coordinated.claimed) return res.status(200).json({ ok: true, enviados: 0, aviso: 'A venda já está reservada para envio automático.' });
 
     // 3) Telemóveis do vendedor
     const rSubs = await fetch(`${base}/rest/v1/chat_push_subscriptions?user_id=eq.${ord.seller_id}&select=id,endpoint,p256dh,auth`, { headers: admin });

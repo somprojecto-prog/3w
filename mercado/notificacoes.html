@@ -20,6 +20,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{min-height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .page{max-width:700px;margin:auto;min-height:100dvh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}.top{height:62px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:2}.back{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}.back:hover,.back:active{background:#191919}.top h1{font:700 22px var(--serif);margin:0;flex:1}.top button.action{font-size:12px;color:var(--gold2);font-weight:700;padding:10px 0}.top button.action:disabled{opacity:.45;cursor:default}
 .filters{display:flex;gap:8px;padding:15px 16px 11px;border-bottom:1px solid #171717}.filter{border:1px solid #333;border-radius:22px;padding:8px 15px;color:var(--soft);font-size:13px;font-weight:650}.filter.active{background:#262114;border-color:#735e20;color:var(--gold2)}.feed{padding:5px 10px 30px}.day{padding:17px 9px 7px;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.04em}.row{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:14px;position:relative;min-height:74px}.row.unread{background:#17150f}.row:active{background:#1e1b13}.avatar{width:48px;height:48px;border-radius:50%;background:#282317;border:1px solid #514320;display:grid;place-items:center;color:var(--gold2);font-size:15px;font-weight:800;flex:none;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.copy{font-size:13px;line-height:1.45;flex:1;min-width:0}.copy b{font-weight:750;color:#fff}.copy .body{color:#ddd}.copy time{display:block;color:var(--muted);font-size:11px;margin-top:4px}.mark{width:8px;height:8px;border-radius:50%;background:#e6b93e;flex:none}.empty,.state{padding:52px 20px;text-align:center;color:var(--soft);font-size:14px;line-height:1.6}.empty strong{display:block;color:var(--text);font-size:16px;margin-bottom:5px}.error{color:#ff9890}.spinner{margin:24px auto;width:24px;height:24px;border:2px solid #383328;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
 .push-box{margin:14px 16px 4px;padding:14px;border:1px solid #2c2616;border-radius:16px;background:#0e0c07}
 .push-box h2{margin:0 0 4px;font-size:15px;font-weight:700}.push-box p{margin:0;color:var(--soft);font-size:13px;line-height:1.5}
 .push-state{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;margin-bottom:8px}.push-dot{width:9px;height:9px;border-radius:50%;background:#706B60}.push-state.on .push-dot{background:#4cd27a}.push-state.off .push-dot{background:#e5484d}
@@ -37,10 +38,10 @@
     <h1>Atividade</h1>
     <button class="action" id="readAll" type="button">Marcar tudo como lido</button>
   </header>
-  <section class="push-box" id="pushBox" aria-label="Notificações no telemóvel">
+  <section class="push-box" id="pushBox" aria-label="Notificações no dispositivo">
     <div class="push-state" id="pushState"><span class="push-dot"></span><span id="pushStateTxt">A verificar…</span></div>
     <h2>Receber avisos mesmo sem abrir o site</h2>
-    <p>Mensagens, encomendas, seguidores, gostos e comentários chegam ao telemóvel, e ficam guardados até 28 dias se ele estiver desligado ou sem internet.</p>
+    <p>O 3W pede ao serviço Push para tentar entregar os avisos durante até 28 dias. A entrega depende da subscrição, da rede e do dispositivo.</p>
     <div class="push-actions">
       <button class="push-btn main" id="pushOn" type="button" hidden>Ativar notificações</button>
       <button class="push-btn" id="pushTest" type="button" hidden>Enviar teste</button>
@@ -50,8 +51,8 @@
     <div class="toques" id="toques" role="radiogroup" aria-label="Escolher toque"></div>
     <details>
       <summary>Como mudar o toque com o site fechado</summary>
-      <p><b>Android:</b> o som com o site fechado é o do próprio telemóvel, e é aí que o escolhes. Abre as Definições → Apps → 3W (ou Chrome) → Notificações → escolhe a categoria do 3W → Som, e põe o toque que quiseres.</p>
-      <p><b>iPhone:</b> o iOS usa o som de notificação do sistema e não deixa os sites mudá-lo. Instala o 3W no ecrã principal para receberes avisos com o site fechado.</p>
+      <p><b>Android:</b> o som com o site fechado é controlado pelo telemóvel. Abre Definições → Apps → 3W ou Chrome → Notificações → Som.</p>
+      <p><b>iPhone:</b> o iOS usa o som de notificação do sistema e não deixa os sites escolherem um ficheiro de toque. O Web Push requer o 3W instalado no ecrã principal.</p>
     </details>
   </section>
   <div class="filters" role="tablist" aria-label="Filtrar notificações">
@@ -69,7 +70,7 @@
   window.__pushSessao=async()=>{const r=await sb.auth.getSession();return r&&r.data&&r.data.session;};
   let uid='', rows=[], filter='all', channel=null;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function action(n){if(n.kind==='follow')return'começou a seguir-te.';if(n.kind==='friend_request')return'enviou-te um pedido de amizade.';if(n.kind==='video_like')return'gostou do teu vídeo.';if(n.kind==='video_comment')return`comentou no teu vídeo${n.body?' — “'+n.body+'”':''}.`;if(n.kind==='message')return`enviou-te uma mensagem${n.body?' — “'+n.body+'”':''}.`;return n.body||n.title||'interagiu contigo.';}
+  function action(n){if(n.kind==='follow')return'começou a seguir-te.';if(n.kind==='friend_request')return'enviou-te um pedido de amizade.';if(n.kind==='video_like')return'gostou do teu vídeo.';if(n.kind==='video_comment')return`comentou no teu vídeo${n.body?' — “'+n.body+'”':''}.`;if(n.kind==='status_like')return'gostou do teu estado.';if(n.kind==='message')return`enviou-te uma mensagem${n.body?' — “'+n.body+'”':''}.`;return n.body||n.title||'interagiu contigo.';}
   function ago(value){const d=Math.max(0,Date.now()-new Date(value).getTime()),m=Math.floor(d/60000);if(m<1)return'Agora';if(m<60)return`Há ${m} min`;const h=Math.floor(m/60);if(h<24)return`Há ${h} h`;const days=Math.floor(h/24);if(days<7)return`Há ${days} d`;return new Date(value).toLocaleDateString('pt-PT',{day:'numeric',month:'short'});}
   function icon(kind){return ({follow:'＋',friend_request:'♧',video_like:'♥',video_comment:'☏',message:'✉'})[kind]||'•';}
   function draw(){
@@ -104,7 +105,7 @@
 <script>
 (function(){
   'use strict';
-  const NOMES={'3w':'Padrão 3W',sino:'Sino',gota:'Gota',alerta:'Alerta',suave:'Suave'};
+  const NOMES={'3w':'Toque 3W','sino':'Sino','gota':'Gota','alerta':'Alerta','suave':'Suave'};
   const $=id=>document.getElementById(id);
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const instalada=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
@@ -115,46 +116,47 @@
     st.classList.remove('on','off');on.hidden=true;te.hidden=true;
     if(!suportado||(ios&&!instalada)){tx.textContent=ios?'No iPhone, instala primeiro o 3W no ecrã principal':'Este navegador não suporta notificações';if(ios){on.hidden=false;on.textContent='Ver como instalar';}return;}
     if(Notification.permission==='granted'){st.classList.add('on');tx.textContent='Notificações ativas neste dispositivo';te.hidden=false;}
-    else if(Notification.permission==='denied'){st.classList.add('off');tx.textContent='Bloqueadas nas definições do navegador';msg('Para receberes avisos, permite as notificações deste site nas definições do navegador.');}
+    else if(Notification.permission==='denied'){st.classList.add('off');tx.textContent='Bloqueadas nas definições do navegador';msg('Para receber avisos, permite notificações deste site nas definições do navegador.');}
     else{tx.textContent='Notificações desativadas';on.hidden=false;on.textContent='Ativar notificações';}
   }
-  function aguardarPush(cb,n){if(window.RDPush)return cb();if((n||0)>40)return cb();setTimeout(()=>aguardarPush(cb,(n||0)+1),150);}
-  $('pushOn').addEventListener('click',async function(){
-    this.disabled=true;
-    try{
-      if(ios&&!instalada){if(window.RDPWA&&RDPWA.mostrarGuiaIOS)RDPWA.mostrarGuiaIOS();else msg('No Safari, toca em Partilhar e depois em Adicionar ao ecrã principal.');return;}
-      const p=await Notification.requestPermission();
-      if(p!=='granted'){msg(p==='denied'?'Permissão bloqueada. Altera-a nas definições do navegador.':'Não foi concedida permissão.');return;}
-      await RDPush.guardar();msg('Notificações ativadas neste dispositivo ✓');
-    }catch(e){msg('Não foi possível ativar. Verifica a ligação e tenta outra vez.');}
-    finally{this.disabled=false;estado();}
-  });
-  $('pushTest').addEventListener('click',async function(){
-    this.disabled=true;msg('A enviar teste…');
-    try{ await RDPush.guardar(); }catch(e){}
-    try{
-      const sessao=await (window.__pushSessao&&window.__pushSessao());
-      if(!sessao){msg('Inicia sessão para enviar o teste.');return;}
-      const r=await fetch('/api/notificar-teste',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessao.access_token},body:JSON.stringify({alvo:'mercado'})});
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok)msg(d.error||'Não foi possível enviar o teste.');
-      else if(!d.subs)msg('Este dispositivo ainda não está guardado. Toca em “Ativar notificações”.');
-      else msg(d.enviados>0?'Teste enviado. Deves ver o aviso em segundos ✓':'O envio falhou. Tenta ativar de novo.');
-    }catch(e){msg('Não foi possível enviar o teste.');}
-    finally{this.disabled=false;}
-  });
   function desenharToques(){
     const box=$('toques');let atual='3w';try{atual=localStorage.getItem('3w_toque')||'3w';}catch(e){}
     const lista=(window.RDSom&&RDSom.toques)||Object.keys(NOMES);
     box.innerHTML=lista.map(k=>`<button class="toque ${k===atual?'active':''}" type="button" role="radio" aria-checked="${k===atual}" data-k="${k}">▶ ${NOMES[k]||k}</button>`).join('');
   }
+  $('pushOn').addEventListener('click',async function(){
+    const b=this;b.disabled=true;
+    try{
+      if(ios&&!instalada){if(window.RDPWA&&RDPWA.mostrarGuiaIOS)RDPWA.mostrarGuiaIOS();else msg('No Safari, toca em Partilhar e depois em Adicionar ao ecrã principal.');return;}
+      if(!window.RDPush){msg('O módulo de notificações ainda está a carregar. Tenta novamente.');return;}
+      const sessao=await (window.__pushSessao&&window.__pushSessao());
+      if(!sessao){msg('Inicia sessão no 3W para ativar as notificações.');return;}
+      const p=await Notification.requestPermission();
+      if(p!=='granted'){msg(p==='denied'?'Permissão bloqueada. Altera-a nas definições do navegador.':'Não foi concedida permissão.');return;}
+      await RDPush.guardar();msg('Notificações ativadas neste dispositivo.');
+    }catch(e){msg('Não foi possível ativar. Verifica a ligação e tenta novamente.');}
+    finally{b.disabled=false;estado();}
+  });
+  $('pushTest').addEventListener('click',async function(){
+    this.disabled=true;msg('A enviar teste…');
+    try{
+      if(window.RDPush)await RDPush.guardar();
+      const sessao=await (window.__pushSessao&&window.__pushSessao());
+      if(!sessao){msg('Inicia sessão para enviar o teste.');return;}
+      const r=await fetch('/api/notificar-teste',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessao.access_token},body:JSON.stringify({alvo:'mercado'})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)msg(d.error||'Não foi possível enviar o teste.');
+      else if(!d.subs)msg('Este dispositivo ainda não está guardado. Ativa as notificações e tenta novamente.');
+      else msg(d.enviados>0?'Teste enviado. Deves ver o aviso em segundos.':'O envio falhou. Tenta ativar de novo.');
+    }catch(e){msg('Não foi possível enviar o teste.');}
+    finally{this.disabled=false;}
+  });
   $('toques').addEventListener('click',e=>{
-    const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+    const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(!Object.prototype.hasOwnProperty.call(NOMES,k))return;
     try{localStorage.setItem('3w_toque',k);}catch(err){}
     desenharToques();if(window.RDSom&&RDSom.prever)RDSom.prever(k);
   });
-  aguardarPush(()=>{estado();desenharToques();});
-  estado();
+  estado();desenharToques();
 })();
 </script>
 </body>

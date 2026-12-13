@@ -13,6 +13,7 @@
 
 import webpush from 'web-push';
 import { origemValida, limite } from './_seguranca.js';
+import { claimActivityPush } from './_activity-push.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -177,6 +178,9 @@ export default async function handler(req, res) {
       if (!ped) return res.status(404).json({ error: 'Encomenda não encontrada' });
       if (ped.status !== estado) return res.status(409).json({ error: 'O estado não coincide' });
       if (ped.status_notified === estado) return res.status(200).json({ ok: true, aviso: 'Já notificado' });
+
+      const coordinated = await claimActivityPush(rest, `order_status:${id}:${estado}`);
+      if (coordinated.present && !coordinated.claimed) return res.status(200).json({ ok: true, enviados: 0, aviso: 'O estado já está reservado para envio automático.' });
 
       await rest(`orders?id=eq.${id}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
