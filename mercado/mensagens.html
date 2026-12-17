@@ -770,13 +770,28 @@
   }
 
   /* ===================== NOTIFICAÇÕES ===================== */
-  function notificar(id){
-    sb.auth.getSession().then(({data:{session}})=>{
+  async function notificar(id){
+    try{
+      const {data:{session}} = await sb.auth.getSession();
       if(!session) return;
-      fetch('/api/notificar-mensagem', { method:'POST', keepalive:true,
-        headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token },
-        body: JSON.stringify({ message_id:id }) }).catch(()=>{});
-    }).catch(()=>{});
+      const esperas = [0, 1200, 3000];
+      for(let tentativa=0; tentativa<esperas.length; tentativa++){
+        if(esperas[tentativa]) await new Promise(r=>setTimeout(r, esperas[tentativa]));
+        let resposta, dados={};
+        try{
+          resposta = await fetch('/api/notificar-mensagem', { method:'POST', keepalive:true,
+            headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token },
+            body: JSON.stringify({ message_id:id }) });
+          dados = await resposta.json().catch(()=>({}));
+        }catch(e){
+          if(tentativa===esperas.length-1) return;
+          continue;
+        }
+        if(resposta.ok && !dados.pending) return;
+        if((resposta.status===202 || resposta.status>=500) && tentativa<esperas.length-1) continue;
+        return;
+      }
+    }catch(e){}
   }
   function caixaNotif(html){ const b=$('notifBox'); if(html){ b.innerHTML=html; b.classList.add('on'); } else { b.classList.remove('on'); b.innerHTML=''; } }
   function prepararNotificacoes(){

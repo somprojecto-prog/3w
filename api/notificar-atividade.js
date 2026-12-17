@@ -42,6 +42,9 @@ export default async function handler(req, res) {
     ));
     const n = lidas[0];
     if (!n) return res.status(200).json({ ok: true, enviados: 0, aviso: 'Inexistente' });
+    // Mensagens são enviadas pelo endpoint do chat, que pode repetir tentativas
+    // falhadas. Evita dois endpoints a disputar a mesma reserva push_sent_at.
+    if (n.kind === 'message') return res.status(200).json({ ok: true, enviados: 0, aviso: 'Mensagem tratada pelo endpoint do chat' });
     if (n.push_sent_at) return res.status(200).json({ ok: true, enviados: 0, aviso: 'Já enviada' });
     if (!n.created_at || Date.now() - new Date(n.created_at).getTime() > JANELA_MS) {
       return res.status(200).json({ ok: true, enviados: 0, aviso: 'Evento fora da janela de envio' });
