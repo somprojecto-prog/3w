@@ -5,7 +5,7 @@
   var URL_SB = 'https://ijbkwdtooypmgngtuwpy.supabase.co';
   var KEY_SB = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJpamJrd2R0b295cG1nbmd0dXdweSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzg4OTgzOTU4LCJleHAiOjIxMDQ1NTk5OTh9.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q';
   var VAPID = 'BIqNTxJPdAGYQRc8VUIkkFuWo1Bo-W5CJl1DyoGaY7eTnIY6NNAVN4yIupDEHQtGjx19osBtrCwBth4OJeFcDGc';
-  var K_ADIAR = '3w_push_adiar_ate';
+  var K_ADIAR = '3w_push_adiar_sessao_v1';
   function b64(s){ var pad='='.repeat((4-s.length%4)%4), raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(raw.split('').map(function(c){return c.charCodeAt(0);})); }
   function suportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.supabase && window.supabase.createClient; }
   var _sb=null;
@@ -22,22 +22,27 @@
     return true;
   }
   function esconderAviso(){ var e=document.getElementById('rd-push-cta'); if(e) e.remove(); }
-  function adiar(){ try{localStorage.setItem(K_ADIAR,String(Date.now()+7*864e5));}catch(e){} esconderAviso(); }
+  function adiar(){ try{sessionStorage.setItem(K_ADIAR,'1');}catch(e){} esconderAviso(); }
   function mostrarAviso(){
-    if(Notification.permission!=='default' || document.getElementById('rd-push-cta')) return;
-    try{if(Date.now()<Number(localStorage.getItem(K_ADIAR)||0)) return;}catch(e){}
+    if(Notification.permission==='granted' || document.getElementById('rd-push-cta')) return;
+    try{if(sessionStorage.getItem(K_ADIAR)==='1') return;}catch(e){}
     if(!document.body) return;
     var ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'') || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
     var instalada=(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
+    var bloqueada=Notification.permission==='denied';
     var st=document.createElement('style');
     st.textContent='#rd-push-cta{position:fixed;z-index:2147482000;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 180px);max-width:460px;margin:auto;padding:15px 16px;border-radius:16px;background:#111;color:#fff;border:1px solid rgba(212,175,55,.65);box-shadow:0 12px 36px #0009;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}#rd-push-cta b{display:block;font-size:15px;margin-bottom:4px}#rd-push-cta .rdpush-row{display:flex;gap:8px;margin-top:12px}#rd-push-cta button{border:0;border-radius:999px;padding:10px 14px;font:600 13px system-ui;cursor:pointer}#rd-push-cta [data-on]{background:linear-gradient(135deg,#f1d77a,#d4af37);color:#111;flex:1}#rd-push-cta [data-later]{background:#242424;color:#ddd}#rd-push-cta [data-msg]{font-size:12px;color:#f1d77a;margin-top:8px}';
     (document.head||document.documentElement).appendChild(st);
     var box=document.createElement('aside'); box.id='rd-push-cta'; box.setAttribute('role','region'); box.setAttribute('aria-label','Notificações 3W');
-    box.innerHTML='<b>Recebe alertas do 3W, mesmo fora do site</b><span>'+(ios&&!instalada?'No iPhone/iPad, instala primeiro o 3W no ecrã principal (iOS 16.4 ou superior).':'Mensagens, encomendas e novidades. A permissão só será pedida se tocares em “Ativar”.')+'</span><div class="rdpush-row"><button type="button" data-on>'+(ios&&!instalada?'Ver como instalar':'Ativar notificações')+'</button><button type="button" data-later>Agora não</button></div><div data-msg aria-live="polite"></div>';
+    box.innerHTML='<b>'+(bloqueada?'Permissão de notificações bloqueada':'Recebe alertas do 3W, mesmo fora do site')+'</b><span>'+(bloqueada?'O navegador já bloqueou o pedido. Para o voltar a permitir, abre as definições do site no navegador e muda Notificações para Permitir.':ios&&!instalada?'No iPhone/iPad, instala primeiro o 3W no ecrã principal (iOS 16.4 ou superior).':'Mensagens, encomendas e novidades. A permissão só será pedida se tocares em “Ativar”.')+'</span><div class="rdpush-row"><button type="button" data-on>'+(bloqueada?'Como desbloquear':ios&&!instalada?'Ver como instalar':'Ativar notificações')+'</button><button type="button" data-later>Agora não</button></div><div data-msg aria-live="polite"></div>';
     box.querySelector('[data-later]').addEventListener('click',adiar);
     box.querySelector('[data-on]').addEventListener('click',async function(){
       var btn=this, msg=box.querySelector('[data-msg]'); btn.disabled=true; btn.textContent='A activar…';
       try{
+        if(Notification.permission==='denied'){
+          msg.textContent='No Chrome/Android: toca no ícone junto ao endereço → Permissões → Notificações → Permitir; depois actualiza o 3W. No iPhone, confirma também as definições de Notificações.';
+          btn.disabled=false; btn.textContent='Já desbloqueei — tentar'; return;
+        }
         if(ios&&!instalada){if(window.RDPWA&&RDPWA.mostrarGuiaIOS){RDPWA.mostrarGuiaIOS();}else{msg.textContent='No Safari, escolhe Partilhar e depois Adicionar ao ecrã principal.';}btn.disabled=false;btn.textContent='Ver como instalar';return;}
         var p=await Notification.requestPermission();
         if(p!=='granted'){msg.textContent=p==='denied'?'Permissão bloqueada. Altera-a nas definições do navegador/dispositivo.':'Não foi concedida permissão.'; btn.disabled=false; btn.textContent='Tentar novamente';return;}
@@ -99,7 +104,7 @@
       if(!suportado())return;
       var r=await cliente().auth.getSession(),ses=r&&r.data&&r.data.session;if(!ses)return;
       if(Notification.permission==='granted'){guardarSubscricao().catch(function(){});return;}
-      if(Notification.permission==='default')setTimeout(mostrarAviso,4500);
+      if(Notification.permission==='default' || Notification.permission==='denied')setTimeout(mostrarAviso,4500);
     }catch(e){}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar);else arrancar();

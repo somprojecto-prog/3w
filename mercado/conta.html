@@ -307,7 +307,7 @@
         <label class="check-row"><input type="checkbox" id="suTerms"><span>Li e aceito os <a href="termos.html" target="_blank">Termos</a>, a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e as <a href="regras.html" target="_blank">Regras da comunidade</a> (sem produtos ilegais, burlas ou ofensas — quem não cumprir é banido).</span></label>
         <button class="btn btn-gold" id="signupBtn" onclick="fazerRegisto()">Criar conta</button>
         <div class="auth-msg" id="signupMsg"></div>
-        <p class="auth-terms">🔔 Ao criar conta vamos pedir permissão para te enviar notificações (mensagens e estado das encomendas).</p>
+        <p class="auth-terms">🔔 Ao tocares em «Criar conta», o navegador pode pedir autorização para notificações de mensagens e encomendas. Podes recusar e activar mais tarde nas definições.</p>
       </div>
     </div>
   </div>
@@ -650,8 +650,17 @@
     if(!(okNome && okUser && okEmail && okTel && okPass && okPass2)){ msg.className='auth-msg error'; msg.textContent='Verifica os campos assinalados.'; return; }
     if(!aceitou){ msg.className='auth-msg error'; msg.textContent='Para criar conta tens de aceitar os Termos, a Política de Privacidade e as Regras da comunidade.'; return; }
 
-    btn.disabled = true; btn.textContent = 'A criar conta…';
+    btn.disabled = true; btn.textContent = 'A pedir permissão…';
     msg.className = 'auth-msg'; msg.textContent = '';
+
+    // O pedido nativo tem de partir deste toque. Recusar notificações não
+    // impede a criação da conta nem o acesso ao 3W.
+    try{
+      if('Notification' in window && Notification.permission === 'default'){
+        await Notification.requestPermission();
+      }
+    }catch(e){}
+    btn.textContent = 'A criar conta…';
 
     // Nota: não enviamos "role" nos metadados — assim o trigger do Supabase
     // sabe que esta conta é de um CLIENTE, e não cria uma linha em "profiles"
@@ -677,6 +686,12 @@
     const primeiro = nome.split(' ')[0];
     if(data.session){
       msg.className='auth-msg ok'; msg.textContent = 'Conta criada! Bem-vindo(a), ' + primeiro + '.' + (setor === 'vendedor' ? ' Já podes publicar o teu primeiro produto em "Vender".' : setor === 'influencer' ? ' Já podes publicar o teu primeiro vídeo.' : '');
+      if('Notification' in window && Notification.permission === 'granted'){
+        try{
+          for(let i=0; i<30 && !window.RDPush; i++) await new Promise(r=>setTimeout(r,100));
+          if(window.RDPush) await window.RDPush.guardar();
+        }catch(e){ msg.textContent += ' A conta foi criada, mas não foi possível guardar a subscrição Push; tenta activá-la em Segurança.'; }
+      }
       // A ativação Push é apresentada depois de iniciar sessão, com uma ação explícita.
       fetch('/api/notificar-evento', { method:'POST', keepalive:true,
         headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + data.session.access_token },
