@@ -177,21 +177,24 @@ self.addEventListener('pushsubscriptionchange', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const alvo = (event.notification.data && event.notification.data.url) || '/mercado/mensagens.html';
-  const url = new URL(alvo, self.location.origin).href;
-  const android = /android/i.test((self.navigator && self.navigator.userAgent) || '');
+  let url;
+  try {
+    const alvo = (event.notification.data && event.notification.data.url) || '/mercado/';
+    const destino = new URL(alvo, self.location.origin);
+    // Nunca deixar que um payload malformado transforme o clique num link externo.
+    url = destino.origin === self.location.origin ? destino.href : new URL('/mercado/', self.location.origin).href;
+  } catch (e) {
+    url = new URL('/mercado/', self.location.origin).href;
+  }
   event.waitUntil((async () => {
-    // Android: abrir direto o link faz o telemóvel abrir a app 3W instalada
-    // (em vez de focar um separador do Chrome que esteja aberto).
-    if (android && self.clients.openWindow) {
-      try { await self.clients.openWindow(url); return; } catch (e) {}
-    }
     const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of janelas) {
       if (c.url.includes('/mercado/') && 'focus' in c) {
-        await c.focus();
-        if ('navigate' in c) { try { await c.navigate(url); } catch (e) {} }
-        return;
+        try {
+          await c.focus();
+          if ('navigate' in c) await c.navigate(url);
+          return;
+        } catch (e) {}
       }
     }
     if (self.clients.openWindow) return self.clients.openWindow(url);
