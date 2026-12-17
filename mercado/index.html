@@ -809,6 +809,45 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   .fx-grab{display:none}
 }
 @media(max-width:360px){.highlight-info h2{font-size:18px}.sa-item{font-size:10px}}
+  </style>
+<style id="mobile-header-challenge">
+  .home-mobile-cart,.home-mobile-box{display:none}
+  .home-challenge{display:none}
+  @media(max-width:620px){
+    body .client-header{padding:8px 12px !important;border-bottom:1px solid #262626}
+    body .client-header .header-row{max-width:560px;gap:9px;justify-content:space-between}
+    body .client-header .brand{order:3;flex:0 0 36px;width:36px;min-width:36px;margin:0;gap:0}
+    body .client-header .brand .logo-circle{width:34px;height:34px;border:0;outline:0;box-shadow:none;background:transparent}
+    body .client-header .brand .brand-text{display:none !important}
+    body .client-header #headerNotifLink{order:1;width:30px !important;height:36px !important}
+    body .client-header #headerNotifLink svg{width:22px;height:22px}
+    body .client-header #headerAccountLink{order:2;margin:0 !important;min-width:32px;width:32px;height:36px;padding:0;border:0;background:transparent;color:#f5f1e6;font-size:0;box-shadow:none}
+    body .client-header #headerAccountLink::before{content:none}
+    body .client-header #headerAccountLink .account-label{display:none}
+    body .client-header #headerAccountLink svg{width:24px;height:24px}
+    body .client-header .home-mobile-cart{order:4}
+    body .client-header .home-mobile-box{order:5}
+    body .client-header .home-mobile-cart,body .client-header .home-mobile-box{display:grid;place-items:center;flex:0 0 30px;width:30px;height:36px;color:#f5f1e6}
+    body .client-header .home-mobile-cart svg,body .client-header .home-mobile-box svg{width:22px;height:22px}
+    .home-challenge{display:block;width:calc(100% - 20px);max-width:560px;margin:8px auto 13px;padding:10px 12px 9px;border:1px solid #292929;border-radius:14px;background:#050505;color:#f5f1e6;font-family:Inter,system-ui,sans-serif}
+    .hc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+    .hc-head h2{font:700 16px/1.1 Inter,system-ui,sans-serif;color:#f5f1e6}
+    .hc-head a{font:600 9px/1 Inter,system-ui,sans-serif;color:#e6c85b;white-space:nowrap}
+    .hc-coins{display:grid;grid-template-columns:1.25fr repeat(3,1fr);gap:3px;margin-bottom:8px}
+    .hc-coin{min-width:0;display:grid;grid-template-columns:18px auto;grid-template-rows:auto auto;align-content:center;justify-content:center;column-gap:4px;line-height:1.05}
+    .hc-coin .hc-icon{grid-row:1/3;align-self:center;font-size:15px;color:#e6c55c;text-align:center}
+    .hc-coin b{font:700 11px/1.1 Inter,system-ui,sans-serif;color:#f6f4ed;white-space:nowrap}
+    .hc-coin small{font:500 8px/1.15 Inter,system-ui,sans-serif;color:#a9a394;white-space:nowrap}
+    .hc-progress-label{display:flex;justify-content:space-between;gap:8px;margin:4px 0 4px;font-size:10px;color:#dedbd2}
+    .hc-progress-label b{font-weight:600;color:#f3f0e8}
+    .hc-track{height:5px;border-radius:99px;background:#242424;overflow:hidden}
+    .hc-track i{display:block;height:100%;width:0;border-radius:inherit;background:#e6b93e;transition:width .25s ease}
+    .hc-invite{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #252525}
+    .hc-invite-text{min-width:0;display:flex;align-items:center;gap:6px;font-size:9px;line-height:1.2;color:#ddd9cb}
+    .hc-invite-text .hc-people{font-size:14px;color:#e6c55c;flex:0 0 auto}
+    .hc-invite button{flex:0 0 auto;padding:6px 9px;border:1px solid #635628;border-radius:999px;background:#111;color:#f1d77a;font:600 9px/1 Inter,system-ui,sans-serif;white-space:nowrap}
+    body main.store{padding-top:8px !important}
+  }
 </style>
 </head>
 <body>
@@ -827,9 +866,24 @@ body main.store .highlight-video-box video{transition:opacity .25s}
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
       <span id="headerNotifBadge" style="display:none;position:absolute;top:0;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#e6b93e;color:#111;font:700 10px/17px Inter,system-ui,sans-serif;text-align:center;">0</span>
     </a>
-    <a href="perfil.html" class="header-user" id="headerAccountLink">Entrar</a>
+    <a href="perfil.html" class="header-user" id="headerAccountLink" aria-label="A minha conta"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="account-label">Entrar</span></a>
+    <a href="carrinho.html" class="home-mobile-cart" aria-label="Carrinho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 11.2a1.8 1.8 0 0 0 1.8 1.4H17a1.8 1.8 0 0 0 1.8-1.4L20 8H6"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></a>
+    <a href="perfil.html?desafio=1" class="home-mobile-box" aria-label="Desafio e carteira 3W"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></a>
   </div>
 </header>
+
+<section class="home-challenge" aria-label="Desafio 3W">
+  <div class="hc-head"><h2>Desafio 3W</h2><a href="perfil.html?desafio=1">Ver desafio →</a></div>
+  <div class="hc-coins">
+    <div class="hc-coin"><span class="hc-icon">▤</span><b id="homeTostoes">0/10</b><small>Tostões</small></div>
+    <div class="hc-coin"><span class="hc-icon">◇</span><b id="homeWE">0</b><small>WE</small></div>
+    <div class="hc-coin"><span class="hc-icon">✦</span><b id="homeWILL">0</b><small>WILL</small></div>
+    <div class="hc-coin"><span class="hc-icon">✚</span><b id="homeWIN">0</b><small>WIN</small></div>
+  </div>
+  <div class="hc-progress-label"><span>Progresso para <b id="homeCoinTarget">WE</b></span><b id="homeProgressText">0/10</b></div>
+  <div class="hc-track" role="progressbar" aria-label="Progresso do Desafio 3W" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i id="homeProgressBar"></i></div>
+  <div class="hc-invite"><div class="hc-invite-text"><span class="hc-people">♧</span><span>Convida um amigo: ganha 2 Tostões após a primeira compra validada.</span></div><button id="homeInviteButton" type="button" onclick="copiarConviteDesafio()">Copiar link</button></div>
+</section>
 
 <main class="store">
   <section class="highlight-section reveal" hidden>
@@ -1077,16 +1131,57 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
 
   let supabase = null;
-  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); carregarProdutos(); carregarVideosFeed(); carregarSeguidosFeed(); RD.applySiteSettings(supabase); RD.loadHomeCategories(supabase); RD.loadTestimonials(supabase); atualizarLinkConta(); }
+  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); carregarProdutos(); carregarVideosFeed(); carregarSeguidosFeed(); RD.applySiteSettings(supabase); RD.loadHomeCategories(supabase); RD.loadTestimonials(supabase); atualizarLinkConta(); carregarDesafioHome(); }
   catch(e){ console.log("Supabase não ligado — a usar produtos de exemplo."); configurarDestaquesInfinito(); }
 
   async function atualizarLinkConta(){
     const link = document.getElementById('headerAccountLink');
     if(!link || !supabase) return;
     const logado = await RD.isLoggedIn(supabase);
-    if(logado){ link.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'; link.classList.add('is-logged-in'); iniciarBadgeAtividade(); }
-    else { link.textContent = 'Entrar'; link.classList.remove('is-logged-in'); }
+    const iconeConta='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+    if(logado){ link.innerHTML = iconeConta; link.classList.add('is-logged-in'); iniciarBadgeAtividade(); }
+    else { link.innerHTML = iconeConta + '<span class="account-label">Entrar</span>'; link.classList.remove('is-logged-in'); }
   }
+
+  let conviteDesafioURL = '', desafioUtilizadorLogado = false;
+  async function carregarDesafioHome(){
+    if(!supabase) return;
+    try{
+      const {data:{session}} = await supabase.auth.getSession();
+      const botao = document.getElementById('homeInviteButton');
+      if(!session){ if(botao) botao.textContent='Entrar'; return; }
+      desafioUtilizadorLogado = true;
+      const [carteira, codigo] = await Promise.all([
+        supabase.from('coins_wallets').select('balance,cycle_step,completed_cycles').eq('user_id',session.user.id).maybeSingle(),
+        supabase.rpc('coins_get_referral_code')
+      ]);
+      const w=carteira.data||{}, tost=Math.max(0,Number(w.balance)||0), step=Math.max(0,Number(w.cycle_step)||0), cycles=Math.max(0,Number(w.completed_cycles)||0);
+      const n=(v)=>Number(v||0).toLocaleString('pt-PT');
+      const earned={we:cycles+(step>=1?1:0),will:cycles+(step>=2?1:0),win:cycles};
+      document.getElementById('homeTostoes').textContent=n(tost)+'/10';
+      document.getElementById('homeWE').textContent=n(earned.we);
+      document.getElementById('homeWILL').textContent=n(earned.will);
+      document.getElementById('homeWIN').textContent=n(earned.win);
+      const alvo=step===1?'WILL':step===2?'WIN':'WE', progresso=Math.min(10,tost);
+      document.getElementById('homeCoinTarget').textContent=alvo;
+      document.getElementById('homeProgressText').textContent=n(tost)+'/10';
+      document.getElementById('homeProgressBar').style.width=(progresso*10)+'%';
+      document.querySelector('.hc-track').setAttribute('aria-valuenow',String(progresso));
+      if(!codigo.error && codigo.data){ conviteDesafioURL=new URL('conta.html?ref='+encodeURIComponent(String(codigo.data)),location.href).href; }
+      else if(botao) botao.textContent='Ver carteira';
+    }catch(e){}
+  }
+  async function copiarConviteDesafio(){
+    if(!desafioUtilizadorLogado){ location.href='conta.html'; return; }
+    if(!conviteDesafioURL){ location.href='perfil.html?desafio=1'; return; }
+    try{ await navigator.clipboard.writeText(conviteDesafioURL); RD.showToast('Link de convite copiado'); }
+    catch(e){
+      const t=document.createElement('textarea'); t.value=conviteDesafioURL; t.setAttribute('readonly',''); t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select();
+      try{ document.execCommand('copy'); RD.showToast('Link de convite copiado'); }catch(_){ RD.showToast('Não foi possível copiar o link'); }
+      t.remove();
+    }
+  }
+  window.copiarConviteDesafio=copiarConviteDesafio;
 
   let canalAtividade = null;
   async function iniciarBadgeAtividade(){

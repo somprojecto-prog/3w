@@ -400,6 +400,9 @@
     await carregarPosts(); await carregarVideos();
     render();
     RD.updateBadges();
+    if(IS_ME && new URLSearchParams(location.search).get('desafio')==='1'){
+      requestAnimationFrame(()=>abrirDetalhePerfil('tostoes'));
+    }
     if(IS_ME) verPontoVermelho();
     if(IS_ME) contarVendasNovas();
   }
