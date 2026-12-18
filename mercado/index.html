@@ -698,6 +698,10 @@ body .sp-video .social-sound-btn{right:10px;bottom:10px;width:34px;height:34px;p
 .reel-card video{width:100%;height:100%;object-fit:contain;background:#000;display:block;pointer-events:none}
 .reel-dots{position:absolute;top:8px;right:6px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7));display:grid;place-items:center;width:24px;height:24px}
 .reel-dots svg{width:18px;height:18px}
+  .reel-like{position:absolute;left:8px;bottom:8px;z-index:2;display:flex;align-items:center;gap:4px;padding:6px 8px;border:0;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font:600 11px Inter,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
+  .reel-like .sa-ico{display:grid;place-items:center}.reel-like svg{width:17px;height:17px}
+  .reel-like.liked{color:#f0c84b;background:rgba(0,0,0,.78)}
+  .reel-like .fx-like-n{white-space:nowrap}
 
 /* Fotos de produtos nos restantes cartões: mostrar inteiras */
 body .prod-img img,body .prod-img-main,body .prod-img-hover,body .collage-card img{object-fit:contain !important;background:#0b0b0b}
@@ -936,135 +940,11 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   <section class="social-feed reveal" id="feedSocial">
     <div class="social-feed-head">
       <h2>Publicações em destaque</h2>
+      <a class="social-see-more" href="secao.html?slug=destaques">Produtos em destaque →</a>
     </div>
     <div id="socialFeedList" aria-live="polite"><p class="empty-state">A carregar publicações…</p></div>
     <a class="social-see-more" href="videos.html">Ver mais vídeos →</a>
   </section>
-  <section id="produtos" class="carousel-wrap reveal">
-    <div class="section-head">
-      <div><h2 id="secTitle-destaques">Destaques</h2></div>
-    </div>
-    <div class="carousel-inner">
-      <button class="carousel-arrow left" onclick="moverDestaques(-1)">‹</button>
-      <button class="carousel-arrow right" onclick="moverDestaques(1)">›</button>
-      <div class="destaques-viewport" id="destaquesViewport">
-        <div class="carousel-track destaques-track" id="destaquesTrack">
-        <div class="prod-card" data-id="iphone15pro">
-          <div class="prod-img"><span class="prod-tag">NOVO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">iPhone 15 Pro</div><div class="prod-brand">Apple</div>
-            <div class="prod-price-row"><span class="prod-price">850.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-        <div class="prod-card" data-id="perfume-elan">
-          <div class="prod-img"><span class="prod-tag">PROMOÇÃO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">Perfume Élan</div><div class="prod-brand">Lattafa</div>
-            <div class="prod-price-row"><span class="prod-price">35.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-        <div class="prod-card" data-id="relogio-aurora">
-          <div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">Relógio Aurora</div><div class="prod-brand">Casio</div>
-            <div class="prod-price-row"><span class="prod-price">50.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-        <div class="prod-card" data-id="airpods-pro">
-          <div class="prod-img"><span class="prod-tag">MAIS VENDIDO</span><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">AirPods Pro</div><div class="prod-brand">Apple</div>
-            <div class="prod-price-row"><span class="prod-price">75.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-        <div class="prod-card" data-id="camisa-slim">
-          <div class="prod-img"><div class="prod-fav" onclick="toggleFav(this)">♡</div></div>
-          <div class="prod-body"><div class="prod-name">Camisa Slim</div><div class="prod-brand">Zara</div>
-            <div class="prod-price-row"><span class="prod-price">18.000 Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div>
-        </div>
-        </div>
-      </div>
-    </div>
-    <div class="carousel-dots" id="destaquesDots"></div>
-  </section>
-
-
-  <section class="produtos-section reveal">
-    <div class="produtos-head">
-      <h2>Produtos</h2>
-      <p class="produtos-count" id="produtosCount"></p>
-    </div>
-    <div class="produtos-grid" id="produtosGrid">
-      <div class="prod-card grid-card" data-id="iphone15pro">
-        <div class="g-img">📱<span class="g-cat">Telefones</span><div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="g-body"><div class="g-name">iPhone 15 Pro</div><div class="g-desc">Ecrã Super Retina, câmara tripla e desempenho A17 Pro.</div>
-          <div class="g-price">850.000 Kz</div><button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button></div>
-      </div>
-      <div class="prod-card grid-card" data-id="perfume-elan">
-        <div class="g-img">🌸<span class="g-cat">Perfumes</span><div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="g-body"><div class="g-name">Perfume Élan</div><div class="g-desc">Fragrância intensa e duradoura, ideal para o dia a dia.</div>
-          <div class="g-price">35.000 Kz</div><button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button></div>
-      </div>
-      <div class="prod-card grid-card" data-id="relogio-aurora">
-        <div class="g-img">⌚<span class="g-cat">Relógios</span><div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="g-body"><div class="g-name">Relógio Aurora</div><div class="g-desc">Design clássico com resistência à água e bracelete em aço.</div>
-          <div class="g-price">50.000 Kz</div><button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button></div>
-      </div>
-      <div class="prod-card grid-card" data-id="airpods-pro">
-        <div class="g-img">🎧<span class="g-cat">Áudio</span><div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="g-body"><div class="g-name">AirPods Pro</div><div class="g-desc">Cancelamento de ruído ativo e som imersivo.</div>
-          <div class="g-price">75.000 Kz</div><button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button></div>
-      </div>
-      <div class="prod-card grid-card" data-id="camisa-slim">
-        <div class="g-img">👕<span class="g-cat">Moda</span><div class="prod-fav g-fav" onclick="toggleFav(this)">♡</div></div>
-        <div class="g-body"><div class="g-name">Camisa Slim</div><div class="g-desc">Corte moderno em tecido leve e confortável.</div>
-          <div class="g-price">18.000 Kz</div><button type="button" class="prod-add g-addbtn" onclick="addToCartFromCard(this)">+ Carrinho</button></div>
-      </div>
-    </div>
-    <div class="produtos-vermais">
-      <a href="secao.html?slug=todos" class="btn btn-gold">Ver mais →</a>
-    </div>
-  </section>
-
-  <section class="produtos reveal" id="comunidade" style="display:none;">
-    <div class="produtos-head">
-      <h2>Da comunidade</h2>
-      <p class="produtos-count">Produtos publicados pelos clientes da 3W</p>
-    </div>
-    <div class="community-cta">
-      <p><b>Tens algo para vender?</b>Publica o teu produto grátis e aparece aqui na página inicial.</p>
-      <a href="vender.html" class="btn btn-gold">+ Vender</a>
-    </div>
-    <div class="produtos-grid" id="comunidadeGrid"></div>
-  </section>
-
-  <section class="testimonials reveal">
-    <div class="section-head"><h2>Depoimentos</h2></div>
-    <div class="testimonial-grid" id="testimonialGrid">
-      <div class="testimonial-card">
-        <div class="t-stars" aria-label="5 estrelas">
-          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
-          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
-          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
-          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
-          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
-        </div>
-        <p>"Comprei um perfume..."</p>
-        <div class="t-author">— Beatriz S., Luanda</div>
-      </div>
-      <div class="testimonial-card">
-        <div class="t-stars" aria-label="5 estrelas">
-          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
-          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
-          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
-          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
-          <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L10 14.8 4.4 18l1.4-6.2L1 7.5l6.4-.6z"/></svg>
-        </div>
-        <p>"Entrega rápida e produto..."</p>
-        <div class="t-author">— João M., Luanda</div>
-      </div>
-    </div>
-  </section>
-
-
-
-  <section class="collage-duo reveal" id="collageDuo"></section>
-  <div class="combo-why reveal">
-    <h3>Porquê este combo?</h3>
-    <p id="secDesc-duo">Selecionámos estes dois produtos porque se complementam na perfeição, tanto no estilo como na utilidade do dia a dia. Juntos, entregam mais valor e uma experiência mais completa.</p>
-  </div>
   <section aria-label="Partilhar o 3W"><div data-rd-partilha></div></section>
 </main>
 
@@ -1146,8 +1026,8 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q";
 
   let supabase = null;
-  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); carregarProdutos(); carregarVideosFeed(); carregarSeguidosFeed(); RD.applySiteSettings(supabase); RD.loadHomeCategories(supabase); RD.loadTestimonials(supabase); atualizarLinkConta(); carregarDesafioHome(); }
-  catch(e){ console.log("Supabase não ligado — a usar produtos de exemplo."); configurarDestaquesInfinito(); }
+  try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); carregarProdutos(); carregarVideosFeed(); carregarSeguidosFeed(); RD.applySiteSettings(supabase); RD.loadHomeCategories(supabase); atualizarLinkConta(); carregarDesafioHome(); }
+  catch(e){ console.log("Supabase não ligado — a usar produtos de exemplo."); }
 
   async function atualizarLinkConta(){
     const link = document.getElementById('headerAccountLink');
@@ -1269,29 +1149,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   async function carregarProdutos(){
     RD.applyHomeSectionTitles(supabase);
     await carregarJanelaAleatoriaFeed();
-
-    // "Produtos em destaque" mostra os produtos marcados como destaque na
-    // ficha do produto (campo "featured"); se nenhum estiver marcado, mostra
-    // os 10 mais recentes automaticamente.
-    let { data: destaques, error: erroDestaques } = await supabase.from('products')
-      .select('*').eq('active', true).eq('featured', true)
-      .order('created_at', { ascending:false }).range(0,9);
-    if(erroDestaques || !destaques || destaques.length === 0){
-      const r = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false }).range(0,9);
-      destaques = (!r.error && r.data) ? r.data : [];
-    }
-    if(destaques.length){
-      registarProdutos(destaques);
-      document.getElementById('destaquesTrack').innerHTML = destaques.map(montarCardProduto).join('');
-      renderDots('destaquesTrack','destaquesDots', destaques.length);
-    }
-    configurarDestaquesInfinito();
-
-    carregarGrelhaProdutos();
-    carregarComunidade();
-    carregarDuoDestaque();
   }
-
   // Secção "Da comunidade": últimos produtos publicados por clientes (com o
   // vendedor por baixo de cada cartão). Fica escondida se ainda não houver nenhum.
   async function carregarComunidade(){
@@ -1531,7 +1389,8 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     if(!lista.length) return '';
     const cartoes=lista.map(v=>{
       const video=urlFeed(v.video_url), poster=urlFeed(v.poster_url||v.image_url), id=encodeURIComponent(v.id), cap=escaparFeed(v.caption||'Reel');
-      return `<a class="reel-card" href="videos.html?v=${id}" aria-label="Ver reel: ${cap}"><video src="${video}${poster?'':'#t=0.1'}" ${poster?`poster="${poster}"`:''} muted playsinline preload="metadata" tabindex="-1"></video><span class="reel-dots" aria-hidden="true">${ICO.more}</span></a>`;
+      const nGostos=Number(v.likes||0);
+      return `<a class="reel-card" data-vid="${escaparFeed(v.id)}" href="videos.html?v=${id}" aria-label="Ver reel: ${cap}"><video src="${video}${poster?'':'#t=0.1'}" ${poster?`poster="${poster}"`:''} muted playsinline preload="metadata" tabindex="-1"></video><span class="reel-dots" aria-hidden="true">${ICO.more}</span><button type="button" class="reel-like fx-like" onclick="event.preventDefault();event.stopPropagation();gostoFeed(this,'${id}')" aria-label="Gostar deste reel"><span class="sa-ico">${ICO.heart}</span><span class="fx-like-n">${rotuloGostos(nGostos)}</span></button></a>`;
     }).join('');
     return `<section class="reels-strip" aria-label="Sugestões de reels"><div class="reels-head"><h3>Sugestões de reels</h3><a class="reels-more" href="videos.html" aria-label="Ver todos os reels">${ICO.more}</a></div><div class="reels-track">${cartoes}</div></section>`;
   }
@@ -1594,8 +1453,10 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     const nGostos=Number(v.likes||0), nCom=Number(v.comments_count||0);
     return `<article class="social-post sp-video" data-vid="${escaparFeed(v.id)}"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button><div class="sv-end"><a class="sv-more" href="videos.html">Ver mais vídeos</a></div></div><div class="social-actions sp-actions"><button type="button" class="sa-item fx-like" onclick="gostoFeed(this,'${id}')"><span class="sa-ico">${ICO.heart}</span><span class="fx-like-n">${rotuloGostos(nGostos)}</span></button><button type="button" class="sa-item fx-save" onclick="guardarVideoFeed(this,'${id}')"><span class="sa-ico">${ICO.save}</span><span class="fx-save-n">Guarda</span></button><button type="button" class="sa-item" onclick="partilharVideoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item fx-com" onclick="abrirComentariosFeed('${id}')"><span class="sa-ico">${ICO.comment}</span><span class="fx-com-n">${rotuloComentarios(nCom)}</span></button></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
   }
-  // Cada vez que a página abre, os produtos aparecem noutra ordem (e com outros produtos).
-  const __seedFeed=Math.random().toString(36).slice(2); window.__ordemFeed=[];
+  // Mantém a composição estável durante a sessão; um refresh não reorganiza a home.
+  const __seedFeed = sessionStorage.getItem('rdHomeFeedSeed') || Math.random().toString(36).slice(2);
+  sessionStorage.setItem('rdHomeFeedSeed', __seedFeed);
+  window.__ordemFeed = window.__ordemFeed || [];
   function hashFeed(t){ let h=2166136261; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } h^=h>>>16; h=Math.imul(h,0x85ebca6b); h^=h>>>13; h=Math.imul(h,0xc2b2ae35); h^=h>>>16; return h>>>0; }
   function ordenarAleatorioFeed(lista){
     const ordem=window.__ordemFeed, vistos=new Set(ordem), mapa=new Map(lista.map(x=>[String(x.data.id),x]));
@@ -1606,7 +1467,8 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     try{
       const c=await supabase.from('products').select('id',{count:'exact',head:true}).eq('active',true);
       const total=Number(c&&c.count)||0; if(total<=12) return;
-      const off=Math.floor(Math.random()*Math.max(1,total-19));
+      const maxOffset=Math.max(1,total-19);
+      const off=hashFeed(__seedFeed) % maxOffset;
       const r=await supabase.from('products').select('*').eq('active',true).order('created_at',{ascending:false}).range(off,off+19);
       if(!r.error && r.data && r.data.length) registarProdutos(r.data);
     }catch(e){}
@@ -1636,7 +1498,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
 
   let __feedVideoObserver=null, __feedMoreObserver=null, __feedLoading=false;
   let __feedProductOffset=0, __feedVideoOffset=6, __feedProductsDone=false, __feedVideosDone=false;
-  window.__rdSoundEnabled = (window.__rdSoundEnabled === undefined) ? true : window.__rdSoundEnabled; // os vídeos começam com som; o utilizador pode silenciar
+  window.__rdSoundEnabled = (window.__rdSoundEnabled === undefined) ? false : window.__rdSoundEnabled; // som só após ação explícita do utilizador
   function observarVideosFeed(){
     if(__feedVideoObserver) __feedVideoObserver.disconnect();
     const players=[...document.querySelectorAll('#socialFeedList video.social-video, #highlightVideo')];
@@ -1693,15 +1555,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   // Quando um vídeo da página inicial acaba, aparece "Ver mais vídeos" no centro.
   document.addEventListener('ended',ev=>{ const v=ev.target; if(v && v.classList && v.classList.contains('social-video')){ const w=v.closest('.social-video-wrap'); if(w) w.classList.add('is-ended'); } },true);
   document.addEventListener('playing',ev=>{ const v=ev.target; if(v && v.classList && v.classList.contains('social-video')){ const w=v.closest('.social-video-wrap'); if(w) w.classList.remove('is-ended'); } },true);
-  // Primeiro toque/tecla na página: liberta o som dos vídeos que o browser tinha deixado mudos.
-  ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,function(e){
-    if(!window.__rdSoundEnabled) return;
-    if(e.target && e.target.closest && e.target.closest('.social-sound-btn,.highlight-sound-btn')) return;
-    videosVisiveisFeed().forEach(video=>{
-      if(video.muted){ video.muted=false; const p=video.play(); if(p&&p.catch) p.catch(()=>{video.muted=true; const r=video.play(); if(r&&r.catch) r.catch(()=>{});}); }
-    });
-    sincronizarBotoesSom();
-  },{passive:true,capture:true}));
+  // O som só é activado pelo botão de áudio de cada vídeo/anúncio.
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) document.querySelectorAll('#socialFeedList video, #highlightVideo').forEach(v=>v.pause()); else observarVideosFeed(); });
   function observarMaisFeed(){
     if(__feedMoreObserver) __feedMoreObserver.disconnect();
@@ -1731,6 +1585,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
         const have=new Set((window.__rdHomeVideos||[]).map(v=>String(v.id)));
         const fresh=rows.filter(v=>!have.has(String(v.id))); window.__rdHomeVideos.push(...fresh); if(fresh.length) changed=true;
       }
+      if(changed) renderizarFeedSocial();
       if(!changed && __feedProductsDone && __feedVideosDone){const sentinel=document.getElementById('feedLoadSentinel');if(sentinel)sentinel.remove();}
     }catch(e){console.warn('Não foi possível carregar mais publicações',e);}
     finally{__feedLoading=false;const current=document.getElementById('feedLoadingMessage');if(current)current.hidden=true;}
@@ -2193,7 +2048,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
         (r.data||[]).forEach(x => FX.liked.add(String(x.video_id)));
       }catch(x){}
     }
-    document.querySelectorAll('.sp-video[data-vid]').forEach(el => {
+    document.querySelectorAll('.sp-video[data-vid], .reel-card[data-vid]').forEach(el => {
       const b = el.querySelector('.fx-like'); if(b) b.classList.toggle('liked', FX.liked.has(el.dataset.vid));
     });
     try{
