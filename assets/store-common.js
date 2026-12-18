@@ -259,10 +259,26 @@ const RD = {
   async applySiteSettings(supabaseClient){
     const destaqueSection = document.querySelector('.highlight-section');
     if(destaqueSection) destaqueSection.hidden = true;
+    // Mostra imediatamente o último anúncio conhecido enquanto o Supabase
+    // responde. Assim um refresh lento não deixa a home desorganizada/vazia.
+    let cachedSettings = null;
+    try{ cachedSettings = JSON.parse(localStorage.getItem('rdSiteSettingsCache') || 'null'); }catch(e){}
+    if(cachedSettings && destaqueSection){
+      const cachedVideo = Array.isArray(cachedSettings.destaques_video) && cachedSettings.destaques_video[0]?.video
+        ? cachedSettings.destaques_video[0] : (cachedSettings.destaque_video_url ? { video:cachedSettings.destaque_video_url } : null);
+      if(cachedVideo){
+        destaqueSection.hidden = false;
+        const video = document.getElementById('highlightVideo');
+        if(video && !video.currentSrc){ video.src = cachedVideo.video; video.muted = true; video.autoplay = true; video.load(); const p = video.play(); if(p && p.catch) p.catch(()=>{}); }
+        document.querySelectorAll('.js-destaque-titulo').forEach(el=> el.textContent = cachedVideo.titulo || cachedSettings.destaque_titulo || '');
+        document.querySelectorAll('.js-destaque-descricao').forEach(el=> el.textContent = cachedVideo.descricao || cachedSettings.destaque_descricao || '');
+      }
+    }
     if(!supabaseClient) return;
     try{
       const { data } = await supabaseClient.from('site_settings').select('*').eq('id',1).single();
       if(!data) return;
+      try{ localStorage.setItem('rdSiteSettingsCache', JSON.stringify(data)); }catch(e){}
       // Para ficheiros públicos do Storage, variar a URL por atualização evita
       // que o browser/CDN reutilize uma fotografia ou vídeo substituído no mesmo caminho.
       const mediaAtual = url=>{
@@ -437,6 +453,7 @@ const RD = {
         </div>
         <div class="prod-body">
           <div class="prod-name">${p.name}</div>
+          ${p.category_name ? `<div class="prod-category">${this.escHTML(p.category_name)}</div>` : ''}
           <div class="prod-brand">${p.brand || ''}</div>
           <div class="prod-price-row">
             <span class="prod-price">${Number(p.price).toLocaleString('pt-PT')} Kz</span>

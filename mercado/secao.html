@@ -63,6 +63,7 @@
   .prod-fav{ position:absolute; top:9px; right:9px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--text); z-index:2; cursor:pointer; }
   .prod-body{ padding:13px 14px 15px; }
   .prod-name{ font-size:13.5px; font-weight:700; margin-bottom:3px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prod-category{ font-size:10px; color:var(--gold); font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin:0 0 3px; }
   .prod-brand{ font-size:11px; color:var(--text-soft); margin-bottom:8px; }
   .prod-price-row{ display:flex; align-items:center; justify-content:space-between; }
   .prod-price{ font-weight:700; font-size:14px; color:var(--gold-light); }
@@ -133,7 +134,7 @@
   const slug = params.get('slug') || 'destaques';
 
   const CONFIG = {
-    destaques: { titulo:'🔥 Produtos em destaque', eyebrow:'Destaques', ordenarPor:'created_at', ascendente:false },
+    destaques: { titulo:'Destaques', eyebrow:'Selecção 3W', ordenarPor:'created_at', ascendente:false },
     vendidos:  { titulo:'🏆 Mais vendidos',        eyebrow:'Populares', ordenarPor:'vendas',      ascendente:false },
     novidades: { titulo:'✨ Novidades',              eyebrow:'Acabaram de chegar', ordenarPor:'created_at', ascendente:false },
     todos:     { titulo:'🛍️ Todos os produtos',     eyebrow:'Catálogo completo', ordenarPor:'created_at', ascendente:false, semCuradoria:true }
@@ -143,14 +144,12 @@
 
   async function carregar(){
     const conf = CONFIG[slug] || CONFIG.destaques;
-    if(slug === 'todos'){
-      const cp = document.getElementById('catsProdutos');
-      const cg = document.getElementById('catGrid');
-      if(cp) cp.classList.add('on');
-      if(supabase && window.RD && RD.loadHomeCategories){
-        await RD.loadHomeCategories(supabase);
-        if(cp && cg && !cg.querySelector('.cat-card')) cp.hidden = true;
-      }
+    const cp = document.getElementById('catsProdutos');
+    const cg = document.getElementById('catGrid');
+    if(cp) cp.classList.add('on');
+    if(supabase && window.RD && RD.loadHomeCategories){
+      await RD.loadHomeCategories(supabase);
+      if(cp && cg && !cg.querySelector('.cat-card')) cp.hidden = true;
     }
     document.getElementById('secEyebrow').textContent = conf.eyebrow;
     document.getElementById('catTitle').textContent = conf.titulo;
@@ -167,10 +166,19 @@
       if(secao.eyebrow) document.getElementById('secEyebrow').textContent = secao.eyebrow;
     }
 
-    let data = conf.semCuradoria ? null : await RD.getCuratedSectionProducts(supabase, slug);
-    if(!data){
+    let data = null;
+    if(slug === 'destaques'){
+      // O manager define os destaques no campo `featured` do produto.
+      // A curadoria manual da secção continua a ser o fallback compatível
+      // com instalações que já usam a tabela home_section_products.
+      const r = await supabase.from('products').select('*').eq('active', true).eq('featured', true).order('created_at', { ascending:false });
+      data = (!r.error && r.data && r.data.length) ? r.data : await RD.getCuratedSectionProducts(supabase, 'destaques');
+    } else if(!conf.semCuradoria){
+      data = await RD.getCuratedSectionProducts(supabase, slug);
+    }
+    if(!data && conf.semCuradoria){
       const r = await supabase.from('products').select('*').eq('active', true).order(conf.ordenarPor, { ascending: conf.ascendente });
-      data = (!r.error && r.data) ? r.data : (await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false })).data;
+      data = (!r.error && r.data) ? r.data : [];
     }
 
     const grid = document.getElementById('catGridProdutos');
@@ -180,7 +188,10 @@
       return;
     }
 
-    window.__rdProducts = data.map(p=>({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover }));
+    const { data: categorias } = await supabase.from('categories').select('id,name');
+    const nomesCategorias = Object.fromEntries((categorias || []).map(c=>[String(c.id), c.name]));
+    data = data.map(p=>({ ...p, category_name: nomesCategorias[String(p.category_id)] || '' }));
+    window.__rdProducts = data.map(p=>({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover, category_name:p.category_name }));
     document.getElementById('catCount').textContent = `${data.length} produto${data.length===1?'':'s'}`;
     grid.innerHTML = data.map(p=> RD.productCardHTML(p)).join('');
   }
