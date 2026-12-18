@@ -404,13 +404,15 @@
     const grid = document.getElementById('catProdutosGrid');
     const vazio = document.getElementById('catProdutosVazio');
     try{
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('products').select('*')
         .eq('active', true).eq('category_id', categoriaId)
         .order('created_at', { ascending:false });
+      if(error) ({ data, error } = await supabase.from('products').select('*').eq('category_id', categoriaId).order('created_at', { ascending:false }));
       if(error || !data || !data.length){ vazio.style.display = 'block'; return; }
       registar(data);
       grid.innerHTML = data.map(p => cardProduto(p)).join('');
+      grid.style.display = 'grid';
     }catch(e){
       console.log('Não foi possível carregar os produtos desta categoria.', e);
       vazio.style.display = 'block';

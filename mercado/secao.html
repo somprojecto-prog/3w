@@ -143,6 +143,11 @@
   window.__rdProducts = [];
 
   function escCatalogo(v){ return String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function cartaoProdutoCatalogo(p){
+    const imagem=p.image_url ? `<img class="prod-img-main" src="${escCatalogo(p.image_url)}" alt="${escCatalogo(p.name)}" loading="lazy">` : '📦';
+    const categoria=p.category_name ? `<div class="prod-category">${escCatalogo(p.category_name)}</div>` : '';
+    return `<div class="prod-card" data-id="${escCatalogo(p.id)}"><div class="prod-img">${imagem}${p.tag ? `<span class="prod-tag">${escCatalogo(p.tag)}</span>` : ''}<div class="prod-fav" onclick="toggleFav(this)">${RD.isFavorite(p.id) ? '❤️' : '♡'}</div></div><div class="prod-body"><div class="prod-name">${escCatalogo(p.name)}</div>${categoria}<div class="prod-brand">${escCatalogo(p.brand || '')}</div><div class="prod-price-row"><span class="prod-price">${Number(p.price || 0).toLocaleString('pt-PT')} Kz</span><div class="prod-add" onclick="addToCartFromCard(this)">+</div></div></div></div>`;
+  }
   async function carregarCategoriasCatalogo(){
     const cp=document.getElementById('catsProdutos'), cg=document.getElementById('catGrid');
     if(!cp || !cg || !supabase) return;
@@ -206,7 +211,7 @@
     data = data.map(p=>({ ...p, category_name: nomesCategorias[String(p.category_id)] || '' }));
     window.__rdProducts = data.map(p=>({ id:p.id, name:p.name, brand:p.brand, price:Number(p.price), tag:p.tag, image:p.image_url, imageHover:p.image_url_hover, category_name:p.category_name }));
     document.getElementById('catCount').textContent = `${data.length} produto${data.length===1?'':'s'}`;
-    grid.innerHTML = data.map(p=> RD.productCardHTML(p)).join('');
+    grid.innerHTML = data.map(cartaoProdutoCatalogo).join('');
   }
 
   async function toggleFav(el){
