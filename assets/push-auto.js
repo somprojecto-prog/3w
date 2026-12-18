@@ -3,7 +3,7 @@
 (function(){
   'use strict';
   var URL_SB = 'https://ijbkwdtooypmgngtuwpy.supabase.co';
-  var KEY_SB = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJpamJrd2R0b295cG1nbmd0dXdweSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzg4OTgzOTU4LCJleHAiOjIxMDQ1NTk5OTh9.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q';
+  var KEY_SB = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqYmt3ZHRvb3lwbWduZ3R1d3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5ODM5NTgsImV4cCI6MjEwNDU1OTk1OH0.YQLmJrag4GT_EDes3t0SfzgGyAAsDl8z1FNnSWyys1Q';
   var VAPID = 'BIqNTxJPdAGYQRc8VUIkkFuWo1Bo-W5CJl1DyoGaY7eTnIY6NNAVN4yIupDEHQtGjx19osBtrCwBth4OJeFcDGc';
   var K_ADIAR = '3w_push_adiar_sessao_v1';
   function b64(s){ var pad='='.repeat((4-s.length%4)%4), raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(raw.split('').map(function(c){return c.charCodeAt(0);})); }
