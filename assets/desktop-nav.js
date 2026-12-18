@@ -312,16 +312,16 @@
     try{
       if(!document.getElementById('rd-foto-css')){
         var st = document.createElement('style'); st.id = 'rd-foto-css';
-        st.textContent = '.header-user.is-logged-in.tem-foto{border-radius:50% !important;overflow:hidden;padding:0 !important;min-width:0 !important;background:transparent !important;border:none !important;box-shadow:0 0 0 2px #D4AF37 !important}.header-user.tem-foto img.hu-foto{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}';
+        st.textContent = '.header-user.is-logged-in.tem-foto{border-radius:50% !important;overflow:hidden;padding:0 !important;min-width:0 !important;background:transparent !important;border:none !important;box-shadow:0 0 0 2px #D4AF37 !important}.header-user.tem-foto img.hu-foto{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.mobile-account-nav.tem-foto{background:transparent !important;padding:6px 4px !important;overflow:hidden}.mobile-account-nav.tem-foto img.hu-foto{width:22px;height:22px;object-fit:cover;border-radius:50%;display:block;border:1px solid #D4AF37;box-sizing:border-box}';
         document.head.appendChild(st);
       }
       sb.rpc('public_profile', { p_user: uid }).then(function(r){
         var url = r && r.data && r.data.avatar_url; if(!url) return;
         function aplicar(){
-          document.querySelectorAll('.header-user.is-logged-in').forEach(function(el){
+          document.querySelectorAll('.header-user.is-logged-in, .mobile-account-nav').forEach(function(el){
             if(el.querySelector('img.hu-foto')) return;
             el.classList.add('tem-foto');
-            el.innerHTML = '<img class="hu-foto" alt="O meu perfil">';
+            el.innerHTML = el.classList.contains('mobile-account-nav') ? '<img class="hu-foto" alt="O meu perfil"><span>Conta</span>' : '<img class="hu-foto" alt="O meu perfil">';
             el.firstChild.src = url;
           });
         }
