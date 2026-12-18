@@ -116,6 +116,7 @@ export default async function handler(req, res) {
       body: corpo,
       tipo: 'mensagem',
       icon: '/assets/notif-mensagem.png',
+      image: cli.avatar_url || '/assets/notif-mensagem.png',
       badge: '/assets/badge-mensagem.png',
       tag: `msg-${user.id}`,
       from: user.id,

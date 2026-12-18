@@ -57,10 +57,22 @@ export default async function handler(req, res) {
     if (!limite(`${'notificar-pedido'}:${user.id}`, 30, 60000)) return res.status(429).json({ error: 'Muitos pedidos. Espera um minuto.' });
     const num = String(orderNumber).replace(/\D/g, '');
     if (!num) return res.status(400).json({ error: 'Pedido inválido' });
-    const rOrd = await fetch(`${base}/rest/v1/orders?order_number=eq.${num}&select=id,created_at,customers(auth_user_id)`, { headers: admin });
+    const rOrd = await fetch(`${base}/rest/v1/orders?order_number=eq.${num}&select=id,created_at,total,seller_id,buyer_name,customers(auth_user_id,full_name),order_items(quantity,products(name))`, { headers: admin });
     const ord = rOrd.ok ? (await rOrd.json())[0] : null;
     if (!ord || !ord.customers || ord.customers.auth_user_id !== user.id) return res.status(403).json({ error: 'Não autorizado' });
     if (Date.now() - new Date(ord.created_at).getTime() > 10 * 60 * 1000) return res.status(403).json({ error: 'Pedido demasiado antigo' });
+
+    // Os dados apresentados no push vêm da encomenda confirmada no servidor,
+    // e não dos campos enviados pelo browser do comprador.
+    const rSeller = ord.seller_id
+      ? await fetch(`${base}/rest/v1/customers?auth_user_id=eq.${encodeURIComponent(ord.seller_id)}&select=full_name,username`, { headers: admin })
+      : null;
+    const sellerRows = rSeller && rSeller.ok ? await rSeller.json() : [];
+    const seller = sellerRows[0] || {};
+    const buyer = String(ord.buyer_name || ord.customers.full_name || 'Um comprador').slice(0, 60);
+    const items = (ord.order_items || []).map((item) => `${(item.products && item.products.name) || 'Produto'} ×${item.quantity || 1}`).join(', ') || 'Artigos da encomenda';
+    const sellerName = String(seller.full_name || seller.username || (ord.seller_id ? 'Vendedor 3W' : '3W Oficial')).slice(0, 60);
+    const total = `${Number(ord.total || 0).toLocaleString('pt-PT')} Kz`;
 
     try {
       webpush.setVapidDetails('mailto:contacto@roquedigital.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
@@ -97,10 +109,11 @@ export default async function handler(req, res) {
     const payload = JSON.stringify({
       tipo: 'pedido',
       icon: '/assets/notif-encomenda.png',
+      image: '/assets/logo-small.png',
       badge: '/assets/badge-encomenda.png',
-      title: `Nova encomenda #RD${num}`,
-      body: 'Abre o painel autenticado para consultar os detalhes da encomenda.',
-      tag: `pedido-${num}`, 
+      title: `💰 Nova compra na 3W · #RD${num}`,
+      body: `${buyer}\n${items}\nVendedor: ${sellerName} · Total: ${total}`,
+      tag: `pedido-${num}`,
       url: '/manager/dashboard.html'
     });
 

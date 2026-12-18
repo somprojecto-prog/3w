@@ -141,7 +141,10 @@ self.addEventListener('push', (event) => {
     const opcoes = {
       body: d.body || '',
       icon: d.icon || (t === 'mensagem' || t === 'teste' ? '/assets/notif-mensagem.png' : '/assets/notif-encomenda.png'),
+      image: d.image || undefined,
       badge: d.badge || (t === 'mensagem' || t === 'teste' ? '/assets/badge-mensagem.png' : '/assets/badge-encomenda.png'),
+      lang: 'pt-PT',
+      dir: 'auto',
       tag: tag,
       renotify: true,
       silent: visiveis.length > 0,           // com o site aberto, usa o toque 3W da página e evita som duplicado do sistema

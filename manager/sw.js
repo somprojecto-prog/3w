@@ -28,7 +28,10 @@ self.addEventListener('push', (event) => {
     const opcoes = {
       body: dados.body || 'Chegou uma nova encomenda no site.',
       icon: dados.icon || '/assets/logo-small.png',
+      image: dados.image || '/assets/logo-small.png',
       badge: dados.badge || '/assets/badge-notificacao.png',
+      lang: 'pt-PT',
+      dir: 'auto',
       tag: tag,
       renotify: true,
       silent: false,                      // a notificação do sistema toca sempre

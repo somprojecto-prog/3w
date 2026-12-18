@@ -112,7 +112,7 @@ export default async function handler(req, res) {
 
     const [subs, emissorRows]=await Promise.all([
       json(await rest(`chat_push_subscriptions?user_id=eq.${recipient}&select=id,endpoint,p256dh,auth`)),
-      json(await rest(`customers?auth_user_id=eq.${user.id}&select=full_name,username`))
+      json(await rest(`customers?auth_user_id=eq.${user.id}&select=full_name,username,avatar_url`))
     ]);
     if (!subs.length) return res.status(200).json({ ok:true, enviados:0, aviso:'Sem dispositivos subscritos' });
     const emissor=emissorRows[0]||{}, nome=String(emissor.full_name||emissor.username||'Um utilizador').slice(0,50);
@@ -123,6 +123,7 @@ export default async function handler(req, res) {
       body:`${nome} ${message}`,
       tipo:event,
       icon:'/assets/notif-mensagem.png',
+      image:emissor.avatar_url || '/assets/notif-mensagem.png',
       badge:'/assets/badge-mensagem.png',
       tag:`${eventKey}`,
       from:user.id,
