@@ -142,15 +142,26 @@
 
   window.__rdProducts = [];
 
+  function escCatalogo(v){ return String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  async function carregarCategoriasCatalogo(){
+    const cp=document.getElementById('catsProdutos'), cg=document.getElementById('catGrid');
+    if(!cp || !cg || !supabase) return;
+    const r=await supabase.from('categories').select('id,name,image_url,emoji').order('name');
+    const categorias=(!r.error && Array.isArray(r.data)) ? r.data : [];
+    if(!categorias.length){ cp.hidden=true; return; }
+    cg.innerHTML=categorias.map(c=>{
+      const nome=escCatalogo(c.name || 'Categoria');
+      const imagem=c.image_url ? `<img class="cat-thumb" src="${escCatalogo(c.image_url)}" alt="${nome}" loading="lazy">` : `<div class="emoji">${escCatalogo(c.emoji || '🛍️')}</div>`;
+      return `<a href="categoria.html?id=${encodeURIComponent(c.id)}&nome=${encodeURIComponent(c.name || '')}" class="cat-card">${imagem}<div class="label">${nome}</div></a>`;
+    }).join('');
+    cp.hidden=false;
+    cp.style.display='block';
+  }
+
   async function carregar(){
     const conf = CONFIG[slug] || CONFIG.destaques;
     const cp = document.getElementById('catsProdutos');
-    const cg = document.getElementById('catGrid');
     if(cp) cp.classList.add('on');
-    if(supabase && window.RD && RD.loadHomeCategories){
-      await RD.loadHomeCategories(supabase);
-      if(cp && cg && !cg.querySelector('.cat-card')) cp.hidden = true;
-    }
     document.getElementById('secEyebrow').textContent = conf.eyebrow;
     document.getElementById('catTitle').textContent = conf.titulo;
 
@@ -158,6 +169,7 @@
       document.getElementById('catGridProdutos').innerHTML = '<p class="empty-state">Não foi possível ligar ao mercado.</p>';
       return;
     }
+    await carregarCategoriasCatalogo();
 
     // Título/eyebrow reais, se o gestor os tiver personalizado no painel
     const { data: secao } = await supabase.from('home_sections').select('*').eq('slug', slug).maybeSingle();
@@ -171,7 +183,8 @@
       // O manager define os destaques no campo `featured` do produto.
       // A curadoria manual da secção continua a ser o fallback compatível
       // com instalações que já usam a tabela home_section_products.
-      const r = await supabase.from('products').select('*').eq('active', true).eq('featured', true).order('created_at', { ascending:false });
+      let r = await supabase.from('products').select('*').eq('active', true).eq('featured', true).order('created_at', { ascending:false });
+      if(r.error) r = await supabase.from('products').select('*').eq('active', true).eq('featured', true);
       data = (!r.error && r.data && r.data.length) ? r.data : await RD.getCuratedSectionProducts(supabase, 'destaques');
     } else if(!conf.semCuradoria){
       data = await RD.getCuratedSectionProducts(supabase, slug);
