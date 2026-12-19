@@ -40,14 +40,17 @@
   .btn-gold{ background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:#000000; box-shadow:0 10px 24px -8px rgba(212,175,55,0.5); }
   .btn-gold:disabled{ opacity:.5; cursor:not-allowed; box-shadow:none; }
 
-  .client-header{ background:var(--brown-deep); border-bottom:1.5px solid var(--gold); position:sticky; top:0; z-index:100; padding:16px 22px; }
-  .header-row{ max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
-  .brand{ display:flex; align-items:center; gap:12px; color:inherit; }
-  .logo-circle{ width:44px; height:44px; border-radius:50%; overflow:hidden; border:1.5px solid var(--gold); flex-shrink:0; }
+  .client-header{ background:#000; border-bottom:1px solid #262626; box-shadow:0 6px 20px rgba(0,0,0,.25); position:sticky; top:0; z-index:100; padding:12px 16px; }
+  .header-row{ max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+  .brand{ display:flex; align-items:center; gap:10px; color:inherit; flex:1; min-width:0; }
+  .logo-circle{ width:40px; height:40px; border-radius:50%; overflow:hidden; border:1.5px solid var(--gold); flex-shrink:0; background:#000; }
   .logo-circle img{ width:100%; height:100%; object-fit:cover; }
-  .brand-name{ font-family:'Playfair Display',serif; font-weight:700; font-size:18px; color:var(--text); }
-  .brand-tag{ font-family:'Inter',sans-serif; font-weight:700; font-size:11px; letter-spacing:0.12em; color:var(--gold); margin-top:2px; text-transform:uppercase; }
-  .header-user{ width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--text); font-size:19px; flex-shrink:0; }
+  .brand-name{ font-family:'Playfair Display',serif; font-weight:700; font-size:19px; color:var(--text); line-height:1.1; }
+  .brand-tag{ font-family:'Inter',sans-serif; font-weight:700; font-size:8px; letter-spacing:0.07em; color:var(--gold); margin-top:3px; text-transform:uppercase; }
+  .header-actions{ display:flex; align-items:center; gap:8px; }
+  .header-search,.header-user{ width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:var(--text); background:#0d0d0d; border:1px solid #302b20; flex-shrink:0; transition:border-color .18s,background .18s; }
+  .header-search svg,.header-user svg{ width:20px; height:20px; }
+  .header-search:hover,.header-user:hover{ border-color:var(--gold); background:#17140c; }
 
   main.product-main{ max-width:1100px; margin:0 auto; padding:26px 22px 70px; }
   .back-link{ display:inline-block; margin-bottom:22px; font-size:13px; color:var(--text-soft); }
@@ -189,7 +192,10 @@
         <div class="brand-tag">Mercado &amp; Entretenimento</div>
       </div>
     </a>
-    <a href="perfil.html" class="header-user is-logged-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+    <div class="header-actions">
+      <a href="pesquisar.html" class="header-search" aria-label="Pesquisar" title="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
+      <a href="perfil.html" class="header-user" aria-label="A minha conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+    </div>
   </div>
 </header>
 

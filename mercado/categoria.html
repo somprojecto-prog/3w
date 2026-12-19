@@ -28,17 +28,21 @@
   .toast.show{ opacity:1; transform:translate(-50%,0); }
 
   /* ---------- Cabeçalho ---------- */
-  .client-header{ background:var(--brown-deep); border-bottom:1.5px solid var(--gold); position:sticky; top:0; z-index:100; padding:16px 22px; }
+  .client-header{ background:#000; border-bottom:1px solid #262626; box-shadow:0 6px 20px rgba(0,0,0,.25); position:sticky; top:0; z-index:100; padding:12px 16px; }
   .header-row{ max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:14px; }
   .brand{ display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
-  .brand .logo-circle{ width:48px; height:48px; border-radius:50%; overflow:hidden; border:2px solid var(--gold); flex-shrink:0; background:var(--surface); }
+  .brand .logo-circle{ width:40px; height:40px; border-radius:50%; overflow:hidden; border:1.5px solid var(--gold); flex-shrink:0; background:#000; }
   .brand .logo-circle img{ width:100%; height:100%; object-fit:cover; }
   .brand-text{ min-width:0; }
-  .brand-name{ font-family:'Fraunces',serif; font-weight:700; font-size:20px; color:var(--text); line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .brand-tag{ font-family:'Inter',sans-serif; font-weight:700; font-size:11px; letter-spacing:0.12em; color:var(--gold); margin-top:2px; text-transform:uppercase; }
-  .header-user{ min-width:42px; height:38px; padding:0 14px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:6px; color:var(--text); font-size:13.5px; font-weight:700; flex-shrink:0; transition:.2s; border:1.5px solid var(--gold); }
-  .header-user:hover{ background:var(--surface); }
-  .header-user.is-logged-in{ width:42px; height:42px; padding:0; border-radius:50%; font-size:19px; border:none; }
+  .brand-name{ font-family:'Fraunces',serif; font-weight:700; font-size:19px; color:var(--text); line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand-tag{ font-family:'Inter',sans-serif; font-weight:700; font-size:8px; letter-spacing:0.07em; color:var(--gold); margin-top:3px; text-transform:uppercase; }
+  .header-actions{ display:flex; align-items:center; gap:8px; }
+  .header-search,.header-user{ width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:var(--text); background:#0d0d0d; border:1px solid #302b20; flex-shrink:0; transition:border-color .18s,background .18s; }
+  .header-search svg,.header-user svg{ width:20px; height:20px; }
+  .header-search:hover,.header-user:hover{ border-color:var(--gold); background:#17140c; }
+  .header-user:not(.is-logged-in){ width:auto; min-width:40px; padding:0 14px; border-radius:999px; color:#000; background:var(--gold); border-color:var(--gold); font-size:13px; font-weight:700; }
+  .header-user:not(.is-logged-in):hover{ background:var(--gold-light); }
+  .header-user.is-logged-in{ border-color:#302b20; }
 
   /* ---------- Rodapé ---------- */
   footer.store-footer{ background:var(--brown-deep); color:var(--text-soft); padding:40px 22px 30px; border-top:1.5px solid var(--gold); text-align:center; }
@@ -222,14 +226,17 @@
 
 <header class="client-header">
   <div class="header-row">
-    <div class="brand">
+    <a href="index.html" class="brand">
       <div class="logo-circle"><img src="../assets/logo.png" alt="3W"></div>
       <div class="brand-text">
         <div class="brand-name js-site-name">3W</div>
         <div class="brand-tag js-site-slogan">Mercado &amp; Entretenimento</div>
       </div>
+    </a>
+    <div class="header-actions">
+      <a href="pesquisar.html" class="header-search" aria-label="Pesquisar" title="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
+      <a href="perfil.html" class="header-user" id="headerAccountLink" aria-label="A minha conta">Entrar</a>
     </div>
-    <a href="perfil.html" class="header-user" id="headerAccountLink">Entrar</a>
   </div>
 </header>
 
