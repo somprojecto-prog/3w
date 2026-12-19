@@ -182,9 +182,11 @@
   const norm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   function lev(a,b){ const m=a.length,n=b.length; if(Math.abs(m-n)>1) return 2; const d=Array.from({length:m+1},(_,i)=>[i]); for(let j=1;j<=n;j++) d[0][j]=j;
     for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
-  function pontuar(p, q, toks){
-    const nome = norm(p.name), hay = norm([p.name,p.brand,p.category,p.description,p.seller_username,p.seller_name].join(' ')), words = hay.split(' ');
-    const ok = toks.every(t => hay.includes(t) || (t.length>=4 && words.some(w => lev(w,t)<=1)));
+  function pontuar(p, q, toks, hashtag=false){
+    const campos=[p.name,p.brand,p.category,p.description,p.seller_username,p.seller_name];
+    const nome = norm(p.name), hay = norm(campos.join(' ')), words = hay.split(' ');
+    const ok = hashtag ? hay.replace(/\s/g,'').includes(q.replace(/\s/g,''))
+      : toks.every(t => hay.includes(t) || (t.length>=4 && words.some(w => lev(w,t)<=1)));
     if(!ok) return -1;
     if(nome.startsWith(q)) return 0;
     if(nome.includes(q)) return 1;
@@ -346,10 +348,11 @@
     })().catch(e=>{console.warn('Vídeos indisponíveis na pesquisa',e);return null;}).finally(()=>{SEARCH_VIDEOS_PROMISE=null;});
     return SEARCH_VIDEOS_PROMISE;
   }
-  function pontuarVideo(v, nq, toks){
+  function pontuarVideo(v, nq, toks, hashtag=false){
     const hay=norm([v.caption,v.seller_username,v.seller_name].filter(Boolean).join(' '));
     const words=hay.split(' ');
-    const ok=toks.every(t=>hay.includes(t)||(t.length>=4&&words.some(w=>lev(w,t)<=1)));
+    const ok=hashtag ? hay.replace(/\s/g,'').includes(nq.replace(/\s/g,''))
+      : toks.every(t=>hay.includes(t)||(t.length>=4&&words.some(w=>lev(w,t)<=1)));
     if(!ok) return -1;
     return hay.includes(nq)?0:1;
   }
@@ -366,8 +369,8 @@
     return `<a class="video-result" href="videos.html?p=${enc(p.id)}" aria-label="Ver vídeo do produto: ${esc(p.name)}"><div class="video-result-media">${media}<span class="video-result-play">${IC.play}</span></div><div class="video-result-info"><b>${esc(p.name)}</b><small>Vídeo de produto</small></div></a>`;
   }
   function desenharResultados(t){
-    const my=++_tok, nq=norm(t), toks=nq.split(' ').filter(Boolean);
-    const prods=ALL.map(p=>({p,s:pontuar(p,nq,toks)})).filter(x=>x.s>=0)
+    const my=++_tok, nq=norm(t), toks=nq.split(' ').filter(Boolean), hashtag=/^\s*#/.test(t);
+    const prods=ALL.map(p=>({p,s:pontuar(p,nq,toks,hashtag)})).filter(x=>x.s>=0)
       .sort((a,b)=>a.s-b.s||(Number(b.p.views)||0)-(Number(a.p.views)||0)).map(x=>x.p);
     const prodVideos=prods.filter(p=>p.video_url);
     PEOPLE_ALL=false;
@@ -379,7 +382,7 @@
       if(SEARCH_TYPE==='todos') tasks.push((async()=>{try{const r=await sb.rpc('search_people',{q:t,lim:20});if(!r.error) peopleRows=r.data||[];}catch(e){}})());
       await Promise.all(tasks);
       if(my!==_tok) return;
-      const videos=videoRows ? videoRows.map(v=>({v,s:pontuarVideo(v,nq,toks)})).filter(x=>x.s>=0).sort((a,b)=>a.s-b.s||(Number(b.v.views)||0)-(Number(a.v.views)||0)).map(x=>x.v) : [];
+      const videos=videoRows ? videoRows.map(v=>({v,s:pontuarVideo(v,nq,toks,hashtag)})).filter(x=>x.s>=0).sort((a,b)=>a.s-b.s||(Number(b.v.views)||0)-(Number(a.v.views)||0)).map(x=>x.v) : [];
       const productBlock=(SEARCH_TYPE==='todos'||SEARCH_TYPE==='produtos')&&prods.length
         ? `<div class="sec"><div class="sec-h"><h3>Produtos<small>${prods.length}</small></h3></div><div class="pgrid">${prods.map(cartaoProduto).join('')}</div></div>`:'';
       const videoItems=videos.concat(prodVideos.filter(p=>!videos.some(v=>String(v.product_id||'')===String(p.id))).map(p=>({__product:p})))

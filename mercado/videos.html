@@ -82,7 +82,8 @@
   .pdesc{ margin-top:6px; font-size:13.5px; line-height:1.4; color:rgba(255,255,255,.88); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-shadow:0 1px 3px rgba(0,0,0,.6); }
   .pcap{ font-size:14.5px; line-height:1.38; text-shadow:0 1px 4px rgba(0,0,0,.6); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; cursor:pointer; }
   .pcap.open{ -webkit-line-clamp:unset; max-height:34vh; overflow:auto; }
-  .pcap .ht{ font-weight:700; color:#fff; }
+  .ht{ font-weight:700; color:#fff; }
+  .ht:hover{ text-decoration:underline; }
   .meta{ margin-top:6px; display:flex; align-items:center; gap:5px; font-size:12.5px; color:rgba(255,255,255,.72); text-shadow:0 1px 3px rgba(0,0,0,.6); }
   .som{ display:flex; align-items:center; gap:7px; margin-top:9px; max-width:230px; font-size:13px; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,.6); }
   .som svg{ flex:0 0 auto; }
@@ -465,7 +466,7 @@
   }
 
   // ---------- desenho ----------
-  function textoLegenda(t){ return esc(t).replace(/(^|\s)(#[\p{L}\p{N}_]{1,30})/gu, '$1<span class="ht">$2</span>').replace(/(^|\s)(@[a-zA-Z0-9_.]{2,30})/g, '$1<span class="ht">$2</span>'); }
+  function textoLegenda(t){ return esc(t).replace(/(^|\s)(#[\p{L}\p{N}_]{1,30})/gu, (m,esp,tag)=>`${esp}<a class="ht" href="pesquisar.html?q=${encodeURIComponent(tag)}" onclick="event.stopPropagation()">${tag}</a>`).replace(/(^|\s)(@[a-zA-Z0-9_.]{2,30})/g, '$1<span class="ht">$2</span>'); }
   function reelHTML(it, i){
     const nome = it.sellerName || it.sellerUser, loja = !(it.sellerId && it.sellerUser);
     const handle = loja ? '3W Oficial' : '@' + esc(it.sellerUser);
@@ -497,7 +498,7 @@
         <button onclick="partilhar(${i})" aria-label="Partilhar"><span class="c">${IC.share}</span>Partilhar</button>
         <button onclick="abrirMenu(${i})" aria-label="Mais"><span class="c">${IC.more}</span></button>
         ${disco}`;
-      info = `${dono}<div class="pname">${esc(it.text)}</div><div class="pprice">${Number(it.price).toLocaleString('pt-PT')} Kz</div>${it.desc?`<div class="pdesc">${esc(it.desc)}</div>`:''}
+      info = `${dono}<div class="pname">${textoLegenda(it.text)}</div><div class="pprice">${Number(it.price).toLocaleString('pt-PT')} Kz</div>${it.desc?`<div class="pdesc">${textoLegenda(it.desc)}</div>`:''}
         ${som}
         ${prod(it.id)}`;
     }

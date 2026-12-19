@@ -369,7 +369,7 @@
   .social-post{display:block;width:100%;height:auto;flex:none;margin:0 0 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;scroll-snap-align:none;}
   .social-post:hover{transform:none;box-shadow:var(--shadow);border-color:rgba(218,179,75,.42);}
   .social-post{box-shadow:0 8px 24px rgba(0,0,0,.14);transition:border-color .2s ease,box-shadow .2s ease;}
-  .social-post[data-profile-href]{cursor:pointer;}
+.social-post[data-id],.social-post[data-vid]{cursor:pointer;}
   .social-video-wrap{background:linear-gradient(180deg,transparent,rgba(0,0,0,.12));}
   .social-video{box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);}
   .social-video-wrap{position:relative;}
@@ -695,6 +695,7 @@ body .social-product-detail{display:none}
 .sp-caption{margin:0;font-size:12.5px;line-height:1.5;color:#e8e3d4;word-break:break-word}
 .sp-caption b{color:#fff;margin-right:2px}
 .sp-tag{color:var(--g);text-decoration:none}
+.sp-tag:hover{text-decoration:underline}
 body .sp-video .social-video-wrap{padding:0;position:relative}
 body .sp-video .social-video{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:6px;background:#000}
 body .sp-video .social-sound-btn{right:10px;bottom:10px;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%}
@@ -1432,7 +1433,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   function postProdutoFeed(p){
     const nome=escaparFeed(p.name || 'Produto'), preco=Number(p.price||0).toLocaleString('pt-PT'), id=encodeURIComponent(p.id);
     const user=p.seller_name || p.seller_username || '3W Store';
-    const desc=escaparFeed((p.description || p.brand || 'Descobre este produto no mercado 3W.').slice(0,150));
+    const desc=textoComHashtagsFeed((p.description || p.brand || 'Descobre este produto no mercado 3W.').slice(0,150));
     const originais=Array.isArray(p.images)&&p.images.length?p.images:[p.image,p.imageHover];
     const fotos=[...new Set(originais.filter(u=>/^https?:\/\//i.test(String(u||''))).map(u=>String(u)))];
     const src=fotos.length?urlFeed(fotos[0]):'';
@@ -1443,7 +1444,14 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     const sid=p.seller_id?escaparFeed(p.seller_id):'';
     const avaliacao=p.rating?`<span class="sp-rate">★ ${escaparFeed(String(p.rating).replace('.',','))}</span>`:'';
     const tag=categoria.replace(/[^\p{L}\p{N}]+/gu,'');
-    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${avatarFeed(user,p.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(user)}</span><span class="social-meta">${categoria}</span></div>${sid?`<button type="button" class="sp-follow" data-seller="${sid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="produto.html?id=${id}" aria-label="Mais opções">${ICO.more}</a></div>${gallery}<div class="social-product-actions sp-actions"><button type="button" class="sa-item" onclick="favFeed(this)"><span class="prod-fav sa-ico" data-svg>${ICO.heart}</span><span>Favoritos</span></button><button type="button" class="sa-item" onclick="abrirAvaliacoesFeed('${id}')"><span class="sa-ico">${ICO.star}</span><span>Avaliação</span></button><button type="button" class="sa-item" onclick="partilharProdutoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item" onclick="addToCartFromCard(this)"><span class="sa-ico">${ICO.cart}<em class="sa-badge" data-cart-badge style="display:none">0</em></span><span>Carrinho</span></button></div><div class="sp-buyrow"><div class="sp-stats"><b class="sp-price">${preco} Kz</b>${avaliacao}</div><button type="button" class="sp-buy" onclick="addToCartFromCard(this)">Colocar no carrinho</button></div><p class="sp-caption"><b>${escaparFeed(user)}</b> ${desc} ${tag?`<a class="sp-tag" href="produto.html?id=${id}">#${escaparFeed(tag.toLowerCase())}</a>`:''}</p></article>`;
+    return `<article class="prod-card social-post social-product-post" data-id="${escaparFeed(p.id)}"><div class="social-post-head">${avatarFeed(user,p.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(user)}</span><span class="social-meta">${categoria}</span></div>${sid?`<button type="button" class="sp-follow" data-seller="${sid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="produto.html?id=${id}" aria-label="Mais opções">${ICO.more}</a></div>${gallery}<div class="social-product-actions sp-actions"><button type="button" class="sa-item" onclick="favFeed(this)"><span class="prod-fav sa-ico" data-svg>${ICO.heart}</span><span>Favoritos</span></button><button type="button" class="sa-item" onclick="abrirAvaliacoesFeed('${id}')"><span class="sa-ico">${ICO.star}</span><span>Avaliação</span></button><button type="button" class="sa-item" onclick="partilharProdutoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item" onclick="addToCartFromCard(this)"><span class="sa-ico">${ICO.cart}<em class="sa-badge" data-cart-badge style="display:none">0</em></span><span>Carrinho</span></button></div><div class="sp-buyrow"><div class="sp-stats"><b class="sp-price">${preco} Kz</b>${avaliacao}</div><button type="button" class="sp-buy" onclick="addToCartFromCard(this)">Colocar no carrinho</button></div><p class="sp-caption"><b>${escaparFeed(user)}</b> ${desc} ${tag?`<a class="sp-tag" href="pesquisar.html?q=${encodeURIComponent('#'+tag.toLowerCase())}" onclick="event.stopPropagation()">#${escaparFeed(tag.toLowerCase())}</a>`:''}</p></article>`;
+  }
+  function textoComHashtagsFeed(texto){
+    return String(texto||'').split(/(#[\p{L}\p{N}_]{1,30})/gu).map(parte=>
+      /^#[\p{L}\p{N}_]{1,30}$/u.test(parte)
+        ? `<a class="sp-tag" href="pesquisar.html?q=${encodeURIComponent(parte)}" onclick="event.stopPropagation()">${escaparFeed(parte)}</a>`
+        : escaparFeed(parte)
+    ).join('');
   }
   async function partilharProdutoFeed(event, encodedId){
     if(event){event.preventDefault();event.stopPropagation();}
@@ -1483,10 +1491,11 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   function postVideoFeed(v){
     const video=urlFeed(v.video_url), poster=urlFeed(v.poster_url || v.image_url), id=encodeURIComponent(v.id);
     if(!video) return '';
-    const caption=escaparFeed(v.caption || v.name || 'Vídeo da comunidade 3W');
+    const captionRaw=v.caption || v.name || 'Vídeo da comunidade 3W';
+    const caption=escaparFeed(captionRaw), legenda=textoComHashtagsFeed(captionRaw);
     const vsid=v.user_id?escaparFeed(v.user_id):'';
     const nGostos=Number(v.likes||0), nCom=Number(v.comments_count||0);
-    return `<article class="social-post sp-video" data-vid="${escaparFeed(v.id)}"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button><div class="sv-end"><a class="sv-more" href="videos.html">Ver mais vídeos</a></div></div><div class="social-actions sp-actions"><button type="button" class="sa-item fx-like" onclick="gostoFeed(this,'${id}')"><span class="sa-ico">${ICO.heart}</span><span class="fx-like-n">${rotuloGostos(nGostos)}</span></button><button type="button" class="sa-item fx-save" onclick="guardarVideoFeed(this,'${id}')"><span class="sa-ico">${ICO.save}</span><span class="fx-save-n">Guarda</span></button><button type="button" class="sa-item" onclick="partilharVideoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item fx-com" onclick="abrirComentariosFeed('${id}')"><span class="sa-ico">${ICO.comment}</span><span class="fx-com-n">${rotuloComentarios(nCom)}</span></button></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${caption}</p></article>`;
+    return `<article class="social-post sp-video" data-vid="${escaparFeed(v.id)}"><div class="social-post-head">${avatarFeed(v.seller_name||v.seller_username,v.seller_avatar)}<div class="sp-who"><span class="social-author">${escaparFeed(v.seller_name||(v.seller_username?'@'+v.seller_username:'3W'))}</span><span class="social-meta">Vídeo</span></div>${vsid?`<button type="button" class="sp-follow" data-seller="${vsid}" onclick="seguirFeed(this)">Seguir</button>`:''}<a class="sp-more" href="videos.html?v=${id}" aria-label="Mais opções">${ICO.more}</a></div><div class="social-video-wrap"><video class="social-video" src="${video}" ${poster?`poster="${poster}"`:''} autoplay playsinline preload="metadata" aria-label="Vídeo de ${caption}"></video><button type="button" class="social-sound-btn" onclick="ativarSomPublicacao(this)" aria-label="Silenciar vídeo">${SOM_ICO}</button><div class="sv-end"><a class="sv-more" href="videos.html">Ver mais vídeos</a></div></div><div class="social-actions sp-actions"><button type="button" class="sa-item fx-like" onclick="gostoFeed(this,'${id}')"><span class="sa-ico">${ICO.heart}</span><span class="fx-like-n">${rotuloGostos(nGostos)}</span></button><button type="button" class="sa-item fx-save" onclick="guardarVideoFeed(this,'${id}')"><span class="sa-ico">${ICO.save}</span><span class="fx-save-n">Guarda</span></button><button type="button" class="sa-item" onclick="partilharVideoFeed(event,'${id}')"><span class="sa-ico">${ICO.send}</span><span>Partilhar</span></button><button type="button" class="sa-item fx-com" onclick="abrirComentariosFeed('${id}')"><span class="sa-ico">${ICO.comment}</span><span class="fx-com-n">${rotuloComentarios(nCom)}</span></button></div><p class="sp-caption"><b>${escaparFeed(v.seller_name||v.seller_username||'3W')}</b> ${legenda}</p></article>`;
   }
   // Mantém a composição estável durante a sessão; um refresh não reorganiza a home.
   const __seedFeed = sessionStorage.getItem('rdHomeFeedSeed') || Math.random().toString(36).slice(2);
@@ -1518,7 +1527,6 @@ body main.store .highlight-video-box video{transition:opacity .25s}
       if(!username) return;
       const href='perfil.html?u='+encodeURIComponent(username);
       const nome=autor.seller_name || username;
-      post.dataset.profileHref=href;
       const nomePublicador=post.querySelector('.social-post-head .social-author');
       if(nomePublicador && nomePublicador.tagName!=='A'){
         const link=document.createElement('a');
@@ -1533,8 +1541,6 @@ body main.store .highlight-video-box video{transition:opacity .25s}
         link.setAttribute('aria-label','Ver perfil de '+nome); link.textContent=nomeLegenda.textContent;
         nomeLegenda.replaceWith(link);
       }
-      const imagem=post.querySelector('.social-product-image > a');
-      if(imagem){ imagem.href=href; imagem.setAttribute('aria-label','Ver perfil de '+nome); }
     });
   }
   function renderizarFeedSocial(){
@@ -1846,8 +1852,10 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   // completa do produto.
   document.addEventListener('click', function(e){
     if(e.target.closest('button, a, .prod-fav, .prod-add, .prod-seller, .social-review-link, .social-share-button')) return;
-    const publicacao=e.target.closest('.social-post[data-profile-href]');
-    if(publicacao){ window.location.href=publicacao.dataset.profileHref; return; }
+    const video=e.target.closest('.social-post.sp-video[data-vid]');
+    if(video){ window.location.href='videos.html?v='+encodeURIComponent(video.dataset.vid); return; }
+    const produto=e.target.closest('.social-post.social-product-post[data-id]');
+    if(produto){ window.location.href='produto.html?id='+encodeURIComponent(produto.dataset.id); return; }
     const card = e.target.closest('.prod-card[data-id]');
     if(card) window.location.href = 'produto.html?id=' + encodeURIComponent(card.dataset.id);
   });
