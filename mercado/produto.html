@@ -56,7 +56,7 @@
   .back-link{ display:inline-block; margin-bottom:22px; font-size:13px; color:var(--text-soft); }
   .back-link:hover{ color:var(--gold-light); }
 
-  .product-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:40px; margin-bottom:56px; }
+  .product-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:clamp(28px,5vw,64px); margin-bottom:64px; }
   .product-image{ background:var(--surface); border:1px solid var(--line); border-radius:22px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-size:110px; overflow:hidden; cursor:zoom-in; }
   /* Evita que muitas fotos alarguem a coluna e estraguem o layout da página */
   .product-grid > div{ min-width:0; }
@@ -80,13 +80,14 @@
   .p-price-row{ display:flex; align-items:baseline; gap:10px; margin-bottom:20px; }
   .p-price{ font-size:26px; font-weight:800; color:var(--gold); }
   .p-old{ font-size:15px; color:var(--text-soft); text-decoration:line-through; }
-  .seller-box{ display:flex; align-items:center; gap:12px; margin:-10px 0 24px; padding:12px 14px; max-width:480px; border:1px solid var(--gold-dim); border-radius:14px; background:var(--surface); }
+  .seller-box{ display:flex; align-items:center; gap:10px; margin:0 0 22px; padding:14px; width:100%; max-width:100%; min-width:0; flex-wrap:wrap; border:1px solid var(--gold-dim); border-radius:16px; background:linear-gradient(135deg,#171717,#101010); }
   .seller-box .sb-av{ flex:0 0 auto; width:42px; height:42px; border-radius:50%; overflow:hidden; display:grid; place-items:center; font-weight:800; color:#000; background:linear-gradient(135deg,var(--gold-light),var(--gold)); }
   .seller-box .sb-av img{ width:100%; height:100%; object-fit:cover; }
-  .seller-box .sb-t{ flex:1; min-width:0; line-height:1.3; }
+  .seller-box .sb-t{ flex:1 1 150px; min-width:0; line-height:1.3; }
   .seller-box .sb-t small{ display:block; font-size:11.5px; color:var(--text-soft); letter-spacing:.06em; text-transform:uppercase; }
   .seller-box .sb-t b{ display:block; font-size:15px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .seller-box .sb-a{ flex:0 0 auto; padding:8px 12px; border-radius:10px; border:1px solid var(--gold-dim); color:var(--gold-light); font-size:13px; font-weight:700; text-decoration:none; }
+  .seller-box .sb-a{ flex:1 1 105px; min-width:0; padding:9px 10px; border-radius:10px; border:1px solid var(--gold-dim); color:var(--gold-light); font-size:12.5px; font-weight:700; text-decoration:none; text-align:center; overflow-wrap:anywhere; transition:background .18s,border-color .18s; }
+  .seller-box .sb-a:hover{ background:#211b0b; border-color:var(--gold); }
   .p-desc{ font-size:14.5px; line-height:1.75; color:var(--text-soft); margin-bottom:26px; max-width:480px; }
 
   .qty-row{ display:flex; align-items:center; gap:14px; margin-bottom:24px; }
@@ -95,8 +96,8 @@
   .qty-box span{ width:42px; text-align:center; font-weight:700; color:var(--text); }
 
   .p-toast{ font-size:12.5px; color:var(--success); font-weight:700; height:18px; margin-bottom:10px; }
-  .p-actions{ display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
-  .p-actions .btn{ flex:1; min-width:180px; }
+  .p-actions{ display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .p-actions .btn{ flex:1 1 190px; min-width:0; }
   .btn-fav{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 22px; border-radius:10px; font-weight:700; font-size:14.5px; border:1.5px solid var(--line); background:var(--surface); color:var(--text); cursor:pointer; font-family:inherit; }
   .btn-fav.active{ border-color:var(--danger); color:var(--danger); }
 
@@ -177,7 +178,7 @@
   footer.store-footer{ background:var(--brown-deep); color:var(--text-soft); padding:34px 22px 24px; border-top:1.5px solid var(--gold); text-align:center; font-size:12.5px; }
 
   @media (max-width:840px){
-    .product-grid{ grid-template-columns:1fr; }
+    .product-grid{ grid-template-columns:minmax(0,1fr); gap:24px; margin-bottom:48px; }
   }
 </style>
 <meta name="theme-color" content="#000000">
@@ -185,8 +186,66 @@
 <link rel="stylesheet" href="../assets/theme-black-gold.css">
 <script src="../assets/logo-sync.js"></script>
 <script src="../assets/desktop-nav.js"></script>
-<link rel="stylesheet" href="../assets/acessibilidade.css">
+  <link rel="stylesheet" href="../assets/acessibilidade.css">
   <link rel="stylesheet" href="../assets/theme-social-lux.css">
+<style>
+  /* Acabamento responsivo alinhado com a identidade preto/dourado 3W. */
+  main.product-main{ width:min(100%,1180px); padding:clamp(18px,3vw,34px) clamp(16px,4vw,38px) 72px; }
+  .back-link{ margin-bottom:20px; padding:8px 0; font-size:14px; }
+  .product-gallery{ min-width:0; position:sticky; top:92px; }
+  .product-image{ aspect-ratio:1 / 1.04; border-radius:24px; background:radial-gradient(ellipse at 50% 42%,#242424 0%,#121212 72%); border-color:#332c19; box-shadow:0 22px 55px rgba(0,0,0,.28); }
+  .product-image img{ object-fit:contain; padding:8px; }
+  .product-info{ min-width:0; padding:clamp(22px,3vw,36px); border:1px solid rgba(212,175,55,.18); border-radius:24px; background:linear-gradient(145deg,rgba(22,22,22,.96),rgba(9,9,9,.96)); box-shadow:0 20px 50px rgba(0,0,0,.2); }
+  .p-brand{ margin-bottom:10px; font-size:11px; letter-spacing:.15em; }
+  .p-name{ font-size:clamp(27px,3vw,38px); line-height:1.14; overflow-wrap:anywhere; }
+  .p-meta-row{ gap:10px 16px; margin-bottom:18px; }
+  .p-meta-row > span{ display:inline-flex; align-items:center; min-height:28px; }
+  .p-meta-row .stock-dot{ padding:5px 10px; border:1px solid rgba(63,185,80,.28); border-radius:999px; color:#8fe39c; background:rgba(63,185,80,.08); }
+  .p-meta-row .stock-dot.out{ color:#ff9a9a; border-color:rgba(229,72,77,.3); background:rgba(229,72,77,.08); }
+  .p-price-row{ flex-wrap:wrap; gap:4px 12px; margin-bottom:16px; }
+  .p-price{ font-size:clamp(26px,3vw,34px); line-height:1.2; overflow-wrap:anywhere; }
+  .p-desc{ max-width:none; margin:0 0 22px; line-height:1.8; }
+  .qty-row{ flex-wrap:wrap; margin:0 0 18px; }
+  .p-toast{ min-height:18px; height:auto; }
+  .btn,.btn-fav{ min-height:46px; }
+  .p-specs{ margin-top:24px; padding-top:16px; }
+  .p-specs li{ line-height:1.7; padding:4px 0; }
+  .p-features{ margin-top:18px; padding-top:16px; }
+  .reviews-head{ margin-bottom:16px; }
+  .review-card,.review-form{ border-color:rgba(212,175,55,.16); }
+  @media (max-width:840px){
+    .product-gallery{ position:static; }
+    .product-image{ aspect-ratio:1 / .92; border-radius:22px; }
+    .product-info{ padding:clamp(18px,4vw,28px); }
+    .p-name{ font-size:clamp(27px,6vw,36px); }
+  }
+  @media (max-width:520px){
+    main.product-main{ padding:14px 16px 52px; }
+    .back-link{ margin-bottom:12px; font-size:13px; }
+    .product-grid{ gap:20px; margin-bottom:40px; }
+    .product-image{ aspect-ratio:1 / 1; border-radius:20px; }
+    .product-thumbs{ gap:7px; margin-top:9px; }
+    .product-thumbs img{ width:56px; height:56px; }
+    .product-info{ padding:19px 16px; border-radius:20px; }
+    .p-name{ margin-bottom:10px; }
+    .p-meta-row{ margin-bottom:14px; }
+    .p-price-row{ margin-bottom:14px; }
+    .p-desc{ font-size:14px; margin-bottom:18px; }
+    .seller-box{ gap:9px; padding:12px; border-radius:14px; }
+    .seller-box .sb-av{ width:40px; height:40px; }
+    .seller-box .sb-t{ flex-basis:calc(100% - 56px); }
+    .seller-box .sb-a{ flex:1 1 112px; padding:10px 8px; font-size:12px; }
+    .p-actions{ gap:9px; }
+    .p-actions .btn,.p-actions .btn-fav{ flex:1 1 100%; width:100%; padding:12px 14px; }
+    .qty-row{ justify-content:space-between; }
+    .p-specs li{ font-size:12px; }
+    .review-card,.review-form{ padding:16px; }
+    .related-section{ margin-top:42px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .product-image img,.seller-box .sb-a{ transition:none; }
+  }
+</style>
 </head>
 <body>
 
@@ -218,11 +277,11 @@
 
   <div id="productContent">
   <div class="product-grid">
-    <div>
+    <div class="product-gallery">
       <div class="product-image" id="productImage">📦</div>
       <div class="product-thumbs" id="productThumbs"></div>
     </div>
-    <div>
+    <div class="product-info">
       <div class="p-brand" id="pBrand">Marca</div>
       <h1 class="p-name" id="pName">Produto</h1>
       <div class="p-meta-row">

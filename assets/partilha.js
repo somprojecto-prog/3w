@@ -36,6 +36,7 @@
     '#rds .pv b{display:block;font-size:14.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
     '#rds .pv .copy>span:not(.eyebrow){color:#c1baa5;font-size:12px}' +
     '#rds .pv small{color:#8f8975;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#rds .hint{margin:-2px 0 12px;text-align:center;color:#aaa48f;font-size:11.5px;line-height:1.45}' +
     '#rds .st{font-size:12px;color:#c4bdab;min-height:18px;margin:0 0 7px;text-align:center}' +
     '#rds .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;margin:0 0 13px}' +
     '#rds .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F1D77A,#D4AF37);transition:width .2s}' +
@@ -49,9 +50,9 @@
     '#rds .fecha{background:transparent;color:#8f8975;font-weight:600;margin:2px 0 0;padding:9px}' +
     '#rds [hidden]{display:none !important}' +
     '#rds .gt{font-size:11px;font-weight:800;letter-spacing:.06em;color:#f1d77a;margin:16px 0 9px}' +
-    '#rds .g{display:grid;grid-template-columns:repeat(4,1fr);gap:13px 4px;margin:0 0 10px}' +
+    '#rds .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:14px 5px;margin:0 0 10px}' +
     '#rds .tl{background:transparent;border:0;padding:0;margin:0;width:auto;display:flex;flex-direction:column;align-items:center;gap:6px;color:#d9d4c0;font-size:10.5px;font-weight:600}' +
-    '#rds .tl i{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:18px;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 5px 14px rgba(0,0,0,.18);transition:transform .16s}' +
+    '#rds .tl i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .16s}' +
     '#rds .tl:active i{transform:scale(.94)}' +
     '@media(min-width:700px){#rds{top:50%;bottom:auto;left:50%;right:auto;width:min(520px,calc(100vw - 32px));border:1px solid rgba(212,175,55,.3);border-radius:26px;padding:18px 22px 20px;transform:translate(-50%,calc(-50% + 22px));opacity:0}#rds.on{transform:translate(-50%,-50%);opacity:1}#rds-scrim.on{opacity:1}}' +
     '@media(max-height:680px){#rds{max-height:88vh;max-height:88dvh;padding-top:9px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}#rds .pv{padding:7px;margin-bottom:9px}#rds .pv .im{height:66px;width:52px}#rds .gt{margin-top:10px}#rds .g{gap:8px 4px}}';
@@ -69,14 +70,14 @@
     var sh = document.createElement('div'); sh.id = 'rds'; sh.hidden = true;
     sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
     sh.innerHTML =
-      '<div class="grip"></div><div class="head"><div class="brand"><span class="mark">3W</span><div><span class="kicker">PARTILHA A DESCOBERTA</span><h3 id="rdsTitle">Partilha este momento</h3></div></div><button class="x" id="rdsClose" aria-label="Fechar">×</button></div>' +
-      '<p class="intro" id="rdsIntro">Leva este vídeo a alguém que possa gostar.</p>' +
+      '<div class="grip"></div><div class="head"><div class="brand"><span class="mark">3W</span><div><span class="kicker">PARTILHAR</span><h3 id="rdsTitle">Partilhar</h3></div></div><button class="x" id="rdsClose" aria-label="Fechar">×</button></div>' +
+      '<p class="intro" id="rdsIntro">Escolhe uma aplicação ou copia a ligação.</p>' +
       '<div class="pv"><div class="im" id="rdsIm"><span class="media" id="rdsMedia">3W</span></div><div class="copy"><span class="eyebrow" id="rdsTypeLabel">NO 3W</span><b id="rdsTx"></b><span id="rdsTp"></span><small id="rdsBy"></small></div></div>' +
       '<div class="st" id="rdsSt"></div><div class="bar"><i id="rdsBar"></i></div>' +
-      '<button class="pri" id="rdsPri" disabled>A preparar a partilha…</button>' +
+      '<button class="pri" id="rdsPri" disabled>A preparar a partilha…</button><p class="hint" id="rdsStatusHelp" hidden>No menu do telemóvel, escolhe WhatsApp → O meu estado para publicar no Estado.</p>' +
       '<button class="sec" id="rdsRapido" hidden>Partilhar o vídeo original</button>' +
       '<button class="sec" id="rdsVid" hidden>Partilhar também o vídeo do produto</button>' +
-      '<div class="gt">Ou envia o link diretamente</div>' +
+      '<div class="gt">Enviar ligação com</div>' +
       '<div class="g" id="rdsG">' +
         '<button class="tl" data-r="whatsapp"><i style="background:#25D366">WA</i>WhatsApp</button>' +
         '<button class="tl" data-r="facebook"><i style="background:#1877F2;font-size:26px">f</i>Facebook</button>' +
@@ -135,7 +136,8 @@
   function legenda(o, comVideo){
     if(o.tipo === 'produto' && !comVideo) return (o.texto || 'Produto') + '\n💰 ' + fmtPreco(o.preco) + (o.vendedor ? ' · @' + o.vendedor : '') + '\n🛒 Compra no 3W: ' + o.link;
     if(o.tipo === 'produto') return (o.texto || 'Produto') + '\n💰 ' + fmtPreco(o.preco) + '\n🛒 Compra no 3W: ' + o.link;
-    return (o.texto ? o.texto + '\n\n' : '') + '🎬 Vê no 3W: ' + o.link;
+    if(o.tipo === 'video') return (o.texto ? o.texto + '\n\n' : '') + '🎬 Vê no 3W: ' + o.link;
+    return (o.texto || 'Vê esta publicação no 3W') + '\n🔗 ' + o.link;
   }
 
   async function baixar(url, onProg, sinal){
@@ -216,10 +218,16 @@
     g.strokeStyle = '#D4AF37'; g.lineWidth = 4; rr(g, ix, iy, iw, ih, 44); g.stroke();
 
     g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; g.font = '700 70px Fraunces, Georgia, serif';
-    var ls = linhas(g, o.texto || 'Produto', 900, 2), y = 1360;
+    var ls = linhas(g, o.texto || 'Uma descoberta no 3W', 900, 2), y = 1360;
     ls.forEach(function(l){ g.fillText(l, 90, y); y += 82; });
-    g.fillStyle = '#F1D77A'; g.font = '800 96px Inter, system-ui, sans-serif'; g.fillText(fmtPreco(o.preco), 90, y + 50);
-    if(o.vendedor){ g.fillStyle = '#b9b39d'; g.font = '600 40px Inter, system-ui, sans-serif'; g.fillText('Vendido por @' + o.vendedor, 90, y + 120); }
+    if(o.tipo === 'produto' && Number.isFinite(Number(o.preco))){
+      g.fillStyle = '#F1D77A'; g.font = '800 96px Inter, system-ui, sans-serif'; g.fillText(fmtPreco(o.preco), 90, y + 50);
+      if(o.vendedor){ g.fillStyle = '#b9b39d'; g.font = '600 40px Inter, system-ui, sans-serif'; g.fillText('Vendido por @' + o.vendedor, 90, y + 120); }
+    } else {
+      var detalhe = o.vendedor ? '@' + o.vendedor : (o.detalhe || 'Descobre mais no 3W');
+      g.fillStyle = '#F1D77A'; g.font = '700 44px Inter, system-ui, sans-serif';
+      linhas(g, detalhe, 900, 1).forEach(function(l, i){ g.fillText(l, 90, y + 42 + i * 54); });
+    }
 
     var by = 1700, bw = 900, bh = 120, gr = g.createLinearGradient(90, by, 990, by);
     gr.addColorStop(0, '#F1D77A'); gr.addColorStop(1, '#C9A22E'); g.fillStyle = gr; rr(g, 90, by, bw, bh, 60); g.fill();
@@ -309,17 +317,18 @@
     var ui = montar(), S = { ctl: new AbortController(), cancelado:false, parar:null, o:o };
     if(ATUAL) fechar();
     ATUAL = S;
-    var eVideo = o.tipo === 'video';
+    var eVideo = o.tipo === 'video', eProduto = o.tipo === 'produto';
     q('rdsIm').style.backgroundImage = o.imagemUrl ? 'url("' + String(o.imagemUrl).replace(/"/g, '%22') + '")' : '';
-    q('rdsTitle').textContent = eVideo ? 'Partilha este vídeo' : 'Partilha esta descoberta';
-    q('rdsIntro').textContent = eVideo ? 'Leva este momento a alguém que possa gostar.' : 'Passa esta descoberta a alguém — comprar também pode ser social.';
-    q('rdsMedia').textContent = eVideo ? 'VÍDEO' : '3W';
-    q('rdsTypeLabel').textContent = eVideo ? 'VÍDEO NO 3W' : 'DESCOBERTA NO 3W';
-    q('rdsTx').textContent = o.texto || (eVideo ? 'Vídeo' : 'Produto');
-    q('rdsTp').textContent = eVideo ? 'Vídeo' : (fmtPreco(o.preco) + ' · Produto');
-    q('rdsBy').textContent = o.vendedor ? 'Partilhado por @' + o.vendedor : 'Uma descoberta da comunidade 3W';
+    q('rdsTitle').textContent = eVideo ? 'Partilhar vídeo' : eProduto ? 'Partilhar produto' : 'Partilhar publicação';
+    q('rdsIntro').textContent = 'Escolhe uma aplicação, copia a ligação ou prepara um cartão para o Estado.';
+    q('rdsMedia').textContent = eVideo ? 'VÍDEO' : eProduto ? 'PRODUTO' : '3W';
+    q('rdsTypeLabel').textContent = eVideo ? 'VÍDEO NO 3W' : eProduto ? 'PRODUTO NO 3W' : 'PUBLICAÇÃO NO 3W';
+    q('rdsTx').textContent = o.texto || (eVideo ? 'Vídeo' : eProduto ? 'Produto' : 'Publicação 3W');
+    q('rdsTp').textContent = eVideo ? 'Vídeo' : eProduto ? (fmtPreco(o.preco) + ' · Produto') : (o.detalhe || 'Ligação do 3W');
+    q('rdsBy').textContent = o.vendedor ? 'Partilhado por @' + o.vendedor : 'Uma publicação da comunidade 3W';
     var pri = q('rdsPri'), rap = q('rdsRapido'), vid = q('rdsVid'), lk = q('rdsLink');
-    pri.disabled = true; pri.textContent = 'A preparar…'; rap.hidden = true; vid.hidden = !(o.tipo === 'produto' && o.videoUrl);
+    var statusHelp = q('rdsStatusHelp');
+    pri.disabled = true; pri.textContent = 'A preparar…'; rap.hidden = true; vid.hidden = !(eProduto && o.videoUrl); statusHelp.hidden = true;
     estado('', 0);
     ui.sc.hidden = false; ui.sh.hidden = false;
     requestAnimationFrame(function(){ ui.sc.classList.add('on'); ui.sh.classList.add('on'); });
@@ -328,7 +337,7 @@
     q('rdsG').onclick = function(ev){ var b = ev.target.closest && ev.target.closest('.tl'); if(b) enviarPara(b.getAttribute('data-r'), o); };
     var mb = q('rdsG').querySelector('[data-r="messenger"]'); if(mb) mb.hidden = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     var feitoMsg = function(r){
-      if(r === 'guardado'){ estado('Guardei o ficheiro no telemóvel. Abre o WhatsApp ou o Instagram e escolhe-o na galeria.', 100); }
+      if(r === 'guardado'){ estado('Ficheiro guardado. Abre WhatsApp → Atualizações → O meu estado e escolhe-o na galeria.', 100); }
       else if(r === 'ok'){ estado('', 100); }
     };
 
@@ -344,13 +353,23 @@
     };
 
     try{
-      if(o.tipo === 'produto'){
+      if(eProduto){
         var key = 'p:' + o.id; var f = CACHE[key];
         if(!f){ estado('A criar o cartão do produto…', 40); f = await cartao(o); CACHE[key] = f; }
         if(S.cancelado) return;
-        estado('Está pronto para chegar ao teu Estado ou às Stories.', 100);
-        pri.disabled = false; pri.textContent = 'Partilhar no Estado / Stories';
+        estado('Cartão pronto a partilhar no teu Estado.', 100);
+        statusHelp.hidden = false; pri.disabled = false; pri.textContent = 'Estado do WhatsApp / Stories';
         pri.onclick = async function(){ var r = await partilharFicheiro(f, legenda(o), o.texto || '3W'); feitoMsg(r); };
+        return;
+      }
+
+      if(!eVideo || !o.videoUrl){
+        var keyLink = 'l:' + (o.tipo || 'link') + ':' + (o.id || o.link), fLink = CACHE[keyLink];
+        if(!fLink){ estado('A criar um cartão vertical…', 40); fLink = await cartao(o); CACHE[keyLink] = fLink; }
+        if(S.cancelado) return;
+        estado('Cartão pronto a partilhar no teu Estado.', 100);
+        statusHelp.hidden = false; pri.disabled = false; pri.textContent = 'Estado do WhatsApp / Stories';
+        pri.onclick = async function(){ var r = await partilharFicheiro(fLink, legenda(o), o.texto || '3W'); feitoMsg(r); };
         return;
       }
 
@@ -382,8 +401,8 @@
       }
       if(S.cancelado) return;
       var fMarc = new File([marcado], 'video-3w.mp4', { type:'video/mp4' });
-      estado('O teu vídeo está pronto para chegar ao teu Estado ou às Stories.', 100);
-      pri.disabled = false; pri.textContent = 'Partilhar no Estado / Stories';
+      estado('O teu vídeo está pronto para partilhar no teu Estado.', 100);
+      statusHelp.hidden = false; pri.disabled = false; pri.textContent = 'Estado do WhatsApp / Stories';
       pri.onclick = async function(){ var r = await partilharFicheiro(fMarc, legenda(o), o.texto || '3W'); feitoMsg(r); };
     }catch(e){
       if(S.cancelado) return;

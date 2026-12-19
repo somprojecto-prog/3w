@@ -736,6 +736,11 @@
   async function copiarLink(){ try{ await navigator.clipboard.writeText(linkPerfil()); toast('Link copiado'); }catch(e){ toast(linkPerfil()); } fecharFolhas(); }
   async function partilharPerfil(){
     fecharFolhas();
+    if(window.RDShare){
+      const nome=P.full_name||('@'+P.username);
+      RDShare.abrir({tipo:'perfil',id:P.user_id||P.username,texto:nome+' · @'+P.username,detalhe:P.category_label||'Perfil no 3W',imagemUrl:P.avatar_url||'',vendedor:P.username,link:linkPerfil()});
+      return;
+    }
     if(navigator.share){ try{ await navigator.share({ title:'@'+P.username+' — 3W', url:linkPerfil() }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
     copiarLink();
   }
@@ -1045,8 +1050,8 @@
   }
   async function partilharVideo(){
     const url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'videos.html?v=' + encodeURIComponent(CUR.id);
-    if(window.RDShare && CUR.video_url){
-      RDShare.abrir({ tipo:'video', id:CUR.id, texto:CUR.caption || '', videoUrl:CUR.video_url, imagemUrl:CUR.poster_url || '', vendedor:(typeof P !== 'undefined' && P && P.username) || '', link:url });
+    if(window.RDShare){
+      RDShare.abrir({ tipo:CUR.video_url?'video':'link', id:CUR.id, texto:CUR.caption || 'Vídeo de @'+((typeof P !== 'undefined' && P && P.username)||'3W'), videoUrl:CUR.video_url||'', imagemUrl:CUR.poster_url || P.avatar_url || '', vendedor:(typeof P !== 'undefined' && P && P.username) || '', link:url });
       return;
     }
     if(navigator.share){ try{ await navigator.share({ title:CUR.caption || 'Vídeo', url }); return; }catch(e){ if(e && e.name==='AbortError') return; } }

@@ -680,9 +680,9 @@
   const linkDe = it => location.origin + location.pathname.replace(/[^/]*$/, '') + (it.kind === 'v' ? 'videos.html?v=' : 'videos.html?p=') + enc(it.id);
   async function partilhar(i){
     const it = ITEMS[i], url = linkDe(it);
-    // abre a folha "Partilhar no estado" (WhatsApp / Instagram) com a marca 3W
-    if(window.RDShare && it.video){
-      RDShare.abrir({ tipo: it.kind === 'v' ? 'video' : 'produto', id: it.id, texto: it.text, preco: it.price,
+    // folha de partilha comum: ficheiro para Estado/Stories ou cartão de ligação
+    if(window.RDShare){
+      RDShare.abrir({ tipo: it.video ? (it.kind === 'v' ? 'video' : 'produto') : 'link', id: it.id, texto: it.text, preco: it.price,
         videoUrl: it.video, imagemUrl: it.poster, vendedor: it.sellerUser || '', link: url });
       return;
     }
