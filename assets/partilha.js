@@ -140,6 +140,14 @@
     return (o.texto || 'Vê esta publicação no 3W') + '\n🔗 ' + o.link;
   }
 
+  function dadosPartilhaNativa(o){
+    var titulo = o.texto || (o.tipo === 'produto' ? 'Produto no 3W' : o.tipo === 'video' ? 'Vídeo no 3W' : 'Partilha 3W');
+    var texto = o.tipo === 'produto'
+      ? titulo + (o.preco != null ? ' · ' + fmtPreco(o.preco) : '') + (o.vendedor ? ' · @' + o.vendedor : '')
+      : o.tipo === 'video' ? titulo : (o.detalhe ? titulo + ' · ' + o.detalhe : titulo);
+    return { title:titulo, text:texto, url:o.link };
+  }
+
   async function baixar(url, onProg, sinal){
     var r = await fetch(url, { signal:sinal, mode:'cors' });
     if(!r.ok) throw new Error('http ' + r.status);
@@ -314,6 +322,12 @@
   // ---------- abrir a folha ----------
   async function abrir(o){
     if(!o || !o.link){ return; }
+    // Preferir sempre o seletor nativo (Android/iOS/desktop), como nas aplicações.
+    // A chamada acontece imediatamente durante o toque, antes de qualquer preparação assíncrona.
+    if(navigator.share){
+      try{ await navigator.share(dadosPartilhaNativa(o)); return; }
+      catch(err){ if(err && err.name === 'AbortError') return; }
+    }
     var ui = montar(), S = { ctl: new AbortController(), cancelado:false, parar:null, o:o };
     if(ATUAL) fechar();
     ATUAL = S;
