@@ -131,7 +131,8 @@
   try{ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e){}
 
   const params = new URLSearchParams(window.location.search);
-  const slug = params.get('slug') || 'destaques';
+  // A aba Produtos é o catálogo geral; os destaques continuam apenas no feed da página inicial.
+  const slug = 'todos';
 
   const CONFIG = {
     destaques: { titulo:'Destaques', eyebrow:'Selecção 3W', ordenarPor:'created_at', ascendente:false },
@@ -164,7 +165,7 @@
   }
 
   async function carregar(){
-    const conf = CONFIG[slug] || CONFIG.destaques;
+    const conf = CONFIG.todos;
     const cp = document.getElementById('catsProdutos');
     if(cp) cp.classList.add('on');
     document.getElementById('secEyebrow').textContent = conf.eyebrow;
@@ -183,21 +184,9 @@
       if(secao.eyebrow) document.getElementById('secEyebrow').textContent = secao.eyebrow;
     }
 
-    let data = null;
-    if(slug === 'destaques'){
-      // O manager define os destaques no campo `featured` do produto.
-      // A curadoria manual da secção continua a ser o fallback compatível
-      // com instalações que já usam a tabela home_section_products.
-      let r = await supabase.from('products').select('*').eq('active', true).eq('featured', true).order('created_at', { ascending:false });
-      if(r.error) r = await supabase.from('products').select('*').eq('active', true).eq('featured', true);
-      data = (!r.error && r.data && r.data.length) ? r.data : await RD.getCuratedSectionProducts(supabase, 'destaques');
-    } else if(!conf.semCuradoria){
-      data = await RD.getCuratedSectionProducts(supabase, slug);
-    }
-    if(!data && conf.semCuradoria){
-      const r = await supabase.from('products').select('*').eq('active', true).order(conf.ordenarPor, { ascending: conf.ascendente });
-      data = (!r.error && r.data) ? r.data : [];
-    }
+    // A página Produtos é sempre o catálogo completo, sem filtro de destaques.
+    const r = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false });
+    const data = (!r.error && r.data) ? r.data : [];
 
     const grid = document.getElementById('catGridProdutos');
     if(!data || data.length === 0){
