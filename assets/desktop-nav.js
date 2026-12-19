@@ -57,6 +57,9 @@
       + '.bottom-nav.bn-auto a svg{flex-shrink:0}'
       + '.bottom-nav.bn-auto a.active{color:#F1D77A}'
       + '.bottom-nav.bn-auto .nav-badge{position:absolute;top:0;right:22%;background:#D4AF37;color:#000;font-size:9px;font-weight:800;font-style:normal;min-width:15px;height:15px;padding:0 3px;border-radius:999px;display:flex;align-items:center;justify-content:center}'
+      + '.rd-global-search{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 11px;border:1px solid #303030;border-radius:10px;background:#0b0b0b;color:#e8e5dc;text-decoration:none;font:500 12px/1 Inter,system-ui,sans-serif;white-space:nowrap;flex:0 0 auto}'
+      + '.rd-global-search:hover{border-color:#D4AF37;color:#F1D77A}'
+      + '.rd-global-search svg{width:17px;height:17px;color:#D7C88E;flex:0 0 auto}'
       + '@media (max-width:1023px){'
       +   'body.has-bnav{padding-bottom:calc(74px + env(safe-area-inset-bottom)) !important}'
       +   'body.has-bnav .fab, body.has-bnav .fabs{bottom:calc(90px + env(safe-area-inset-bottom)) !important}'
@@ -205,13 +208,20 @@
   /* ---------- Telemóvel: barra de baixo sempre presente ---------- */
   function construirBaixo(){
     if(SEM_BARRA[pagina]) return;
-    if(document.querySelector('.bottom-nav')){ document.body.classList.add('has-bnav-own'); return; }
+    var existente = document.querySelector('.bottom-nav');
+    if(existente){
+      existente.querySelectorAll('a[href="pesquisar.html"], a.desktop-search-nav').forEach(function(a){ a.remove(); });
+      if(!existente.querySelector('.mobile-account-nav')){
+        var conta = document.createElement('a'); conta.href='perfil.html'; conta.className='mobile-account-nav'; conta.setAttribute('aria-label','Conta'); conta.innerHTML=svg('user',20)+'Conta'; existente.appendChild(conta);
+      }
+      document.body.classList.add('has-bnav-own'); return;
+    }
     var itens = [
       {k:'home', t:'Início',    h:'index.html',            ic:'home'},
       {k:'msg',  t:'Mensagens', h:'mensagens.html',        ic:'msg',  badge:'data-msg-badge'},
       {k:'prod', t:'Produtos',  h:'secao.html?slug=todos', ic:'grid'},
       {k:'vid',  t:'Vídeos',    h:'videos.html',           ic:'play'},
-      {k:'busca',t:'Pesquisar', h:'pesquisar.html',        ic:'search'}
+      {k:'perfil',t:'Conta',     h:'perfil.html',            ic:'user'}
     ];
     var nav = document.createElement('nav');
     nav.className = 'bottom-nav bn-auto';
@@ -221,6 +231,19 @@
     }).join('');
     document.body.appendChild(nav);
     document.body.classList.add('has-bnav');
+  }
+
+  /* Pesquisa visível no topo de todas as páginas, excepto na inicial que já tem o seu botão. */
+  function construirPesquisaTopo(){
+    if(naInicial || document.querySelector('.rd-global-search')) return;
+    var header = document.querySelector('header.client-header, header.top-header, header.vtop, .bar');
+    if(!header) return;
+    var alvo = header.querySelector('.header-row, .header-top, .srow') || header;
+    var link = document.createElement('a');
+    link.className='rd-global-search'; link.href='pesquisar.html'; link.setAttribute('aria-label','Pesquisar');
+    link.innerHTML=svg('search',17)+'<span>Pesquisar</span>';
+    var user = alvo.querySelector('.header-user');
+    if(user) alvo.insertBefore(link,user); else alvo.appendChild(link);
   }
 
   /* ---------- Botão "Publicar produto" nas páginas de produtos ---------- */
@@ -358,6 +381,7 @@
     estilos();
     if(naInicial) construirTopo(); else construirLateral();
     construirBaixo();
+    construirPesquisaTopo();
     construirMobile();
     construirVendas();
     botaoPublicar();
