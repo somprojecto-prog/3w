@@ -612,7 +612,17 @@ body .client-header .brand{flex:1;min-width:0;gap:10px;align-items:center}
 body .client-header .brand .logo-circle{width:40px;height:40px;border:1.5px solid var(--g);border-radius:50%;box-shadow:none;background:#000}
 body .client-header .brand-name{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:700;color:#fff;line-height:1}
 body .client-header .brand-tag{display:block !important;margin-top:3px;font-size:7.5px;letter-spacing:.07em;color:var(--g);font-weight:800;text-transform:uppercase;white-space:normal;line-height:1.2}
-body .client-header .header-user:not(.is-logged-in){height:34px;padding:0 18px;border:0;border-radius:999px;background:var(--g);color:#000;font-size:13px;font-weight:800}
+body .client-header{border-bottom:1px solid #262626;box-shadow:none;background:#000}
+body .client-header .home-mobile-left a,
+body .client-header #headerNotifLink,
+body .client-header .header-user:not(.is-logged-in){width:40px;height:40px;min-width:40px;padding:0;border:1px solid #302b20;border-radius:50%;background:#0d0d0d;color:#f5f1e6;box-shadow:none;display:grid;place-items:center}
+body .client-header .home-mobile-left a:hover,
+body .client-header #headerNotifLink:hover,
+body .client-header .header-user:not(.is-logged-in):hover{border-color:var(--g);background:#17140c;transform:none}
+body .client-header #headerNotifLink{position:relative !important}
+body .client-header .header-user:not(.is-logged-in) .account-label{display:none}
+body .client-header .home-mobile-search{border-color:#302b20;background:#0d0d0d;color:#e8e5dc}
+body .client-header .home-mobile-search:hover{border-color:var(--g);background:#17140c}
 
 /* Anúncio: vídeo à esquerda, texto à direita */
 body .highlight-section{display:grid;grid-template-columns:1.18fr 1fr;gap:12px;align-items:center;margin:0 0 18px;padding:0}
