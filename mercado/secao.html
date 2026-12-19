@@ -184,11 +184,27 @@
       if(secao.eyebrow) document.getElementById('secEyebrow').textContent = secao.eyebrow;
     }
 
-    // A página Produtos é sempre o catálogo completo, sem filtro de destaques.
-    const r = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending:false });
-    const data = (!r.error && r.data) ? r.data : [];
-
     const grid = document.getElementById('catGridProdutos');
+    // Carrega o catálogo completo em lotes para ultrapassar o limite por pedido da API.
+    const TAMANHO_LOTE = 500;
+    let data = [];
+    for(let inicio = 0; ; inicio += TAMANHO_LOTE){
+      const { data: lote, error } = await supabase.from('products').select('*')
+        .eq('active', true)
+        .order('created_at', { ascending:false })
+        .order('id', { ascending:true })
+        .range(inicio, inicio + TAMANHO_LOTE - 1);
+      if(error){
+        console.error('Não foi possível carregar o catálogo completo.', error);
+        grid.innerHTML = '<p class="empty-state">Não foi possível carregar os produtos. Tenta novamente mais tarde.</p>';
+        document.getElementById('catCount').textContent = '';
+        return;
+      }
+      const produtosDoLote = lote || [];
+      data.push(...produtosDoLote);
+      if(produtosDoLote.length < TAMANHO_LOTE) break;
+    }
+
     if(!data || data.length === 0){
       grid.innerHTML = '<p class="empty-state">Ainda não há produtos aqui.</p>';
       document.getElementById('catCount').textContent = '';
