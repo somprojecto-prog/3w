@@ -57,9 +57,13 @@
       + '.bottom-nav.bn-auto a svg{flex-shrink:0}'
       + '.bottom-nav.bn-auto a.active{color:#F1D77A}'
       + '.bottom-nav.bn-auto .nav-badge{position:absolute;top:0;right:22%;background:#D4AF37;color:#000;font-size:9px;font-weight:800;font-style:normal;min-width:15px;height:15px;padding:0 3px;border-radius:999px;display:flex;align-items:center;justify-content:center}'
-      + '.rd-global-search{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 11px;border:1px solid #303030;border-radius:10px;background:#0b0b0b;color:#e8e5dc;text-decoration:none;font:500 12px/1 Inter,system-ui,sans-serif;white-space:nowrap;flex:0 0 auto}'
+      + '.rd-global-search-row{display:flex;align-items:center;width:min(100% - 24px,1180px);margin:10px auto 0;padding:0;box-sizing:border-box}'
+      + '.rd-global-search{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;height:42px;padding:0 13px;border:1px solid #303030;border-radius:12px;background:#0b0b0b;color:#e8e5dc;text-decoration:none;font:500 12px/1 Inter,system-ui,sans-serif;white-space:nowrap;box-sizing:border-box}'
       + '.rd-global-search:hover{border-color:#D4AF37;color:#F1D77A}'
       + '.rd-global-search svg{width:17px;height:17px;color:#D7C88E;flex:0 0 auto}'
+      + '.mobile-account-nav.rd-account-ready{background:transparent !important;padding:6px 4px !important;overflow:hidden}'
+      + '.rd-account-avatar{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.2);flex:0 0 22px}'
+      + '.rd-account-avatar svg{width:15px;height:15px;stroke:currentColor}'
       + '@media (max-width:1023px){'
       +   'body.has-bnav{padding-bottom:calc(74px + env(safe-area-inset-bottom)) !important}'
       +   'body.has-bnav .fab, body.has-bnav .fabs{bottom:calc(90px + env(safe-area-inset-bottom)) !important}'
@@ -214,6 +218,7 @@
       if(!existente.querySelector('.mobile-account-nav')){
         var conta = document.createElement('a'); conta.href='perfil.html'; conta.className='mobile-account-nav'; conta.setAttribute('aria-label','Conta'); conta.innerHTML=svg('user',20)+'Conta'; existente.appendChild(conta);
       }
+      prepararContaAbas();
       document.body.classList.add('has-bnav-own'); return;
     }
     var itens = [
@@ -230,20 +235,37 @@
       return '<a href="'+i.h+'"'+(ativo(i.k)?' class="active" aria-current="page"':'')+'>'+svg(i.ic,20)+i.t+(i.badge?'<em class="nav-badge" '+i.badge+' style="display:none">0</em>':'')+'</a>';
     }).join('');
     document.body.appendChild(nav);
+    prepararContaAbas();
     document.body.classList.add('has-bnav');
+  }
+
+  function corConta(valor){
+    var n=0, s=String(valor||'visitante'); for(var i=0;i<s.length;i++) n=((n<<5)-n)+s.charCodeAt(i)|0;
+    var cores=['#7c5cff','#db5a8b','#1d9a8a','#d48b2d','#4c82d9','#a04fba','#4d9b55'];
+    return cores[Math.abs(n)%cores.length];
+  }
+  function prepararContaAbas(uid, foto){
+    document.querySelectorAll('.mobile-account-nav').forEach(function(el){
+      var id=uid||'visitante', cor=corConta(id), imagem=foto||'';
+      el.classList.add('rd-account-ready');
+      el.classList.toggle('tem-foto',!!imagem);
+      el.innerHTML=imagem ? '<img class="hu-foto" alt="O meu perfil"><span>Conta</span>' : '<span class="rd-account-avatar" style="background:'+cor+'">'+svg('user',15)+'</span><span>Conta</span>';
+      if(imagem) el.firstChild.src=imagem;
+    });
   }
 
   /* Pesquisa visível no topo de todas as páginas, excepto na inicial que já tem o seu botão. */
   function construirPesquisaTopo(){
-    if(naInicial || document.querySelector('.rd-global-search')) return;
+    if(naInicial || pagina==='produto.html' || document.querySelector('.rd-global-search')) return;
     var header = document.querySelector('header.client-header, header.top-header, header.vtop, .bar');
     if(!header) return;
     var alvo = header.querySelector('.header-row, .header-top, .srow') || header;
+    var row = document.createElement('div'); row.className='rd-global-search-row';
     var link = document.createElement('a');
     link.className='rd-global-search'; link.href='pesquisar.html'; link.setAttribute('aria-label','Pesquisar');
     link.innerHTML=svg('search',17)+'<span>Pesquisar</span>';
-    var user = alvo.querySelector('.header-user');
-    if(user) alvo.insertBefore(link,user); else alvo.appendChild(link);
+    row.appendChild(link);
+    header.insertAdjacentElement('afterend', row);
   }
 
   /* ---------- Botão "Publicar produto" nas páginas de produtos ---------- */
@@ -339,12 +361,14 @@
         document.head.appendChild(st);
       }
       sb.rpc('public_profile', { p_user: uid }).then(function(r){
-        var url = r && r.data && r.data.avatar_url; if(!url) return;
+        var url = r && r.data && r.data.avatar_url;
         function aplicar(){
-          document.querySelectorAll('.header-user.is-logged-in, .mobile-account-nav').forEach(function(el){
+          prepararContaAbas(uid,url);
+          if(!url) return;
+          document.querySelectorAll('.header-user.is-logged-in').forEach(function(el){
             if(el.querySelector('img.hu-foto')) return;
             el.classList.add('tem-foto');
-            el.innerHTML = el.classList.contains('mobile-account-nav') ? '<img class="hu-foto" alt="O meu perfil"><span>Conta</span>' : '<img class="hu-foto" alt="O meu perfil">';
+            el.innerHTML = '<img class="hu-foto" alt="O meu perfil">';
             el.firstChild.src = url;
           });
         }
