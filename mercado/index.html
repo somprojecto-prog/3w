@@ -369,6 +369,7 @@
   .social-post{display:block;width:100%;height:auto;flex:none;margin:0 0 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;scroll-snap-align:none;}
   .social-post:hover{transform:none;box-shadow:var(--shadow);border-color:rgba(218,179,75,.42);}
   .social-post{box-shadow:0 8px 24px rgba(0,0,0,.14);transition:border-color .2s ease,box-shadow .2s ease;}
+  .social-post[data-profile-href]{cursor:pointer;}
   .social-video-wrap{background:linear-gradient(180deg,transparent,rgba(0,0,0,.12));}
   .social-video{box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);}
   .social-video-wrap{position:relative;}
@@ -378,6 +379,9 @@
   .social-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold-light),#80651d);color:#111;font-size:14px;font-weight:800;}
   .social-avatar img{width:100%;height:100%;object-fit:cover;}
   .social-author{font-weight:700;font-size:12px;color:var(--text);}
+  .profile-name-link{color:inherit;text-decoration:none;cursor:pointer;}
+  .profile-name-link:hover,.social-caption-author:hover{text-decoration:underline;}
+  .social-caption-author{font-weight:700;color:inherit;text-decoration:none;}
   .social-meta{display:block;margin-top:3px;color:var(--text-soft);font-size:10.5px;}
   .social-caption{padding:0 16px 12px;color:var(--text);font-size:13px;line-height:1.55;}
   .social-product-card{display:grid;grid-template-columns:minmax(180px,42%) 1fr;margin:0 14px 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg-2);}
@@ -795,6 +799,8 @@ body main.store .highlight-video-box video{transition:opacity .25s}
 .fx-main{min-width:0;flex:1}
 .fx-name{font:600 13px Inter,sans-serif;color:#fff}
 .fx-name span{font-weight:400;color:#8f8a7c}
+.fx-name a{color:inherit;text-decoration:none}
+.fx-name a:hover{color:#E6B93E;text-decoration:underline}
 .fx-text{margin:3px 0 0;font-size:14px;line-height:1.45;color:#e7e1d1;overflow-wrap:anywhere;white-space:pre-wrap}
 .fx-text a{color:#E6B93E;text-decoration:none}
 .fx-acts{display:flex;gap:16px;margin-top:5px}
@@ -1502,6 +1508,35 @@ body main.store .highlight-video-box video{transition:opacity .25s}
       if(!r.error && r.data && r.data.length) registarProdutos(r.data);
     }catch(e){}
   }
+  function prepararLinksPerfisFeed(){
+    document.querySelectorAll('#socialFeedList .social-post').forEach(post=>{
+      const video=post.classList.contains('sp-video');
+      const lista=video ? (window.__rdHomeVideos||[]) : (window.__rdProducts||[]);
+      const id=video ? post.dataset.vid : post.dataset.id;
+      const autor=lista.find(item=>String(item.id)===String(id));
+      const username=autor && autor.seller_username;
+      if(!username) return;
+      const href='perfil.html?u='+encodeURIComponent(username);
+      const nome=autor.seller_name || username;
+      post.dataset.profileHref=href;
+      const nomePublicador=post.querySelector('.social-post-head .social-author');
+      if(nomePublicador && nomePublicador.tagName!=='A'){
+        const link=document.createElement('a');
+        link.href=href; link.className='social-author profile-name-link';
+        link.setAttribute('aria-label','Ver perfil de '+nome); link.textContent=nomePublicador.textContent;
+        nomePublicador.replaceWith(link);
+      }
+      const nomeLegenda=post.querySelector('.sp-caption b');
+      if(nomeLegenda && nomeLegenda.tagName!=='A'){
+        const link=document.createElement('a');
+        link.href=href; link.className='social-caption-author';
+        link.setAttribute('aria-label','Ver perfil de '+nome); link.textContent=nomeLegenda.textContent;
+        nomeLegenda.replaceWith(link);
+      }
+      const imagem=post.querySelector('.social-product-image > a');
+      if(imagem){ imagem.href=href; imagem.setAttribute('aria-label','Ver perfil de '+nome); }
+    });
+  }
   function renderizarFeedSocial(){
     const box=document.getElementById('socialFeedList'); if(!box) return;
     const porMaisRecentes=(lista)=>lista.sort((a,b)=>(Date.parse(b.at||'')||0)-(Date.parse(a.at||'')||0));
@@ -1520,6 +1555,7 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     }
     if(!itens.length){ box.innerHTML='<p class="empty-state">Ainda não há publicações disponíveis. Volta mais tarde para ver as novidades.</p>'; observarVideosFeed(); observarMaisFeed(); return; }
     const htmlItens=itens.map(x=>x.kind==='video'?postVideoFeed(x.data):postProdutoFeed(x.data)); htmlItens.splice(1,0,reelsFeed()); box.innerHTML=htmlItens.join('') + '<div id="feedLoadSentinel" aria-hidden="true" style="height:1px"></div><p id="feedLoadingMessage" class="empty-state" hidden>A carregar mais publicações…</p>';
+    prepararLinksPerfisFeed();
     document.querySelectorAll('#socialFeedList .prod-card[data-id]').forEach(card=>{ if(RD.isFavorite(card.dataset.id)){ const fav=card.querySelector('.prod-fav'); if(fav){ if(fav.hasAttribute('data-svg')) fav.classList.add('is-fav'); else fav.textContent='❤️'; } } });
     marcarSeguidosFeed(); observarVideosFeed(); observarMaisFeed();
     if(typeof posRenderInteracoes==='function') posRenderInteracoes();
@@ -1810,6 +1846,8 @@ body main.store .highlight-video-box video{transition:opacity .25s}
   // completa do produto.
   document.addEventListener('click', function(e){
     if(e.target.closest('button, a, .prod-fav, .prod-add, .prod-seller, .social-review-link, .social-share-button')) return;
+    const publicacao=e.target.closest('.social-post[data-profile-href]');
+    if(publicacao){ window.location.href=publicacao.dataset.profileHref; return; }
     const card = e.target.closest('.prod-card[data-id]');
     if(card) window.location.href = 'produto.html?id=' + encodeURIComponent(card.dataset.id);
   });
@@ -2219,9 +2257,14 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     sub.textContent = resumo();
     corpo.innerHTML = R.lista.length ? R.lista.map(r => {
       const meu = R.cliente && r.customer_id === R.cliente.id;
-      const nome = (r.customers && r.customers.full_name) || 'Cliente';
-      return `<div class="fx-item"><div class="fx-av">${avatar('', nome)}</div><div class="fx-main">
-        <div class="fx-name">${e(nome)}${meu?' (tu)':''} <span>· ${ha(r.created_at)}</span></div>
+      const cliente = r.customers || {};
+      const nome = cliente.full_name || cliente.username || 'Cliente';
+      const username = cliente.username || '';
+      const perfil = username ? 'perfil.html?u='+encodeURIComponent(username) : '';
+      const avatarHTML = perfil ? `<a class="fx-av" href="${e(perfil)}" aria-label="Ver perfil de ${e(nome)}">${avatar(cliente.avatar_url, nome)}</a>` : `<div class="fx-av">${avatar(cliente.avatar_url, nome)}</div>`;
+      const nomeHTML = perfil ? `<a href="${e(perfil)}">${e(nome)}</a>` : e(nome);
+      return `<div class="fx-item">${avatarHTML}<div class="fx-main">
+        <div class="fx-name">${nomeHTML}${meu?' (tu)':''}${username?` <span>@${e(username)}</span>`:''} <span>· ${ha(r.created_at)}</span></div>
         <div class="fx-stars" aria-label="${Number(r.rating)} estrelas">${estrelas(r.rating)}</div>
         ${r.comment?`<p class="fx-text">${e(r.comment)}</p>`:''}</div></div>`;
     }).join('') : '<div class="fx-empty"><b style="color:#fff">Ainda sem avaliações</b><br>Sê a primeira pessoa a avaliar este produto.</div>';
@@ -2240,8 +2283,8 @@ body main.store .highlight-video-box video{transition:opacity .25s}
     });
   }
   async function carregarAvaliacoes(){
-    let r = await supabase.from('product_reviews').select('id, rating, comment, created_at, customer_id, hidden, customers(full_name)').eq('product_id', R.p.id).order('created_at', { ascending:false });
-    if(r.error){ r = await supabase.from('product_reviews').select('id, rating, comment, created_at, customer_id, customers(full_name)').eq('product_id', R.p.id).order('created_at', { ascending:false }); }
+    let r = await supabase.from('product_reviews').select('id, rating, comment, created_at, customer_id, hidden, customers(full_name,username,avatar_url)').eq('product_id', R.p.id).order('created_at', { ascending:false });
+    if(r.error){ r = await supabase.from('product_reviews').select('id, rating, comment, created_at, customer_id, customers(full_name,username,avatar_url)').eq('product_id', R.p.id).order('created_at', { ascending:false }); }
     if(r.error){ R.ui.corpo.innerHTML = '<div class="fx-empty">Não foi possível carregar as avaliações.</div>'; return; }
     R.lista = (r.data||[]).filter(x => !x.hidden);
     const minha = R.cliente && R.lista.find(x => x.customer_id === R.cliente.id);
